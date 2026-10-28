@@ -276,7 +276,7 @@ export const WORKS: Work[] = [
     ...(EDITIONS ? { greekEditions: ILIAD_EDITIONS } : {}),
     translations: [
       { id: 'murray', name: 'A. T. Murray (Loeb, 1924–25)', short: 'Murray', year: '1924–25', slot: 'english', footnotes: true },
-      { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', year: '1898', slot: 'ross' },
+      { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', year: '1898', slot: 'ross', footnotes: true },
       { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1715–20', short: 'Pope', year: '1715–20', slot: 'third', curatedTicks: true },
       { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, 2024; CC BY-NC-ND 3.0)', short: 'Kosmos', year: '2024', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, credit: `${KOSMOS_LICENCE.credit}, 2024`, source: 'https://kosmossociety.org/homeric-iliad/' } },
     ],
