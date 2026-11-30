@@ -71,9 +71,9 @@
 
   --col-bg:       #FCF9F3;  /* Wine-dark --ground-panel: cool bone, raised surfaces */
   --page-bg:      #F5F0E6;  /* Wine-dark --ground: cool bone, page background */
-  --text:         #1F1A17;  /* Wine-dark --ink */
-  --text-mid:     #564B43;  /* Wine-dark --ink-soft */
-  --text-light:   #62574E;  /* collapsed onto --ink-soft: the palette defines only two
+  --text:         #241827;  /* Wine-dark --ink */
+  --text-mid:     #5B4C58;  /* Wine-dark --ink-soft */
+  --text-light:   #5B4C58;  /* collapsed onto --ink-soft: the palette defines only two
                                 ink shades (see docs/DESIGN.md); both pass AA (13.77:1 on
                                 --page-bg, 6.49:1 on --page-bg), so no third invented
                                 shade — deliberate collapse, not an oversight. */
@@ -93,10 +93,10 @@
      of the sheet's own absolute elevation span (see plate.ts's
      hypsometricStep), so a name can legitimately land on any of them. */
   --plate-schematic-ink: #574854;
-  --accent:       #7A1F35;  /* Wine-dark --route-red / garnet: the single wayfinding/
+  --accent:       #6E1F3A;  /* Wine-dark --route-red / garnet: the single wayfinding/
                                 structural accent (nav hover, work-switcher, chapter-nav
                                 active, etc.) */
-  --accent-light: #9A3A4B;  /* Wine-dark --gold-deco role: decorative/hover-emphasis tint.
+  --accent-light: #944438;  /* Wine-dark --gold-deco role: decorative/hover-emphasis tint.
                                 Hue shifted from rose (#8C3A57) toward terracotta/garnet
                                 (John, 2026-07-21: "too much pink" — tempered the palette,
                                 same wine identity) — see docs/DESIGN.md and the dark-theme
@@ -105,7 +105,7 @@
   /* The edge of a control or a meter's track: the line that says "this is a
      field", so it holds 3:1 on every surface here (3.4-4.1:1), where the
      decorative hairline above need not (WCAG 1.4.11). */
-  --edge-ui:      #857A6C;
+  --edge-ui:      #837580;
   /* Land/sea fills (2026-07-28, contrast fix): land↔sea used to differ by
      only 1.086:1 here and, worse, INVERT in dark theme (land lighter here,
      darker there) — a reader who learns "pale is land" learned the opposite
@@ -163,7 +163,7 @@
   /* A strong hairline / gutter-number colour, one step darker than --border —
      Wine-dark's --rule-strong role (verse-line gutter numbers, masthead rule,
      cartouche double-hairline). */
-  --rule-strong:  #7A5648;
+  --rule-strong:  #5C2A40;
   /* Honesty-flag colour for draft/unreviewed apparatus (CLAUDE.md "Apparatus
      honesty"). Slate-blue, per docs/DESIGN.md's LOCKED Wine-dark table —
      deliberately NOT a wine/garnet tint, so the draft flag reads as a
@@ -384,23 +384,23 @@
    prior teal-black. Activated by data-theme="dark" on <html>, set by
    ThemeInit before paint. */
 :root[data-theme="dark"] {
-  --col-bg:       #1C1923;  /* Wine-dark --ground-panel dark */
-  --page-bg:      #131118;  /* Wine-dark --ground dark */
-  --text:         #F0EADF;  /* Wine-dark --ink dark (bone) */
-  --text-mid:     #D0C7BA;  /* round 2: lifted from #B9AFA2 so secondary copy reads at about 11:1 */
-  --text-light:   #B9B0A3;  /* round 2: lifted from #A39A8E, about 8.5:1 */
+  --col-bg:       #211828;  /* Wine-dark --ground-panel dark */
+  --page-bg:      #181120;  /* Wine-dark --ground dark */
+  --text:         #EDE6E8;  /* Wine-dark --ink dark (bone) */
+  --text-mid:     #B7A9B4;  /* the old wine-dark value, restored (John, 2026-11-30) */
+  --text-light:   #B7A9B4;  /* the old wine-dark value, restored (John, 2026-11-30) */
   /* See the :root block's comment. Dark needed a real lift off --text-mid
      (not a hairline nudge, unlike light) — the washed ramp's top step sits
      at a MID luminance in dark theme (the ramp lightens with height, see
      the hypsometric ramp block below), so a light ink loses most of its
      separation from it exactly where light theme's ink loses least. */
   --plate-schematic-ink: #DBD5DA;
-  --accent:       #E3937F;  /* Wine-dark --route-red dark: shifted off rose toward garnet/
+  --accent:       #D59186;  /* Wine-dark --route-red dark: shifted off rose toward garnet/
                                 terracotta (John, 2026-07-21: "too much pink" — tempered,
                                 not re-paletted; contrast re-verified, see scratchpad
                                 contrast-check run). Was #D98BA3. */
-  --accent-light: #F0B7A6;  /* Wine-dark --gold-deco dark. Was #E8A6BA. */
-  --border:       #393342;  /* Wine-dark --rule dark, a step lighter (round 2) so hairlines show */
+  --accent-light: #E4B3AA;  /* Wine-dark --gold-deco dark. Was #E8A6BA. */
+  --border:       #3A2C38;  /* the old wine-dark value, restored (John, 2026-11-30) */
   --edge-ui:      #7A7285;  /* 3.5-4.2:1 on the dark surfaces */
   --scene-map-sea:        #0A1C2A; /* deep Aegean water, deepened so warm land reads
                                        lighter than sea in BOTH themes */
@@ -441,7 +441,7 @@
   --plate-relief-12:      #86734B;
   --plate-contour:        #C2B189; /* band hairline, dark: lighter than every ramp step,
                                      see the :root block's comment */
-  --popup-bg:     #211D2A;
+  --popup-bg:     #211828;
   --popup-shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.55);
   --greek-hover:        color-mix(in srgb, var(--accent) 14%, transparent);
   --greek-hover-border: color-mix(in srgb, var(--accent) 24%, transparent);
@@ -450,10 +450,10 @@
   /* Wine-dark's --rule-strong dark: a lightened, same-hue rule (contrast-
      verified in docs/DESIGN.md's four-palette explorer) for gutter numbers,
      masthead rule, cartouche double-hairline. */
-  --rule-strong:  #C08C7C;  /* was #C77E97 — tempered off rose alongside --accent above */
+  --rule-strong:  #C17067;  /* was #C77E97 — tempered off rose alongside --accent above */
   --draft:        #8FB0C9;  /* slate-blue, see the light-theme --draft comment above */
 
-  --on-accent:    #1A1216;   /* dark text reads on the lighter dark-mode accent */
+  --on-accent:    #0d1415;   /* dark text reads on the lighter dark-mode accent */
   --input-bg:     #231F2C;
   --hit-bg:       rgba(255, 196, 110, 0.28);   /* translucent so light text stays readable */
   --target-bg:    rgba(255, 196, 110, 0.14);
@@ -480,7 +480,7 @@
   --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
   color-scheme:   dark;
 
-  --surface-sunk: #0E0C12;
+  --surface-sunk: #120C18;
   --iliad:        #E0A070;
   --odyssey:      #7FC0D8;
   --shadow-1: 0 1px 2px rgba(0,0,0,.4);
