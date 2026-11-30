@@ -197,7 +197,7 @@
   }
   .help-modal {
     background: var(--popup-bg);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     max-width: 540px;
     width: 100%;
     padding: 1.25rem 1.5rem 1.75rem;

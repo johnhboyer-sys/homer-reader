@@ -377,7 +377,7 @@
     overflow: hidden;
     background: var(--popup-bg, var(--page-bg));
     border: 1px solid var(--rule-strong);
-    border-radius: 12px;
+    border-radius: var(--radius-2);
     box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     text-align: left;
@@ -411,7 +411,7 @@
     height: 1.75rem;
     padding: 0 0.5rem;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     background: var(--col-bg);
     color: var(--text-mid);
     font: 500 0.75rem/1 var(--font-ui);
@@ -420,7 +420,7 @@
   .cp-close:hover { color: var(--accent); border-color: var(--accent); }
 
   .cp-list { list-style: none; margin: 0; padding: 0.375rem; overflow-y: auto; }
-  .cp-list li { border-radius: 6px; }
+  .cp-list li { border-radius: var(--radius-1); }
   .cp-list button {
     display: flex;
     align-items: baseline;
@@ -429,7 +429,7 @@
     width: 100%;
     min-height: 2.5rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     background: transparent;
     color: var(--text);
     cursor: pointer;
@@ -469,7 +469,7 @@
     justify-content: center;
     height: 2.25rem;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     background: var(--col-bg);
     color: var(--text);
     font: 500 0.875rem/1 var(--font-ui);
@@ -484,7 +484,7 @@
     align-items: center;
     min-height: 2rem;
     padding: 0 0.5rem;
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     color: var(--text);
     font: 500 0.875rem/1 var(--font-ui);
     text-decoration: none;

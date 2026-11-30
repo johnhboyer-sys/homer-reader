@@ -1278,7 +1278,7 @@
   .pp-map {
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--radius-1);
     background: var(--page-bg);
     /* Pan/zoom target: wheel to zoom, drag to pan, arrow keys to pan,
        +/-/0 to zoom/reset (see the camera section in the script). touch-
@@ -1324,7 +1324,7 @@
     background: var(--col-bg);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     cursor: pointer;
   }
   .pp-cam-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -1359,7 +1359,7 @@
     margin: auto;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     background: var(--popup-bg);
     color: var(--text);
     font-family: var(--font-ui);
@@ -1386,7 +1386,7 @@
     background: var(--col-bg);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     cursor: pointer;
   }
   .pp-dialog-close:hover { border-color: var(--accent); color: var(--accent); }
@@ -1408,7 +1408,7 @@
     color: var(--text);
     background: var(--col-bg);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     pointer-events: none;
     z-index: 1;

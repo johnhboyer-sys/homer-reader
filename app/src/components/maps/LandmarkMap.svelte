@@ -1556,7 +1556,7 @@
     height: min(60vh, 560px);
     min-height: 320px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     /* Fallback "ground" shown through any gap in the CAWM tile mosaic (a
        failed/slow tile fetch, or a residual gap the bounds clamp above
        doesn't fully reach) — tinted to sit inside the duotone treatment
@@ -1816,7 +1816,7 @@
     pointer-events: auto;
     background: var(--popup-bg);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     text-decoration: none;
@@ -1883,7 +1883,7 @@
     display: inline-block;
     margin-top: 0.15rem;
     padding: 0.04rem 0.3rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--accent);
     color: var(--accent);
     font-size: 0.6rem;
@@ -1911,7 +1911,7 @@
     background: var(--popup-bg);
     color: var(--text);
     border: 1px solid var(--accent);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     text-decoration: none;
@@ -1936,7 +1936,7 @@
   :global(.leaflet-popup-content-wrapper) {
     background: var(--popup-bg);
     color: var(--text);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
   }
   :global(.leaflet-popup-tip) { background: var(--popup-bg); }

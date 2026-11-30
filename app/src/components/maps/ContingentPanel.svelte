@@ -138,7 +138,7 @@
     background: var(--col-bg);
     color: var(--text-mid);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
   }
   .cp-sort-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -149,7 +149,7 @@
     max-height: 260px;
     overflow-y: auto;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
   }
   .cp-row {
     display: flex;
@@ -175,7 +175,7 @@
 
   .cp-detail {
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     padding: 0.7rem 0.8rem;
     background: var(--col-bg);
     min-height: 4rem;
