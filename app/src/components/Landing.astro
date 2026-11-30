@@ -276,10 +276,7 @@ const breadcrumbLd = Astro.site
     .lp-btn:hover { border-color: var(--hero-accent); color: var(--hero-accent); }
     .lp-btn:active { transform: scale(0.97); }
     .lp-btn.primary { border-color: var(--hero-ink); }
-    .lp-btn:focus-visible, .lp-related a:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 3px; }
-    .lp-related { margin: 1.5rem 0 0; font: 500 0.9375rem/1.4 var(--font-ui); color: var(--hero-ink-soft); }
-    .lp-related a { color: var(--hero-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hero-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-    .lp-related a:hover { color: var(--hero-accent); }
+    .lp-btn:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 3px; }
     .lp-hero-art {
       position: absolute;
       right: var(--space-5);
@@ -420,19 +417,6 @@ const breadcrumbLd = Astro.site
             {editions.length > 1 && <a class="lp-btn" href={readHref('?trans=compare')}>Compare translations</a>}
           </div>
 
-          {work.related && work.related.length > 0 && (
-            <p class="lp-related">
-              See also: {work.related.map((r, i) => {
-                const rw = getWork(r.id);
-                return rw ? (
-                  <>
-                    {i > 0 && <span> · </span>}
-                    <a href={`${base}${workLanding(r.id)}`}>{r.label}</a>
-                  </>
-                ) : null;
-              })}
-            </p>
-          )}
         </div>
         {heroArt && <span class="lp-hero-art" aria-hidden="true" style={`--art:url('${heroArt}')`}></span>}
       </div>
