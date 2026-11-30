@@ -277,24 +277,6 @@ const breadcrumbLd = Astro.site
     .lp-btn:active { transform: scale(0.97); }
     .lp-btn.primary { border-color: var(--hero-ink); }
     .lp-btn:focus-visible, .lp-related a:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 3px; }
-    /* Every book, one click from the top of the page. */
-    .lp-books { display: flex; align-items: baseline; gap: 0.75rem; margin: 1.75rem 0 0; font-family: var(--font-ui); }
-    .lp-books-label { flex: none; font-size: var(--step--1); font-weight: 600; color: var(--hero-ink-soft); }
-    .lp-books ol { display: grid; grid-template-columns: repeat(12, 2.125rem); gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
-    .lp-books a {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 2.125rem; height: 2.125rem; padding: 0 0.25rem; border-radius: 0;
-      border: 0;
-      font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hero-ink); text-decoration: none;
-    }
-    .lp-books a:hover { color: var(--hero-accent); text-decoration: underline 1px; text-underline-offset: 0.3em; }
-    .lp-books a:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 2px; }
-    @media (max-width: 680px) {
-      .lp-books { display: block; }
-      .lp-books-label { display: block; margin-bottom: 0.5rem; }
-      .lp-books ol { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.3125rem; }
-      .lp-books a { width: 100%; min-width: 0; height: 2.5rem; font-size: 0.9375rem; }
-    }
     .lp-related { margin: 1.5rem 0 0; font: 500 0.9375rem/1.4 var(--font-ui); color: var(--hero-ink-soft); }
     .lp-related a { color: var(--hero-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hero-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
     .lp-related a:hover { color: var(--hero-accent); }
@@ -437,17 +419,6 @@ const breadcrumbLd = Astro.site
             <a class="lp-btn" href={readHref('?view=greek')}>Greek only</a>
             {editions.length > 1 && <a class="lp-btn" href={readHref('?trans=compare')}>Compare translations</a>}
           </div>
-
-          {!bookless && work.books > 1 && (
-            <nav class="lp-books" aria-label={`Books of the ${work.title}`}>
-              <span class="lp-books-label" aria-hidden="true">Book</span>
-              <ol>
-                {outline.map((b) => (
-                  <li><a href={`${base}${workPath(workId, b.book)}`} aria-label={`Book ${b.label}`}>{b.label}</a></li>
-                ))}
-              </ol>
-            </nav>
-          )}
 
           {work.related && work.related.length > 0 && (
             <p class="lp-related">
