@@ -21,7 +21,8 @@ export interface TranslationRef {
   name: string;     // full citation, for the picker + attribution
   short: string;    // chip label
   // Year(s) of the translation, shown beside its name on the work page.
-  // Left unset where no date is on record (the Kosmos revision).
+  // Left unset where no date is on record (the Kosmos Odyssey; the Kosmos
+  // Iliad's 2024 is John's, 2026-11-30).
   year?: string;
   slot: 'english' | 'ross' | 'third' | 'overlay';
   // Carries inline `[^N]` footnote markers + a footnotes.json popup map.
@@ -190,7 +191,7 @@ export const WORKS: Work[] = [
       { id: 'murray', name: 'A. T. Murray (Loeb, 1924–25)', short: 'Murray', year: '1924–25', slot: 'english', footnotes: true },
       { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', year: '1898', slot: 'ross' },
       { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1715–20', short: 'Pope', year: '1715–20', slot: 'third', curatedTicks: true },
-      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, CC BY-NC-ND 3.0)', short: 'Kosmos', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, source: 'https://kosmossociety.org/homeric-iliad/' } },
+      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, CC BY-NC-ND 3.0)', short: 'Kosmos', year: '2024', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, source: 'https://kosmossociety.org/homeric-iliad/' } },
     ],
     blurb: 'The wrath of Achilles and the war at Troy.',
     citation: { scheme: 'verse-line' },
