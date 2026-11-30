@@ -334,6 +334,12 @@ const breadcrumbLd = Astro.site
     .cast-item[data-spk="7"] { --c: var(--spk-7); }
 
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
+    .lp-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; margin: var(--space-4) 0 0; font-family: var(--font-ui); font-size: 1.0625rem; }
+    .lp-read-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mid); margin-right: 0.25rem; }
+    .lp-read a { color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--edge-ui); text-underline-offset: 0.25em; }
+    .lp-read a:hover { color: var(--accent); text-decoration-color: currentColor; }
+    .lp-read a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lp-read .sep { color: var(--text-mid); }
     /* The translations as doors, like the home page's three ways in: a rule,
        a name, a line of credit set flush left so nothing strands on a wrap. */
     .ed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5) var(--space-6); }
@@ -491,21 +497,21 @@ const breadcrumbLd = Astro.site
       </section>
     )}
 
-    <h2 class="lp-h is-first">Read this work</h2>
-    <ul class="ed-list">
-      {editions.map((t) => (
-        <li>
-          <a href={readHref(`?trans=${t.id}`)}>
-            <span class="ed-name">{t.short}</span>
-            <span class="ed-kind">Greek &amp; English · {t.name}</span>
-          </a>
-        </li>
+    {/* The intro above names every translation, so this is one line of links,
+        not a card per translation (John, 2026-11-30: "too much"). */}
+    <p class="lp-read">
+      <span class="lp-read-label">Read with</span>
+      {editions.map((t, i) => (
+        <>
+          <a href={readHref(`?trans=${t.id}`)} title={`Greek & English · ${t.name}`}>{t.short}</a>
+          {i < editions.length - 1 && <span class="sep" aria-hidden="true">·</span>}
+        </>
       ))}
-    </ul>
+    </p>
 
     {!bookless && (
       <>
-        <h2 class="lp-h">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
+        <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
         <ul class="book-list">
           {outline.map((b) => {
             const plate = verseLine ? plateFor(b.book) : undefined;
