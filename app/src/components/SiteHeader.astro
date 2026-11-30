@@ -185,9 +185,10 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
   .sh-link:hover,
   .sh:not(.sh-js) .sh-group:hover > .sh-link,
   .sh:not(.sh-js) .sh-group:focus-within > .sh-link,
-  .sh-group.is-open > .sh-link { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .sh-group.is-open > .sh-link { color: var(--accent); background: none; }
   .sh-group.is-open > .sh-group-btn svg { transform: rotate(180deg); }
-  .sh-link.is-current { color: var(--accent); }
+  /* The section you are in: ink, underlined in garnet. */
+  .sh-link.is-current { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
   .sh-rule { width: 1px; height: 1.125rem; background: var(--border); margin: 0 0.5rem; }
 
   .sh-group { position: relative; }
@@ -230,8 +231,8 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     color: var(--text);
     text-decoration: none;
   }
-  .sh-menu-link:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); }
-  .sh-menu-link.is-current { color: var(--accent); }
+  .sh-menu-link:hover { color: var(--accent); }
+  .sh-menu-link.is-current { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.35em; }
 
   .sh-tools { display: flex; align-items: center; gap: 0.5rem; }
   /* Go to: a field to look at, a button to use. It names what it takes. */
@@ -242,9 +243,9 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     height: 2.25rem;
     width: 17.5rem;
     padding: 0 0.5rem 0 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    background: var(--col-bg);
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
+    background: transparent;
     font: 500 0.875rem/1 var(--font-ui);
     color: var(--text);
     text-decoration: none;
@@ -258,11 +259,11 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     padding: 0.1875rem 0.375rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-1);
-    background: var(--page-bg);
+    background: transparent;
     font: 500 0.6875rem/1 var(--font-ui);
     color: var(--text-mid);
   }
-  .sh-goto:hover { border-color: var(--accent); }
+  .sh-goto:hover { border-color: var(--text); }
   .sh-goto:hover .sh-goto-label { color: var(--accent); }
 
   .sh :global(.theme-toggle) {
@@ -271,11 +272,11 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     min-height: 0;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-1);
     background: none;
     color: var(--text);
   }
-  .sh :global(.theme-toggle:hover) { color: var(--accent); background: color-mix(in srgb, var(--text) 6%, transparent); border-color: transparent; }
+  .sh :global(.theme-toggle:hover) { color: var(--accent); background: none; border-color: transparent; }
 
   .sh-link:focus-visible,
   .sh-menu-link:focus-visible,
@@ -293,16 +294,19 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     gap: 0.5rem;
     height: 2.75rem;
     padding: 0 0.875rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    background: var(--col-bg);
-    font: 600 0.875rem/1 var(--font-ui);
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
+    background: transparent;
+    font: 600 0.75rem/1 var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--text);
     cursor: pointer;
     list-style: none;
   }
   .sh-mobile summary::-webkit-details-marker { display: none; }
-  .sh-mobile[open] summary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .sh-mobile summary:hover { border-color: var(--accent); color: var(--accent); }
+  .sh-mobile[open] summary { border-color: var(--text); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
   .sh-sheet {
     position: absolute;
     top: 100%;
@@ -336,8 +340,8 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     color: var(--text);
     text-decoration: none;
   }
-  .sh-sheet-link:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-  .sh-sheet-link.is-current { color: var(--accent); }
+  .sh-sheet-link:hover { color: var(--accent); }
+  .sh-sheet-link.is-current { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.35em; }
 
   /* The sheet opens on the same Go to, full width, above the lists. */
   .sh-sheet-goto {
@@ -347,9 +351,9 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     gap: 0.625rem;
     min-height: 3rem;
     padding: 0 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    background: var(--col-bg);
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
+    background: transparent;
     font: 400 1rem/1.2 var(--font-ui);
     color: var(--text-mid);
     text-decoration: none;
@@ -373,10 +377,11 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     .sh-tools { margin-left: auto; }
     .sh-mobile { display: block; }
     .sh-inner { padding: 0 var(--space-4); gap: var(--space-3); }
-    .sh-goto { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; cursor: pointer; }
+    .sh-goto { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; cursor: pointer; border-color: transparent; }
+    .sh-goto:hover { border-color: transparent; color: var(--accent); }
     .sh-goto span, .sh-goto kbd { display: none; }
-    /* Three round buttons of one kind: search, theme, menu. */
-    .sh :global(.theme-toggle) { width: 2.75rem; height: 2.75rem; border-color: var(--border); background: var(--col-bg); }
+    /* Search and theme are bare marks at full touch size; Menu is the one word in a box. */
+    .sh :global(.theme-toggle) { width: 2.75rem; height: 2.75rem; }
   }
   @media (max-width: 430px) {
     .sh-wordmark { font-size: 1.25rem; }

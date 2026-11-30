@@ -4433,8 +4433,8 @@
   .translation-load-error { color: var(--text-mid); }
   .translation-load-state button {
     margin-left: 0.35rem;
-    border: 1px solid var(--border);
-    border-radius: 0.2rem;
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
     background: transparent;
     color: var(--accent);
     cursor: pointer;
@@ -4556,11 +4556,13 @@
     z-index: 4;
     width: min(20rem, 32%);
     margin: 0 0 1.25rem 1.5rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-2);
-    background: var(--col-bg);
-    box-shadow: 0 1px 2px var(--border);
+    padding: 0.75rem 0 1rem;
+    border: 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    /* Opaque: the rail is sticky, so it can pass over the text column. */
+    background: var(--page-bg);
   }
   .scene-context-rail-head {
     display: flex;
@@ -4593,13 +4595,12 @@
   .scene-context-day {
     display: inline-block;
     margin-top: 0.75rem;
-    padding: 0.16rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
-    border-radius: var(--radius-pill);
     color: var(--accent);
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: 0.6875rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
   .scene-context-place {
     display: flex;
@@ -4616,9 +4617,6 @@
     line-height: 1.2;
   }
   .scene-context-certainty {
-    padding: 0.05rem 0.35rem;
-    border: 1px solid color-mix(in srgb, var(--text-mid) 45%, transparent);
-    border-radius: var(--radius-pill);
     color: var(--text-mid);
     font-family: var(--font-ui);
     font-size: 0.58rem;
@@ -4692,9 +4690,8 @@
     width: 28%;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-1);
     background: var(--page-bg);
-    box-shadow: 0 1px 4px color-mix(in srgb, var(--text) 25%, transparent);
   }
   .chart-locator :global(svg) { display: block; width: 100%; height: 100%; }
   /* Furniture leak (2026-09-02, caught in the browser smoke pass for this
@@ -4735,7 +4732,7 @@
       border-top: 1px solid var(--accent);
       border-radius: var(--radius-3) var(--radius-3) 0 0;
       background: var(--col-bg);
-      box-shadow: 0 -4px 18px var(--border);
+      box-shadow: var(--shadow-2);
     }
     .scene-context-sheet-toggle {
       display: grid;

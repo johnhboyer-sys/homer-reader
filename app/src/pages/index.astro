@@ -387,16 +387,19 @@ const supportHref = `${base}/support`;
       align-items: center;
       gap: 0.625rem;
       height: 2.75rem;
-      padding: 0 1.375rem;
-      border-radius: var(--radius-pill);
-      background: var(--hero-ink);
-      color: var(--hero-on-ink);
-      font: 600 0.9375rem/1 var(--font-ui);
+      padding: 0 1.25rem;
+      border: 1px solid var(--hero-ink);
+      border-radius: var(--radius-1);
+      background: transparent;
+      color: var(--hero-ink);
+      font: 600 0.8125rem/1 var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
       white-space: nowrap;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
     .epic-cta svg { transition: transform 0.15s ease; }
-    .epic:hover .epic-cta { background: var(--hero-ink-hover); }
+    .epic:hover .epic-cta { border-color: var(--hero-accent); color: var(--hero-accent); }
     .epic:hover .epic-cta svg { transform: translateX(3px); }
     .epic-kicker {
       font: 500 0.8125rem/1.3 var(--font-ui);
@@ -504,12 +507,14 @@ const supportHref = `${base}/support`;
       color: var(--text-mid);
       margin: 0;
     }
+    /* Each sample sits under a hairline, as a specimen line in a prospectus. */
     .mini-scene-chip, .mini-day-marker, .mini-tier-legend, .mini-lex-tabs {
       margin-top: var(--space-4);
-      padding: 0.75rem 0.875rem;
-      background: var(--col-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-2);
+      padding: 0.75rem 0 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--border);
+      border-radius: 0;
     }
     .mini-scene-chip .ref {
       display: block;
@@ -542,7 +547,7 @@ const supportHref = `${base}/support`;
     .mini-tier-legend .mark.mythical { border: 1.5px solid var(--text-mid); transform: rotate(45deg); width: 7px; height: 7px; }
     .mini-lex-tabs { display: flex; gap: 1.25rem; font: 600 0.8125rem/1 var(--font-ui); }
     .mini-lex-tabs span { color: var(--text-mid); padding-bottom: 0.375rem; border-bottom: 2px solid transparent; }
-    .mini-lex-tabs span.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .mini-lex-tabs span.active { color: var(--text); border-bottom-color: var(--accent); }
 
     /* ================= FOOTER ================= */
     .home-foot {
@@ -571,8 +576,8 @@ const supportHref = `${base}/support`;
     #feedback-modal.open { display: flex; }
     .fb-box {
       background: var(--page-bg); border: 1px solid var(--border);
-      border-radius: var(--radius-2); padding: 1.75rem 2rem; width: min(440px, 90vw);
-      font-family: var(--font-ui); box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      border-radius: var(--radius-1); padding: 1.75rem 2rem; width: min(440px, 90vw);
+      font-family: var(--font-ui); box-shadow: var(--popup-shadow);
     }
     .fb-box h2 {
       margin: 0 0 1.1rem; font-size: 1rem; font-weight: 600; color: var(--text);
@@ -582,23 +587,22 @@ const supportHref = `${base}/support`;
       font-size: .875rem; color: var(--text); }
     .fb-box textarea {
       width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical;
-      border: 1px solid var(--border); border-radius: 4px; padding: .6rem .75rem;
+      border: 1px solid var(--edge-ui); border-radius: var(--radius-1); padding: .6rem .75rem;
       font-family: var(--font-ui); font-size: .875rem;
-      background: var(--page-bg); color: var(--text);
+      background: transparent; color: var(--text);
     }
-    .fb-box textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .fb-box textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
     .fb-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .9rem; }
-    .fb-cancel {
-      background: none; border: 1px solid var(--border); border-radius: 4px;
-      padding: .4rem .9rem; cursor: pointer; font: inherit; font-size: .85rem;
-      color: var(--text-mid);
+    .fb-cancel, .fb-submit {
+      min-height: 2.25rem; padding: .4rem 1rem; cursor: pointer;
+      font: inherit; font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      border-radius: var(--radius-1);
     }
-    .fb-cancel:hover { border-color: var(--text-mid); }
-    .fb-submit {
-      background: var(--accent); color: var(--on-accent); border: none; border-radius: 4px;
-      padding: .4rem 1rem; cursor: pointer; font: inherit; font-size: .85rem;
-      font-weight: 600;
-    }
+    .fb-cancel { background: none; border: 1px solid var(--edge-ui); color: var(--text); }
+    .fb-cancel:hover { border-color: var(--accent); color: var(--accent); }
+    /* The dialog's one action keeps its fill. */
+    .fb-submit { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
     .fb-submit:hover { opacity: .88; }
     .fb-submit:disabled { opacity: .45; cursor: default; }
   </style>

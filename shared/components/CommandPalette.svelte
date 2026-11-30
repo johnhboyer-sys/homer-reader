@@ -410,11 +410,13 @@
     min-width: 2.75rem;
     height: 1.75rem;
     padding: 0 0.5rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: var(--radius-1);
-    background: var(--col-bg);
-    color: var(--text-mid);
-    font: 500 0.75rem/1 var(--font-ui);
+    background: transparent;
+    color: var(--text);
+    font: 600 0.6875rem/1 var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     cursor: pointer;
   }
   .cp-close:hover { color: var(--accent); border-color: var(--accent); }
@@ -439,12 +441,12 @@
     padding: 0.5625rem 0.75rem;
     text-align: left;
   }
-  .cp-list button.active { background: var(--accent); color: var(--on-accent); }
+  /* The result Enter will open: a garnet rule in the margin, the words in ink. */
+  .cp-list button.active { background: transparent; color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+  .cp-list button.active .cp-label { text-decoration: underline 1px var(--accent); text-underline-offset: 0.3em; }
   .cp-label { min-width: 0; }
   .cp-greek { font-family: var(--font-greek); margin-left: 0.625rem; color: var(--text-mid); }
-  .cp-list button.active .cp-greek { color: var(--on-accent); }
   .cp-kind { flex: 0 0 auto; color: var(--text-mid); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; }
-  .cp-list button.active .cp-kind { color: var(--on-accent); }
   .cp-empty { color: var(--text-mid); font-size: 0.9375rem; margin: 0; padding: 1rem; }
 
   /* Nothing typed: every book of both poems, one tap each. */
@@ -468,16 +470,17 @@
     align-items: center;
     justify-content: center;
     height: 2.25rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-1);
-    background: var(--col-bg);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--text);
     font: 500 0.875rem/1 var(--font-ui);
     font-variant-numeric: lining-nums tabular-nums;
     text-decoration: none;
+    text-underline-offset: 0.35em;
   }
-  .cp-grid a:hover { border-color: var(--accent); color: var(--accent); }
-  .cp-grid a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .cp-grid a:hover { color: var(--accent); text-decoration: underline 1px; }
+  .cp-grid a[aria-current="page"] { color: var(--text); font-weight: 700; text-decoration: underline 2px var(--accent); }
   .cp-pages { display: flex; flex-wrap: wrap; gap: 0.125rem 0.25rem; padding: 0.5rem 0.625rem 0.625rem; border-top: 1px solid var(--border); }
   .cp-pages a {
     display: inline-flex;
@@ -489,7 +492,7 @@
     font: 500 0.875rem/1 var(--font-ui);
     text-decoration: none;
   }
-  .cp-pages a:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .cp-pages a:hover { color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.3em; }
 
   .cp-foot {
     display: flex;
@@ -506,7 +509,7 @@
   .cp-search:hover { text-decoration: underline; }
   .cp-hint { color: var(--text-mid); font-size: 0.8125rem; }
   .cp-status { flex: none; color: var(--text-mid); font-size: 0.75rem; margin: 0; white-space: nowrap; }
-  .cp-status kbd { background: var(--popup-bg, var(--page-bg)); border: 1px solid var(--border); border-radius: 4px; color: var(--text-mid); font: inherit; padding: 0 0.3rem; }
+  .cp-status kbd { background: var(--popup-bg, var(--page-bg)); border: 1px solid var(--border); border-radius: var(--radius-1); color: var(--text-mid); font: inherit; padding: 0 0.3rem; }
   .cp-box a:focus-visible, .cp-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Phone: the box sits at the top so the book grid stays above the keyboard;

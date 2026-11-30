@@ -991,7 +991,7 @@
     .mp-tab { flex: 1 1 auto; padding: 0 0.75rem; border-bottom: 1px solid var(--border); }
     .mp-tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
   }
-  .mp-tab[aria-selected="true"], .mp-subtab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .mp-tab[aria-selected="true"], .mp-subtab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
   .mp-tab:hover, .mp-subtab:hover { color: var(--accent); }
   .mp-tab:focus-visible, .mp-subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -1008,21 +1008,23 @@
 
   .mp-story-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
 
-  .mp-story-toggle { display: inline-flex; gap: 0.3rem; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0.2rem; width: fit-content; }
+  /* Map / Story: words between a thin rule; the chosen one in ink over garnet. */
+  .mp-story-toggle { display: inline-flex; align-items: center; gap: 0; border: 0; border-radius: 0; padding: 0; width: fit-content; }
   .mp-story-btn {
-    min-height: 2rem;
-    padding: 0 0.875rem;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
     font-family: var(--font-ui);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     background: none;
     color: var(--text-mid);
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: 0;
     cursor: pointer;
   }
-  .mp-story-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-  .mp-story-btn:hover:not([aria-pressed="true"]) { color: var(--accent); }
+  .mp-story-btn + .mp-story-btn { background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat; }
+  .mp-story-btn[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+  .mp-story-btn:hover:not([aria-pressed="true"]) { color: var(--text); }
   .mp-story-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Play control (John's directive, 2026-07-18): full step controls beside
@@ -1032,11 +1034,13 @@
     min-height: 2rem;
     padding: 0 0.75rem;
     font-family: var(--font-ui);
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     background: none;
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: var(--radius-1);
     cursor: pointer;
   }
@@ -1053,7 +1057,7 @@
   @media (max-width: 480px) {
     .mp-story-mobile-list { display: flex; flex-direction: column; gap: 0.4rem; }
   }
-  .mp-story-mobile-list li { border: 1px solid var(--border); border-radius: var(--radius-1); }
+  .mp-story-mobile-list li { border-bottom: 1px solid var(--border); }
   .mp-story-mobile-list a {
     display: flex;
     align-items: center;
@@ -1087,7 +1091,7 @@
   .mp-beyond-edge h2 { margin: 0 0 0.25rem; font-size: var(--step-1); font-family: var(--font-display); font-weight: 400; line-height: 1.2; color: var(--text); }
   .mp-beyond-edge-note { margin: 0 0 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--text-mid); font-style: italic; max-width: 46rem; }
   .mp-beyond-edge ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-  .mp-beyond-edge li { border: 1px solid var(--border); border-radius: var(--radius-1); }
+  .mp-beyond-edge li { border-bottom: 1px solid var(--border); }
   .mp-beyond-edge a {
     display: flex;
     align-items: flex-start;

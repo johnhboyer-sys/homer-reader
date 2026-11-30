@@ -119,13 +119,13 @@ const jsonLd = {
     .nf-goto {
       display: flex; align-items: center; gap: 0.625rem;
       max-width: 30rem; min-height: 3.25rem; margin: var(--space-6) auto 0; padding: 0 1.125rem;
-      border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--col-bg);
+      border: 1px solid var(--edge-ui); border-radius: var(--radius-1); background: transparent;
       font: 500 1rem/1.2 var(--font-ui); color: var(--text); text-decoration: none; text-align: left; cursor: text;
     }
     .nf-goto svg { flex: none; }
     .nf-goto-label { font-weight: 600; }
     .nf-goto-eg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-mid); }
-    .nf-goto:hover { border-color: var(--accent); }
+    .nf-goto:hover { border-color: var(--text); }
     .nf-goto:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .nf-poems { display: flex; justify-content: center; gap: 1.5rem; margin-top: var(--space-5); font: 600 0.9375rem/1 var(--font-ui); }
     .nf-poems a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); text-decoration: none; }
@@ -136,14 +136,16 @@ const jsonLd = {
       display: inline-flex;
       align-items: center;
       min-height: 2.875rem;
-      padding: 0 1.375rem;
-      border-radius: var(--radius-pill);
-      font: 600 0.9375rem/1 var(--font-ui);
+      padding: 0 1.25rem;
+      border-radius: var(--radius-1);
+      font: 600 0.75rem/1 var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       text-decoration: none;
     }
-    .btn-primary { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-secondary { border: 1px solid var(--rule-strong); color: var(--text); }
+    .btn-primary { border: 1px solid var(--text); color: var(--text); }
+    .btn-primary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-secondary { border: 1px solid var(--edge-ui); color: var(--text); }
     .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
     .btn-primary:focus-visible, .btn-secondary:focus-visible, .lede a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   </style>

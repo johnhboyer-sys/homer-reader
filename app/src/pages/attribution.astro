@@ -56,21 +56,21 @@ const jsonLd = {
     .licence-badge {
       display: table;
       margin: 0.625rem 0 0;
-      padding: 0.25rem 0.625rem;
-      border-radius: var(--radius-pill);
-      background: var(--surface-sunk);
+      padding: 0;
       font: 700 var(--step--2)/1.2 var(--font-ui);
-      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-mid);
     }
-    .licence-badge.cc { background: #e8f4e8; color: #2a6a2a; }
-    .licence-badge.pd { background: #e8eef4; color: #2a4a6a; }
-    .licence-badge.mit { background: #f4f0e8; color: #6a4a2a; }
-    .licence-badge.local { text-transform: uppercase; background: #F3E9E7; color: #894939; }
-    :global(html[data-theme="dark"]) .licence-badge.cc { background: #1f3320; color: #9ed3a0; }
-    :global(html[data-theme="dark"]) .licence-badge.pd { background: #1c2a3a; color: #9cc2e6; }
-    :global(html[data-theme="dark"]) .licence-badge.mit { background: #33291c; color: #e0b483; }
-    :global(html[data-theme="dark"]) .licence-badge.local { background: #3B221C; color: #E1A798; }
+    /* Each licence keeps its own ink; the boxes behind them are gone. */
+    .licence-badge.cc { color: #2a6a2a; }
+    .licence-badge.pd { color: #2a4a6a; }
+    .licence-badge.mit { color: #6a4a2a; }
+    .licence-badge.local { color: #894939; }
+    :global(html[data-theme="dark"]) .licence-badge.cc { color: #9ed3a0; }
+    :global(html[data-theme="dark"]) .licence-badge.pd { color: #9cc2e6; }
+    :global(html[data-theme="dark"]) .licence-badge.mit { color: #e0b483; }
+    :global(html[data-theme="dark"]) .licence-badge.local { color: #E1A798; }
     .trans-list { list-style: none; padding-left: 0; }
     .trans-list > li { margin: 0 0 var(--space-4); }
     .trans-list > li::marker { content: none; }

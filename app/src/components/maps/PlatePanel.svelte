@@ -1323,7 +1323,7 @@
     line-height: 1;
     background: var(--col-bg);
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: var(--radius-1);
     cursor: pointer;
   }
@@ -1367,7 +1367,7 @@
     max-height: none;
     width: min(96vw, calc((100vh - 6rem) * var(--pp-dialog-aspect, 1)));
     width: min(96vw, calc((100dvh - 6rem) * var(--pp-dialog-aspect, 1)));
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--popup-shadow);
   }
   .pp-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
   .pp-dialog-head {
@@ -1379,13 +1379,16 @@
   }
   .pp-dialog-title { margin: 0; font-size: 1.05rem; color: var(--text); }
   .pp-dialog-close {
+    min-height: 2rem;
     padding: 0.25rem 0.7rem;
     font-family: var(--font-ui);
-    font-size: 0.85rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    background: var(--col-bg);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: transparent;
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: var(--radius-1);
     cursor: pointer;
   }
@@ -1409,7 +1412,7 @@
     background: var(--col-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-1);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-1);
     pointer-events: none;
     z-index: 1;
     white-space: normal;

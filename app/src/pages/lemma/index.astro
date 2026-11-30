@@ -73,10 +73,12 @@ const jsonLd = {
     .lxi-filter { flex-wrap: wrap; }
     .lxi-filter .pg-find { flex: 1 1 18rem; max-width: 30rem; }
     .lxi-filter input::placeholder { font-size: 0.875rem; }
-    .lxi-sort { flex: none; display: inline-flex; padding: 0.1875rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--col-bg); }
-    .lxi-sort button { min-height: 2rem; padding: 0 0.875rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-mid); font: 600 var(--step--1)/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
-    .lxi-sort button:hover { color: var(--accent); }
-    .lxi-sort button[aria-pressed="true"] { background: var(--text); color: var(--page-bg); }
+    /* Sort: words between thin rules; the chosen one in ink over garnet. */
+    .lxi-sort { flex: none; display: inline-flex; align-items: center; padding: 0; border: 0; border-radius: 0; background: none; }
+    .lxi-sort button { min-height: 2.25rem; padding: 0 0.625rem; border: 0; border-radius: 0; background: none; color: var(--text-mid); font: 500 var(--step--1)/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
+    .lxi-sort button + button { background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat; }
+    .lxi-sort button:hover { color: var(--text); }
+    .lxi-sort button[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
     .lxi-sort button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .lxi-empty { padding: var(--space-6) 0; font-size: 1.0625rem; color: var(--text-mid); }
     .lxi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 0 var(--space-5); list-style: none; padding: 0; margin: var(--space-4) 0 0; }

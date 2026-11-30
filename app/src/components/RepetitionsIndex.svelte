@@ -97,12 +97,12 @@
   .filters { flex-wrap: wrap; }
   .filter-field { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 24rem; max-width: 34rem; min-width: 0; }
   .filter-label { flex: none; font: 600 var(--step--1)/1 var(--font-ui); color: var(--text-mid); }
-  .filter-field input { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--edge-ui); border-radius: var(--radius-pill); background: var(--input-bg); color: var(--text); font-family: var(--font-greek); font-size: 1.125rem; }
+  .filter-field input { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--edge-ui); border-radius: var(--radius-1); background: transparent; color: var(--text); font-family: var(--font-greek); font-size: 1.125rem; }
   .filter-field input::placeholder { font: 500 0.9375rem/1 var(--font-ui); color: var(--text-light); opacity: 1; }
-  .filter-field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .filter-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
   .cross-filter input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .cross-filter { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--col-bg); font: 600 var(--step--1)/1 var(--font-ui); color: var(--text); cursor: pointer; white-space: nowrap; }
-  .cross-filter:hover { border-color: var(--accent); }
+  .cross-filter { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0; border: 0; border-radius: 0; background: none; font: 600 var(--step--1)/1 var(--font-ui); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .cross-filter:hover { color: var(--accent); }
   .cross-filter input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
   .result-note { margin: var(--space-4) 0 var(--space-3); font: 500 var(--step--1)/1.4 var(--font-ui); color: var(--text-mid); }
   .rep-scroll { min-width: 0; }
@@ -112,7 +112,7 @@
   .repetition-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; min-width: 0; }
   .repetition-text { font-family: var(--font-greek); font-size: 1.3125rem; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
   .repetition-count { font: 600 var(--step--1)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-mid); white-space: nowrap; }
-  .cross-chip { padding: 0.1875rem 0.5rem; border: 1px solid var(--accent); border-radius: var(--radius-pill); font: 600 var(--step--2)/1 var(--font-ui); letter-spacing: 0.02em; color: var(--accent); white-space: nowrap; }
+  .cross-chip { font: 600 var(--step--2)/1 var(--font-ui); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); white-space: nowrap; }
   .references { display: flex; align-content: start; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.875rem; font: 600 var(--step--1)/1.5 var(--font-ui); font-variant-numeric: tabular-nums; }
   .references a { color: var(--accent); text-decoration: none; white-space: nowrap; }
   .references a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -125,7 +125,7 @@
     .filter-field { flex: 1 1 0; max-width: none; }
     .filter-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .filters { flex-wrap: nowrap; gap: var(--space-2); }
-    .cross-filter { padding: 0 0.75rem; }
+    .cross-filter { padding: 0; }
     /* A phone row is the phrase, then one line of its count and places: the
        count no longer drops to a line of its own when the phrase fills the
        measure, and every row has the same two-part shape. */

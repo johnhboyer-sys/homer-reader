@@ -173,14 +173,14 @@ const breadcrumb = Astro.site ? {
     .fb-cites { padding: 0.25rem 0 var(--space-4); }
     .fb-open { display: inline-block; font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); text-decoration: none; margin: 0 0 var(--space-3); }
     .fb-open:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-    .fb-citelist { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.375rem; }
+    /* A run of line references, as an index prints them. */
+    .fb-citelist { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 1.125rem; }
     .fb-citelist a {
-      display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 0.625rem;
-      border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--col-bg);
+      display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0;
       font: 600 var(--step--1)/1 var(--font-ui); font-variant-numeric: tabular-nums;
       color: var(--accent); text-decoration: none;
     }
-    .fb-citelist a:hover { border-color: var(--accent); }
+    .fb-citelist a:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; }
     /* Grouped citation list inside an expanded work: book + chapter headings. */
     .fb-book-group { margin: 0 0 0.9rem; }
     /* Collapsible book (multi-book works): a compact summary row you drill into. */

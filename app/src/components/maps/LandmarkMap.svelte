@@ -1882,12 +1882,12 @@
   .lm-caption-chip {
     display: inline-block;
     margin-top: 0.15rem;
-    padding: 0.04rem 0.3rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--accent);
+    padding: 0;
     color: var(--accent);
     font-size: 0.6rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     line-height: 1.3;
     white-space: nowrap;
   }
@@ -1936,6 +1936,7 @@
   :global(.leaflet-popup-content-wrapper) {
     background: var(--popup-bg);
     color: var(--text);
+    border: 1px solid var(--border);
     border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
   }
@@ -1951,8 +1952,10 @@
     background: var(--col-bg);
     color: var(--text);
     border-color: var(--border) !important;
+    border-radius: 0 !important;
   }
-  :global(.leaflet-control-zoom a:hover) { background: var(--accent); color: var(--on-accent); }
+  .lm-map :global(.leaflet-bar) { border-radius: var(--radius-1); box-shadow: none; border: 1px solid var(--edge-ui); }
+  :global(.leaflet-control-zoom a:hover) { background: var(--col-bg); color: var(--accent); }
 
   :global(.lm-popup) { font-family: var(--font-ui); max-width: 240px; }
   :global(.lm-popup-name) { font-weight: 700; font-size: 0.92rem; }

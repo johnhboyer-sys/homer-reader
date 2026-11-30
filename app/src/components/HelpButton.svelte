@@ -156,13 +156,12 @@
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--col-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-1);
+    background: none;
     color: var(--text-mid);
   }
   .help-trigger:hover {
-    border-color: var(--accent);
     color: var(--accent);
   }
   /* The compact header (title + Contents/Menu) is already tight; the "?" is
@@ -197,11 +196,12 @@
   }
   .help-modal {
     background: var(--popup-bg);
-    border-radius: var(--radius-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-1);
     max-width: 540px;
     width: 100%;
     padding: 1.25rem 1.5rem 1.75rem;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     color: var(--text);
     /* Soft rise + fade as it opens (one-shot ⇒ keyframe). */

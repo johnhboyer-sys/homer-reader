@@ -78,27 +78,31 @@ describe('place chips', () => {
   });
 });
 
-// A pressed chip is filled with the text colour. Anything inside it that
-// names its own colour has to be told to take the chip's instead, or it is
-// set in the fill. The check reads the stylesheet: every class that sits
-// inside a chip on these pages and declares `color` needs a pressed rule.
-describe('pressed chip: the label is not set in the fill colour', () => {
+// A chip is a word, not a box (edition controls, 2026-11-30): a pressed chip
+// keeps its ink and gains a garnet underline, with no fill behind it.
+// Anything inside a chip that names its own colour has to take the chip's
+// instead, or the chip's hover colour skips it. The check reads the
+// stylesheet.
+describe('pressed chip: ink and a garnet underline, no fill', () => {
   const css = src('src/styles/edition-pages.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g)).map((m) => ({ sel: m[1].trim(), body: m[2] }));
   const decl = (body: string, prop: string) => body.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`))?.[1].trim();
 
-  it('the pressed chip fills with --text and sets its own text in --page-bg', () => {
+  it('the pressed chip is underlined in --accent and has no fill', () => {
     const pressed = rules.find((r) => r.sel === '.pg-chip[aria-pressed="true"]');
     expect(pressed).toBeDefined();
-    expect(decl(pressed!.body, 'background')).toBe('var(--text)');
-    expect(decl(pressed!.body, 'color')).toBe('var(--page-bg)');
+    expect(decl(pressed!.body, 'text-decoration')).toBe('underline 2px var(--accent)');
+    expect(decl(pressed!.body, 'background')).toBeUndefined();
+    const chip = rules.find((r) => r.sel === '.pg-chip');
+    expect(decl(chip!.body, 'background')).toBe('transparent');
+    expect(decl(chip!.body, 'color')).toBe('var(--text)');
   });
 
-  it('.pg-tier names its own colour, so a pressed chip overrides it', () => {
+  it('.pg-tier names its own colour, so inside a chip it takes the chip\'s', () => {
     const tier = rules.find((r) => r.sel === '.pg-tier');
     expect(decl(tier!.body, 'color')).toBe('var(--text)');
-    const fix = rules.find((r) => r.sel.split(',').map((s) => s.trim()).includes('.pg-chip[aria-pressed="true"] .pg-tier'));
-    expect(fix, 'no rule for .pg-chip[aria-pressed="true"] .pg-tier').toBeDefined();
+    const fix = rules.find((r) => r.sel.split(',').map((s) => s.trim()).includes('.pg-chip .pg-tier'));
+    expect(fix, 'no rule for .pg-chip .pg-tier').toBeDefined();
     expect(decl(fix!.body, 'color')).toBe('inherit');
   });
 });

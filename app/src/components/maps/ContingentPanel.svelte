@@ -129,27 +129,31 @@
     color: var(--text);
   }
 
-  .cp-sort { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  /* Sort: words between thin rules; the chosen one in ink over garnet. */
+  .cp-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
   .cp-sort-btn {
-    padding: 0.3rem 0.6rem;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
     font-family: var(--font-ui);
-    font-size: 0.76rem;
-    font-weight: 600;
-    background: var(--col-bg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: none;
     color: var(--text-mid);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
+    border: 0;
+    border-radius: 0;
     cursor: pointer;
   }
-  .cp-sort-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .cp-sort-btn:hover:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
+  .cp-sort-btn:first-child { padding-left: 0; }
+  .cp-sort-btn + .cp-sort-btn { background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat; }
+  .cp-sort-btn[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+  .cp-sort-btn:hover:not([aria-pressed="true"]) { color: var(--text); }
   .cp-sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .cp-list {
     max-height: 260px;
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-1);
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
   }
   .cp-row {
     display: flex;
@@ -157,7 +161,7 @@
     gap: 0.5rem;
     width: 100%;
     padding: 0.4rem 0.6rem;
-    background: var(--col-bg);
+    background: transparent;
     color: var(--text);
     border: none;
     border-bottom: 1px solid var(--border);
@@ -168,16 +172,14 @@
   }
   .cp-list .cp-row:last-child { border-bottom: none; }
   .cp-row:hover { background: var(--greek-hover); }
-  .cp-row.selected { background: var(--accent); color: var(--on-accent); }
+  .cp-row.selected { background: transparent; color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
   .cp-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .cp-row-ships { color: var(--text-mid); white-space: nowrap; }
-  .cp-row.selected .cp-row-ships { color: var(--on-accent); opacity: 0.85; }
+  .cp-row.selected .cp-row-ships { color: var(--text); }
 
   .cp-detail {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-1);
-    padding: 0.7rem 0.8rem;
-    background: var(--col-bg);
+    border-top: 1px solid var(--text);
+    padding: 0.7rem 0 0;
     min-height: 4rem;
   }
   .cp-detail-name { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.05rem; }
