@@ -314,7 +314,10 @@ const breadcrumbLd = Astro.site
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
     .lp-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; margin: 0; font-family: var(--font-ui); font-size: 1.0625rem; }
     .lp-read-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mid); margin-right: 0.25rem; }
-    .lp-read-src { margin-right: 1.5rem; }
+    .lp-read-src { margin-right: 0; }
+    .lp-read a.lp-read-extra { margin-left: 0.5rem; padding-left: 0.875rem; border-left: 1px solid var(--edge-ui); color: var(--text-mid); font-weight: 400; }
+    .lp-read a.lp-read-extra:hover { color: var(--accent); }
+    .lp-read-extra + .lp-read-label { margin-left: 1.5rem; }
     .lp-read a { color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--edge-ui); text-underline-offset: 0.25em; }
     .lp-read a:hover { color: var(--accent); text-decoration-color: currentColor; }
     .lp-read a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -413,8 +416,6 @@ const breadcrumbLd = Astro.site
             </a>
             <a class="lp-btn resume-btn" id="lp-resume" href="#" hidden
                data-work={workId} data-books={work.books}>Resume</a>
-            <a class="lp-btn" href={readHref('?view=greek')}>Greek only</a>
-            {editions.length > 1 && <a class="lp-btn" href={readHref('?trans=compare')}>Compare translations</a>}
           </div>
 
         </div>
@@ -445,6 +446,7 @@ const breadcrumbLd = Astro.site
     <p class="lp-read">
       <span class="lp-read-label">Greek</span>
       <span class="lp-read-src">{work.greekSource.short}</span>
+      <a class="lp-read-extra" href={readHref('?view=greek')}>Greek alone</a>
       <span class="lp-read-label">English</span>
       {editions.map((t, i) => (
         <>
@@ -452,6 +454,11 @@ const breadcrumbLd = Astro.site
           {i < editions.length - 1 && <span class="sep" aria-hidden="true">·</span>}
         </>
       ))}
+      {editions.length > 1 && (
+        <a class="lp-read-extra" href={readHref('?trans=compare')}>
+          {editions.length === 2 ? 'Compare both' : `Compare all ${['', '', 'two', 'three', 'four', 'five', 'six'][editions.length] ?? editions.length}`}
+        </a>
+      )}
     </p>
 
     {!bookless && (
