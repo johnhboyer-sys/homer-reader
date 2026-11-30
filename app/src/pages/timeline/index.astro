@@ -289,6 +289,9 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     .day-cell:hover, .day-cell:focus-visible { background: color-mix(in srgb, var(--tl) 26%, var(--col-bg)); }
     .day-cell .cell-num { font: 400 1.625rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
     .day-cell .cell-label { font: 500 0.75rem/1 var(--font-ui); color: var(--text-mid); }
+    /* The tinted hover/focus ground is too dark for --text-mid in dark mode
+       (4.39:1 on the Odyssey); the label takes full ink there. */
+    .day-cell:hover .cell-label, .day-cell:focus-visible .cell-label { color: var(--text); }
     .day-cell[data-highlight="true"] { background: var(--tl); border-color: var(--tl); color: var(--page-bg); }
     .day-cell[data-highlight="true"] .cell-label { color: var(--page-bg); font-weight: 600; }
     .day-cell[data-highlight="true"]:hover { filter: brightness(1.08); }
