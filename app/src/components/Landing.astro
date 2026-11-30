@@ -35,7 +35,7 @@ const hasDraftArgument = bookApparatus.some(({ argument, draft }) => Boolean(arg
 // (a per-page outline) instead (see manifests/Euthyphro.yaml). Mirrors
 // ReaderShell.astro's `stephanus`/`pagesOf` handling.
 const stephanus = work.citation?.scheme === 'stephanus';
-const citeWord = stephanus ? 'Stephanus' : (work.citation?.scheme === 'busse' ? 'page' : 'Bekker');
+const citeWord = stephanus ? 'Stephanus' : work.citation?.scheme === 'busse' ? 'page' : work.citation?.scheme === 'verse-line' ? 'book-and-line' : 'Bekker';
 
 interface ChapterRef { chapter: string; column: string; line: string; bekker: string; }
 interface SectionRef { column: string; page: number; letter: string; id: string; }
@@ -313,7 +313,6 @@ const breadcrumbLd = Astro.site
     @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
 
     .lp-body { padding-top: var(--space-6); }
-    .lp-desc { max-width: 46rem; font-size: var(--step-1); line-height: 1.55; color: var(--text-mid); text-wrap: pretty; }
     h2.lp-h { font-family: var(--font-display); font-size: var(--step-3); font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; color: var(--text); margin: var(--space-7) 0 var(--space-5); padding-top: var(--space-6); border-top: 1px solid var(--border); }
     h2.lp-h .draft-badge { font-size: var(--step--2); letter-spacing: 0.12em; margin-left: 0.75rem; vertical-align: 0.3em; }
     h2.lp-h.is-first { margin-top: var(--space-6); }
@@ -334,8 +333,9 @@ const breadcrumbLd = Astro.site
     .cast-item[data-spk="7"] { --c: var(--spk-7); }
 
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
-    .lp-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; margin: var(--space-4) 0 0; font-family: var(--font-ui); font-size: 1.0625rem; }
+    .lp-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; margin: 0; font-family: var(--font-ui); font-size: 1.0625rem; }
     .lp-read-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mid); margin-right: 0.25rem; }
+    .lp-read-src { margin-right: 1.5rem; }
     .lp-read a { color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--edge-ui); text-underline-offset: 0.25em; }
     .lp-read a:hover { color: var(--accent); text-decoration-color: currentColor; }
     .lp-read a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -468,19 +468,6 @@ const breadcrumbLd = Astro.site
     </section>
 
     <div class="pg lp-body">
-    <p class="lp-desc">
-      This edition presents the original Greek ({work.greekSource.short}) side by
-      side with {translatorNames.length > 1 ? 'English translations' : 'an English translation'}
-      {translatorNames.length ? ` (${translatorNames.join(', ')})` : ''} —
-      with click-to-parse morphology, dictionary entries, and exact
-      {' ' + citeWord} citation.
-      {/* A verse work has no chapters: the count clause is dropped, not shown as "0 chapters". */}
-      {bookless
-        ? ` ${totalChapters} ${stephanus ? 'page' : 'chapter'}${totalChapters === 1 ? '' : 's'}.`
-        : totalChapters > 0
-          ? ` ${work.books} books, ${totalChapters} ${stephanus ? 'page' : 'chapter'}${totalChapters === 1 ? '' : 's'}.`
-          : ` ${work.books} books.`}
-    </p>
 
     {cast.length > 1 && (
       <section class="lp-cast" aria-label="Speakers in this dialogue">
@@ -497,10 +484,13 @@ const breadcrumbLd = Astro.site
       </section>
     )}
 
-    {/* The intro above names every translation, so this is one line of links,
-        not a card per translation (John, 2026-11-30: "too much"). */}
+    {/* What the edition is made of, in one line, as on a title page's verso:
+        the Greek text and the translations to read it with. No sales paragraph
+        and no card per translation (John, 2026-11-30: "too much"). */}
     <p class="lp-read">
-      <span class="lp-read-label">Read with</span>
+      <span class="lp-read-label">Greek</span>
+      <span class="lp-read-src">{work.greekSource.short}</span>
+      <span class="lp-read-label">English</span>
       {editions.map((t, i) => (
         <>
           <a href={readHref(`?trans=${t.id}`)} title={`Greek & English · ${t.name}`}>{t.short}</a>
