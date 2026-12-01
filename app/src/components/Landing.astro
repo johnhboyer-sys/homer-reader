@@ -314,31 +314,27 @@ const breadcrumbLd = Astro.site
     .cast-item[data-spk="7"] { --c: var(--spk-7); }
 
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
-    .lp-read { display: grid; grid-template-columns: max-content max-content max-content; column-gap: var(--space-6); row-gap: 0.625rem; align-items: baseline; margin: 0; }
+    .lp-read { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: var(--space-6); row-gap: 0.625rem; align-items: baseline; margin: 0; }
     .lp-read-row { display: contents; }
     .lp-read dt { font: 600 0.75rem/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mid); }
     .lp-read dd { margin: 0; }
     .lp-read-items { font-family: var(--font-english); font-size: var(--step-1); color: var(--text); }
-    .lp-read-items a { color: var(--text); text-decoration: none; }
+    .lp-read-items a { display: inline-block; padding-block: 0.25rem; white-space: nowrap; color: var(--text); text-decoration: none; }
     .lp-read-items a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
     .lp-read-items .sep { color: var(--text-mid); margin: 0 0.5rem; }
     .lp-read-year { font-family: var(--font-ui); font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-mid); }
-    .lp-read-act a { font: 600 0.8125rem/1 var(--font-ui); letter-spacing: 0.06em; color: var(--accent); text-decoration: none; white-space: nowrap; }
+    .lp-read-act a { display: inline-block; padding-block: 0.375rem; font: 600 0.8125rem/1 var(--font-ui); letter-spacing: 0.06em; color: var(--accent); text-decoration: none; white-space: nowrap; }
     .lp-read-act a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
     .lp-read a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (max-width: 560px) {
       .lp-read { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
       .lp-read-act { grid-column: 2; margin-top: -0.25rem; }
     }
-    /* The translations as doors, like the home page's three ways in: a rule,
+    /* The commentary as a door, like the home page's three ways in: a rule,
        a name, a line of credit set flush left so nothing strands on a wrap. */
     .ed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5) var(--space-6); }
     .ed-list a { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-3); border-top: 2px solid var(--text); transition: border-color .15s ease; }
     .ed-list a:hover { border-top-color: var(--accent); }
-    .ed-list a:hover .ed-name { color: var(--accent); }
-    .ed-name { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
-    .ed-kind { margin-top: 0.5rem; font-size: 1.0625rem; line-height: 1.45; color: var(--text-mid); text-wrap: pretty; }
-    .ed-go { margin-top: auto; padding-top: var(--space-4); font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); }
     /* Commentary card: same full width / border as an edition row, but a richer
        column layout (title, blurb, call-to-action). */
     .comm-card { gap: 0.45rem; }
@@ -470,7 +466,7 @@ const breadcrumbLd = Astro.site
         {editions.length > 1 && (
           <dd class="lp-read-act">
             <a href={readHref('?trans=compare')}>
-              {editions.length === 2 ? 'Compare both' : `Compare all ${['', '', 'two', 'three', 'four', 'five', 'six'][editions.length] ?? editions.length}`} →
+              {editions.length === 2 ? 'Compare both' : 'Compare translations'} →
             </a>
           </dd>
         )}

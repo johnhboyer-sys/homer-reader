@@ -313,8 +313,6 @@
   --hero-ground:        #14101A;   /* behind the pair on the home page */
   --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
   --hero-ink-soft:      #DDD3C5;   /* meta lines */
-  --hero-on-ink:        #1F1A17;   /* text on the filled button */
-  --hero-ink-hover:     #FFFFFF;   /* the filled button, hovered */
   --hero-iliad-accent:  #F0B28A;
   --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
   --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
@@ -467,8 +465,6 @@
   --hero-ground:        #14101A;   /* behind the pair on the home page */
   --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
   --hero-ink-soft:      #DDD3C5;   /* meta lines */
-  --hero-on-ink:        #1F1A17;   /* text on the filled button */
-  --hero-ink-hover:     #FFFFFF;   /* the filled button, hovered */
   --hero-iliad-accent:  #F0B28A;
   --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
   --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
@@ -5162,6 +5158,10 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   text-underline-offset: 0.45em;
 }
 .page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .settings-toggle)[aria-expanded="true"] :is(svg, .nav-chart-room-icon) { color: var(--accent); }
+/* Chart Room shows an icon OR its label, never both: with only the icon
+   showing, the text underline above has nothing to draw under, so the open
+   state marks the icon itself (colour alone is not enough, Codex 2026-12-01). */
+.page-header.rh .nav-chart-room[aria-expanded="true"] .nav-chart-room-icon { box-shadow: 0 7px 0 -3px var(--accent); }
 .page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action, .work-switcher, .nav-trans-select):focus-visible,
 .page-header.rh .view-toggle button:focus-visible,
 .page-header.rh .nav-posture-seg button:focus-visible,
