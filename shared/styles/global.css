@@ -5496,8 +5496,8 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 .bh-art {
   grid-area: art;
   align-self: center;
-  width: 10rem;
-  height: 4.25rem;
+  width: 15rem;
+  height: 7rem;
   background: var(--text-mid);
   -webkit-mask: var(--art) right center / contain no-repeat;
   mask: var(--art) right center / contain no-repeat;
@@ -5627,7 +5627,7 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
   .reader-page .seg-row { --seg-gap: 1rem; }
 }
 @media (max-width: 1099px) {
-  .bh-art { width: 8.5rem; height: 3.75rem; }
+  .bh-art { width: 12rem; height: 5.5rem; }
 }
 
 /* ── Reading Mode: one column, a scene card, quiet paging ───────────────── */
