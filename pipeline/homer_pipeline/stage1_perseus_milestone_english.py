@@ -219,7 +219,12 @@ class _BookWalker(StandoffChunkMixin):
 
     def add_footnote(self, el) -> None:
         chunk = self._chunk()
-        raw = collapse_ws("".join(el.itertext())).strip()
+        # A note with an `n` attribute (a book read from its own source, see
+        # parse_translation's book_sources) carries its printed number in `n`
+        # and its own wording as content. The Perseus TEI's notes have no `n`
+        # and hold only the bare number.
+        content = collapse_ws("".join(el.itertext())).strip()
+        raw = el.get("n") or content
         if el.get("resp") != "Loeb":
             # Not a Loeb apparatus note (e.g. a stray editorial/perseus note) —
             # its text is excluded from the prose (like a Greek-side <note>),
@@ -259,7 +264,7 @@ class _BookWalker(StandoffChunkMixin):
         # instead of at the marker.
         chunk["notes"].append({"offset": len(chunk["text"]), "text": raw})
         self.add_text(f"[^{label}]")
-        self.footnotes[label] = raw
+        self.footnotes[label] = content
 
 
 def _walk(w: _BookWalker, el, is_root: bool = False) -> None:
@@ -301,8 +306,16 @@ def parse_translation(
     book_ns: list[int],
     extract_footnotes: bool = False,
     kept_seqs_by_book: dict[int, set[int]] | None = None,
+    book_sources: dict[int, Path] | None = None,
 ) -> dict:
     """Parse one milestoned Perseus English TEI into per-book chunks.
+
+    ``book_sources`` (optional) maps a book number to another TEI file whose
+    book div replaces that book's div in ``xml_path`` -- e.g. Murray's Iliad
+    Book 1, transcribed from the 1924 page images because the Perseus file's
+    Book 1 is a modernised text. Such a book's notes carry their own wording
+    (``<note n="1">text</note>``), so ``kept_seqs_by_book`` (keyed to the
+    Perseus markers) does not filter them: every marker is kept.
 
     ``kept_seqs_by_book`` (optional), when given, restricts which Loeb note
     markers are actually emitted into the prose: a marker whose (book,
@@ -323,6 +336,14 @@ def parse_translation(
         raise ValueError(f"no TEI body in {xml_path}")
 
     book_divs = {int(d.get("n")): d for d in body.iter("{*}div") if _is_book_div(d)}
+    for book, path in (book_sources or {}).items():
+        src_body = etree.parse(str(path)).find(".//{*}body")
+        src_divs = {} if src_body is None else {
+            int(d.get("n")): d for d in src_body.iter("{*}div") if _is_book_div(d)
+        }
+        if book not in src_divs:
+            raise ValueError(f"{path} has no div for book {book}")
+        book_divs[book] = src_divs[book]
 
     chunks: dict[int, dict] = {}
     footnotes: dict[str, str] = {}
@@ -336,7 +357,9 @@ def parse_translation(
             anomalies.append({"kind": "missing_book_div", "book": book})
             continue
         kept_seqs = (
-            kept_seqs_by_book.get(book, set()) if kept_seqs_by_book is not None else None
+            kept_seqs_by_book.get(book, set())
+            if kept_seqs_by_book is not None and book not in (book_sources or {})
+            else None
         )
         w = _BookWalker(book, valid_lines_by_book.get(book, set()), extract_footnotes, kept_seqs)
         _walk(w, div, is_root=True)
@@ -631,7 +654,17 @@ def run(manifest: Manifest, spine: dict) -> dict:
         # popup. Only Murray (primary) ever carries Loeb notes; absent for
         # works with no loeb-notes file (kept_by_book stays None, meaning
         # "no filtering info" -> every marker kept, pre-fix behavior).
+        # Books read from their own source file (english.primary.book_sources)
+        # bring their own note wording; the loeb-notes records for those books
+        # describe the Perseus markers they replace, so they are set aside.
+        book_sources = {
+            int(b): SOURCES_DIR / p for b, p in (primary.get("book_sources") or {}).items()
+        }
         loeb_notes = load_loeb_notes(manifest.work_id)
+        superseded: list[dict] = []
+        if loeb_notes is not None and book_sources:
+            superseded = [n for n in loeb_notes if n["book"] in book_sources]
+            loeb_notes = [n for n in loeb_notes if n["book"] not in book_sources]
         kept_by_book: dict[int, set[int]] | None = None
         if loeb_notes is not None:
             kept, _ = filter_loeb_notes(loeb_notes)
@@ -643,7 +676,7 @@ def run(manifest: Manifest, spine: dict) -> dict:
 
         parsed = parse_translation(
             xml_path, valid_sets_by_book, book_ns, extract_footnotes=True,
-            kept_seqs_by_book=kept_by_book,
+            kept_seqs_by_book=kept_by_book, book_sources=book_sources,
         )
         english = _build_english_chunks(manifest.work_id, xml_path.name, primary["id"], parsed, book_ns)
         write_json(out_dir / "english_chunks.json", english)
@@ -666,6 +699,8 @@ def run(manifest: Manifest, spine: dict) -> dict:
             "anomalies": parsed["anomalies"],
             "coverage_holes": holes,
             **({"loeb_notes": loeb_report} if loeb_report is not None else {}),
+            "book_sources": {str(b): str(p.relative_to(SOURCES_DIR)) for b, p in book_sources.items()},
+            "loeb_notes_superseded_by_book_source": [n["markerId"] for n in superseded],
         }
         summary[primary["id"]] = {
             "chunks": len(english["chunks"]),

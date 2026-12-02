@@ -49,6 +49,13 @@ english:
     id: murray
     name: "A. T. Murray (Loeb, 1924–25)"
     source: "perseus/tlg0012.tlg001.perseus-eng3.xml"
+    # Book 1 from its own file (John, 2026-12-02): the Perseus Book 1 is a
+    # modernised version of Murray, not his 1924 text. sources/murray/ holds
+    # Book 1 transcribed from the 1924 page images, with the Perseus line
+    # milestones moved onto it and Murray's own English-page notes. See
+    # sources/INVENTORY.md (murray/).
+    book_sources:
+      1: "murray/iliad-01-1924.xml"
   secondary:
     id: butler
     name: "Samuel Butler (1898)"

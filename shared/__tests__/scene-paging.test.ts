@@ -920,22 +920,26 @@ describe('sentenceSnapScenePages — real Iliad 1 / Odyssey 9 data', () => {
     const s4 = pages[3].flowParts.map((p) => p.text ?? '').join('');
     const endsClean = (s: string) => !s.trim() || /[.?!]["'”’)]*$/.test(s.trimEnd());
 
-    // Scene 2 ends with Agamemnon's refusal to release the girl ("…serves my
-    // bed.", ~line 31), not the prayer or the descent.
-    expect(s2).toMatch(/serves my bed\.\s*$/);
+    // Scene 2 ends with Agamemnon's refusal to release the girl ("…tends my
+    // couch.", ~line 31), not the prayer or the descent. (Murray's 1924 text,
+    // sources/murray/; the modernised Perseus Book 1 read "serves my bed.")
+    expect(s2).toMatch(/tends my couch\.\s*$/);
     expect(s2).not.toMatch(/silver bow/);
     expect(s2).not.toMatch(/Down from the peaks of Olympus/);
     expect(endsClean(s2)).toBe(true);
 
-    // Scene 3 owns Chryses' reaction + prayer to Apollo; not the descent.
-    expect(s3).toMatch(/So he spoke, and the old man was seized with fear/);
+    // Scene 3 owns Chryses' reaction + prayer to Apollo; not the descent. Its
+    // last line, 42, ends the prayer; "Phoebus Apollo heard him" is line 43,
+    // the first of scene 4.
+    expect(s3).toMatch(/So he spake, and the old man was seized with fear/);
     expect(s3).toMatch(/silver bow/);
-    expect(s3).toMatch(/Phoebus Apollo heard him/);
+    expect(s3).toMatch(/by thy shafts\.”\s*$/);
     expect(s3).not.toMatch(/as she walks to and fro before the loom/);
     expect(s3).not.toMatch(/Down from the peaks of Olympus/);
     expect(endsClean(s3)).toBe(true);
 
     // Scene 4 starts the descent.
+    expect(s4).toMatch(/^So he spake in prayer, and Phoebus Apollo heard him/);
     expect(s4).toMatch(/Down from the peaks of Olympus|arrows rattled/i);
     expect(endsClean(s4)).toBe(true);
   });
