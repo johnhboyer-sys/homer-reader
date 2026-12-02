@@ -6080,7 +6080,7 @@ a.be-link:hover .be-book { color: var(--accent); }
   .reader-page .toc-sidebar .toc-head { position: sticky; top: 0; z-index: 1; background: var(--col-bg); }
 }
 
-/* Phone header: the theme switch and Support are the same round button the
+/* Phone header: the theme switch and Support are the same square button the
    site header uses for search, theme and menu (round-2 finding M5). */
 @media (max-width: 690px) {
   .page-header.rh .bar-actions { gap: 0.375rem; }
