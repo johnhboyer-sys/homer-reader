@@ -79,6 +79,7 @@ def test_edition_spine_applies_readings_adds_and_unbrackets():
     lambda e, r: e.update(adds=[]),                               # an added verse not declared
     lambda e, r: e.update(unbracket=[{"book": 1, "lines": [2]}]), # not bracketed
     lambda e, r: r[0].update(kind="accents"),                     # unknown kind
+    lambda e, r: r.append({**r[0], "line": 4, "site": "ἡρώων"}),  # a reading on a line to unbracket
 ])
 def test_edition_spine_fails_loudly(change):
     e, r = copy.deepcopy(EDITION), copy.deepcopy(READINGS)

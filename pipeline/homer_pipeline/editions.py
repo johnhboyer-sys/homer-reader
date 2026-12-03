@@ -127,8 +127,12 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
             line = lines.get(n)
             if line is None or not line.get("bracketed"):
                 raise ValueError(f"{eid}: {u['book']}.{n}: to unbracket, but not a bracketed line")
+            if "edition" in line:
+                # One mark per line: the reader and preflight have no way to
+                # show a line that is both reworded and unbracketed.
+                raise ValueError(f"{eid}: {u['book']}.{n}: both a reading and unbracketed")
             del line["bracketed"]
-            line.setdefault("edition", {}).setdefault("difference", "unbracketed")
+            line["edition"] = {"difference": "unbracketed"}
 
     for seg in spine["segments"]:
         seg["lines"].sort(key=lambda line: line["n"])
