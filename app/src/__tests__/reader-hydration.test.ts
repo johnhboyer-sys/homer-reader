@@ -13,7 +13,7 @@ const directives = (name: string) =>
   Array.from(shell.matchAll(new RegExp(`<${name}\\b[^>]*?\\b(client:[a-z]+)`, 'g')), (m) => m[1]);
 
 describe('reader bar islands an early action reaches', () => {
-  for (const name of ['WorkSwitcher', 'HelpButton', 'BekkerJump']) {
+  for (const name of ['HelpButton', 'BekkerJump']) {
     it(`${name} hydrates on load, not on idle`, () => {
       const found = directives(name);
       expect(found.length).toBeGreaterThan(0);

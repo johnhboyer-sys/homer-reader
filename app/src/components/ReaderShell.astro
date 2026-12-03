@@ -10,7 +10,6 @@ import Reader from '@shared/components/Reader.svelte';
 import BekkerJump from '@shared/components/BekkerJump.svelte';
 import Pwa from './Pwa.astro';
 import HelpButton from './HelpButton.svelte';
-import WorkSwitcher from './WorkSwitcher.svelte';
 import ThemeInit from './ThemeInit.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { getWork, bookLabel, isBookless, workPath, workLanding, visibleTranslations, HOUSE_AUTHOR, GREEK_BOOK_LETTERS } from '@shared/lib/works';
@@ -387,7 +386,7 @@ const intro =
           <span class="wordmark-name"><span class="wordmark-the">The </span>Homer Reader</span>
         </a>
         <span class="title-sep" aria-hidden="true"></span>
-        <WorkSwitcher work={workId} client:load />
+        <a class="work-switcher" href={`${base}${workLanding(workId)}/`}>{work.title}</a>
       </div>
       <!-- #14 (2026-07-18): the bar reads as two groups, not a flat row of equal
            buttons — reading tools (Go to · Lexicon), then a hairline, then the

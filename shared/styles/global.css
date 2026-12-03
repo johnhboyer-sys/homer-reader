@@ -5121,6 +5121,10 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 @supports (field-sizing: content) {
   .page-header.rh .work-switcher { field-sizing: content; }
 }
+/* The reader shows the poem's title as a link to the poem's page, not a
+   picker (John, 2026-12-03): the select's chevron and its room go. */
+.page-header.rh a.work-switcher { display: inline-flex; align-items: center; background-image: none; padding-right: 0.5rem; text-decoration: none; }
+.page-header.rh a.work-switcher:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* One look for every tool in the bar. */
 .page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action) {
