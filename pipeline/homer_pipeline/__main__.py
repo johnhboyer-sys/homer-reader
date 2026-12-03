@@ -47,6 +47,10 @@ def _stage1(manifest):
             f"lines={n_lines} title_lines_skipped={spine.get('title_lines_skipped', 0)} "
             f"skipped_n={skipped or '{}'} bracketed={n_bracketed}"
         )
+        from . import editions
+
+        for e in editions.write_spines(manifest, spine):
+            print("  edition " + " ".join(f"{k}={v}" for k, v in e.items()))
         if (manifest.data.get("english") or {}).get("primary"):
             from . import stage1_perseus_milestone_english as mseng
 
@@ -318,6 +322,11 @@ def _stage3(manifest):
     print(f"stage3: tokens={n} sigla_strips={len(sigla)} key_failures={len(failures)}")
     for fail in failures[:10]:
         print(f"  FAIL {fail['ref']}: {fail['token']} — {fail['error']}")
+    from . import editions
+
+    for doc in editions.tokenize_spines(manifest):
+        n = sum(len(l["tokens"]) for s in doc["segments"] for l in s["lines"])
+        print(f"  edition tokens={n}")
 
 
 def _stage4(manifest):
@@ -359,6 +368,14 @@ def _stage7(manifest):
     print(f"  books={len(man['books'])} token_keys={man['analyses']['token_keys']} "
           f"lsj_entries={man['lsj']['lsj_entries_kept']} "
           f"cunliffe_entries={man['cunliffe']['cunliffe_entries_kept']}")
+
+
+def _stage_edition(manifest):
+    from . import editions
+
+    for record in editions.emit(manifest):
+        print(f"edition: {manifest.work_id}/ed/{record['id']}: books={record['books']} "
+              f"lines={record['lines']} marked={record['marked']}")
 
 
 def _stage_apparatus(manifest, *, allow_partial=False):
@@ -471,6 +488,8 @@ _STAGES = {
     "scansion": _stage_scansion,
     "vocab": _stage_vocab,
     "repetitions": _stage_repetitions,
+    # Last: an edition's books are copies of the finished main books.
+    "edition": _stage_edition,
 }
 
 

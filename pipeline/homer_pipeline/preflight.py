@@ -377,6 +377,76 @@ def _validate_work_data(data_dir: Path, manifest: WorkManifest, problems: list[P
     if verse:
         _validate_apparatus(manifest, data_dir, loaded, problems)
         _validate_search_port(manifest.work_id, work_dir, problems)
+        _validate_greek_editions(manifest, work_dir, loaded, problems)
+
+
+def _validate_greek_editions(
+    manifest: WorkManifest,
+    work_dir: Path,
+    loaded: dict[str, Any],
+    problems: list[Problem],
+) -> None:
+    """Every Greek edition the manifest declares (`greek_editions`) is emitted
+    whole under <work>/ed/<id>/ by the 'edition' stage: a book and a scansion
+    file per book, each book holding the main text's lines plus the declared
+    added verses, an edition.json whose counts match the books, and an entry in
+    manifest.json. An ed/ folder no manifest declares fails too."""
+    work = manifest.work_id
+    declared = {e.get("id"): e for e in manifest.data.get("greek_editions") or [] if isinstance(e, dict)}
+    ed_root = work_dir / "ed"
+    if ed_root.is_dir():
+        for extra in sorted(p.name for p in ed_root.iterdir() if p.name not in declared):
+            problems.append((work, f"ed/{extra}", "edition folder emitted but not declared in greek_editions"))
+    emitted_list = (loaded.get("manifest.json") or {}).get("greekEditions") or []
+    listed = {e.get("id"): e for e in emitted_list if isinstance(e, dict)}
+    for extra in sorted(set(listed) - set(declared)):
+        problems.append((work, "manifest.json", f"greekEditions lists undeclared edition {extra!r}"))
+
+    for eid, edition in declared.items():
+        where = f"ed/{eid}"
+        if listed.get(eid, {}).get("path") != f"ed/{eid}/":
+            problems.append((work, "manifest.json", f"greekEditions has no entry with path ed/{eid}/"))
+        try:
+            record = json.loads((ed_root / eid / "edition.json").read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append((work, f"{where}/edition.json", f"missing or invalid: {exc}"))
+            continue
+        if record.get("schema_version") != "edition.v1" or record.get("id") != eid:
+            problems.append((work, f"{where}/edition.json", "schema_version must be edition.v1 and id must match"))
+        adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
+        marked: dict[str, int] = {}
+        books = lines = 0
+        for book in manifest.data.get("books", []):
+            n = book.get("n") if isinstance(book, dict) else None
+            main = loaded.get(f"book-{n:02d}.json") if isinstance(n, int) else None
+            if main is None:
+                continue
+            name = f"book-{n:02d}.json"
+            if not (ed_root / eid / f"scansion-{n:02d}.json").exists():
+                problems.append((work, f"{where}/scansion-{n:02d}.json", "edition scansion file is missing"))
+            try:
+                doc = json.loads((ed_root / eid / name).read_text(encoding="utf-8"))
+            except Exception as exc:
+                problems.append((work, f"{where}/{name}", f"missing or invalid: {exc}"))
+                continue
+            ref = {(n, l["n"]) for s in main.get("segments", []) for l in s.get("greek", [])}
+            ed_lines = [l for s in doc.get("segments", []) for l in s.get("greek", [])]
+            got = {(n, l["n"]) for l in ed_lines}
+            want = ref | {a for a in adds if a[0] == n}
+            if got != want:
+                problems.append((work, f"{where}/{name}",
+                                 f"lines differ from the main text plus declared adds: "
+                                 f"missing {sorted(want - got)[:5]}, extra {sorted(got - want)[:5]}"))
+            books += 1
+            lines += len(ed_lines)
+            for l in ed_lines:
+                if isinstance(l.get("edition"), dict):
+                    d = l["edition"].get("difference")
+                    marked[d] = marked.get(d, 0) + 1
+        if (record.get("books"), record.get("lines"), record.get("marked")) != (books, lines, marked):
+            problems.append((work, f"{where}/edition.json",
+                             f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
+                             f"do not match the books ({books}/{lines}/{marked})"))
 
 
 def _validate_emitted_manifest(manifest: WorkManifest, emitted: Any, problems: list[Problem]) -> None:
