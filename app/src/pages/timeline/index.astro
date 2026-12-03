@@ -28,8 +28,13 @@ import {
   totalDays,
   type BookInput,
   type DayStripEntry,
+  formatVoyageDuration,
+  voyageBarPct,
+  voyageDurationDays,
+  voyageStationTime,
+  voyageTimeText,
+  type VoyageDuration,
   type VoyageStationInput,
-  type VoyageStripEntry,
 } from '@shared/lib/timeline';
 import '@shared/styles/global.css';
 import '../../styles/edition-pages.css';
@@ -83,32 +88,19 @@ interface VoyageChronologyFile {
 const voyageFile = JSON.parse(readFileSync('../apparatus/voyage-chronology.json', 'utf-8')) as VoyageChronologyFile;
 const voyageStrip = buildVoyageStrip(voyageFile.stations);
 const voyageTotalYears = (voyageStrip.totalStatedDays / 365).toFixed(1);
-// Year-scale grid sizing: a stated span's fr-weight is the SQUARE ROOT of
-// its day-equivalent, not the raw day count. Raw linear weighting was tried
-// first and rejected: with a 1-day span and a 2555-day span (Calypso) on the
-// same track, linear fr sizing produces a ~50,000px-wide strip where every
-// short span collapses to its floor width and only Calypso is visible at
-// all -- honest in principle, unusable in practice, and no more legible
-// about "dominance" than a square-root scale is. Sqrt compression keeps
-// Calypso's stay and Circe's year the two unmistakably widest columns (still
-// ~5-10x their nearest rivals) while keeping the whole strip scrollable in a
-// normal viewport. An unstated gap gets a small fixed track, never a
-// fabricated width.
-function voyageGridColumns(entries: VoyageStripEntry[]): string {
-  return entries.map((e) => (e.kind === 'stated' ? `minmax(2.75rem, ${Math.max(Math.sqrt(e.days), 1).toFixed(2)}fr)` : 'minmax(1.25rem, .12fr)')).join(' ');
+// One row per station. A station's time is its stated duration; Ogygia's is
+// its stayDuration (the seven years, Od. 7.259), with the nine days adrift
+// that bring him there (Od. 12.447) said beside it.
+type VoyageStation = VoyageStationInput & { summary: string; summaryStatus?: 'draft' };
+const voyageStations = voyageFile.stations as VoyageStation[];
+const voyageDraft = isDraft || voyageStations.some((s) => s.summaryStatus === 'draft');
+function voyageEvidence(d: VoyageDuration): string {
+  return d.greek ? `${d.greek}, ${d.cite}` : `${d.cite}, the night’s sailing; no number in the Greek`;
 }
-function formatVoyageDuration(e: VoyageStripEntry): string {
-  if (!e.duration) return '';
-  const unit = e.duration.value === 1 ? e.duration.unit.replace(/s$/, '') : e.duration.unit;
-  return `${e.duration.value} ${unit}`;
-}
-// Short abbreviation for the strip cell itself (full duration + label live in
-// the legend below) -- mirrors the day strip's terse cell-num/"Nd" pattern.
-const VOYAGE_UNIT_ABBR: Record<string, string> = { day: 'd', days: 'd', night: 'n', month: 'mo', months: 'mo', year: 'yr', years: 'yr' };
-function voyageShortLabel(e: VoyageStripEntry): string {
-  if (!e.duration) return '';
-  return `${e.duration.value}${VOYAGE_UNIT_ABBR[e.duration.unit]}`;
-}
+const voyageMaxDays = Math.max(...voyageStations.map((s) => { const d = voyageStationTime(s); return d ? voyageDurationDays(d) : 0; }));
+// The stop's name without its gloss ("Aeaea -- Circe's island" -> "Aeaea");
+// the summary column says what happens there.
+const voyageStopName = (label: string) => label.split(' -- ')[0];
 
 // Book-boundary markers: which book number(s) "start" at a given column. A
 // book that contributes no new day/span entry (its content shares an already-
@@ -260,7 +252,7 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     .timeline-body .pg-h2::before { content: ""; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.75rem; border-radius: 50%; background: var(--tl, var(--text)); vertical-align: 0.14em; }
     .sources-section .pg-h2::before { display: none; }
 
-    .day-strip-scroll, .voyage-strip-scroll { overflow-x: auto; overflow-y: hidden; margin-top: var(--space-5); padding-bottom: 0.625rem; scrollbar-width: thin; }
+    .day-strip-scroll { overflow-x: auto; overflow-y: hidden; margin-top: var(--space-5); padding-bottom: 0.625rem; scrollbar-width: thin; }
     .day-strip { display: grid; grid-template-rows: auto 7.25rem; column-gap: 3px; width: 100%; min-width: min-content; }
     /* One entry: its book label, if a book starts here, over its cell. On a
        wide screen the pair are placed on the strip's own grid; on a phone the
@@ -298,7 +290,7 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
 
     /* A compressed span: a narrow hatched band, its label run up the band so
        it has the band's whole height and never spills out of it. */
-    .span-cell, .voyage-gap {
+    .span-cell {
       justify-content: space-between;
       padding: 0.4375rem 0;
       border: 1px dashed var(--rule-strong);
@@ -309,16 +301,16 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     }
     .span-cell .cell-num { padding: 0.125rem 0.1875rem; border-radius: 2px; background: var(--page-bg); font: 600 0.875rem/1 var(--font-ui); font-variant-numeric: tabular-nums; }
     .span-cell .cell-label { padding: 0.25rem 0.125rem; border-radius: 2px; background: var(--page-bg); writing-mode: vertical-rl; transform: rotate(180deg); font: 500 0.75rem/1 var(--font-ui); color: var(--text-mid); }
-    .span-cell:hover, .span-cell:focus-visible, .voyage-gap:hover, .voyage-gap:focus-visible { border-color: var(--accent); }
+    .span-cell:hover, .span-cell:focus-visible { border-color: var(--accent); }
     /* Said in words under a strip that runs past its frame (lib/scroll-hint.ts
        marks it); gone when the strip fits, and without script. */
     .strip-hint { display: none; margin-top: 0.375rem; font: 500 var(--step--1)/1.3 var(--font-ui); color: var(--text-mid); }
     :is([data-more="end"], [data-more="both"], [data-more="start"]) + .strip-hint { display: block; }
 
-    /* The spans and the voyage stations, written out: duration in the left
+    /* The spans, written out: duration in the left
        column, the passage in the right. */
-    .span-legend, .voyage-legend { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: 62rem; }
-    .span-legend li, .voyage-legend li {
+    .span-legend { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: 62rem; }
+    .span-legend li {
       display: grid;
       grid-template-columns: 12rem minmax(0, 1fr);
       column-gap: var(--space-5);
@@ -326,11 +318,11 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
       border-top: 1px solid var(--border);
       scroll-margin-top: var(--pg-anchor);
     }
-    .span-legend li:target, .voyage-legend li:target { background: var(--target-bg); box-shadow: 0 0 0 0.75rem var(--target-bg); }
-    .span-legend-head, .voyage-legend-head { display: contents; }
-    .span-legend li > p, .voyage-legend li > p { grid-column: 2; }
-    .span-days, .voyage-dur { grid-column: 1; grid-row: 1 / span 4; align-self: start; display: flex; align-items: center; gap: 0.5rem; padding-top: 0.3125rem; font: 600 var(--step--1)/1.3 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); }
-    .span-days::before, .voyage-dur::before {
+    .span-legend li:target { background: var(--target-bg); box-shadow: 0 0 0 0.75rem var(--target-bg); }
+    .span-legend-head { display: contents; }
+    .span-legend li > p { grid-column: 2; }
+    .span-days { grid-column: 1; grid-row: 1 / span 4; align-self: start; display: flex; align-items: center; gap: 0.5rem; padding-top: 0.3125rem; font: 600 var(--step--1)/1.3 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); }
+    .span-days::before {
       content: "";
       flex: none;
       width: 0.875rem;
@@ -340,13 +332,11 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
       border: 1px dashed var(--rule-strong);
       background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 22%, transparent) 0 1.5px, transparent 1.5px 5px);
     }
-    .voyage-dur:not([data-unstated])::before { border: 1px solid color-mix(in srgb, var(--tl) 34%, var(--border)); border-bottom: 2px solid var(--tl); background: color-mix(in srgb, var(--tl) 13%, var(--col-bg)); }
-    .voyage-dur[data-unstated="true"] { color: var(--text-mid); }
-    .span-label, .voyage-label { grid-column: 2; font-family: var(--font-display); font-size: var(--step-1); line-height: 1.25; letter-spacing: -0.005em; color: var(--text); }
-    .span-greek, .voyage-greek { margin-top: 0.25rem; font-family: var(--font-greek); font-size: 1.0625rem; line-height: 1.45; color: var(--text-mid); }
-    .span-gloss, .voyage-note { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.55; color: var(--text); text-wrap: pretty; }
-    .span-cite, .voyage-cite { margin-top: 0.375rem; font: 500 var(--step--1)/1.5 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-mid); }
-    .span-cite a, .voyage-cite a { font-weight: 600; }
+    .span-label { grid-column: 2; font-family: var(--font-display); font-size: var(--step-1); line-height: 1.25; letter-spacing: -0.005em; color: var(--text); }
+    .span-greek { margin-top: 0.25rem; font-family: var(--font-greek); font-size: 1.0625rem; line-height: 1.45; color: var(--text-mid); }
+    .span-gloss { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.55; color: var(--text); text-wrap: pretty; }
+    .span-cite { margin-top: 0.375rem; font: 500 var(--step--1)/1.5 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-mid); }
+    .span-cite a { font-weight: 600; }
 
     .zielinski-note { max-width: 46rem; margin-top: var(--space-4); font-size: 1rem; line-height: 1.55; color: var(--text-mid); text-wrap: pretty; }
 
@@ -367,12 +357,27 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     .day34-crosslink { margin-top: var(--space-4); font-size: 1rem; color: var(--text-mid); }
 
     .voyage-intro { max-width: 46rem; }
-    .voyage-strip { display: grid; grid-auto-flow: column; grid-template-rows: 5rem; column-gap: 3px; width: 100%; min-width: min-content; }
-    .voyage-cell, .voyage-gap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-decoration: none; color: var(--text); border-radius: var(--radius-1) var(--radius-1) 0 0; }
-    .voyage-cell { padding-bottom: 0.5rem; background: color-mix(in srgb, var(--tl) 13%, var(--col-bg)); border: 1px solid color-mix(in srgb, var(--tl) 34%, var(--border)); border-bottom: 3px solid var(--tl); }
-    .voyage-cell:hover, .voyage-cell:focus-visible { background: color-mix(in srgb, var(--tl) 26%, var(--col-bg)); }
-    .voyage-cell .voyage-num { font: 600 0.9375rem/1 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .voyage-gap .voyage-num { padding: 0 1px; background: var(--page-bg); font: 500 0.75rem/1 var(--font-ui); color: var(--text-mid); }
+    /* The itinerary: one short row per stop; the note opens under its summary. */
+    .voyage-table { width: 100%; max-width: 68rem; margin-top: var(--space-5); border-collapse: collapse; font-size: 1.0625rem; line-height: 1.4; }
+    .voyage-table thead th { padding: 0 var(--space-3) 0.375rem 0; border-bottom: 1px solid var(--rule-strong); text-align: left; font: 600 var(--step--1)/1.3 var(--font-ui); font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--text-mid); }
+    .voyage-table tbody tr { border-bottom: 1px solid var(--border); scroll-margin-top: var(--pg-anchor); }
+    .voyage-table tbody tr:target { background: var(--target-bg); }
+    .voyage-table td, .voyage-table tbody th { padding: 0.375rem var(--space-3) 0.375rem 0; vertical-align: baseline; text-align: left; font-weight: 400; }
+    .vt-stop { width: 19rem; font-family: var(--font-display); color: var(--text); }
+    .vt-what summary { cursor: pointer; color: var(--text); }
+    .vt-what summary::marker { color: var(--text-mid); }
+    .vt-what summary:hover, .vt-what summary:focus-visible { color: var(--accent); }
+    .vt-note { max-width: 36rem; padding: 0.25rem 0 0.5rem 1rem; font-size: 1rem; line-height: 1.55; color: var(--text); text-wrap: pretty; }
+    .vt-note p + p { margin-top: 0.375rem; }
+    .vt-greek { color: var(--text-mid); }
+    .vt-greek [lang="grc"] { font-family: var(--font-greek); color: var(--text); }
+    .vt-cite { font: 500 var(--step--1)/1.5 var(--font-ui); }
+    .vt-time { width: 9rem; font: 600 var(--step--1)/1.6 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); }
+    .vt-time [title] { text-decoration: underline dotted 1px var(--edge-ui); text-underline-offset: 0.25em; }
+    .vt-after { display: block; font-weight: 500; color: var(--text-mid); }
+    .voyage-table tr[data-unstated] .vt-time { color: var(--text-mid); }
+    .voyage-table td.vt-bar { width: 9rem; vertical-align: top; padding-top: 0.875rem; }
+    .vt-bar span { display: block; height: 0.375rem; background: var(--tl); }
     .voyage-honesty { max-width: 50rem; margin-top: var(--space-6); padding: 0.25rem 0 0.25rem var(--space-5); border: 0; border-left: 3px solid var(--tl); border-radius: 0; background: transparent; font-size: 1.0625rem; line-height: 1.6; color: var(--text-mid); text-wrap: pretty; }
     .voyage-honesty strong { color: var(--text); }
     .voyage-honesty [lang="grc"] { font-family: var(--font-greek); }
@@ -388,10 +393,18 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     .biblio-note { margin-top: 0.25rem; font: 400 0.875rem/1.5 var(--font-ui); color: var(--text-mid); }
 
     @media (max-width: 760px) {
-      .span-legend li, .voyage-legend li { grid-template-columns: minmax(0, 1fr); }
-      .span-days, .voyage-dur { grid-row: auto; padding: 0 0 0.375rem; }
-      .span-label, .voyage-label, .span-legend li > p, .voyage-legend li > p { grid-column: 1; }
+      .span-legend li { grid-template-columns: minmax(0, 1fr); }
+      .span-days { grid-row: auto; padding: 0 0 0.375rem; }
+      .span-label, .span-legend li > p { grid-column: 1; }
       .day34-block { padding: var(--space-4); }
+      /* The itinerary on a phone: stop and time on one line, what happens
+         under them; the bar goes, the time says the length in words. */
+      .voyage-table thead { display: none; }
+      .voyage-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); padding: 0.5rem 0; }
+      .voyage-table td, .voyage-table tbody th { width: auto; padding: 0; }
+      .vt-what { grid-column: 1 / -1; grid-row: 2; padding-top: 0.125rem; }
+      .vt-time { text-align: right; }
+      .vt-bar { display: none; }
       .day34-inset .inset-arrow { display: none; }
       /* The day strips wrap on a phone: six days to a row, every day of the
          poem in view, a compressed span still the narrower hatched band. */
@@ -515,7 +528,7 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
                 {ODYSSEY_INSET.filter((s) => s.note).map((s) => <p><strong>{s.label}:</strong> {s.note}</p>)}
               </div>
               <p class="day34-crosslink">
-                This decade, as told in one evening — see <a href="#voyage">the voyage strip</a> below.
+                This decade, as told in one evening — see <a href="#voyage">the voyage table</a> below.
               </p>
             </div>
           )}
@@ -548,69 +561,47 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
     })}
 
     <section class="pg-section voyage-section tl-odyssey" id="voyage" aria-labelledby="voyage-heading">
-      <h2 class="pg-h2" id="voyage-heading">The voyage — Troy to Ithaca (approximate) {isDraft && <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>}</h2>
+      <h2 class="pg-h2" id="voyage-heading">The voyage — Troy to Ithaca {voyageDraft && <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>}</h2>
       <p class="pg-lede voyage-intro">
-        Where the day strips above dramatize the poem’s narrative present, this strip approximates the
-        decade the Odyssey compresses into that present: the ten years’ wandering from the fall of Troy to
-        the beach at Ithaca. Stretches the poem numbers — nine days here, a month there, Circe’s year,
-        Calypso’s seven — draw wide, sized to their stated length; stretches it never numbers draw as
-        narrow hatched gaps. Each station is labeled and deep-linked to its first line in the reader.
+        Odysseus’s ten years from Troy to Ithaca, stop by stop. The time is what the poem states for
+        each leg or stay; a dash means it states none. Open a row for the passage and the Greek.
       </p>
-      <div class="voyage-strip-scroll">
-        <div class="voyage-strip" style={`grid-template-columns: ${voyageGridColumns(voyageStrip.entries)};`}>
-          {voyageStrip.entries.map((entry, i) => {
-            // stationId isn't unique across entries (Ogygia yields two: the
-            // nine-day arrival and the seven-year stay), so the anchor uses
-            // the array index to avoid a duplicate id with the legend below.
-            const ref = entry.refs[0];
+      <table class="voyage-table">
+        <thead>
+          <tr><th scope="col">Stop</th><th scope="col">What happens</th><th scope="col">Time</th><th scope="col"><span class="sr-only">Length</span></th></tr>
+        </thead>
+        <tbody>
+          {voyageStations.map((s) => {
+            const ref = s.refs[0];
             const href = ref ? locHref(ref.work as Work, ref.book, ref.lines[0]) : undefined;
-            const anchor = `#voyage-${entry.stationId}-${i}`;
-            return entry.kind === 'stated' ? (
-              <a
-                class="voyage-cell"
-                href={href ?? anchor}
-                aria-label={`${entry.label}: ${formatVoyageDuration(entry)}${entry.duration?.greek ? `, ${entry.duration.greek}` : ''} — see the voyage legend below`}
-              >
-                <span class="voyage-num">{voyageShortLabel(entry)}</span>
-              </a>
-            ) : (
-              <a
-                class="voyage-gap"
-                href={href ?? anchor}
-                aria-label={`${entry.label}: no duration stated by the poem — see the voyage legend below`}
-              >
-                <span class="voyage-num">—</span>
-              </a>
+            const d = voyageStationTime(s);
+            return (
+              <tr id={`voyage-${s.id}`} data-unstated={d ? undefined : 'true'}>
+                <th scope="row" class="vt-stop">{href ? <a href={href}>{voyageStopName(s.label)}</a> : voyageStopName(s.label)}</th>
+                <td class="vt-what">
+                  <details>
+                    <summary>{s.summary}</summary>
+                    <div class="vt-note">
+                      {s.stayDuration && s.duration && (
+                        <p class="vt-greek"><span lang="grc">{s.duration.greek}</span> — {formatVoyageDuration(s.duration)} adrift, {s.duration.cite}</p>
+                      )}
+                      {d && <p class="vt-greek">{d.greek ? <><span lang="grc">{d.greek}</span> — {formatVoyageDuration(d)}, {d.cite}</> : <>{formatVoyageDuration(d)}, {d.cite}: the night’s sailing; no number in the Greek</>}</p>}
+                      <p>{s.note?.replace(/ -- /g, ' — ')}</p>
+                      {href && <p class="vt-cite"><a href={href}>Read the passage ({ref!.work === 'odyssey' ? 'Od.' : 'Il.'} {ref!.book}.{ref!.lines[0]})</a></p>}
+                    </div>
+                  </details>
+                </td>
+                <td class="vt-time">
+                  {d ? (
+                    <><span title={voyageEvidence(d)}>{voyageTimeText(s)}</span>{s.stayDuration && s.duration && <span class="vt-after">after {formatVoyageDuration(s.duration)} adrift</span>}</>
+                  ) : <><span aria-hidden="true">{voyageTimeText(s)}</span><span class="sr-only">not stated</span></>}
+                </td>
+                <td class="vt-bar" aria-hidden="true">{d && <span style={`width: ${voyageBarPct(d, voyageMaxDays)}%`}></span>}</td>
+              </tr>
             );
           })}
-        </div>
-      </div>
-      <p class="strip-hint" aria-hidden="true">Scroll sideways for the rest of the voyage <span>→</span></p>
-
-      <ol class="voyage-legend">
-        {voyageStrip.entries.map((entry, i) => {
-          const ref = entry.refs[0];
-          const href = ref ? locHref(ref.work as Work, ref.book, ref.lines[0]) : undefined;
-          return (
-            <li id={`voyage-${entry.stationId}-${i}`}>
-              <div class="voyage-legend-head">
-                <span class="voyage-dur" data-unstated={entry.kind === 'unstated' ? 'true' : undefined}>
-                  {entry.kind === 'stated' ? formatVoyageDuration(entry) : 'unstated'}
-                </span>
-                <span class="voyage-label">{entry.label}</span>
-              </div>
-              {entry.duration?.greek && (
-                <p class="voyage-greek" lang="grc">{entry.duration.greek} — {formatVoyageDuration(entry)}, {entry.duration.cite}</p>
-              )}
-              {entry.duration?.approximate && (
-                <p class="voyage-note">No counting-word in the Greek here — this span is read off the poem’s narrative framing, not a stated numeral.</p>
-              )}
-              <p class="voyage-note">{entry.note}</p>
-              {href && <p class="voyage-cite"><a href={href}>jump to the passage ({ref!.work === 'odyssey' ? 'Od.' : 'Il.'} {ref!.book}.{ref!.lines[0]})</a></p>}
-            </li>
-          );
-        })}
-      </ol>
+        </tbody>
+      </table>
 
       <p class="voyage-honesty">
         <strong>An honesty note.</strong> These stated spans — the nine-day storms, Aeolus’s month,
@@ -621,9 +612,7 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
         year overall — counting, by tradition, the ten years of the war at Troy plus this decade of
         wandering ({voyageFile.totalAssertions.twentiethYear.map((t, i) => (
           <>{i > 0 && '; '}<span lang="grc">{t.greek}</span> — {t.cite}</>
-        ))}) — while leaving the remaining months of this table entirely unstated, drawn here as the
-        hatched gaps above. The strip’s year-scale layout is a display convention built to make that
-        arithmetic visible, not a claim to have solved it.
+        ))}) — and leaves the rest unstated: the rows marked — above.
       </p>
     </section>
 

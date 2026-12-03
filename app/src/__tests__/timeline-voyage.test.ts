@@ -1,0 +1,61 @@
+// The timeline's voyage table (John, 2026-12-03): one row per station of
+// apparatus/voyage-chronology.json, each with a short "what happens" summary
+// and the time the poem states, or a dash where it states none.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { voyageStationTime, voyageTimeText, voyageBarPct, type VoyageStationInput } from '@shared/lib/timeline';
+
+const read = (rel: string) => readFileSync(path.resolve(process.cwd(), rel), 'utf-8');
+const stations = JSON.parse(read('../apparatus/voyage-chronology.json')).stations as (VoyageStationInput & { summary?: string })[];
+const page = read('src/pages/timeline/index.astro');
+
+describe('voyage table data', () => {
+  it('every station has a summary of 3 to 7 words', () => {
+    expect(stations).toHaveLength(23);
+    for (const s of stations) {
+      const words = (s.summary ?? '').trim().split(/\s+/).filter(Boolean);
+      expect(words.length, s.id).toBeGreaterThanOrEqual(3);
+      expect(words.length, s.id).toBeLessThanOrEqual(7);
+    }
+  });
+
+  it('a station with no stated duration shows a dash; a stated one shows its length', () => {
+    for (const s of stations) {
+      if (!s.duration && !s.stayDuration) expect(voyageTimeText(s), s.id).toBe('—');
+      else expect(voyageTimeText(s), s.id).toMatch(/^\d+ \w+/);
+    }
+    expect(stations.filter((s) => voyageTimeText(s) === '—').map((s) => s.id)).toContain('cyclopes-land');
+  });
+
+  it('Ogygia reads seven years (Od. 7.259), not the nine days adrift', () => {
+    const ogygia = stations.find((s) => s.id === 'ogygia')!;
+    expect(voyageTimeText(ogygia)).toBe('7 years');
+    expect(voyageStationTime(ogygia)!.cite).toBe('Od. 7.259');
+  });
+
+  it('the raft storm says both nights and days, as the Greek does', () => {
+    expect(voyageTimeText(stations.find((s) => s.id === 'raft-storm')!)).toBe('2 nights, 2 days');
+  });
+
+  it('bars grow with length and the longest fills the track', () => {
+    const night = { value: 1, unit: 'night' as const, greek: null, cite: '' };
+    const year = { value: 1, unit: 'year' as const, greek: '', cite: '' };
+    const seven = { value: 7, unit: 'years' as const, greek: '', cite: '' };
+    expect(voyageBarPct(night, 2555)).toBeLessThan(voyageBarPct(year, 2555));
+    expect(voyageBarPct(seven, 2555)).toBe(100);
+  });
+});
+
+describe('voyage table markup', () => {
+  it('renders one row per station with its summary and time', () => {
+    expect(page).toMatch(/voyageStations\.map\(\(s\) =>/);
+    expect(page).toMatch(/<tr id=\{`voyage-\$\{s\.id\}`\}/);
+    expect(page).toMatch(/<summary>\{s\.summary\}<\/summary>/);
+    expect(page.match(/voyageTimeText\(s\)/g)?.length).toBe(2);
+  });
+
+  it('the old strip and list are gone', () => {
+    for (const cls of ['voyage-strip', 'voyage-cell', 'voyage-gap', 'voyage-legend']) expect(page, cls).not.toContain(cls);
+  });
+});

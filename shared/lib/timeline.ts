@@ -313,3 +313,35 @@ export function buildVoyageStrip(stations: VoyageStationInput[]): VoyageStrip {
 
   return { entries, totalStatedDays };
 }
+
+// ── Voyage itinerary rows (the timeline page's voyage table) ───────────────
+// A station's time is its stated duration, or for Ogygia its stayDuration:
+// the seven years with Calypso (ἑπτάετες, Od. 7.259). The nine days adrift
+// that bring him there (Od. 12.447) stay in `duration` for the caller to say.
+export function voyageStationTime(s: VoyageStationInput): VoyageDuration | null {
+  return s.stayDuration ?? s.duration;
+}
+
+export function formatVoyageDuration(d: VoyageDuration): string {
+  // The raft storm's "δύω νύκτας δύο τʼ ἤματα" is stored as 2 days with a
+  // label naming the nights; say both, as the Greek does.
+  if (d.unit === 'days' && d.label?.includes('nights')) return `${d.value} nights, ${d.value} days`;
+  const unit = d.value === 1 ? d.unit.replace(/s$/, '') : d.unit;
+  return `${d.value} ${unit}`;
+}
+
+// The Time column: the stated length in words, or a dash where the poem
+// states none.
+export function voyageTimeText(s: VoyageStationInput): string {
+  const d = voyageStationTime(s);
+  return d ? formatVoyageDuration(d) : '—';
+}
+
+// Bar length, in percent, on a log scale: log(days + 1) / log(longest + 1).
+// A linear scale puts one night at 0.04% of Calypso's seven years, so every
+// short leg vanishes. On the log scale a night, nine days, a month, a year
+// and seven years each take a clear step up, and the Time column carries the
+// real number. Floor of 4% so the shortest bar still shows.
+export function voyageBarPct(d: VoyageDuration, maxDays: number): number {
+  return Math.max(4, Math.round((Math.log(voyageDurationDays(d) + 1) / Math.log(maxDays + 1)) * 100));
+}
