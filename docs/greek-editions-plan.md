@@ -1,6 +1,6 @@
 # Greek editions: plan
 
-Plan, 2026-12-03. Nothing is built. John asked that the Homer reader offer Greek editions the way the Greek Drama Reader does. This doc sets out what that site does, what Homer has, what licensing allows, and a build plan. Scope, copyright and lineation calls are John's; the open ones are listed at the end.
+Plan, 2026-12-03. Nothing is built. John asked that the Homer reader offer Greek editions the way the Greek Drama Reader does. This doc sets out what that site does, what Homer has, what licensing allows, and a build plan. Scope, copyright and lineation calls are John's. He answered the questions in §8 on 2026-12-03; §9 records the answers and what they change. No code is written until he approves the plan.
 
 Background: `docs/translator-greek-texts.md` on branch `claude/translator-greek` (the research on which Greek each translator used), and `research-cache/loeb-murray-greek/README.md` (gitignored; the method behind the Murray readings).
 
@@ -125,7 +125,7 @@ Do not port: the concordance, `anchor_map`, `edition_only` speakers and the lacu
 - **P4. Review.** A cross-family review (Codex on the code, Grok on a data sample against the page images), then John's look in both themes.
 - **P5 (optional).** Option B: the accent and punctuation pass that lets the label say "Murray's text".
 
-## 8. Questions for John
+## 8. Questions for John (answered 2026-12-03; see §9)
 
 1. **Scope.** Is Murray's Iliad as a switchable Greek edition, plays-style, what you want? Or only the earlier proposal, marks on Allen's text showing Murray's readings? Or both?
 2. **Accuracy bar.** Ship (A), Murray's words on Allen's accents and punctuation, labelled so? Or first do (B), the page check of about 6,000 more flagged lines, so it is Murray's text to the scan as on the plays site?
@@ -134,3 +134,20 @@ Do not port: the concordance, `anchor_map`, `edition_only` speakers and the lacu
 5. **Committing the readings.** May the Murray readings, transcribed from archive.org scans of public-domain pages, go into the repo, and under what licence (CC0, like `corpus/greek/`)?
 6. **Odyssey.** Correct the 25 Perseus lines in place from Murray's page, as P1 above? And Od. 23.48/49: check the OCT page and then decide the number?
 7. **Butler's Odyssey Greek (Hentze).** Leave it as a credit line, or plan a full transcription later?
+
+## 9. Decisions (John, 2026-12-03)
+
+1. **Scope: a switchable edition.** Murray's Iliad Greek as a second edition, plays-style, paired with Murray's English.
+2. **Accuracy bar: (A), Murray's words now, labelled.** Murray's 843 page-read lines on Allen's text, labelled "Murray's readings (Loeb, 1924–25) on Allen's text". The accent and punctuation pass (B, P5) stays optional for later.
+3. **Default Greek: Murray's, by matched pairs.** Murray's English comes with Murray's Greek; Butler, Pope and Kosmos come with Allen. A reader opening the Iliad sees Murray's edition.
+4. **Differences: mark the 340 lines whose letters differ.** The 498 word-division and elision lines are not marked.
+5. **Readings: commit them, CC0.** Beside `corpus/greek/Iliad.tsv`, with a README giving the method and scans.
+6. **Odyssey: fix the 25 lines; check 23.48.** A separate small PR corrects the 25 Perseus lines from Murray's page, each fix naming the page. For 23.48/49, check the OCT page first, then bring John the lineation call.
+7. **Hentze: a credit line only.** No second Odyssey edition.
+
+What decision 3 changes in the plan. Because Murray's edition is the Iliad's default view, it cannot be a thin side copy as on the plays site:
+
+- The edition's books carry the full apparatus (scenes, places, speeches, the map data), the same as the reference's. This works because the line numbers are the same.
+- The pre-rendered Iliad pages (SSR, and the SEO pages that quote the Greek) render Murray's edition by default. Choosing Butler, Pope or Kosmos swaps in Allen's book.
+- Search, lemma pages, repetitions and epithets stay on Allen's text. A hit opens at the same line number in whichever edition the reader is in. The search page says which text it searched.
+- The default label, in the controls strip and the copy citation, names Murray's readings, so no one takes them for Allen's text.
