@@ -110,7 +110,7 @@ The shape is A's; what changes is everything downstream: the caller composes
 **Edge cases the tests must cover:**
 
 1. **Numbering gaps.** Measured in the current Odyssey build: 3 gaps — after 10.455,
-   16.100, 23.48. `line_runs` stores the emitted `n`, so runs are simply
+   16.100, 23.47. `line_runs` stores the emitted `n`, so runs are simply
    non-consecutive; the walk uses **no index arithmetic**. Test: an offset in Od. 10
    past the gap resolves to 457, not 456.
 2. **Athetized / bracketed lines.** Same mechanism — they carry their own `n` and their
