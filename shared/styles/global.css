@@ -936,46 +936,8 @@ select {
 }
 .theme-icon { display: inline-flex; }
 .theme-icon svg { display: block; }
-/* Book stepper (John's nav-bar merge brief, 2026-07-24): replaces the old
-   Books 1–24 link-map row. A plain text button pair either side of the
-   current book's label; the arrow is simply absent at either end of the
-   work (book 1 has no ‹, the last book has no ›) rather than shown
-   disabled. */
-.nav-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  color: var(--text-mid);
-}
-.nav-stepper-label {
-  font-weight: 600;
-  white-space: nowrap;
-}
-.nav-stepper-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  padding: 0.15rem 0.3rem;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  color: var(--text-mid);
-  text-decoration: none;
-  line-height: 1;
-}
-.nav-stepper-arrow:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--border);
-}
-
-/* The dedicated .header-compact-stepper row (John's call, 2026-07-25,
-   removed the same day) is gone: the control row (.nav-panel) now shows its
-   own .nav-stepper continuously from 681px up, so a second, duplicate
-   stepper row was redundant the moment the control row stopped being
-   hidden behind the ☰ drawer at that width. */
+/* The book stepper in the control row went on 2026-12-03 (John): the end of
+   every book and the Contents drawer already step between books. */
 
 /* Nav-bar translation/view/posture/Chart Room controls (John's nav-bar merge
    brief, 2026-07-24) — server-rendered in ReaderShell.astro's .nav-panel,
@@ -1039,8 +1001,7 @@ select {
 }
 .nav-chart-room:focus-visible,
 .nav-posture-seg button:focus-visible,
-.nav-posture-action:focus-visible,
-.nav-stepper-arrow:focus-visible {
+.nav-posture-action:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -5169,7 +5130,6 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 .page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action, .work-switcher, .nav-trans-select):focus-visible,
 .page-header.rh .view-toggle button:focus-visible,
 .page-header.rh .nav-posture-seg button:focus-visible,
-.page-header.rh .nav-stepper-arrow:focus-visible,
 .page-header.rh .home-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -5239,17 +5199,6 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 .page-header.rh .nav-group-left { gap: 0.125rem; }
 .page-header.rh .nav-group-right { gap: 0.5rem; }
 
-.page-header.rh .nav-stepper { gap: 0; font-size: var(--step--1); color: var(--text); margin-left: 0.5rem; }
-.page-header.rh .nav-stepper-label { font-weight: 600; padding: 0 0.25rem; white-space: nowrap; }
-.page-header.rh .nav-stepper-arrow {
-  min-width: 1.625rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-1);
-  color: var(--text-mid);
-}
-.page-header.rh .nav-stepper-arrow:hover { background: transparent; color: var(--accent); }
 
 /* Translation picker: a real select, wide enough for its short name. */
 .page-header.rh .nav-trans-select {
@@ -5339,7 +5288,6 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   .page-header.rh { flex-wrap: nowrap; gap: 0 0.25rem; min-height: var(--bar-h); }
   .page-header.rh :is(.header-bar, .nav-panel, .nav-panel-inner, .nav-group-left, .nav-group-right) { display: contents; }
   .page-header.rh .header-title { order: 1; margin-right: 0; flex: 0 0 auto; }
-  .page-header.rh .nav-stepper { order: 2; margin: 0 0.75rem 0 0; }
   .page-header.rh .nav-toc-toggle { order: 3; }
   .page-header.rh .nav-panel .scenes-toggle { order: 4; }
   .page-header.rh .nav-chart-room { order: 5; }
@@ -5359,15 +5307,12 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 }
 @media (min-width: 1024px) and (max-width: 1159px) and (min-height: 501px) {
   .page-header.rh .help-trigger { display: none; }
-  .page-header.rh .nav-stepper-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (min-width: 1024px) and (max-width: 1099px) and (min-height: 501px) {
   .page-header.rh { --header-pad-x: 0.75rem; gap: 0; }
   .page-header.rh .header-title { gap: 0.375rem; }
   .page-header.rh .header-title .home-link { font-size: 1.125rem; }
   .page-header.rh .work-switcher { padding-left: 0.25rem; }
-  .page-header.rh .nav-stepper { margin-right: 0.25rem; }
-  .page-header.rh .nav-stepper-arrow { min-width: 1.375rem; }
   .page-header.rh :is(.toc-toggle, .scenes-toggle) { padding: 0 0.375rem; }
   .page-header.rh :is(.nav-chart-room, .settings-toggle, .theme-toggle) { min-width: 2rem; padding: 0 0.375rem; }
   .page-header.rh .view-toggle button { padding: 0 0.4375rem; }

@@ -477,24 +477,6 @@ const intro =
             <BekkerJump work={workId} inputId="bekker-input-nav" toggleLabel="Jump to…" client:load />
           </span>
         )}
-        {!bookless && (
-          // Book stepper (John's nav-bar merge brief, 2026-07-24): replaces the
-          // old Books 1–24 link-map row (every book as its own chip) — the
-          // 24-wide strip was the thing forcing a whole extra nav-panel row.
-          // Same href construction the old strip used (workPath), just for one
-          // book back/forward. No arrow at either end (book 1 has no prev, the
-          // last book has no next) — a disabled control isn't rendered at all,
-          // per the brief, rather than shown greyed-out.
-          <nav class="nav-stepper" aria-label="Book navigation">
-            {n > 1 && (
-              <a class="nav-stepper-arrow" href={`${base}${workPath(workId, n - 1)}`} aria-label="Previous book"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1L1 6l5 5"/></svg></a>
-            )}
-            <span class="nav-stepper-label"><span class="nav-stepper-word">Book </span>{label}</span>
-            {n < work.books && (
-              <a class="nav-stepper-arrow" href={`${base}${workPath(workId, n + 1)}`} aria-label="Next book"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg></a>
-            )}
-          </nav>
-        )}
       </div>
       <!-- Translation / view / posture / Chart Room — server-rendered so they
            paint in the initial HTML; interactivity is a plain-script bridge to
