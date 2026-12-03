@@ -732,9 +732,8 @@
       />
       <small>
         {#if isEnglish}
-          Type the English words as they stand in the translation. An English
-          phrase is located to the book, not to the verse: the translations are
-          aligned a block to a book, so there is no line to name.
+          Type the English words as they appear in the translation. English
+          results give the book, not the line.
         {:else if isLemma}
           Type Greek or plain letters, as the words stand in the verse: this list
           stores <span lang="grc">τὸν δ' ἀπαμειβόμενος</span> as
@@ -789,9 +788,8 @@
             Hide phrases of common words only
           </span>
           <small>
-            English builds its grammar from small words in fixed order, so
-            <em>of the</em> and <em>in the</em> outrank anything Homer says. This
-            hides them; it changes no count and no score.
+            Hides common English pairs such as <em>of the</em> and
+            <em>in the</em>. Counts are unchanged.
           </small>
         </label>
       {/if}
@@ -802,11 +800,7 @@
           Only phrases that occur in both poems
         </span>
         <small>
-          A phrase found in both poems is evidence of shared formulaic diction;
-          a phrase in one poem alone is the ordinary case. This reads a work
-          count the index already carries, so it costs no extra fetch. With a
-          poem also ticked below, a row is here because it stands in both
-          poems, listed because one of them is the poem ticked.
+          Show only phrases that appear in both the Iliad and the Odyssey.
         </small>
       </label>
     </div>
