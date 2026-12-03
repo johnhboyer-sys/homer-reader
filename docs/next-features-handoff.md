@@ -247,7 +247,7 @@ dictionary and forces a full re-emit. Bigger than it looks. John's call.
 ## Standing rules that still bind all of the above
 
 - **Vulgate lineation is sacred.** `line_runs` holds emitted line numbers, never
-  an enumeration index. The Odyssey's gaps after 10.455, 16.100 and 23.48 are
+  an enumeration index. The Odyssey's gaps after 10.455, 16.100 and 23.47 are
   data, not bugs.
 - **A CLI rebuild is not `build:public`** — see `CLAUDE.md`. `stage7` recreates
   `build/dist/<work>/` and wipes the per-work apparatus copies, `speeches.json`
