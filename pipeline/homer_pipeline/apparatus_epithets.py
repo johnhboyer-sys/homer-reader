@@ -40,10 +40,11 @@ Algorithm
    a declinable nominal or participle -- not an article or pronoun
    (PRONOUN_LEMMAS) -- with at least one analysis whose case (and number
    and gender, where the parse gives them) agrees with an analysis of the
-   name token; Morpheus does not separate adjectives from nouns, so this
-   covers both the adjective/participle and the noun-in-apposition types
-   (patronymics, ἄναξ, ποιμήν); or (4) a word in GOVERNED_WORDS standing
-   next to a qualifying word that governs it (πόδας beside ὠκύς). Any verb,
+   name token in one shared case (only perfect participles count; a noun in
+   apposition need not match in gender); or (3) in a run of oblique words
+   standing next to such a word, which governs them (πόδας beside ὠκύς,
+   λαῶν beside ποιμένα); or (4) a person's name in the genitive beside the
+   name (see `_window_fits` for the full list). Any verb,
    particle, conjunction, adverb, article, pronoun, unanalysed token, or
    non-agreeing noun drops the window. Applied before pruning, so a
    sub-window pruned for sharing its refs with a rejected super-window is
@@ -96,11 +97,21 @@ PRONOUN_LEMMAS = frozenset({
     "e(/kastos", "a)mfo/teros", "oi(=os",
 })
 
+# Forms Morpheus parses wrongly, with the reading that replaces its own.
+# Each entry needs a reason.
+MORPHEUS_FIXES = {
+    # Πατρόκλεες: vocative singular of the by-form Πατροκλέης (Il. 1.337,
+    # 16.20); Morpheus reads it as a nominative plural of Πάτροκλος.
+    "patro/klees": [{"lemma": "*pa/troklos", "parse": "masc voc sg"}],
+}
+
 # Dependent words inside an epithet phrase that do not agree with the name:
 # (lemma, case) -> lemmas of the epithet word that governs it. The governor
-# must stand right next to it in the window.
-# Genitives after a noun (ἄναξ ἀνδρῶν, ποιμὴν λαῶν) are handled by
-# GENITIVE_GOVERNORS below, not here.
+# must stand next to it, or next to another word it governs (Διὶ μῆτιν
+# ἀτάλαντον). Adjectives agreeing with a governed word may follow it
+# (Ἐνυαλίῳ ἀνδρειφόντῃ). A general rule ("any oblique word beside an
+# epithet") was tried in the fourth pass and let in speech formulas
+# (Τηλέμαχος πεπνυμένος ἀντίον), so the list stays.
 GOVERNED_WORDS = {
     ("pou/s", "acc"): frozenset({"w)ku/s", "taxu/s"}),   # πόδας ὠκύς / ταχύς
     ("qeo/s", "dat"): frozenset({"e)piei/kelos"}),       # θεοῖς ἐπιείκελος
@@ -109,16 +120,27 @@ GOVERNED_WORDS = {
     ("pa=s", "gen"): frozenset({"a)ridei/ketos"}),       # πάντων ἀριδείκετε λαῶν
     ("lao/s", "gen"): frozenset({"a)ridei/ketos"}),
     ("eu)ru/s", "acc"): frozenset({"krei/wn"}),          # εὐρὺ κρείων
+    ("*)enua/lios", "dat"): frozenset({"a)ta/lantos"}),  # ἀτάλαντος Ἐνυαλίῳ
+    ("*zeu/s", "dat"): frozenset({"a)ta/lantos"}),       # Διὶ μῆτιν ἀτάλαντον
+    ("mh=tis", "acc"): frozenset({"a)ta/lantos"}),
+    ("po/lemos", "gen"): frozenset({"a)/atos"}),         # ἆτος πολέμοιο
+    ("me/nos", "acc"): frozenset({"a)/sxetos"}),         # μένος ἄσχετε
+    ("*zeu/s", "gen"): frozenset({"e)kgi/gnomai"}),      # Διὸς ἐκγεγαυῖα
 }
 
 # Nouns of kinship or role that stand in apposition to a name and take a
 # genitive: Διὸς θυγάτηρ Ἀφροδίτη, κούρη Ἰκαρίοιο, ἄναξ ἀνδρῶν, ποιμένα
-# λαῶν, ὄρχαμε λαῶν, αἰπόλος αἰγῶν, Κρητῶν ἀγός. The genitive must stand
-# next to the noun (adjectives agreeing with the genitive may stand on
-# either side of the noun: Ἑλένης πόσις ἠϋκόμοιο).
+# λαῶν, Τρώων βουληφόρε, κοίρανε λαῶν, κῦδος Ἀχαιῶν. The genitive stands
+# next to the noun, or past an adjective agreeing with the name (θεράπων
+# ἐῢς Ἰδομενῆος); adjectives agreeing with the genitive may stand on
+# either side of the noun (Ἑλένης πόσις ἠϋκόμοιο). κῦδος and τέκος are
+# neuter: as appositions they need case and number, not gender, but only
+# when their genitive is in the window ("Ζεὺς κῦδος", where κῦδος is an
+# object, stays out).
 GENITIVE_GOVERNORS = frozenset({
     "ui(o/s", "quga/thr", "ko/rh", "te/kos", "pai=s", "po/sis1", "a)/loxos",
     "qera/pwn", "a)go/s", "o)/rxamos", "ai)po/los", "poimh/n", "a)/nac",
+    "koi/ranos", "boulhfo/ros", "h(gh/twr", "ku=dos",
 })
 
 # Nouns that, with a name in the genitive, stand for the hero himself:
@@ -293,18 +315,17 @@ def _plain(text: str) -> str:
 
 
 _DERIVED_ENDING = re.compile(
-    r"ι(οσ|ον|ε|οι|ου|οιο|ω|η|ησ|ην|α|αι|ασ|οισι|οισιν|οισ|ων)$"
+    r"η?ι(οσ|ον|ε|οι|ου|οιο|ω|η|ησ|ην|α|αι|ασ|οισι|οισιν|οισ|ων)$"
 )
 
 
 def can_be_singular(analyses: list[dict]) -> bool:
     """A personal name is singular. A token whose every reading is plural or
     dual is a people or a pair, not the figure: Τρῶες is the Trojans, not
-    Tros; Δάρδανοι the Dardanians, not Dardanus; Αἴαντε the two Ajaxes."""
-    return any(
-        (f := parse_features(a["parse"])) is not None and (not f[2] or "sg" in f[2])
-        for a in analyses
-    )
+    Tros; Δάρδανοι the Dardanians, not Dardanus; Αἴαντε the two Ajaxes. A
+    token with no number information passes."""
+    numbers = [f[2] for a in analyses if (f := parse_features(a["parse"])) is not None]
+    return not numbers or any(not n or "sg" in n for n in numbers)
 
 
 def is_derived_name_form(surface: str, headword: str) -> bool:
@@ -313,8 +334,9 @@ def is_derived_name_form(surface: str, headword: str) -> bool:
     lemma (ἀρήϊος -> *)/arhs; Τελαμώνιος -> *telamw/n; Πηλεΐδης -> *phleu/s),
     so lemma equality cannot tell them apart; the surface can. After the
     stem the token shares with the headword, a derived form carries a
-    patronymic -ιδ-/-ιαδ- or an adjectival -ι- + ending (-ιος, -ιε, ...).
-    Inflected forms of the name do not (Ἄρηϊ, Τελαμῶνος, Θέτιδος). Under a
+    patronymic -ιδ-/-ιαδ- or, straight after the shared stem, an adjectival
+    -(η)ι- + ending (-ιος, -ιε, -ήϊος, ...). Inflected forms of the name do
+    not (Ἄρηϊ, Τελαμῶνος, Θέτιδος, Ἑρμείας). Under a
     three-letter shared stem the test does not apply (Ζεύς / Διός)."""
     tok, head = _plain(surface), _plain(headword)
     p = 0
@@ -323,7 +345,7 @@ def is_derived_name_form(surface: str, headword: str) -> bool:
     if p < 3:
         return False
     tail = tok[p:]
-    return "ιδ" in tail or "ιαδ" in tail or bool(_DERIVED_ENDING.search(tail))
+    return "ιδ" in tail or "ιαδ" in tail or bool(_DERIVED_ENDING.match(tail))
 
 
 def _formula_windows(
@@ -388,74 +410,136 @@ def parse_features(parse: str) -> tuple[frozenset, frozenset, frozenset] | None:
     )
 
 
-def _agree(a, b) -> bool:
-    return bool(a[0] & b[0]) and all(
-        not x or not y or bool(x & y) for x, y in ((a[1], b[1]), (a[2], b[2]))
-    )
+def noun_lemmas(analysis_lists) -> set[str]:
+    """Lemmas seen in a single gender only: nouns (κῦδος, θεράπων, Ὤψ).
+    Adjectives show more than one gender across a corpus (μέγας, μέγα).
+    Proper names count as nouns too."""
+    genders: dict[str, set[str]] = defaultdict(set)
+    for analyses in analysis_lists:
+        for a in analyses:
+            f = parse_features(a["parse"])
+            if f is not None:
+                genders[a["lemma"]] |= f[1] or {"?"}
+    return {lemma for lemma, g in genders.items() if len(g) == 1 and "?" not in g}
 
 
-def _feats(analyses: list[dict]) -> list[tuple[str, tuple]]:
-    """(lemma, features) for every declinable, non-pronoun analysis."""
+def _agree(a, b, noun: bool = False) -> bool:
+    """Case and number must match where the parses say. Gender must match
+    too, except for a noun in apposition (κῦδος beside Νέστορ, Ὦπος beside
+    Πεισηνορίδαο), which keeps its own gender."""
+    pairs = ((a[2], b[2]),) if noun else ((a[1], b[1]), (a[2], b[2]))
+    return bool(a[0] & b[0]) and all(not x or not y or bool(x & y) for x, y in pairs)
+
+
+def _feats(analyses: list[dict]) -> list[tuple[str, tuple, bool]]:
+    """(lemma, features, is_noun) for every declinable, non-pronoun analysis."""
     return [
-        (a["lemma"], f) for a in analyses
+        (a["lemma"], f, bool(a.get("noun")))
+        for a in analyses
         if a["lemma"] not in PRONOUN_LEMMAS and (f := parse_features(a["parse"])) is not None
     ]
 
 
-def _heads(feats: list[tuple[str, tuple]]):
+def _heads(feats):
     """One-case readings of a head word: the whole window must agree with a
     single case, so 'πόρε' (voc) and 'Φοῖβος' (nom) cannot both pass beside
     a nom/voc 'Ἀπόλλων'."""
-    for _, (cases, genders, numbers) in feats:
+    for _, (cases, genders, numbers), _ in feats:
         for case in sorted(cases):
             yield (frozenset({case}), genders, numbers)
 
 
 def _window_fits(feats, head_idx, head, exempt, start, end) -> bool:
-    def agrees(j):
-        return any(_agree(f, head) for _, f in feats[j])
+    """Every token of the window must be one of: the head (the name) or
+    exempt; in agreement with the head; a word in GOVERNED_WORDS (or an
+    adjective agreeing with it) beside its governor; a genitive run beside a
+    GENITIVE_GOVERNORS noun; a father's name (masculine genitive singular
+    proper name) beside an agreeing epithet (Ὀϊλῆος ταχὺς Αἴας, Ἰκαρίοιο περίφρων
+    Πηνελόπεια). Obliques beside the name alone stay out (Ἀχιλεὺς Τρώεσσι,
+    χερσὶν Ἀχιλλῆος, Ἀχιλῆα πόδας)."""
+    def agrees(j, noun_ok=False):
+        return any(_agree(f, head, noun and noun_ok) for _, f, noun in feats[j])
+
+    def in_window(j):
+        return start <= j < end and j != head_idx and j not in exempt
 
     covered = set(exempt) | {head_idx}
-    covered |= {j for j in range(start, end) if agrees(j)}
+    agreeing = {j for j in range(start, end) if in_window(j) and agrees(j)}
+    covered |= agreeing
 
-    for j in range(start, end):
-        for lemma, f in feats[j]:
-            for case in f[0]:
-                governors = GOVERNED_WORDS.get((lemma, case))
-                if governors and any(
-                    start <= g < end and g != head_idx and agrees(g)
-                    and any(gl in governors for gl, _ in feats[g])
-                    for g in (j - 1, j + 1)
+    # GOVERNED_WORDS: walk outward from each governor over words it governs
+    # and adjectives agreeing with them.
+    for g in sorted(agreeing):
+        governor_lemmas = {lemma for lemma, _, _ in feats[g]}
+        for step in (-1, 1):
+            j, governed = g + step, []
+            while in_window(j):
+                if any(
+                    GOVERNED_WORDS.get((lemma, case), frozenset()) & governor_lemmas
+                    for lemma, f, _ in feats[j] for case in f[0]
                 ):
-                    covered.add(j)
+                    governed.append(j)
+                elif governed and any(
+                    _agree(f, gf) for _, f, _ in feats[j]
+                    for _, gf, _ in feats[governed[-1]]
+                ):
+                    pass
+                else:
+                    break
+                covered.add(j)
+                j += step
 
+    # GENITIVE_GOVERNORS: the noun agrees with the name (a neuter noun in
+    # case and number only); its genitive run may sit past agreeing words.
     for g in range(start, end):
-        if g == head_idx or not agrees(g):
+        if not in_window(g) or not any(lemma in GENITIVE_GOVERNORS for lemma, _, _ in feats[g]):
             continue
-        if not any(gl in GENITIVE_GOVERNORS for gl, _ in feats[g]):
+        if not agrees(g, noun_ok=True):
             continue
         runs = []
         for step in (-1, 1):
             run, j = [], g + step
-            while start <= j < end and j not in exempt and j != head_idx and any(
-                "gen" in f[0] for _, f in feats[j]
-            ):
+            while in_window(j) and (j in agreeing and not run):
+                j += step  # skip agreeing adjectives before the genitive
+            while in_window(j) and any("gen" in f[0] for _, f, _ in feats[j]):
                 run.append(j)
                 j += step
             runs.append(run)
-        # The run next to the noun holds the governed genitive; its adjectives
-        # may also stand on the noun's other side. All must agree together.
         for members in (runs[0] + runs[1], runs[0], runs[1]):
             if not members:
                 continue
             gen_feats = [
                 (frozenset({"gen"}), f[1], f[2])
-                for m in members for _, f in feats[m] if "gen" in f[0]
+                for m in members for _, f, _ in feats[m] if "gen" in f[0]
             ]
-            if any(all(any(_agree(f, gf) for _, f in feats[m]) for m in members)
+            if any(all(any(_agree(f, gf, noun) for _, f, noun in feats[m]) for m in members)
                    for gf in gen_feats):
                 covered.update(members)
+                covered.add(g)
+                # adjectives agreeing with the noun itself (μέγα κῦδος)
+                g_feats = [f for _, f, _ in feats[g]]
+                for step in (-1, 1):
+                    j = g + step
+                    while in_window(j) and any(
+                        _agree(f, gf) for _, f, _ in feats[j] for gf in g_feats
+                    ):
+                        covered.add(j)
+                        j += step
                 break
+
+    # A father's name, in the masculine genitive singular, beside an agreeing
+    # epithet. Masculine only: Ἴδηθεν, which Morpheus also reads as a
+    # feminine genitive of Ἴδη, must not enter "Ζεῦ πάτερ Ἴδηθεν".
+    head_lemmas = {lemma for lemma, _, _ in feats[head_idx]}
+    for g in agreeing:
+        for j in (g - 1, g + 1):
+            if in_window(j) and any(
+                lemma.startswith("*") and lemma not in head_lemmas
+                and "gen" in f[0] and (not f[2] or "sg" in f[2])
+                and (not f[1] or "masc" in f[1])
+                for lemma, f, _ in feats[j]
+            ):
+                covered.add(j)
 
     return all(j in covered for j in range(start, end))
 
@@ -469,19 +553,22 @@ def window_is_epithet(
     name in the window must agree like any other word ("Πρίαμος Πριάμοιό
     τε παῖδες" is no formula)."""
     feats = [_feats(a) for a in token_analyses]
+    # Only the name's singular readings head the window: Αἴαντ' can be a
+    # dual, but a dual is a pair, not the figure.
+    singular = [x for x in feats[name_idx] if not x[1][2] or "sg" in x[1][2]]
     if any(
-        _window_fits(feats, name_idx, head, (), start, end) for head in _heads(feats[name_idx])
+        _window_fits(feats, name_idx, head, (), start, end) for head in _heads(singular)
     ):
         return True
     # Periphrasis: the name in the genitive beside μένος / ἴς / βίη, which
     # then heads the window in its place.
-    if not any("gen" in f[0] for _, f in feats[name_idx]):
+    if not any("gen" in x[1][0] for x in feats[name_idx]):
         return False
     if end - start < 3:
         return False  # the noun needs its adjective: ἱερὸν μένος Ἀλκινόοιο
     for p in (name_idx - 1, name_idx + 1):
-        if start <= p < end and any(lemma in PERIPHRASIS_NOUNS for lemma, _ in feats[p]):
-            p_feats = [(lm, f) for lm, f in feats[p] if lm in PERIPHRASIS_NOUNS]
+        if start <= p < end and any(x[0] in PERIPHRASIS_NOUNS for x in feats[p]):
+            p_feats = [x for x in feats[p] if x[0] in PERIPHRASIS_NOUNS]
             if any(_window_fits(feats, p, head, (name_idx,), start, end)
                    for head in _heads(p_feats)):
                 return True
@@ -569,6 +656,8 @@ def run(manifest: Manifest) -> dict:
     lower_overrides = resolve_lemma_map(lower_variants, found)
     entity_lemma = resolve_lemma_map(entity_variants, found)
 
+    nouns = noun_lemmas([*analyses.values(), *found.values()])
+
     def token_analyses(tok: dict) -> list[dict]:
         """Every analysis the token can have: the work's analyses.json plus
         the Diogenes entry this stage resolved for it (capitalized-first for
@@ -576,7 +665,8 @@ def run(manifest: Manifest) -> dict:
         k = tok["k"]
         variants = (token_variants if tok["t"][:1].isupper() else lower_variants).get(k, [])
         hit = next((v for v in variants if v in found), None)
-        return list(analyses.get(k, [])) + (found[hit] if hit else [])
+        out = MORPHEUS_FIXES.get(k) or list(analyses.get(k, [])) + (found[hit] if hit else [])
+        return [{**a, "noun": a["lemma"] in nouns} for a in out]
     unresolved_entities = [c["id"] for c in characters if c["id"] not in entity_lemma]
 
     lines: list[tuple[int, int, list[dict], list[str], list[str], set[str]]] = []

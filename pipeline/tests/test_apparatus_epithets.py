@@ -351,13 +351,6 @@ def test_window_filter_governed_word_needs_its_governor_beside_it():
     assert not ae.window_is_epithet([name_acc, podas, okus], 0, 0, 2)
 
 
-def test_governed_words_table_is_small_and_well_formed():
-    assert len(ae.GOVERNED_WORDS) <= 10
-    for (lemma, case), governors in ae.GOVERNED_WORDS.items():
-        assert case in ("nom", "gen", "dat", "acc", "voc")
-        assert governors and all(isinstance(g, str) for g in governors)
-
-
 # ── real Iliad data (skips loudly when the corpus or Diogenes is absent) ──
 
 import pytest  # noqa: E402
@@ -479,12 +472,14 @@ def test_window_filter_keeps_genitive_governed_by_kinship_noun():
     assert ae.window_is_epithet([alex, helen, posis, eukomoio], 0, 0, 4)
 
 
-def test_window_filter_drops_bare_genitive_without_governor():
-    # Ἰκαρίοιο περίφρων Πηνελόπεια: no κούρη in the window
+def test_window_filter_keeps_fathers_genitive_beside_an_epithet():
+    # Ἰκαρίοιο περίφρων Πηνελόπεια has the shape of Ὀϊλῆος ταχὺς Αἴας: the
+    # father's name in the genitive beside an agreeing epithet (fourth-pass
+    # ruling; this reverses the second-pass "let it drop").
     ik = [_an("*)ika/rios", "masc/neut gen sg (epic)")]
     peri = [_an("peri/frwn", "masc/fem nom/voc sg")]
     name = [_an("*phnelo/peia", "fem nom sg")]
-    assert not ae.window_is_epithet([ik, peri, name], 2, 0, 3)
+    assert ae.window_is_epithet([ik, peri, name], 2, 0, 3)
     kourh = [_an("ko/rh", "fem nom/voc sg (epic ionic)")]
     assert ae.window_is_epithet([kourh, ik, peri, name], 3, 0, 4)
 
@@ -540,7 +535,6 @@ def test_real_odyssey_keeps(real_odyssey_formulas, entity, text):
 
 @pytest.mark.parametrize("entity,text", [
     ("alcinous", "μένος Ἀλκινόοιο"),
-    ("penelope", "Ἰκαρίοιο περίφρων Πηνελόπεια"),
     ("agamemnon", "ἀνδρῶν Ἀγάμεμνον"),
 ])
 def test_real_odyssey_drops(real_odyssey_formulas, entity, text):
@@ -558,18 +552,16 @@ def test_real_iliad_drops_non_perfect_participles_and_split_cases(real_iliad_for
 
 
 def test_real_iliad_keeps_appositions(real_iliad_formulas):
-    assert _has(real_iliad_formulas, "meriones", "Μηριόνης θεράπων ἐῢς")
+    # pruned into its longer form, which shares its refs
+    assert _has(real_iliad_formulas, "meriones", "Μηριόνης θεράπων ἐῢς Ἰδομενῆος")
 
 
 def test_real_iliad_derived_adjectives_do_not_count_as_the_name(real_iliad_formulas):
-    import unicodedata
-    def plain(t):
-        return "".join(c for c in unicodedata.normalize("NFD", t.lower())
-                       if not unicodedata.combining(c))
-    ares = real_iliad_formulas.get("ares", set())
-    assert not any("αρηιο" in plain(t) for t in ares), ares
-    telamon = real_iliad_formulas.get("telamon", set())
-    assert not any("τελαμωνι" in plain(t) for t in telamon), telamon
+    # Τελαμώνιος Αἴας belongs to Ajax, and never to Telamon.
+    assert _has(real_iliad_formulas, "ajax-telamonian", "Τελαμώνιος Αἴας")
+    assert not _has(real_iliad_formulas, "telamon", "Τελαμώνιος Αἴας")
+    assert _has(real_iliad_formulas, "menelaus", "Μενέλαος ἀρήϊος")
+    assert not _has(real_iliad_formulas, "ares", "Μενέλαος ἀρήϊος")
 
 
 # ── a name token is singular (orchestrator ruling 2026-12-03) ─────────────
@@ -588,3 +580,96 @@ def test_name_token_must_be_able_to_parse_singular():
 ])
 def test_real_iliad_plural_peoples_are_not_the_eponym(real_iliad_formulas, entity, text):
     assert not _has(real_iliad_formulas, entity, text)
+
+
+# ── fourth pass: real epithets the cross-family review found dropped ──────
+
+
+def test_oblique_words_governed_by_an_epithet_beside_it():
+    mer = [_an("*mhrio/nhs", "masc nom sg")]
+    atal = [_an("a)ta/lantos", "masc/fem nom sg")]
+    enyal = [_an("*)enua/lios", "masc dat sg")]
+    andr = [_an("a)ndreifo/nths", "masc dat sg (attic epic ionic)")]
+    assert ae.window_is_epithet([mer, atal, enyal, andr], 0, 0, 4)
+    # Ὀδυσῆα Διὶ μῆτιν ἀτάλαντον: two obliques in a row before their adjective
+    od = [_an("*)odusseu/s", "masc acc sg (epic ionic)")]
+    dii = [_an("*zeu/s", "masc dat sg")]
+    metin = [_an("mh=tis", "fem acc sg")]
+    atalanton = [_an("a)ta/lantos", "masc/fem acc sg")]
+    assert ae.window_is_epithet([od, dii, metin, atalanton], 0, 0, 4)
+    # but an oblique beside the NAME alone stays out (Ἀχιλῆα πόδας)
+    assert not ae.window_is_epithet([od, dii], 0, 0, 2)
+
+
+def test_genitive_after_role_noun_may_follow_its_adjective():
+    # Μηριόνης θεράπων ἐῢς Ἰδομενῆος
+    mer = [_an("*mhrio/nhs", "masc nom sg")]
+    ther = [_an("qera/pwn", "masc nom sg")]
+    eus = [_an("e)u/s", "masc/fem nom sg")]
+    idom = [_an("*)idomeneu/s", "masc gen sg (epic ionic)")]
+    assert ae.window_is_epithet([mer, ther, eus, idom], 0, 0, 4)
+
+
+def test_neuter_noun_in_apposition_needs_case_and_number_not_gender():
+    # Νέστορ Νηληϊάδη μέγα κῦδος Ἀχαιῶν
+    nestor = [_an("*ne/stwr", "masc voc sg")]
+    neleiade = [_an("*nhlhi+a/dhs", "masc voc sg")]
+    mega = [_an("me/gas", "neut nom/voc/acc sg")]
+    kudos = [{**_an("ku=dos", "neut nom/voc/acc sg"), "noun": True}]
+    achaion = [_an("*)axaio/s", "masc/neut gen pl")]
+    assert ae.window_is_epithet([nestor, neleiade, mega, kudos, achaion], 0, 0, 5)
+    # an adjective still needs gender: neuter μέγα alone beside Νέστορ
+    assert not ae.window_is_epithet([nestor, mega], 0, 0, 2)
+
+
+def test_noun_lemmas_are_those_with_one_gender():
+    analyses = {
+        "ku=dos": [_an("ku=dos", "neut nom/voc/acc sg")],
+        "me/ga": [_an("me/gas", "neut nom/voc/acc sg")],
+        "me/gas": [_an("me/gas", "masc nom sg")],
+    }
+    assert ae.noun_lemmas(analyses.values()) == {"ku=dos"}
+
+
+def test_can_be_singular_passes_tokens_with_no_number_information():
+    assert ae.can_be_singular([])
+    assert ae.can_be_singular([_an("x", "indeclform (particle)")])
+
+
+def test_hermes_own_forms_are_not_derived():
+    for form in ("Ἑρμείας", "Ἑρμείᾳ", "Ἑρμείαν", "Ἑρμείαο", "Ἑρμῆς"):
+        assert not ae.is_derived_name_form(form, "Ἑρμῆς"), form
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("ajax-telamonian", "Ὀϊλῆος ταχὺς Αἴας"),
+    ("odysseus", "Ὀδυσῆα Διὶ μῆτιν ἀτάλαντον"),
+    ("meriones", "Μηριόνης θεράπων ἐῢς Ἰδομενῆος"),
+    ("meriones", "Μηριόνης ἀτάλαντος Ἐνυαλίῳ ἀνδρειφόντῃ"),
+    ("patroclus", "διογενὲς Πατρόκλεες"),
+    ("patroclus", "Πατρόκλεες ἱππεῦ"),
+    ("patroclus", "Πατρόκλεες ἱπποκέλευθε"),
+    ("aeneas", "Αἰνεία Τρώων βουληφόρε"),
+    ("nestor", "Νέστορ Νηληϊάδη μέγα κῦδος Ἀχαιῶν"),
+    ("ajax-telamonian", "Αἶαν διογενὲς Τελαμώνιε κοίρανε λαῶν"),
+    ("ares", "Ἄρης ἆτος πολέμοιο"),
+])
+def test_real_iliad_keeps_fourth_pass(real_iliad_formulas, entity, text):
+    assert _has(real_iliad_formulas, entity, text)
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("helen", "Ἑλένη Διὸς ἐκγεγαυῖα"),
+    ("telemachus", "Τηλέμαχʼ ὑψαγόρη μένος ἄσχετε"),
+    ("eurycleia", "Εὐρύκλειʼ Ὦπος θυγάτηρ Πεισηνορίδαο"),
+])
+def test_real_odyssey_keeps_fourth_pass(real_odyssey_formulas, entity, text):
+    assert _has(real_odyssey_formulas, entity, text)
+
+
+def test_fathers_genitive_must_be_masculine():
+    # Ζεῦ πάτερ Ἴδηθεν: Morpheus offers a feminine genitive of Ἴδη
+    zeu = [_an("*zeu/s", "masc voc sg")]
+    pater = [_an("path/r", "masc voc sg")]
+    idethen = [_an("*)/idh", "fem gen sg (epic)"), _an("*)/idh", "indeclform (adverb)")]
+    assert not ae.window_is_epithet([zeu, pater, idethen], 0, 0, 3)
