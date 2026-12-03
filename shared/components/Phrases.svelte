@@ -711,9 +711,8 @@
           Count only occurrences inside a single verse
         </span>
         <small>
-          Homeric formula is largely a within-verse thing, so this is the view
-          worth having first. The index keeps every occurrence either way: clear
-          this to see the ones that run over a verse end.
+          Homeric formulas almost always fall within one verse. Clear this to
+          include phrases that run across a line end.
         </small>
       </label>
     {/if}
