@@ -458,8 +458,8 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
                         data-highlight={work === 'odyssey' && entry.dayNumber === 34 ? 'true' : undefined}
                         aria-label={`Day ${entry.dayNumber} — ${work === 'iliad' ? 'Iliad' : 'Odyssey'} ${entry.book}.${entry.line}${work === 'odyssey' && entry.dayNumber === 34 ? ', the telling of the Apologoi' : ''}`}
                       >
+                        <span class="cell-label">Day</span>
                         <span class="cell-num">{entry.dayNumber}</span>
-                        <span class="cell-label">day</span>
                       </a>
                     ) : (
                       <a
