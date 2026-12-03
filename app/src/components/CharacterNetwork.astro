@@ -80,7 +80,7 @@ const half = (n: NodeDatum, side: 1 | -1) =>
           data-a={e.a}
           data-b={e.b}
           x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
-          style={`stroke-width:${e.width}`}
+          style={`stroke-width:${e.width};stroke-dasharray:0 ${(+e.width * 2.4).toFixed(2)}`}
         />
       ))}
       {s.kinshipEdges.map((e) => (
@@ -136,6 +136,9 @@ const half = (n: NodeDatum, side: 1 | -1) =>
      laid out for a phone's width, so no figure or name is off the screen. */
   .cn-tall { display: none; }
   .cn-edge { pointer-events: none; }
+  /* Dialogue draws as a row of dots (zero-length dashes with round caps, spaced
+     to the line's own width), kinship as a solid rule: told apart by shape,
+     not by two dark tones that merge when a node is highlighted. */
   .cn-edge-speech { stroke: var(--text-mid); opacity: 0.2; stroke-linecap: round; }
   .cn-edge-kin { stroke: var(--rule-strong); stroke-width: calc(1.5px * var(--cn-unit, 1)); opacity: 0.9; }
   .cn-edge-kin-nonhomeric { stroke: var(--accent); stroke-dasharray: 5 3.5; }
