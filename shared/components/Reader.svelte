@@ -17,7 +17,7 @@
   import { greekFold } from '../lib/search';
   import { highlightPrefixMatches } from '../lib/text';
   import { getWork, visibleTranslations, bookLabel as workBookLabel, HOUSE_AUTHOR, type TranslationRef } from '../lib/works';
-  import { changeEdition, editionParam, loadEdition, referenceEdition } from '../lib/edition-state';
+  import { changeEdition, defaultEdition, editionParam, loadEdition, referenceEdition } from '../lib/edition-state';
   import { touchRecent } from '../lib/resume';
   import { mergeSceneFlowChunks, resolveBoundaryOverrides, selectBoundaryOverrideEntries, sentenceSnapScenePages, type BoundaryOverride, type SceneBoundaryOverrideFile, type SceneFlowChunk, type SceneFlowPart, type TickChunkRange } from '../lib/scene-paging';
   import sceneBoundaryOverridesFile from '../lib/scene-boundary-overrides.json';
@@ -237,15 +237,20 @@
     if (fullBookRequest) return fullBookRequest;
     fullBookLoading = true;
     fullBookError = '';
-    // The book of the edition wanted now; if the reader picks another while it
-    // loads, the reactive below fetches that one next.
+    // The book of the edition wanted now. If the reader picks another edition
+    // (or the book changes) while it loads, the response is dropped and the
+    // reactive below fetches what is wanted then: the current request wins.
     const wantEd = ed;
+    const wantBook = bookNum;
+    const stale = () => ed !== wantEd || bookNum !== wantBook;
     const request = fetchBook(work, bookNum, editionMeta(wantEd)?.path ?? '').then((data) => {
+      if (stale()) return;
       segments = data.segments;
       turnFlow = data.turnFlow ?? null;
       scenes = data.scenes ?? scenes;
       scenesDraft = (data as RawBookData).apparatus?.draft === true || scenesDraft;
       fullLoaded = true;
+      const swapped = bookEd !== wantEd;
       bookEd = wantEd;
       if (deferredQueryTrans) {
         const next = deferredQueryTrans;
@@ -253,8 +258,11 @@
         trans = next;
         if (next !== 'compare') lastSingle = next;
       }
+      // Another edition's lines replaced the ones an opening ?loc= jump found.
+      if (swapped && initialLoc) tick().then(jumpToLoc);
     }).catch(() => {
-      fullBookError = 'Unable to load this translation.';
+      if (stale()) return;
+      fullBookError = wantEd !== bookEd ? 'Unable to load this Greek text.' : 'Unable to load this translation.';
     }).finally(() => {
       fullBookLoading = false;
       fullBookRequest = null;
@@ -469,23 +477,39 @@
     const next = changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { trans: t, view: v });
     edTrans = t;
     edView = v;
-    ed = next.ed;
+    setEd(next.ed);
     writeEdParam();
   }
+  // A new edition clears a failed fetch of the last one, so the reactive
+  // ensureFullBook call fetches the new one.
+  function setEd(next: string | null) {
+    if (next !== ed) fullBookError = '';
+    ed = next;
+  }
   // ?ed= names the edition only when it is not the default for the state.
-  function writeEdParam() {
+  // `trans` rewrites ?trans= when a link's edition brought another translation,
+  // so a reload opens on what the link showed.
+  function writeEdParam(trans?: string) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
       const p = editionParam(workMeta, { ed, trans: edTrans, view: edView });
       if (p) url.searchParams.set('ed', p);
       else url.searchParams.delete('ed');
+      if (trans) url.searchParams.set('trans', trans);
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     } catch {}
   }
+  // A pick in the Greek view is remembered for the work's other books (nav
+  // links carry no ?ed=), and forgotten when it is the translation's default.
+  const ED_KEY = `reader-ed-${work}`;
   function onPickEdition(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
-    ed = changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { ed: id }).ed;
+    setEd(changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { ed: id }).ed);
+    try {
+      if (ed === defaultEdition(workMeta, edTrans)) localStorage.removeItem(ED_KEY);
+      else if (ed) localStorage.setItem(ED_KEY, ed);
+    } catch {}
     writeEdParam();
   }
 
@@ -729,6 +753,8 @@
     (reading && readingTransId !== engSlot?.id) ||
     (deferredQueryTrans !== '' && deferredQueryTrans !== engSlot?.id);
   $: if (mounted && ((!fullLoaded && wantsNonDefaultTrans) || ed !== bookEd) && !fullBookLoading && !fullBookError) ensureFullBook();
+  // The edition wanted failed to load (the Greek on screen is still bookEd's).
+  $: edLoadError = !!fullBookError && ed !== bookEd;
 
   // Landmark-style scene apparatus for this book (see data.ts Scene). Absent on
   // every payload today, so `scenes` is empty and Reading Mode degrades to
@@ -2051,10 +2077,25 @@
   $: hasEdMarks = edVariant && view !== 'english' && segments.some(s => s.greek.some(edMarkable));
   let edOpen: Record<string, boolean> = {};
   function toggleEdNote(id: string) { edOpen = { ...edOpen, [id]: !edOpen[id] }; }
-  function edNoteKey(e: KeyboardEvent, id: string) {
-    if (e.key !== 'Escape' || !edOpen[id]) return;
-    e.stopPropagation();
-    edOpen = { ...edOpen, [id]: false };
+  // Escape closes the open notes from anywhere in the reader (window, capture
+  // phase, so it sees the state before any other Escape handler runs). Whatever
+  // sits above the notes takes the Escape instead, so one press closes only
+  // the topmost thing: the word lookup, a footnote, the settings, scenes or
+  // contents drawer, a modal dialog, or a control outside the reader.
+  function onEdEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const open = Object.keys(edOpen).filter((id) => edOpen[id]);
+    if (!open.length) return;
+    if (popup || footnote || settingsOpen || sceneRailOpen
+      || document.body.classList.contains('toc-open')
+      || document.querySelector('[aria-modal="true"]')) return;
+    const t = e.target;
+    if (t instanceof Node && t !== document.body && t !== document.documentElement && !readerBodyEl?.contains(t)) return;
+    e.preventDefault();
+    // Focus inside a noted line goes back to its mark, which opened the note.
+    const line = (document.activeElement as HTMLElement | null)?.closest?.('.greek-line');
+    edOpen = {};
+    if (line && open.includes(line.id)) line.querySelector<HTMLElement>('.ed-mark')?.focus();
   }
   const edMarkLabel = (line: GreekLine) =>
     line.edition?.difference === 'added' ? 'Not in Allen’s text' : `Allen reads: ${line.edition?.reference ?? ''}`;
@@ -2153,6 +2194,7 @@
   // are ignored, so an opened #citation stays put until the reader moves.
   function onScrollArm() {
     if (Date.now() < suppressArmUntil) return;
+    initialLoc = null; // the reader has moved on from an opening ?loc= jump
     window.removeEventListener('scroll', onScrollArm);
     spyArmed = true;
     setupScrollSpy();
@@ -2164,6 +2206,36 @@
     computePhoneWidth();
     computeScenePanelViewport();
     resizeTimer = setTimeout(() => { if (spyArmed) setupScrollSpy(); }, 200);
+  }
+
+  // The Greek line nearest `line` in column `col`, for a citation line that is
+  // not a line break of the text on screen (a mid-line citation, or a verse
+  // this edition lacks). Queried by line-id prefix, not by segment nesting, so
+  // it works in both the section-segment layout and the turn flow (where a
+  // section's lines aren't nested under its col-{token} tick).
+  function nearestLineEl(col: string, line: number): HTMLElement | null {
+    let best: HTMLElement | null = null;
+    let bestDist = Infinity;
+    document.querySelectorAll<HTMLElement>(`.greek-line[id^="L${CSS.escape(col)}-"]`).forEach((node) => {
+      const m = node.id.match(/-(\d+)$/);
+      if (!m) return;
+      const d = Math.abs(Number(m[1]) - line);
+      if (d < bestDist) { bestDist = d; best = node; }
+    });
+    return best;
+  }
+  // An opening ?loc= line, kept until the reader scrolls: when another
+  // edition's book replaces the lines the first jump found (ensureFullBook),
+  // the jump runs again against them, falling back to the nearest line.
+  let initialLoc: { col: string; line: number } | null = null;
+  function jumpToLoc() {
+    if (!initialLoc) return;
+    const { col, line } = initialLoc;
+    const el = document.getElementById(`L${col}-${line}`) ?? nearestLineEl(col, line);
+    if (!el) return;
+    targetId = el.id;
+    suppressArmUntil = Date.now() + 1500;
+    el.scrollIntoView({ behavior: 'auto', block: 'center' });
   }
 
   // Open at a Bekker citation from the URL hash: the exact Greek line if it's
@@ -2216,6 +2288,7 @@
       window.removeEventListener('scroll', onSceneScroll);
       readerBodyEl?.removeEventListener('click', onReaderClick);
       readerBodyEl?.removeEventListener('keydown', onReaderKeydown);
+      window.removeEventListener('keydown', onEdEscape, true);
       document.removeEventListener('mouseup', checkCopyBtn);
       document.removeEventListener('selectionchange', onSelectionChange);
     }
@@ -2737,6 +2810,7 @@
     // instead of a listener pair on each of ~7000 token spans (see greekToks).
     readerBodyEl?.addEventListener('click', onReaderClick);
     readerBodyEl?.addEventListener('keydown', onReaderKeydown);
+    if (greekEditions.length) window.addEventListener('keydown', onEdEscape, true);
     const params = new URLSearchParams(window.location.search);
     hlGrkFolds = (params.get('hlg') ?? '').trim().split(/\s+/).filter(Boolean)
       .map(t => greekFold(t.replace(/\*/g, ''))).filter(Boolean);
@@ -2753,6 +2827,7 @@
         locCol = parsed.column;
         locLine = parsed.line;
         targetId = locLine != null ? `L${locCol}-${locLine}` : `col-${locCol}`;
+        if (locLine != null) initialLoc = { col: locCol, line: locLine };
       }
     }
     // Restore saved view, but a jump-in (loc/highlight) forces bilingual so the
@@ -2810,7 +2885,9 @@
     // edition with that translation.
     if (greekEditions.length) {
       const want = deferredQueryTrans || trans;
-      const loaded = loadEdition(workMeta, { trans: want, view, ed: params.get('ed') });
+      // No ?ed=: the Greek view reopens on the edition last picked there.
+      const storedEd = view === 'greek' ? (() => { try { return localStorage.getItem(ED_KEY); } catch { return null; } })() : null;
+      const loaded = loadEdition(workMeta, { trans: want, view, ed: params.get('ed') ?? storedEd });
       if (loaded.trans !== want) {
         if (!fullLoaded && loaded.trans !== engSlot?.id) {
           deferredQueryTrans = loaded.trans;
@@ -2825,7 +2902,7 @@
       edTrans = loaded.trans;
       edView = view;
       edReady = true;
-      writeEdParam();
+      writeEdParam(loaded.trans !== want ? loaded.trans : undefined);
     }
     // All translation/compare restoration is settled: arm the lazy full-book
     // reactive so a restored NON-default translation pulls the full book in (the
@@ -2922,19 +2999,9 @@
           let el = document.getElementById(targetId);
           // Snap to the nearest existing line in the column if the exact
           // citation line isn't a Greek line break (e.g. mid-line citations).
-          // Queried by line-id prefix, not by segment nesting, so it works in
-          // both the section-segment layout and the turn flow (where a
-          // section's lines aren't nested under its col-{token} tick).
           if (!el && locCol && locLine != null) {
-            let best: Element | null = null;
-            let bestDist = Infinity;
-            document.querySelectorAll(`.greek-line[id^="L${CSS.escape(locCol)}-"]`).forEach((node) => {
-              const m = node.id.match(/-(\d+)$/);
-              if (!m) return;
-              const d = Math.abs(Number(m[1]) - locLine);
-              if (d < bestDist) { bestDist = d; best = node; }
-            });
-            if (best) { el = best as HTMLElement; targetId = (best as HTMLElement).id; }
+            const best = nearestLineEl(locCol, locLine);
+            if (best) { el = best; targetId = best.id; }
           }
           // Instant, like the hash-citation path below: a smooth animation
           // started during client:idle hydration can be delayed/interrupted by
@@ -3181,8 +3248,12 @@
     const s = startLine ? idToCite(startLine.id) : null;
     const f = endLine   ? idToCite(endLine.id)   : null;
     const abbr = workMeta?.abbr ?? '';
-    // A non-reference edition names itself: "(Il. 1.350, Murray 1924)".
-    const edCite = edVariant && shownEdition?.cite ? `, ${shownEdition.cite(bookNum)}` : '';
+    // A non-reference edition names itself: "(Il. 1.350, Murray 1924)". Not
+    // for a selection that starts or ends in a difference note, which shows
+    // the reference's line: that cites as the reference, "(Il. 1.10)".
+    const inNote = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest('.ed-note');
+    const edCite = edVariant && shownEdition?.cite && !inNote(range.startContainer) && !inNote(range.endContainer)
+      ? `, ${shownEdition.cite(bookNum)}` : '';
     return (s && f && s !== f) ? `(${abbr} ${s}–${f}${edCite})` : `(${abbr} ${s ?? f}${edCite})`;
   }
 
@@ -3459,7 +3530,6 @@
               aria-label={edMarkLabel(item.line)}
               title={edMarkLabel(item.line)}
               on:click={() => toggleEdNote(edLid)}
-              on:keydown={(e) => edNoteKey(e, edLid)}
             >≠</button>
           {/if}
           <span class="line-text" lang="grc">{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">[</span>{/if}{@render greekToks(lineRenderParts(item.line.text, item.line.tokens, speakerEvents(seg, item.line)))}{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">]</span>{/if}</span>
@@ -3564,7 +3634,7 @@
   {#snippet fullBookLoadState()}
     {#if !fullLoaded && fullBookLoading}
       <p class="translation-load-state" aria-live="polite">Loading {deferredQueryTrans ? (transById(deferredQueryTrans)?.short ?? 'translation') : 'translation'}…</p>
-    {:else if !fullLoaded && fullBookError}
+    {:else if !fullLoaded && fullBookError && !edLoadError}
       <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
     {/if}
   {/snippet}
@@ -3904,6 +3974,11 @@
         >{reading ? 'Scholar view' : 'Reading Mode'}</button>
       </div>
     </div>
+    {#if edLoadError}
+      <!-- A Greek edition that failed to load, in any view (the English
+           column's load state below covers translations only). -->
+      <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
+    {/if}
     {#if scenes.length && !reading && chartRoomOpen}
       <aside class="scene-context-rail" id="scene-context-rail" aria-label="Chart Room scene context">
         <div class="scene-context-rail-head">
