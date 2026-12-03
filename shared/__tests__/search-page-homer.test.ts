@@ -207,6 +207,10 @@ describe('"All words" places a term of several words by its first word', () => {
   });
 });
 
+// The English phrase list (aristotle-reader PR #202) on Homer's four
+// translations: each run holds the word searched, which it would not if the
+// words read for the list were out of step with the index; and setting the
+// top run aside takes its hits from the count.
 describe('the phrase list, in each translation', () => {
   const rows = () => [...document.querySelectorAll('.sx-phr label.fx')].map(l => ({
     phrase: l.querySelector('.ph-t')?.textContent?.trim() ?? '',

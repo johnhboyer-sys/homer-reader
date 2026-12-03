@@ -338,12 +338,14 @@ def parse_translation(
     book_divs = {int(d.get("n")): d for d in body.iter("{*}div") if _is_book_div(d)}
     for book, path in (book_sources or {}).items():
         src_body = etree.parse(str(path)).find(".//{*}body")
-        src_divs = {} if src_body is None else {
-            int(d.get("n")): d for d in src_body.iter("{*}div") if _is_book_div(d)
-        }
-        if book not in src_divs:
+        src_divs = [] if src_body is None else [
+            d for d in src_body.iter("{*}div") if _is_book_div(d) and int(d.get("n")) == book
+        ]
+        if not src_divs:
             raise ValueError(f"{path} has no div for book {book}")
-        book_divs[book] = src_divs[book]
+        if len(src_divs) > 1:
+            raise ValueError(f"{path} has {len(src_divs)} divs for book {book}")
+        book_divs[book] = src_divs[0]
 
     chunks: dict[int, dict] = {}
     footnotes: dict[str, str] = {}
@@ -626,6 +628,19 @@ def _build_alignment(work_id: str, spine: dict, english: dict) -> dict:
     return {"work": work_id, "pairs": pairs, "english_only": sorted(eng_ids - seg_ids)}
 
 
+def set_aside_superseded_notes(
+    loeb_notes: list[dict] | None, book_sources: dict[int, Path]
+) -> tuple[list[dict] | None, list[dict]]:
+    """Split loeb-notes records into (used, superseded): records for a book
+    read from its own source file describe the Perseus markers it replaces."""
+    if loeb_notes is None or not book_sources:
+        return loeb_notes, []
+    return (
+        [n for n in loeb_notes if n["book"] not in book_sources],
+        [n for n in loeb_notes if n["book"] in book_sources],
+    )
+
+
 def run(manifest: Manifest, spine: dict) -> dict:
     eng_cfg = manifest.data.get("english") or {}
     primary = eng_cfg.get("primary")
@@ -660,11 +675,9 @@ def run(manifest: Manifest, spine: dict) -> dict:
         book_sources = {
             int(b): SOURCES_DIR / p for b, p in (primary.get("book_sources") or {}).items()
         }
-        loeb_notes = load_loeb_notes(manifest.work_id)
-        superseded: list[dict] = []
-        if loeb_notes is not None and book_sources:
-            superseded = [n for n in loeb_notes if n["book"] in book_sources]
-            loeb_notes = [n for n in loeb_notes if n["book"] not in book_sources]
+        loeb_notes, superseded = set_aside_superseded_notes(
+            load_loeb_notes(manifest.work_id), book_sources
+        )
         kept_by_book: dict[int, set[int]] | None = None
         if loeb_notes is not None:
             kept, _ = filter_loeb_notes(loeb_notes)
