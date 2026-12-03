@@ -422,27 +422,45 @@ def _validate_greek_editions(
             if main is None:
                 continue
             name = f"book-{n:02d}.json"
-            if not (ed_root / eid / f"scansion-{n:02d}.json").exists():
-                problems.append((work, f"{where}/scansion-{n:02d}.json", "edition scansion file is missing"))
             try:
                 doc = json.loads((ed_root / eid / name).read_text(encoding="utf-8"))
+                scansion = json.loads((ed_root / eid / f"scansion-{n:02d}.json").read_text(encoding="utf-8"))
             except Exception as exc:
-                problems.append((work, f"{where}/{name}", f"missing or invalid: {exc}"))
+                problems.append((work, f"{where}/{name}", f"book or scansion missing or invalid: {exc}"))
                 continue
-            ref = {(n, l["n"]) for s in main.get("segments", []) for l in s.get("greek", [])}
+            main_by_n = {l["n"]: l for s in main.get("segments", []) for l in s.get("greek", [])}
             ed_lines = [l for s in doc.get("segments", []) for l in s.get("greek", [])]
-            got = {(n, l["n"]) for l in ed_lines}
-            want = ref | {a for a in adds if a[0] == n}
-            if got != want:
+            ns = [l["n"] for l in ed_lines]
+            got = set(ns)
+            want = set(main_by_n) | {ln for b, ln in adds if b == n}
+            if got != want or ns != sorted(got):
                 problems.append((work, f"{where}/{name}",
-                                 f"lines differ from the main text plus declared adds: "
+                                 f"lines differ from the main text plus declared adds, or are out of order: "
                                  f"missing {sorted(want - got)[:5]}, extra {sorted(got - want)[:5]}"))
+            unbracket = {ln for u in edition.get("unbracket") or [] if u.get("book") == n for ln in u["lines"]}
+            scenes = [s["lines"] for s in (doc.get("apparatus") or {}).get("scenes") or []]
+            for l in ed_lines:
+                d = (l.get("edition") or {}).get("difference")
+                ref = main_by_n.get(l["n"]) or {}
+                if d is not None:
+                    marked[d] = marked.get(d, 0) + 1
+                bad = None
+                if d in ("letters", "division") and l.get("text") == ref.get("text"):
+                    bad = "is marked as differing but has the main text's words"
+                elif d is None and l.get("text") != ref.get("text"):
+                    bad = "differs from the main text but is not marked"
+                elif (d == "unbracketed") != (l["n"] in unbracket):
+                    bad = "unbracketed mark does not match greek_editions.unbracket"
+                elif bool(l.get("bracketed")) != (bool(ref.get("bracketed")) and d != "unbracketed"):
+                    bad = "bracketing differs from the main text's"
+                elif d == "added" and scenes and not any(a <= l["n"] <= b for a, b in scenes):
+                    bad = "added verse is in no scene"
+                elif f"{n}.{l['n']}" not in (scansion.get("lines") or {}):
+                    bad = "has no scansion"
+                if bad:
+                    problems.append((work, f"{where}/{name}", f"{n}.{l['n']} {bad}"))
             books += 1
             lines += len(ed_lines)
-            for l in ed_lines:
-                if isinstance(l.get("edition"), dict):
-                    d = l["edition"].get("difference")
-                    marked[d] = marked.get(d, 0) + 1
         if (record.get("books"), record.get("lines"), record.get("marked")) != (books, lines, marked):
             problems.append((work, f"{where}/edition.json",
                              f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "

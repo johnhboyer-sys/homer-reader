@@ -31,9 +31,9 @@ from pathlib import Path
 from .config import BUILD_DIR, REPO_ROOT, Manifest
 
 # The Iliad's main text (corpus/greek/Iliad.tsv) writes elision with ' and
-# uses U+0387 (ano teleia) and U+037E (Greek question mark). Murray's
-# transcribed lines use ’ or ᾿ for elision, U+00B7 and U+003B, and print
-# quotation marks the main text does not have.
+# has no quotation marks; stage 1 makes it NFC, which turns its ano teleia
+# (U+0387) and question mark (U+037E) into U+00B7 and U+003B. Murray's
+# transcribed lines use ’ or ᾿ for elision and print quotation marks.
 _ELISION_MARKS = "’᾿"
 _LETTER = r"[^\W\d_]"
 
@@ -41,10 +41,12 @@ _LETTER = r"[^\W\d_]"
 def normalize_line(text: str) -> str:
     """An edition line in the main text's encoding.
 
-    Elision becomes ', the ano teleia U+0387 and the question mark U+037E.
-    Quotation marks are dropped, since the main text has none: “ ” ‘, and a ’
-    that does not follow a letter (it closes a quotation). Letters, accents and
-    every other mark stay as printed."""
+    Elision becomes '. Quotation marks are dropped, since the main text has
+    none: “ ” ‘, and a ’ that does not follow a letter (it closes a
+    quotation). Letters, accents and every other mark stay as printed. The
+    result is NFC, as stage 1 makes the main text, so the ano teleia is
+    U+00B7 and the question mark U+003B in both (NFC maps U+0387 and U+037E
+    to them)."""
     s = unicodedata.normalize("NFC", text)
     s = s.replace("“", "").replace("”", "").replace("‘", "")
     # ’ or ᾿ after a letter (and its accents) elides the word; anywhere else
@@ -52,8 +54,7 @@ def normalize_line(text: str) -> str:
     s = re.sub(rf"(?<={_LETTER})[{_ELISION_MARKS}]", "'", s)
     s = re.sub(r"(?<=[̀-ͯͅ])[’᾿]", "'", s)
     s = s.replace("’", "").replace("᾿", "'")
-    s = s.replace("·", "·").replace(";", ";")
-    return re.sub(r"\s+", " ", s).strip()
+    return unicodedata.normalize("NFC", re.sub(r"\s+", " ", s).strip())
 
 
 def _letters(text: str) -> str:
@@ -221,6 +222,20 @@ def edition_record(edition: dict, books: int, lines: int, marked: dict) -> dict:
     }
 
 
+def _scenes_cover(doc: dict, added: set[int], where: str) -> None:
+    """An added verse belongs to the scene that ends just before it: the
+    main text's scenes skip the numbers it lacks (9.457 → 9.462), so in the
+    edition's copy that scene runs on over the added verses."""
+    scenes = (doc.get("apparatus") or {}).get("scenes") or []
+    for n in sorted(added):
+        if any(a <= n <= b for a, b in (s["lines"] for s in scenes)):
+            continue
+        before = [s for s in scenes if s["lines"][1] == n - 1]
+        if not before:
+            raise ValueError(f"{where}: added verse {n} has no scene, and none ends at {n - 1}")
+        before[0]["lines"] = [before[0]["lines"][0], n]
+
+
 def emit(manifest: Manifest) -> list[dict]:
     """The edition stage: write <work>/ed/<id>/ from the finished main books."""
     from .apparatus_scansion import scan_line
@@ -251,6 +266,7 @@ def emit(manifest: Manifest) -> list[dict]:
                 raise ValueError(f"{eid}: book {seg['book']}: line numbers differ from the main text "
                                  f"beyond the declared added verses")
             out_seg["greek"] = [_line_entry(l, tok_by_seg[seg["id"]][l["n"]]) for l in seg["lines"]]
+            _scenes_cover(doc, added, f"{eid}: book {seg['book']}")
             (target / book_path.name).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
             scansion = {f"{seg['book']}.{l['n']}": scan_line([t["t"] for t in tok_by_seg[seg["id"]][l["n"]]])

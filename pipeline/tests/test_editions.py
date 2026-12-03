@@ -15,10 +15,10 @@ from homer_pipeline.config import REPO_ROOT, Manifest
 
 
 @pytest.mark.parametrize("printed, expected", [
-    ("Τίς τ᾿ ἄρ σφωε θεῶν ἔριδι ξυνέηκε μάχεσθαι;", "Τίς τ' ἄρ σφωε θεῶν ἔριδι ξυνέηκε μάχεσθαι;"),
+    ("Τίς τ᾿ ἄρ σφωε θεῶν ἔριδι ξυνέηκε μάχεσθαι;", "Τίς τ' ἄρ σφωε θεῶν ἔριδι ξυνέηκε μάχεσθαι;"),
     ("“Τηλέμαχ’, εἰ γάρ κεν σὺ", "Τηλέμαχ', εἰ γάρ κεν σὺ"),
     ("αἴ κεν ἄτερ σπείρου κῆται πολλὰ κτεατίσσας.’", "αἴ κεν ἄτερ σπείρου κῆται πολλὰ κτεατίσσας."),
-    ("ἀλλ’ ἄγεθ’, ὡς ἂν ἐγὼν εἴπω, πειθώμεθα πάντες·", "ἀλλ' ἄγεθ', ὡς ἂν ἐγὼν εἴπω, πειθώμεθα πάντες·"),
+    ("ἀλλ’ ἄγεθ’, ὡς ἂν ἐγὼν εἴπω, πειθώμεθα πάντες·", "ἀλλ' ἄγεθ', ὡς ἂν ἐγὼν εἴπω, πειθώμεθα πάντες·"),
     ("θεῶν αἰειγενετάων.”", "θεῶν αἰειγενετάων."),
     ("‘ἀλλά", "ἀλλά"),
 ])
@@ -127,39 +127,46 @@ def test_murray_model_lines(murray):
 
 
 def test_murray_lines_use_the_main_texts_marks(murray):
-    """No quotation marks, ’ ᾿ elision, middle dot, Latin semicolon or hyphen
-    reach the edition: the tokenizer and the reader expect the main text's
-    encoding. (A hyphen came from a verse the page turns over at the column's
+    """No quotation marks, ’ ᾿ elision, Greek-block ano teleia (U+0387) or
+    question mark (U+037E), or hyphen reach the edition: the tokenizer and the
+    reader expect the main text's encoding, which stage 1 makes NFC (U+00B7,
+    U+003B). (A hyphen came from a verse the page turns over at the column's
     end, 5.148 and 7.188: layout, not Murray's spelling.)"""
     _, spine, _ = murray
     for s in spine["segments"]:
         for l in s["lines"]:
             if (l.get("edition") or {}).get("difference") in ("letters", "division", "added"):
-                assert not set(l["text"]) & set("“”‘’᾿·;-"), (s["book"], l["n"], l["text"])
-                assert l["text"] == unicodedata.normalize("NFC", l["text"].replace("·", "·").replace(";", ";")) \
-                    .replace("·", "·").replace(";", ";")
+                assert not set(l["text"]) & set("“”‘’᾿·;-"), (s["book"], l["n"], l["text"])
+                assert l["text"] == unicodedata.normalize("NFC", l["text"])
 
 
 # --- preflight: the emitted edition ------------------------------------------
 
 
-def _emitted(tmp_path, record_changes=None, ed_lines=None):
-    """A work dir with one main book and edition 'ed' emitted beside it."""
+def _emitted(tmp_path, record_changes=None, ed_lines=None, scansion=None, unbracket=None):
+    """A work dir with one main book and edition 'ed' emitted beside it: line 1
+    differs in letters, 3 is added, 4 is unbracketed."""
     from homer_pipeline.preflight import WorkManifest
 
-    main = {"segments": [{"id": "1:1", "greek": [{"n": 1}, {"n": 2}, {"n": 4}]}]}
+    main = {"segments": [{"id": "1:1", "greek": [
+        {"n": 1, "text": "a"}, {"n": 2, "text": "b"}, {"n": 4, "text": "d", "bracketed": True}]}]}
     ed = {"segments": [{"id": "1:1", "greek": ed_lines if ed_lines is not None else [
-        {"n": 1, "edition": {"difference": "letters"}}, {"n": 2},
-        {"n": 3, "edition": {"difference": "added"}}, {"n": 4}]}]}
-    record = {"schema_version": "edition.v1", "id": "ed", "books": 1, "lines": 4,
-              "marked": {"letters": 1, "added": 1}, **(record_changes or {})}
+        {"n": 1, "text": "A", "edition": {"difference": "letters"}}, {"n": 2, "text": "b"},
+        {"n": 3, "text": "c", "edition": {"difference": "added"}},
+        {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}]}],
+        "apparatus": {"scenes": [{"lines": [1, 4]}]}}
+    record = {"schema_version": "edition.v1", "id": "ed", "books": 1, "lines": len(ed["segments"][0]["greek"]),
+              "marked": {"letters": 1, "added": 1, "unbracketed": 1}, **(record_changes or {})}
     d = tmp_path / "ed" / "ed"
     d.mkdir(parents=True)
     (d / "book-01.json").write_text(json.dumps(ed), encoding="utf-8")
-    (d / "scansion-01.json").write_text("{}", encoding="utf-8")
+    lines = scansion if scansion is not None else {f"1.{n}": {} for n in (1, 2, 3, 4)}
+    (d / "scansion-01.json").write_text(json.dumps({"lines": lines}), encoding="utf-8")
     (d / "edition.json").write_text(json.dumps(record), encoding="utf-8")
     manifest = WorkManifest(work_id="fixture", path=tmp_path / "fixture.yaml", data={
-        "books": [{"n": 1}], "greek_editions": [{"id": "ed", "adds": [{"book": 1, "lines": [3]}]}]})
+        "books": [{"n": 1}], "greek_editions": [{
+            "id": "ed", "adds": [{"book": 1, "lines": [3]}],
+            "unbracket": unbracket if unbracket is not None else [{"book": 1, "lines": [4]}]}]})
     loaded = {"book-01.json": main, "manifest.json": {"greekEditions": [{"id": "ed", "path": "ed/ed/"}]}}
     return manifest, loaded
 
@@ -173,15 +180,49 @@ def _edition_problems(tmp_path, **kw):
     return [m for _w, _f, m in problems]
 
 
+def test_preflight_rejects_an_added_verse_in_no_scene(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions
+
+    manifest, loaded = _emitted(tmp_path)
+    path = tmp_path / "ed" / "ed" / "book-01.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["apparatus"]["scenes"] = [{"lines": [1, 2]}, {"lines": [4, 4]}]
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, loaded, problems)
+    assert [m for _w, _f, m in problems] == ["1.3 added verse is in no scene"]
+
+
+def test_scenes_cover_extends_the_scene_before_an_added_verse():
+    doc = {"apparatus": {"scenes": [{"lines": [430, 457]}, {"lines": [462, 522]}]}}
+    editions._scenes_cover(doc, {458, 459, 460, 461}, "fixture")
+    assert [s["lines"] for s in doc["apparatus"]["scenes"]] == [[430, 461], [462, 522]]
+    with pytest.raises(ValueError):
+        editions._scenes_cover({"apparatus": {"scenes": [{"lines": [1, 2]}]}}, {5}, "fixture")
+
+
 def test_preflight_accepts_a_whole_edition(tmp_path):
     assert _edition_problems(tmp_path) == []
 
 
+_A = {"n": 1, "text": "A", "edition": {"difference": "letters"}}
+_B = {"n": 2, "text": "b"}
+_C = {"n": 3, "text": "c", "edition": {"difference": "added"}}
+_D = {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}
+
+
 @pytest.mark.parametrize("kw, expect", [
-    ({"ed_lines": [{"n": 1}, {"n": 2}, {"n": 4}]}, "lines differ"),               # added verse lost
-    ({"ed_lines": [{"n": 1}, {"n": 2}, {"n": 3}, {"n": 4}, {"n": 5}]}, "lines differ"),
+    ({"ed_lines": [_A, _B, _D]}, "lines differ"),                                   # added verse lost
+    ({"ed_lines": [_A, _B, _C, _D, {"n": 5, "text": "e"}]}, "lines differ"),
+    ({"ed_lines": [_B, _A, _C, _D]}, "out of order"),
+    ({"ed_lines": [{**_A, "text": "a"}, _B, _C, _D]}, "has the main text's words"),
+    ({"ed_lines": [_A, {**_B, "text": "B"}, _C, _D]}, "not marked"),
+    ({"ed_lines": [_A, _B, _C, {**_D, "bracketed": True}]}, "bracketing differs"),
+    ({"ed_lines": [_A, _B, _C, {"n": 4, "text": "d"}]}, "unbracketed mark"),        # declared, not marked
+    ({"unbracket": []}, "unbracketed mark"),
+    ({"scansion": {"1.1": {}, "1.2": {}, "1.3": {}}}, "has no scansion"),
     ({"record_changes": {"lines": 5}}, "do not match the books"),
-    ({"record_changes": {"marked": {"letters": 2, "added": 1}}}, "do not match the books"),
+    ({"record_changes": {"marked": {"letters": 2, "added": 1, "unbracketed": 1}}}, "do not match the books"),
     ({"record_changes": {"id": "other"}}, "id must match"),
 ])
 def test_preflight_rejects_a_broken_edition(tmp_path, kw, expect):
