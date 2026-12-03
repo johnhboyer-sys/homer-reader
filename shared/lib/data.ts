@@ -34,6 +34,16 @@ export interface GreekLine {
   // ⎪ column divider, e.g. the De Int 22a modal square). Each cell carries its
   // own text + clickable tokens (offsets rebased to the cell).
   cells?: { text: string; tokens: Token[] }[];
+  // Set only in a non-reference edition's book (ed/<id>/book-NN.json) on a
+  // line whose Greek differs from the reference: `letters` (a different
+  // reading), `division` (word division or accent only), `added` (a line the
+  // reference lacks), `unbracketed` (a line the reference brackets).
+  // `reference` is the reference edition's line; `note` the editor's footnote.
+  edition?: {
+    difference: 'letters' | 'division' | 'added' | 'unbracketed';
+    reference?: string;
+    note?: string;
+  };
 }
 
 export interface EnglishChunk {
@@ -496,11 +506,13 @@ const _scansionCache = new Map<string, Promise<Record<string, ScansionEntry>>>()
 // A book's scansion lines, keyed "<book>.<line>". Off by default (the reader's
 // Meter toggle), so lazy: nothing fetches until a reader turns it on for a
 // book actually being viewed — same posture as fetchSpeeches/fetchFootnotes.
-export function fetchScansion(work: string, book: number): Promise<Record<string, ScansionEntry>> {
-  const key = `${work}:${book}`;
+// `path` is a Greek edition's data subfolder (works.ts GreekEditionMeta.path,
+// e.g. 'ed/murray-loeb/'), whose scansion is computed from its own Greek.
+export function fetchScansion(work: string, book: number, path = ''): Promise<Record<string, ScansionEntry>> {
+  const key = path ? `${work}:${book}:${path}` : `${work}:${book}`;
   const cached = _scansionCache.get(key);
   if (cached) return cached;
-  const p = fetch(`${workBase(work)}/scansion-${String(book).padStart(2, '0')}.json`).then(r => {
+  const p = fetch(`${workBase(work)}/${path}scansion-${String(book).padStart(2, '0')}.json`).then(r => {
     if (!r.ok) throw new Error(`${work} scansion ${book}: ${r.status}`);
     return r.json();
   }).then((raw: ScansionFile) => raw.lines ?? {});
@@ -654,11 +666,15 @@ export function normalizeBookData(d: RawBookData): BookData {
   return d;
 }
 
-export function fetchBook(work: string, n: number): Promise<BookData> {
-  const key = `${work}:${n}`;
+// `path` is a Greek edition's data subfolder (works.ts GreekEditionMeta.path,
+// e.g. 'ed/murray-loeb/'); '' reads the work's main book. Each edition is
+// cached apart. The desktop book hook runs on every edition alike: an edition's
+// book has the same shape, and its overlays are the ones an import merges into.
+export function fetchBook(work: string, n: number, path = ''): Promise<BookData> {
+  const key = path ? `${work}:${n}:${path}` : `${work}:${n}`;
   const cached = _bookCache.get(key);
   if (cached) return cached;
-  const p = fetch(`${workBase(work)}/book-${String(n).padStart(2, '0')}.json`).then(r => {
+  const p = fetch(`${workBase(work)}/${path}book-${String(n).padStart(2, '0')}.json`).then(r => {
     if (!r.ok) throw new Error(`${work} book ${n}: ${r.status}`);
     return r.json();
   }).then((raw: RawBookData) => {
@@ -689,6 +705,10 @@ export function fetchBook(work: string, n: number): Promise<BookData> {
 export function invalidateBookCache(work: string, n?: number): void {
   if (n !== undefined) {
     _bookCache.delete(`${work}:${n}`);
+    // The same book in every Greek edition.
+    for (const key of [..._bookCache.keys()]) {
+      if (key.startsWith(`${work}:${n}:`)) _bookCache.delete(key);
+    }
     return;
   }
   for (const key of [..._bookCache.keys()]) {

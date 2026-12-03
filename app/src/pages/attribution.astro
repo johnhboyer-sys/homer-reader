@@ -10,6 +10,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // encumbered overlays are carried; every production/public build drops them
 // entirely, so the "local only" legend below is suppressed there.
 const hasPrivate = WORKS.some((w) => w.translations.some((t) => t.private));
+// Murray's Iliad readings, a second Greek text, ship only in a PUBLIC_EDITIONS
+// build (shared/lib/works.ts greekEditions).
+const hasMurrayReadings = WORKS.some((w) => w.greekEditions?.some((e) => e.id === 'murray-loeb'));
 const pageTitle = 'Texts & Licences — Homer Reader';
 const metaDescription =
   'Source and licence information for the Homer Reader: Greek texts, English translations, LSJ and Cunliffe lexicon data, vulgate line numbering, and open-source code.';
@@ -324,6 +327,12 @@ const jsonLd = {
       {WORKS.map((w) => (
         <li><strong>{w.title}</strong> — {w.greekSource.full}</li>
       ))}
+      {hasMurrayReadings && (
+        <li><strong>Iliad</strong>, Murray’s readings — A. T. Murray’s Greek
+        (Loeb, 1924–25; public domain in the US), transcribed as readings
+        from the page images on archive.org and applied to Allen’s text; the
+        transcription is released CC0.</li>
+      )}
     </ul>
     <p>
       Roughly half of Murray's footnote markers show his original note
