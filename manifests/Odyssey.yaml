@@ -60,7 +60,75 @@ english:
 expected_line_gaps:
   - { book: 10, after: 455, next: 457 }  # Od. 10.456 omitted
   - { book: 16, after: 100, next: 102 }  # Od. 16.101 omitted
-  - { book: 23, after: 48, next: 50 }    # Od. 23.49 omitted
+  - { book: 23, after: 47, next: 49 }    # Od. 23.48 omitted (Murray; see greek_line_number_fixes)
+
+# Numbering correction (John, 2026-12-03). Perseus numbers νῦν δʼ οἱ μὲν δὴ
+# πάντες 23.48. The vulgate numbers it 49: the OCT (Allen, Homeri Opera IV,
+# 1908, p. [leaf n190]) prints 48 (αἵματι καὶ λύθρῳ πεπαλαγμένον ὥς τε λέοντα,
+# "hab. d f r (χ 402), om. cet.") and has margin 50 at ἀθρόοι; Murray (1919,
+# p. 378) omits 48 and numbers this verse 49. No other line moves.
+greek_line_number_fixes:
+  - { book: 23, from: 48, to: 49, page: "archive.org/details/homerioperarecog04homeuoft leaf n190; Murray: archive.org/details/homerodyssey0002atmu_k0t7 leaf n389, p. 378" }
+
+# Corrections to the Perseus file from Murray's printed page (John,
+# 2026-12-03). The Perseus encoding departs from the 1919 Loeb in these
+# lines: typing errors (11.286 Χρόνιον for Χρομίον) and dropped words or
+# elision marks. Each line was read on the page image twice (Claude Opus,
+# then Codex), as recorded in docs/translator-greek-texts.md on
+# claude/translator-greek. Words only: punctuation, quotation marks and
+# capitals stay as Perseus has them. `printed` is the line as the page prints
+# it; stage1_perseus_greek applies find/replace and fails on any mismatch.
+greek_text_fixes:
+  - { book: 3, line: 139, find: "οἱ ἦλθον", replace: "οἱ δʼ ἦλθον", page: "archive.org/details/odyssey01home leaf n99, p. 78",
+      printed: "οἱ δ’ ἦλθον οἴνῳ βεβαρηότες υἷες Ἀχαιῶν," }
+  - { book: 3, line: 373, find: "ὀφθαλμοῖς·", replace: "ὀφθαλμοῖσι·", page: "archive.org/details/odyssey01home leaf n115, p. 94",
+      printed: "θαύμαζεν δ’ ὁ γεραιός, ὅπως ἴδεν ὀφθαλμοῖσι·" }
+  - { book: 4, line: 332, find: "προσέθη", replace: "προσέφη", page: "archive.org/details/odyssey01home leaf n151, p. 130",
+      printed: "Τὸν δὲ μέγ’ ὀχθήσας προσέφη ξανθὸς Μενέλαος·" }
+  - { book: 5, line: 312, find: "δέ λευγαλέῳ", replace: "δέ με λευγαλέῳ", page: "archive.org/details/odyssey01home leaf n213, p. 192",
+      printed: "νῦν δέ με λευγαλέῳ θανάτῳ εἵμαρτο ἁλῶναι.”" }
+  - { book: 8, line: 450, find: "ἄρ ἀσπασίως", replace: "ἄρʼ ἀσπασίως", page: "archive.org/details/odyssey01home leaf n311, p. 290",
+      printed: "ἔς ῥ’ ἀσάμινθον βάνθ’· ὁ δ’ ἄρ’ ἀσπασίως ἴδε θυμῷ" }
+  - { book: 11, line: 286, find: "Χρόνιον", replace: "Χρομίον", page: "archive.org/details/odyssey01home leaf n425, p. 406",
+      printed: "Νέστορά τε Χρομίον τε Περικλύμενόν τ’ ἀγέρωχον." }
+  - { book: 12, line: 185, find: "ὄπ ἀκούσῃς", replace: "ὄπʼ ἀκούσῃς", page: "archive.org/details/odyssey01home leaf n463, p. 444",
+      printed: "νῆα κατάστησον, ἵνα νωιτέρην ὄπ’ ἀκούσῃς." }
+  - { book: 13, line: 198, find: "ἄρ ἔπειτα", replace: "ἄρʼ ἔπειτα", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n27, p. 16",
+      printed: "ᾤμωξέν τ’ ἄρ’ ἔπειτα καὶ ὣ πεπλήγετο μηρὼ" }
+  - { book: 14, line: 325, find: "νύ ἐς", replace: "νύ κεν ἐς", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n67, p. 56",
+      printed: "καί νύ κεν ἐς δεκάτην γενεὴν ἕτερόν γ’ ἔτι βόσκοι·" }
+  - { book: 15, line: 545, find: "μίμνοι,", replace: "μίμνοις,", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n123, p. 112",
+      printed: "“Τηλέμαχ’, εἰ γάρ κεν σὺ πολὺν χρόνον ἐνθάδε μίμνοις," }
+  - { book: 16, line: 202, find: "πατέρ ἔνδον", replace: "πατέρʼ ἔνδον", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n141, p. 130",
+      printed: "“Τηλέμαχ’, οὔ σε ἔοικε φίλον πατέρ’ ἔνδον ἐόντα" }
+  - { book: 18, line: 381, find: "ὑβρίξεις", replace: "ὑβρίζεις", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n235, p. 224",
+      printed: "ἀλλὰ μάλ’ ὑβρίζεις, καί τοι νόος ἐστὶν ἀπηνής·" }
+  - { book: 19, line: 10, find: "ἔβαλε", replace: "ἔμβαλε", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n239, p. 228",
+      printed: "πρὸς δ’ ἔτι καὶ τόδε μεῖζον ἐνὶ φρεσὶν ἔμβαλε δαίμων" }
+  - { book: 19, line: 134, find: "ἐμπάξομαι", replace: "ἐμπάζομαι", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n249, p. 238",
+      printed: "τῷ οὔτε ξείνων ἐμπάζομαι οὔθ’ ἱκετάων" }
+  - { book: 19, line: 147, find: "κεῖται", replace: "κῆται", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n249, p. 238",
+      printed: "αἴ κεν ἄτερ σπείρου κῆται πολλὰ κτεατίσσας.’" }
+  - { book: 19, line: 182, find: "ἴσω", replace: "εἴσω", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n251, p. 240",
+      printed: "ἀλλ’ ὁ μὲν ἐν νήεσσι κορωνίσιν Ἴλιον εἴσω" }
+  - { book: 20, line: 174, find: "μετέρεπον", replace: "μετέπρεπον", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n297, p. 286",
+      printed: "αἶγας ἄγων αἳ πᾶσι μετέπρεπον αἰπολίοισι," }
+  - { book: 21, line: 166, find: "ἄρ ἕζετʼ", replace: "ἄρʼ ἕζετʼ", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n327, p. 316",
+      printed: "ἂψ δ’ αὖτις κατ’ ἄρ’ ἕζετ’ ἐπὶ θρόνου ἔνθεν ἀνέστη." }
+  - { book: 22, line: 499, find: "ἀγαπαξόμεναι", replace: "ἀγαπαζόμεναι", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n383, p. 372",
+      printed: "καὶ κύνεον ἀγαπαζόμεναι κεφαλήν τε καὶ ὤμους" }
+  - { book: 24, line: 18, find: "Πηλεΐδαο", replace: "Πηλεΐωνα", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n413, p. 402",
+      printed: "τῶν ἄλλων Δαναῶν μετ’ ἀμύμονα Πηλεΐωνα." }
+  - { book: 24, line: 137, find: "κεῖται", replace: "κῆται", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n423, p. 412",
+      printed: "αἴ κεν ἄτερ σπείρου κῆται πολλὰ κτεατίσσας.’" }
+  - { book: 24, line: 397, find: "ὣς ἄρ ἔφη", replace: "ὣς ἄρʼ ἔφη", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n441, p. 430",
+      printed: "Ὣς ἄρ’ ἔφη, Δολίος δ’ ἰθὺς κίε χεῖρε πετάσσας" }
+  - { book: 24, line: 493, find: "ἔσιδε", replace: "εἴσιδε", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n449, p. 438",
+      printed: "στῆ δ’ ἄρ’ ἐπ’ οὐδὸν ἰών, τοὺς δὲ σχεδὸν εἴσιδε πάντας·" }
+  - { book: 24, line: 501, find: "ἄρχε", replace: "ἦρχε", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n449, p. 438",
+      printed: "ὤϊξάν ῥα θύρας, ἐκ δ’ ἤϊον, ἦρχε δ’ Ὀδυσσεύς." }
+  - { book: 24, line: 530, find: "κατὰ ἔσχεθε", replace: "κατὰ δʼ ἔσχεθε", page: "archive.org/details/homerodyssey0002atmu_k0t7 leaf n451, p. 440",
+      printed: "ἤϋσεν φωνῇ, κατὰ δ’ ἔσχεθε λαὸν ἅπαντα." }
 
 # 24 books; start/end are book.line verse refs (first and last present lines).
 books:

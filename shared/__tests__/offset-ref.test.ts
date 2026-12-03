@@ -158,7 +158,7 @@ describe('offsetRef (real built corpus)', () => {
       ctx.skip();
       return;
     }
-    for (const [book, before, after] of [[16, 100, 102], [23, 48, 50]] as const) {
+    for (const [book, before, after] of [[16, 100, 102], [23, 47, 49]] as const) {
       const at = startOfLine(odyssey, book, after);
       expect(offsetRef(odyssey, at)).toMatchObject({ book, line: after });
       expect(offsetRef(odyssey, at - 1)).toMatchObject({ book, line: before });
