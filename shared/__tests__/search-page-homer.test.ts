@@ -184,20 +184,26 @@ describe('"All words" means every word in one scene', () => {
   });
 });
 
-// Codex review of e03973358: "bed-but" begins in Il. 1 scene 8-32 and runs
-// into 33-42, where "go" is; the page counted 33-42 for both terms.
+// Codex review of e03973358: "bed-but" began in Il. 1 scene 8-32 and ran
+// into 33-42, where "go" was; the page counted 33-42 for both terms. Murray's
+// 1924 Book 1 (sources/murray/, 2026-12-02) has no "bed. But" there, so the
+// same shape is taken at the next break: "shafts-so" begins in scene 33-42
+// ("…by thy shafts.”") and runs into 43-52 ("So he spake in prayer, and
+// Phoebus Apollo heard him"), where "heard" is.
 describe('"All words" places a term of several words by its first word', () => {
-  it('does not count "bed-but go" in the scene "but" runs into', async () => {
-    open('e=bed-but%20go&ef=0&t=murray&w=iliad&b=1');
+  it('does not count "shafts-so heard" in the scene "so" runs into', async () => {
+    open('e=shafts-so%20heard&ef=0&t=murray&w=iliad&b=1');
     expect(await counted()).toMatch(/^No scenes found/);
-    expect([...document.querySelectorAll('.sx-chap-n')].map(h => h.textContent)).not.toContain('Lines 33–42');
+    expect([...document.querySelectorAll('.sx-chap-n')].map(h => h.textContent)).not.toContain('Lines 43–52');
   });
 
-  // Codex review of the fold (lane F): word 339, the second word of
-  // "bed-but", is also a "but"; it is not a second start of "bed-but".
-  it('does not take another term\'s word for a second start ("bed-but but")', async () => {
-    open('e=bed-but%20but&ef=0&w=iliad&b=1&t=murray');
-    expect(await counted()).toMatch(/^1 scene · 4 hits/);
+  // Codex review of the fold (lane F): the second word of a term ("bed-but",
+  // now "shafts-so") is also a word of the other term; it is not a second
+  // start of the first. Scene 33-42 holds "shafts-so" once and "so" twice
+  // more ("that so thou mayest go", "So he spake, and the old man").
+  it('does not take another term\'s word for a second start ("shafts-so so")', async () => {
+    open('e=shafts-so%20so&ef=0&w=iliad&b=1&t=murray');
+    expect(await counted()).toMatch(/^1 scene · 3 hits/);
   });
 });
 
