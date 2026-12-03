@@ -174,7 +174,7 @@
       "unlocatable": true,
       "refs": [{ "work": "odyssey", "book": 11, "lines": [13, 14] }],
       "duration": null,
-      "note": "The nekyia. No duration is stated for the crossing of Ocean or the time spent at the trench; this station carries no real-world coordinates (mythical tier, per apparatus/places.json)."
+      "note": "The nekyia. No duration is stated for the crossing of Ocean or the time spent at the trench; this station has no place on the map (mythical tier)."
     },
     {
       "id": "aeaea-2",
@@ -247,7 +247,7 @@
       "refs": [{ "work": "odyssey", "book": 12, "lines": [447, 448] }],
       "duration": { "value": 9, "unit": "days", "greek": "ἐννῆμαρ", "cite": "Od. 12.447", "label": "adrift, arriving" },
       "stayDuration": { "value": 7, "unit": "years", "greek": "ἑπτάετες", "cite": "Od. 7.259", "label": "kept by Calypso" },
-      "note": "Sole survivor of the wreck at Thrinacia, Odysseus drifts nine days (ἐννῆμαρ, 12.447) before washing up on Ogygia. Calypso keeps him seven years (ἑπτάετες, 7.259, Odysseus's own retelling to Arete and Alcinous) before Hermes intervenes. Ogygia carries no coordinates in apparatus/places.json (mythical tier)."
+      "note": "Sole survivor of the wreck at Thrinacia, Odysseus drifts nine days (ἐννῆμαρ, 12.447) before washing up on Ogygia. Calypso keeps him seven years (ἑπτάετες, 7.259, Odysseus's own retelling to Arete and Alcinous) before Hermes intervenes. Ogygia has no place on the map (mythical tier)."
     },
     {
       "id": "raft-building",
@@ -307,7 +307,7 @@
       "unlocatable": false,
       "refs": [{ "work": "odyssey", "book": 13, "lines": [78, 95] }],
       "duration": { "value": 1, "unit": "night", "greek": null, "cite": "Od. 13.78-95", "approximate": true, "label": "one night (narrative frame, not a counted numeral)" },
-      "note": "The Phaeacian ship sails through the night: the crew falls into a magic, deathlike sleep at the oars (13.78-80), and landfall comes as the brightest star -- herald of dawn -- rises (13.93-95). No counting-word for 'one night' appears in the Greek, unlike ἐννῆμαρ or μῆνα elsewhere on this table; the single-night span is the poem's narrative frame (evening departure to dawn arrival), not a stated numeral, and is marked approximate here."
+      "note": "The Phaeacian ship sails through the night: the crew row while Odysseus sleeps a deep sleep, very like death (13.78-80), and landfall comes as the brightest star -- herald of dawn -- rises (13.93-95). No counting-word for 'one night' appears in the Greek, unlike ἐννῆμαρ or μῆνα elsewhere on this table; the single-night span is the poem's narrative frame (evening departure to dawn arrival), not a stated numeral, and is marked approximate here."
     }
   ]
 }
