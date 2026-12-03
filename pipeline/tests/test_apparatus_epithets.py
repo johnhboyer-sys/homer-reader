@@ -212,9 +212,9 @@ def _setup_fixture_corpus(tmp_path: Path, monkeypatch) -> tuple[Manifest, Path]:
     _write_book(dist_dir, 1, lines)
 
     analyses = {
-        "po/das": [{"lemma": "pou/s", "gloss": "foot", "parse": "", "lsj": [], "cunliffe": []}],
-        "w)ku/s": [{"lemma": "w)ku/s", "gloss": "swift", "parse": "", "lsj": [], "cunliffe": []}],
-        "di=os": [{"lemma": "di=os", "gloss": "divine", "parse": "", "lsj": [], "cunliffe": []}],
+        "po/das": [{"lemma": "pou/s", "gloss": "foot", "parse": "masc acc pl", "lsj": [], "cunliffe": []}],
+        "w)ku/s": [{"lemma": "w)ku/s", "gloss": "swift", "parse": "masc nom sg", "lsj": [], "cunliffe": []}],
+        "di=os": [{"lemma": "di=os", "gloss": "divine", "parse": "masc nom sg", "lsj": [], "cunliffe": []}],
     }
     (dist_dir / "analyses.json").write_text(json.dumps(analyses, ensure_ascii=False), encoding="utf-8")
 
@@ -265,3 +265,326 @@ def test_run_is_deterministic_across_repeated_runs(tmp_path, monkeypatch):
     ae.run(manifest)
     second = (dist_dir / "epithets.json").read_bytes()
     assert first == second
+
+
+# ── noun-epithet filter (John's ruling 2026-12-03: epithets only) ──────────
+
+
+def _an(lemma, parse):
+    return {"lemma": lemma, "parse": parse}
+
+
+NAME_NOM = [_an("*)axilleu/s", "masc nom sg")]
+
+
+def test_parse_features_reads_case_gender_number_and_ignores_dialect_notes():
+    assert ae.parse_features("masc/fem nom/voc pl (doric aeolic)") == (
+        frozenset({"nom", "voc"}), frozenset({"masc", "fem"}), frozenset({"pl"}),
+    )
+
+
+def test_parse_features_rejects_verbs_infinitives_and_indeclinables():
+    assert ae.parse_features("imperf ind act 3rd sg") is None
+    assert ae.parse_features("pres inf act") is None
+    assert ae.parse_features("indeclform (particle)") is None
+    assert ae.parse_features("epic (indeclform adverb)") is None
+    assert ae.parse_features("masc/fem/neut acc 3rd sg (epic ionic)") is None  # μιν
+
+
+def test_parse_features_keeps_perfect_participles():
+    assert ae.parse_features("perf part mp masc nom sg") is not None
+
+
+def test_window_filter_keeps_agreeing_adjective():
+    toks = [[_an("w)ku/s", "masc nom sg")], NAME_NOM]
+    assert ae.window_is_epithet(toks, 1, 0, 2)
+
+
+def test_window_filter_drops_noun_in_another_case():
+    # Ἀχιλεὺς Τρώεσσι
+    toks = [NAME_NOM, [_an("*trw/s", "masc dat pl")]]
+    assert not ae.window_is_epithet(toks, 0, 0, 2)
+
+
+def test_window_filter_drops_participle_agreeing_with_someone_else():
+    # Ἀχιλλῆϊ δαμασθείς: the participle is nominative, the name dative.
+    toks = [[_an("*)axilleu/s", "masc dat sg")], [_an("dama/zw", "aor part pass masc nom sg")]]
+    assert not ae.window_is_epithet(toks, 0, 0, 2)
+
+
+def test_window_filter_drops_pronoun_even_when_it_agrees():
+    toks = [NAME_NOM, [_an("au)to/s", "masc nom sg")]]
+    assert not ae.window_is_epithet(toks, 0, 0, 2)
+    # οἷος Ὀδυσσεύς: correlative pronoun
+    toks = [[_an("oi(=os", "masc nom sg")], NAME_NOM]
+    assert not ae.window_is_epithet(toks, 1, 0, 2)
+
+
+def test_window_filter_drops_verb_and_particle():
+    toks = [[_an("pro/sfhmi", "imperf ind act 3rd sg")], NAME_NOM]
+    assert not ae.window_is_epithet(toks, 1, 0, 2)
+    toks = [[_an("de/", "indeclform (particle)")], NAME_NOM]
+    assert not ae.window_is_epithet(toks, 1, 0, 2)
+
+
+def test_window_filter_second_name_token_must_agree():
+    # Πρίαμος Πριάμοιό τε παῖδες: the genitive starts another phrase
+    toks = [[_an("*pri/amos", "masc nom sg")], [_an("*pri/amos", "masc gen sg")]]
+    assert not ae.window_is_epithet(toks, 0, 0, 2)
+    # Ἆρες Ἄρες: same case, kept
+    voc = [_an("*)/arhs", "masc voc sg")]
+    assert ae.window_is_epithet([voc, voc], 0, 0, 2)
+
+
+def test_window_filter_drops_gender_mismatch():
+    toks = [[_an("dw=ron", "neut nom/voc/acc pl")], [_an("*)axilleu/s", "masc acc sg")]]
+    assert not ae.window_is_epithet(toks, 1, 0, 2)
+
+
+def test_window_filter_governed_word_needs_its_governor_beside_it():
+    podas = [_an("pou/s", "masc acc pl")]
+    okus = [_an("w)ku/s", "masc nom sg")]
+    # πόδας ὠκὺς Ἀχιλλεύς: kept
+    assert ae.window_is_epithet([podas, okus, NAME_NOM], 2, 0, 3)
+    # Ἀχιλῆα πόδας: πόδας at the edge without its adjective
+    name_acc = [_an("*)axilleu/s", "masc acc sg")]
+    assert not ae.window_is_epithet([name_acc, podas, okus], 0, 0, 2)
+
+
+def test_governed_words_table_is_small_and_well_formed():
+    assert len(ae.GOVERNED_WORDS) <= 10
+    for (lemma, case), governors in ae.GOVERNED_WORDS.items():
+        assert case in ("nom", "gen", "dat", "acc", "voc")
+        assert governors and all(isinstance(g, str) for g in governors)
+
+
+# ── real Iliad data (skips loudly when the corpus or Diogenes is absent) ──
+
+import pytest  # noqa: E402
+
+_REAL_DIST_ROOT = ROOT / "build" / "dist"
+
+
+def _run_real(work, tmp_path_factory):
+    manifest = Manifest.for_work(work)
+    real = _REAL_DIST_ROOT / manifest.work_id
+    analyses_txt = manifest.diogenes_data() / "greek-analyses.txt"
+    if not (real / "analyses.json").exists() or not analyses_txt.exists():
+        pytest.skip(f"real {work} data absent ({real}, {analyses_txt}) -- NOT TESTED")
+    build = tmp_path_factory.mktemp("build")
+    dist = build / "dist" / manifest.work_id
+    dist.mkdir(parents=True)
+    for f in [real / "analyses.json", *sorted(real.glob("book-*.json"))]:
+        (dist / f.name).symlink_to(f)
+    mp = pytest.MonkeyPatch()
+    mp.setattr(ae, "BUILD_DIR", build)
+    try:
+        ae.run(manifest)
+    finally:
+        mp.undo()
+    doc = json.loads((dist / "epithets.json").read_text(encoding="utf-8"))
+    return {e["entity"]: {f["text"] for f in e["formulas"]} for e in doc}
+
+
+@pytest.fixture(scope="module")
+def real_iliad_formulas(tmp_path_factory):
+    return _run_real("Iliad", tmp_path_factory)
+
+
+@pytest.fixture(scope="module")
+def real_odyssey_formulas(tmp_path_factory):
+    return _run_real("Odyssey", tmp_path_factory)
+
+
+def _norm(text):
+    import unicodedata
+    return unicodedata.normalize("NFC", text).rstrip(",.;:·")
+
+
+ACHILLES_KEEP = [
+    "δῖος Ἀχιλλεύς", "πόδας ὠκὺς Ἀχιλλεύς", "ποδάρκης δῖος Ἀχιλλεύς",
+    "Πηλεΐδῃ Ἀχιλῆϊ", "Πηληϊάδεω Ἀχιλῆος", "θεοῖς ἐπιείκελ' Ἀχιλλεῦ",
+    "Ἀχιλλῆα πτολίπορθον", "Ἀχιλῆα πόδας ταχύν", "ὠκὺς Ἀχιλλεύς",
+    "φαίδιμ' Ἀχιλλεῦ", "Ἀχιλλῆα ῥηξήνορα", "Ἀχιλῆϊ δαΐφρονι", "Ἀχιλῆος ἀμύμονος",
+]
+ACHILLES_DROP = [
+    "Ἀχιλεὺς Τρώεσσι", "χερσὶν Ἀχιλλῆος", "Ἀχιλλεὺς αὐτὸς", "Ἀχιλλῆος θῆκε",
+    "Ἀχιλλῆϊ δαμασθείς", "Ἀχιλῆα πόδας", "ἄγων Ἀχιλῆϊ", "αὐτὰρ Ἀχιλλεὺς",
+    "ὦ Ἀχιλεῦ", "προσέφη πόδας ὠκὺς Ἀχιλλεύς",
+    "τὸν δ' ἀπαμειβόμενος προσέφη πόδας ὠκὺς Ἀχιλλεύς",
+]
+
+
+@pytest.mark.parametrize("text", ACHILLES_KEEP)
+def test_real_iliad_keeps_achilles_epithet(real_iliad_formulas, text):
+    assert _norm(text) in {_norm(t) for t in real_iliad_formulas["achilles"]}
+
+
+@pytest.mark.parametrize("text", ACHILLES_DROP)
+def test_real_iliad_drops_achilles_non_epithet(real_iliad_formulas, text):
+    assert _norm(text) not in {_norm(t) for t in real_iliad_formulas["achilles"]}
+
+
+def test_real_iliad_drops_every_speech_introduction(real_iliad_formulas):
+    verbs = ("προσέφη", "ἀπαμειβόμενος", "προσέειπε", "ἔειπε", "μετέειπε")
+    leaks = [t for ts in real_iliad_formulas.values() for t in ts if any(v in t for v in verbs)]
+    assert leaks == []
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("agamemnon", "ἄναξ ἀνδρῶν Ἀγαμέμνων"),
+    ("menelaus", "βοὴν ἀγαθὸς Μενέλαος"),
+    ("athena", "γλαυκῶπις Ἀθήνη"),
+])
+def test_real_iliad_keeps_other_epithets(real_iliad_formulas, entity, text):
+    assert _norm(text) in {_norm(t) for t in real_iliad_formulas[entity]}
+
+
+def _has(formulas, entity, text):
+    return _norm(text) in {_norm(t) for t in formulas.get(entity, ())}
+
+
+# ── second pass (orchestrator rulings 2026-12-03) ─────────────────────────
+
+
+def test_window_filter_needs_one_case_for_the_whole_window():
+    # πόρε Φοῖβος Ἀπόλλων: Ἀπόλλων can be nom or voc; πόρε (voc of πόρος)
+    # and Φοῖβος (nom) each agree with one reading, never with the same one.
+    name = [_an("*)apo/llwn", "masc nom/voc sg")]
+    pore = [_an("po/ros", "masc voc sg"), _an("po/rw", "aor ind act 3rd sg")]
+    phoibos = [_an("*foi=bos", "masc nom sg")]
+    assert not ae.window_is_epithet([pore, phoibos, name], 2, 0, 3)
+    assert ae.window_is_epithet([pore, phoibos, name], 2, 1, 3)
+
+
+def test_parse_features_admits_only_perfect_participles():
+    assert ae.parse_features("perf part mp masc nom sg (epic)") is not None  # πεπνυμένος
+    assert ae.parse_features("aor part act masc nom sg") is None             # ἰδών
+    assert ae.parse_features("pres part act masc voc sg") is None            # ἀνδρῶν < ἀνδρόω
+    assert ae.parse_features("fut part act fem nom sg") is None
+
+
+def test_window_filter_keeps_genitive_governed_by_kinship_noun():
+    # Διὸς θυγάτηρ Ἀφροδίτη
+    dios = [_an("*zeu/s", "masc gen sg")]
+    thug = [_an("quga/thr", "fem nom sg")]
+    name = [_an("*)afrodi/th", "fem nom sg")]
+    assert ae.window_is_epithet([dios, thug, name], 2, 0, 3)
+    # the genitive's own adjective, on the far side of the governor:
+    # Ἀλέξανδρος Ἑλένης πόσις ἠϋκόμοιο
+    alex = [_an("*)ale/candros", "masc nom sg")]
+    helen = [_an("*(ele/nh", "fem gen sg")]
+    posis = [_an("po/sis1", "masc nom sg")]
+    eukomoio = [_an("h)u/+komos", "masc/fem gen sg (epic)")]
+    assert ae.window_is_epithet([alex, helen, posis, eukomoio], 0, 0, 4)
+
+
+def test_window_filter_drops_bare_genitive_without_governor():
+    # Ἰκαρίοιο περίφρων Πηνελόπεια: no κούρη in the window
+    ik = [_an("*)ika/rios", "masc/neut gen sg (epic)")]
+    peri = [_an("peri/frwn", "masc/fem nom/voc sg")]
+    name = [_an("*phnelo/peia", "fem nom sg")]
+    assert not ae.window_is_epithet([ik, peri, name], 2, 0, 3)
+    kourh = [_an("ko/rh", "fem nom/voc sg (epic ionic)")]
+    assert ae.window_is_epithet([kourh, ik, peri, name], 3, 0, 4)
+
+
+def test_window_filter_keeps_periphrasis_on_genitive_name():
+    # ἱερὸν μένος Ἀλκινόοιο
+    hieron = [_an("i(ero/s", "neut nom/voc/acc sg")]
+    menos = [_an("me/nos", "neut nom/voc/acc sg")]
+    name = [_an("*)alki/noos", "masc gen sg")]
+    assert ae.window_is_epithet([hieron, menos, name], 2, 0, 3)
+    # without its adjective the periphrasis is not kept
+    assert not ae.window_is_epithet([hieron, menos, name], 2, 1, 3)
+    # a non-periphrasis noun in the same slot does not qualify
+    dwma = [_an("dw=ma", "neut nom/voc/acc sg")]
+    assert not ae.window_is_epithet([hieron, dwma, name], 2, 0, 3)
+
+
+def test_derived_adjective_is_not_the_name():
+    assert ae.is_derived_name_form("ἀρήϊος", "Ἄρης")
+    assert ae.is_derived_name_form("Τελαμώνιος", "Τελαμών")
+    assert ae.is_derived_name_form("Τελαμωνιάδης", "Τελαμών")
+    assert ae.is_derived_name_form("Πηληϊάδεω", "Πηλεύς")
+    assert ae.is_derived_name_form("Πριαμίδης", "Πρίαμος")
+    for form, head in [("Ἄρηϊ", "Ἄρης"), ("Ἄρηα", "Ἄρης"), ("Ἆρες", "Ἄρης"),
+                       ("Τελαμῶνος", "Τελαμών"), ("Ἀχιλλῆϊ", "Ἀχιλλεύς"),
+                       ("Διός", "Ζεύς"), ("Θέτιδος", "Θέτις"), ("Ἀλκινόοιο", "Ἀλκίνοος"),
+                       ("Ἀρτέμιδος", "Ἄρτεμις"), ("Βρισηΐδα", "Βρισηΐς")]:
+        assert not ae.is_derived_name_form(form, head), form
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("agamemnon", "Ἀτρεΐδης εὐρὺ κρείων Ἀγαμέμνων"),
+    ("aphrodite", "Διὸς θυγάτηρ Ἀφροδίτη"),
+    ("apollo", "Διὸς υἱὸς Ἀπόλλων"),
+    ("paris", "Ἀλέξανδρος Ἑλένης πόσις ἠϋκόμοιο"),
+])
+def test_real_iliad_keeps_governed_genitive_formulas(real_iliad_formulas, entity, text):
+    assert _has(real_iliad_formulas, entity, text)
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("penelope", "κούρη Ἰκαρίοιο περίφρων Πηνελόπεια"),
+    ("calypso", "Καλυψώ δῖα θεάων"),
+    ("alcinous", "ἱερὸν μένος Ἀλκινόοιο"),
+    ("alcinous", "Ἀλκίνοε κρεῖον πάντων ἀριδείκετε λαῶν"),
+    ("telemachus", "ἱερὴ ἲς Τηλεμάχοιο"),
+    ("telemachus", "Τηλέμαχος πεπνυμένος"),
+    ("odysseus", "Ὀδυσῆα φίλον πόσιν"),
+])
+def test_real_odyssey_keeps(real_odyssey_formulas, entity, text):
+    assert _has(real_odyssey_formulas, entity, text)
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("alcinous", "μένος Ἀλκινόοιο"),
+    ("penelope", "Ἰκαρίοιο περίφρων Πηνελόπεια"),
+    ("agamemnon", "ἀνδρῶν Ἀγάμεμνον"),
+])
+def test_real_odyssey_drops(real_odyssey_formulas, entity, text):
+    assert not _has(real_odyssey_formulas, entity, text)
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("agamemnon", "ἰδὼν κρείων Ἀγαμέμνων"),
+    ("apollo", "πόρε Φοῖβος Ἀπόλλων"),
+    ("patroclus", "Πατρόκλοιο θανόντος"),
+    ("hera", "Ἥρη λισσομένη"),
+])
+def test_real_iliad_drops_non_perfect_participles_and_split_cases(real_iliad_formulas, entity, text):
+    assert not _has(real_iliad_formulas, entity, text)
+
+
+def test_real_iliad_keeps_appositions(real_iliad_formulas):
+    assert _has(real_iliad_formulas, "meriones", "Μηριόνης θεράπων ἐῢς")
+
+
+def test_real_iliad_derived_adjectives_do_not_count_as_the_name(real_iliad_formulas):
+    import unicodedata
+    def plain(t):
+        return "".join(c for c in unicodedata.normalize("NFD", t.lower())
+                       if not unicodedata.combining(c))
+    ares = real_iliad_formulas.get("ares", set())
+    assert not any("αρηιο" in plain(t) for t in ares), ares
+    telamon = real_iliad_formulas.get("telamon", set())
+    assert not any("τελαμωνι" in plain(t) for t in telamon), telamon
+
+
+# ── a name token is singular (orchestrator ruling 2026-12-03) ─────────────
+
+
+def test_name_token_must_be_able_to_parse_singular():
+    assert ae.can_be_singular([_an("*)axilleu/s", "masc nom sg")])
+    assert ae.can_be_singular([_an("*trw/s", "masc nom/voc pl"), _an("*trw/s", "masc dat sg")])
+    assert not ae.can_be_singular([_an("*trw/s", "masc nom/voc pl")])        # Τρῶες
+    assert not ae.can_be_singular([_an("*ai)/as", "masc nom/voc/acc dual")])  # Αἴαντε
+
+
+@pytest.mark.parametrize("entity,text", [
+    ("tros", "Τρῶες ὑπέρθυμοι"),
+    ("dardanus", "Δάρδανοι ἀγχιμαχηταὶ"),
+])
+def test_real_iliad_plural_peoples_are_not_the_eponym(real_iliad_formulas, entity, text):
+    assert not _has(real_iliad_formulas, entity, text)
