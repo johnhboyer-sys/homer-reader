@@ -22,7 +22,7 @@ const entries = JSON.parse(readFileSync('../build/dist/odyssey/epithets.json', '
 const glossesFile: { status: 'draft' | 'reviewed'; glosses: Record<string, string> } = JSON.parse(readFileSync('../apparatus/formula-glosses.json', 'utf-8'));
 const isDraft = glossesFile.status === 'draft';
 const pageTitle = 'Odyssey formulas — The Homer Reader';
-const metaDescription = 'A computed index of the repeated epithets and formulas attached to named figures in the Odyssey, with English glosses.';
+const metaDescription = 'A computed index of the noun-epithet formulas attached to named figures in the Odyssey, with English glosses.';
 const canonical = Astro.site ? new URL(`${base}/formulas/odyssey/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: pageTitle, description: metaDescription, ...(canonical ? { url: canonical } : {}) };
@@ -62,9 +62,9 @@ const characterGreek = (id: string) => characters.get(id)?.greek;
   <SiteHeader section="Odyssey Formulas" />
   <main class="formula-body">
     <h1>Odyssey epithets &amp; formulas {isDraft && <span class="draft-badge" title="AI-drafted English glosses, pending review">Draft</span>}</h1>
-    <p class="formula-intro">Repeated phrases attached to named figures in the Odyssey. Each Greek formula carries an English gloss and citations that open the corresponding verse in the reader. See also <a href={`${base}/formulas/iliad/`}>Iliad formulas</a>.</p>
+    <p class="formula-intro">The fixed descriptive phrases — noun-epithet formulas — that Homer attaches to named figures in the Odyssey. Each Greek formula carries an English gloss and citations that open the corresponding verse in the reader. See also <a href={`${base}/formulas/iliad/`}>Iliad formulas</a>.</p>
     <FormulaLedger work="odyssey" label="Odyssey" entries={entries} glosses={glossesFile.glosses} characterName={characterName} characterGreek={characterGreek} base={base} />
-    <footer class="computed-note">Computed automatically from the corpus by n-gram analysis; counts are exact.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
+    <footer class="computed-note">Computed automatically from the corpus: repeated phrases of a name with the words that describe it.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
   </main>
 </body>
 </html>
