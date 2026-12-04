@@ -344,6 +344,17 @@
     trans = t;
     if (t !== 'compare') lastSingle = t;
     try { localStorage.setItem(TRANS_KEY, t); } catch {}
+    // writeEdParam may have put ?trans= in the URL (a link's edition brought
+    // another translation); the reader's own pick now stands in for it.
+    if (greekEditions.length) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
+          url.searchParams.delete('trans');
+          history.replaceState(history.state, '', url);
+        }
+      } catch {}
+    }
   }
   // The dropdowns select WHICH translation; mode (single vs compare) is chosen
   // in the settings sidebar. Picking a translation always means "show me this
@@ -2091,6 +2102,7 @@
       || document.querySelector('[aria-modal="true"]')) return;
     const t = e.target;
     if (t instanceof Node && t !== document.body && t !== document.documentElement && !readerBodyEl?.contains(t)) return;
+    if (t instanceof Element && t.closest('select, input, textarea, [contenteditable="true"]')) return;
     e.preventDefault();
     // Focus inside a noted line goes back to its mark, which opened the note.
     const line = (document.activeElement as HTMLElement | null)?.closest?.('.greek-line');
@@ -2234,8 +2246,16 @@
     const el = document.getElementById(`L${col}-${line}`) ?? nearestLineEl(col, line);
     if (!el) return;
     targetId = el.id;
+    initialLoc = null;
     suppressArmUntil = Date.now() + 1500;
     el.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }
+  // Scrolls inside the suppression window are not the reader's, but wheel,
+  // touch, key and pointer input always are: they cancel the jump above.
+  const LOC_INPUT = ['wheel', 'touchmove', 'keydown', 'mousedown'] as const;
+  function dropInitialLoc() {
+    initialLoc = null;
+    for (const t of LOC_INPUT) window.removeEventListener(t, dropInitialLoc);
   }
 
   // Open at a Bekker citation from the URL hash: the exact Greek line if it's
@@ -2275,6 +2295,7 @@
     spyObserver?.disconnect();
     if (typeof window !== 'undefined') {
       window.removeEventListener('scroll', onScrollArm);
+      for (const t of LOC_INPUT) window.removeEventListener(t, dropInitialLoc);
       window.removeEventListener('scroll', onCtxScroll);
       window.removeEventListener('resize', onResize);
       if (_onToggleSettings) window.removeEventListener('toggle-settings', _onToggleSettings);
@@ -3037,6 +3058,8 @@
         // Begin live URL tracking once the reader actually scrolls (programmatic
         // jumps above are suppressed), so an opened #citation isn't overwritten.
         window.addEventListener('scroll', onScrollArm, { passive: true });
+        if (greekEditions.length && initialLoc)
+          for (const t of LOC_INPUT) window.addEventListener(t, dropInitialLoc, { passive: true });
         window.addEventListener('scroll', onCtxScroll, { passive: true });
         window.addEventListener('resize', onResize);
         document.addEventListener('mouseup', checkCopyBtn);
@@ -3249,10 +3272,10 @@
     const f = endLine   ? idToCite(endLine.id)   : null;
     const abbr = workMeta?.abbr ?? '';
     // A non-reference edition names itself: "(Il. 1.350, Murray 1924)". Not
-    // for a selection that starts or ends in a difference note, which shows
-    // the reference's line: that cites as the reference, "(Il. 1.10)".
+    // for a selection wholly inside a difference note, which shows the
+    // reference's line: that cites as the reference, "(Il. 1.10)".
     const inNote = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest('.ed-note');
-    const edCite = edVariant && shownEdition?.cite && !inNote(range.startContainer) && !inNote(range.endContainer)
+    const edCite = edVariant && shownEdition?.cite && !(inNote(range.startContainer) && inNote(range.endContainer))
       ? `, ${shownEdition.cite(bookNum)}` : '';
     return (s && f && s !== f) ? `(${abbr} ${s}–${f}${edCite})` : `(${abbr} ${s ?? f}${edCite})`;
   }
