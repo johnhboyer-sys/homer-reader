@@ -2102,8 +2102,9 @@
       || document.querySelector('[aria-modal="true"]')) return;
     const t = e.target;
     if (t instanceof Node && t !== document.body && t !== document.documentElement && !readerBodyEl?.contains(t)) return;
-    if (t instanceof Element && t.closest('select, input, textarea, [contenteditable="true"]')) return;
-    e.preventDefault();
+    // A form control keeps its own Escape (a select closes its list): the
+    // note still closes, but the key is not cancelled.
+    if (!(t instanceof Element && t.closest('select, input, textarea, [contenteditable="true"]'))) e.preventDefault();
     // Focus inside a noted line goes back to its mark, which opened the note.
     const line = (document.activeElement as HTMLElement | null)?.closest?.('.greek-line');
     edOpen = {};
@@ -2246,14 +2247,17 @@
     const el = document.getElementById(`L${col}-${line}`) ?? nearestLineEl(col, line);
     if (!el) return;
     targetId = el.id;
-    initialLoc = null;
+    dropInitialLoc();
     suppressArmUntil = Date.now() + 1500;
     el.scrollIntoView({ behavior: 'auto', block: 'center' });
   }
-  // Scrolls inside the suppression window are not the reader's, but wheel,
-  // touch, key and pointer input always are: they cancel the jump above.
-  const LOC_INPUT = ['wheel', 'touchmove', 'keydown', 'mousedown'] as const;
-  function dropInitialLoc() {
+  // Scrolls inside the suppression window are not the reader's, but a wheel,
+  // a touch scroll or a page-scrolling key always is: it cancels the jump
+  // above. A click or an arrow on a word does not move the page, and leaves it.
+  const LOC_INPUT = ['wheel', 'touchmove', 'keydown'] as const;
+  const PAGE_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', ' ']);
+  function dropInitialLoc(e?: Event) {
+    if (e instanceof KeyboardEvent && !PAGE_KEYS.has(e.key)) return;
     initialLoc = null;
     for (const t of LOC_INPUT) window.removeEventListener(t, dropInitialLoc);
   }
@@ -3058,7 +3062,8 @@
         // Begin live URL tracking once the reader actually scrolls (programmatic
         // jumps above are suppressed), so an opened #citation isn't overwritten.
         window.addEventListener('scroll', onScrollArm, { passive: true });
-        if (greekEditions.length && initialLoc)
+        // Only while another edition's book is still on its way.
+        if (greekEditions.length && initialLoc && ed !== bookEd)
           for (const t of LOC_INPUT) window.addEventListener(t, dropInitialLoc, { passive: true });
         window.addEventListener('scroll', onCtxScroll, { passive: true });
         window.addEventListener('resize', onResize);

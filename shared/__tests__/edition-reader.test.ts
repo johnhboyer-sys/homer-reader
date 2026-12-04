@@ -451,7 +451,7 @@ describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', ()
     expect(t === null || t === 'butler').toBe(true);
   });
 
-  it('c. Escape on the edition select is left to the select: the note stays open', async () => {
+  it('c. Escape on the edition select closes the note without cancelling the select’s own Escape', async () => {
     localStorage.setItem('reader-view', 'greek');
     const { container } = render(Reader, { props: murrayProps(1) });
     const select = await waitFor(() => {
@@ -464,7 +464,25 @@ describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', ()
     const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     select.dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(false);
-    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
+    await waitFor(() => expect(container.querySelector('#L1-10 .ed-note')).toBeNull());
+    expect(document.activeElement).toBe(select);
+  });
+
+  it('e. a click or an arrow key on a word during the fetch does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    const tok = container.querySelector('.greek-line .tok') as HTMLElement;
+    await fireEvent.mouseDown(tok);
+    await fireEvent.keyDown(tok, { key: 'ArrowRight' });
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
   });
 
   it('d. a copy from Murray’s line that ends in the note still cites Murray', async () => {
