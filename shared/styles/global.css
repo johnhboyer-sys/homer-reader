@@ -69,8 +69,8 @@
      prior value to record above. */
   --font-display: "Newsreader Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 
-  --col-bg:       #FCF9F3;  /* Wine-dark --ground-panel: cool bone, raised surfaces */
-  --page-bg:      #F5F0E6;  /* Wine-dark --ground: cool bone, page background */
+  --col-bg:       #FDFAFA;  /* raised surfaces: "wine-washed" white (John, 2026-12-04; was bone #FCF9F3) */
+  --page-bg:      #F7F2F1;  /* page: white with a trace of the wine (John, 2026-12-04; was bone #F5F0E6) */
   --text:         #241827;  /* Wine-dark --ink */
   --text-mid:     #5B4C58;  /* Wine-dark --ink-soft */
   --text-light:   #5B4C58;  /* collapsed onto --ink-soft: the palette defines only two
@@ -101,7 +101,7 @@
                                 (John, 2026-07-21: "too much pink" — tempered the palette,
                                 same wine identity) — see docs/DESIGN.md and the dark-theme
                                 block below for the matching shift. */
-  --border:       #DFD6C5;  /* Wine-dark --rule: soft decorative hairline */
+  --border:       #E2D7D6;  /* Wine-dark --rule: soft decorative hairline */
   /* The edge of a control or a meter's track: the line that says "this is a
      field", so it holds 3:1 on every surface here (3.4-4.1:1), where the
      decorative hairline above need not (WCAG 1.4.11). */
@@ -135,7 +135,7 @@
   --scene-map-coast:      #565060; /* coast boundary; darkened so it clears 3:1 over
                                      the blue sea (3.99:1) as well as the land (6.68:1) */
   --scene-map-label-halo: #F8F7F3; /* preserves labels across coastlines */
-  --popup-bg:     #FCF9F3;  /* same raised surface as --col-bg */
+  --popup-bg:     #FDFAFA;  /* same raised surface as --col-bg */
   --popup-shadow: 0 1px 2px rgba(60,40,20,.08), 0 3px 10px rgba(60,40,20,.08);
   --greek-hover:        color-mix(in srgb, var(--accent) 10%, transparent);
   --greek-hover-border: color-mix(in srgb, var(--accent) 20%, transparent);
@@ -299,7 +299,7 @@
 
   /* Semantic colours used in a few hardcoded spots; aliased here so the dark
      theme can remap them. */
-  --on-accent:    #FCF9F3;   /* text/icon sitting on an --accent fill */
+  --on-accent:    #FDFAFA;   /* text/icon sitting on an --accent fill */
   --input-bg:     #FFFDF9;   /* text inputs, modals */
   --hit-bg:       #ffe29b;   /* search-hit token highlight */
   --target-bg:    #fff3d6;   /* jumped-to line tint */
@@ -353,7 +353,7 @@
   /* ── Edition skin (redesign round 1) ─────────────────────────────────
      Tokens the older skins did not need. Each is a role, so a later skin can
      swap the value and nothing else. */
-  --surface-sunk: #EDE6D8;   /* wells: inputs at rest, segmented-control tracks */
+  --surface-sunk: #EEE6E5;   /* wells: inputs at rest, segmented-control tracks */
   --ink-inverse:  #F5F0E6;   /* text on the dark hero panels (both themes) */
   --iliad:        #9A4A1F;   /* the Iliad's own colour: ember / bronze */
   --odyssey:      #1D5A70;   /* the Odyssey's own colour: the sea at dusk */
