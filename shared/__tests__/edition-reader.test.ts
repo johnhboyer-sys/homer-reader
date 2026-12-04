@@ -540,4 +540,24 @@ describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () 
     await new Promise((r) => setTimeout(r, 0));
     expect(scroll.mock.calls.length).toBe(calls);
   });
+
+  it('h. a scroll event that leaves the page where the jump put it does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    await new Promise((r) => setTimeout(r, 0));
+    // A scroll event past the window that ignores our own jumps, with no net move.
+    const later = Date.now() + 5000;
+    const now = vi.spyOn(Date, 'now').mockReturnValue(later);
+    window.dispatchEvent(new Event('scroll'));
+    now.mockRestore();
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
 });

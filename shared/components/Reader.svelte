@@ -2215,7 +2215,6 @@
   // are ignored, so an opened #citation stays put until the reader moves.
   function onScrollArm() {
     if (Date.now() < suppressArmUntil) return;
-    initialLoc = null; // the reader has moved on from an opening ?loc= jump
     window.removeEventListener('scroll', onScrollArm);
     spyArmed = true;
     setupScrollSpy();
