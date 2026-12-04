@@ -245,6 +245,15 @@
     const stale = () => ed !== wantEd || bookNum !== wantBook;
     const request = fetchBook(work, bookNum, editionMeta(wantEd)?.path ?? '').then((data) => {
       if (stale()) return;
+      // An opening ?loc= jump that already ran, and a page that has not moved
+      // since: these lines replace the ones it found, so it runs again, once.
+      // Before the opening jump has run, it runs against these lines itself.
+      let loc: typeof initialLoc = null;
+      if (initialLocY != null) {
+        if (Math.abs(window.scrollY - initialLocY) < 4) loc = initialLoc;
+        initialLoc = null;
+        initialLocY = null;
+      }
       segments = data.segments;
       turnFlow = data.turnFlow ?? null;
       scenes = data.scenes ?? scenes;
@@ -258,8 +267,7 @@
         trans = next;
         if (next !== 'compare') lastSingle = next;
       }
-      // Another edition's lines replaced the ones an opening ?loc= jump found.
-      if (swapped && initialLoc) tick().then(jumpToLoc);
+      if (swapped && loc) tick().then(() => jumpToLoc(loc));
     }).catch(() => {
       if (stale()) return;
       fullBookError = wantEd !== bookEd ? 'Unable to load this Greek text.' : 'Unable to load this translation.';
@@ -2237,29 +2245,19 @@
     });
     return best;
   }
-  // An opening ?loc= line, kept until the reader scrolls: when another
-  // edition's book replaces the lines the first jump found (ensureFullBook),
-  // the jump runs again against them, falling back to the nearest line.
+  // An opening ?loc= line, kept only while another edition's book is on its
+  // way, with the page position the opening jump left (initialLocY): when
+  // that book replaces the lines the jump found (ensureFullBook), the jump
+  // runs again against them, falling back to the nearest line, unless the
+  // page has moved since.
   let initialLoc: { col: string; line: number } | null = null;
-  function jumpToLoc() {
-    if (!initialLoc) return;
-    const { col, line } = initialLoc;
-    const el = document.getElementById(`L${col}-${line}`) ?? nearestLineEl(col, line);
+  let initialLocY: number | null = null;
+  function jumpToLoc(loc: { col: string; line: number }) {
+    const el = document.getElementById(`L${loc.col}-${loc.line}`) ?? nearestLineEl(loc.col, loc.line);
     if (!el) return;
     targetId = el.id;
-    dropInitialLoc();
     suppressArmUntil = Date.now() + 1500;
     el.scrollIntoView({ behavior: 'auto', block: 'center' });
-  }
-  // Scrolls inside the suppression window are not the reader's, but a wheel,
-  // a touch scroll or a page-scrolling key always is: it cancels the jump
-  // above. A click or an arrow on a word does not move the page, and leaves it.
-  const LOC_INPUT = ['wheel', 'touchmove', 'keydown'] as const;
-  const PAGE_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', ' ']);
-  function dropInitialLoc(e?: Event) {
-    if (e instanceof KeyboardEvent && !PAGE_KEYS.has(e.key)) return;
-    initialLoc = null;
-    for (const t of LOC_INPUT) window.removeEventListener(t, dropInitialLoc);
   }
 
   // Open at a Bekker citation from the URL hash: the exact Greek line if it's
@@ -2299,7 +2297,6 @@
     spyObserver?.disconnect();
     if (typeof window !== 'undefined') {
       window.removeEventListener('scroll', onScrollArm);
-      for (const t of LOC_INPUT) window.removeEventListener(t, dropInitialLoc);
       window.removeEventListener('scroll', onCtxScroll);
       window.removeEventListener('resize', onResize);
       if (_onToggleSettings) window.removeEventListener('toggle-settings', _onToggleSettings);
@@ -3062,9 +3059,11 @@
         // Begin live URL tracking once the reader actually scrolls (programmatic
         // jumps above are suppressed), so an opened #citation isn't overwritten.
         window.addEventListener('scroll', onScrollArm, { passive: true });
-        // Only while another edition's book is still on its way.
-        if (greekEditions.length && initialLoc && ed !== bookEd)
-          for (const t of LOC_INPUT) window.addEventListener(t, dropInitialLoc, { passive: true });
+        // Kept only while another edition's book is still on its way.
+        if (initialLoc) {
+          if (greekEditions.length && ed !== bookEd) initialLocY = window.scrollY;
+          else initialLoc = null;
+        }
         window.addEventListener('scroll', onCtxScroll, { passive: true });
         window.addEventListener('resize', onResize);
         document.addEventListener('mouseup', checkCopyBtn);

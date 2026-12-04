@@ -421,7 +421,7 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
 describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', () => {
   const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
 
-  it('a. a wheel during the opening ?loc= jump cancels the jump again when the edition arrives', async () => {
+  it('a. a page moved during the opening ?loc= jump cancels the jump again when the edition arrives', async () => {
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
     window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
     const allen = deferred();
@@ -432,12 +432,18 @@ describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', ()
     const { container } = render(Reader, { props: murrayProps(7) });
     await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
     // The reader scrolls on, inside the window that ignores our own scrolls.
-    await fireEvent.wheel(window, { deltaY: 400 });
-    const calls = scroll.mock.calls.length;
-    allen.resolve(undefined);
-    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
-    await new Promise((r) => setTimeout(r, 0));
-    expect(scroll.mock.calls.length).toBe(calls);
+    const own = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    Object.defineProperty(window, 'scrollY', { value: 400, configurable: true });
+    try {
+      const calls = scroll.mock.calls.length;
+      allen.resolve(undefined);
+      await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(scroll.mock.calls.length).toBe(calls);
+    } finally {
+      if (own) Object.defineProperty(window, 'scrollY', own);
+      else delete (window as { scrollY?: number }).scrollY;
+    }
   });
 
   it('b. a translation picked after a link wrote ?trans= replaces it, so a reload keeps the pick', async () => {
@@ -499,5 +505,39 @@ describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', ()
     Object.defineProperty(ev, 'clipboardData', { value: { setData } });
     container.querySelector('#L1-10 .line-text')!.dispatchEvent(ev);
     expect(String(setData.mock.calls[0]?.[1])).toMatch(/\(Il\. 1\.10, Murray 1924\)$/);
+  });
+});
+
+describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('f. Space, Home or End on a word during the fetch does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    const tok = container.querySelector('.greek-line .tok') as HTMLElement;
+    for (const key of [' ', 'Home', 'End']) await fireEvent.keyDown(tok, { key });
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+
+  it('g. another edition after the opening jump landed does not jump again', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?loc=7.12');
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    await new Promise((r) => setTimeout(r, 0));
+    const calls = scroll.mock.calls.length;
+    // ?loc= opens the bilingual view, where Butler brings Allen's text.
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(scroll.mock.calls.length).toBe(calls);
   });
 });
