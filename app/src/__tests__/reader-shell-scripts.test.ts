@@ -136,4 +136,13 @@ describe('pre-paint Reading Mode card for a #book.line citation', () => {
     expect(paint('/odyssey/book/9#9')).toBe(false);
     expect(paint('/odyssey/book/9')).toBe(false);
   });
+  // Grok review of bf7811d51: Reader.svelte lets a numeric ?scene= decide
+  // alone, so ?scene=1 with a line hash or ?loc= stays on scene 1.
+  it('follows a numeric ?scene= over a line, and ignores a non-numeric one', () => {
+    expect(paint('/odyssey/book/9?scene=1#9.458')).toBe(false);
+    expect(paint('/odyssey/book/9?scene=1&loc=9.458')).toBe(false);
+    expect(paint('/odyssey/book/9?scene=3')).toBe(true);
+    expect(paint('/odyssey/book/9?scene=x#9.458')).toBe(true);
+    expect(paint('/odyssey/book/9?scene=x')).toBe(false);
+  });
 });
