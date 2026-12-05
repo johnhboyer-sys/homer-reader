@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { changeEdition, editionParam, loadEdition, ownEdition, referenceEdition, type EditionState } from '../lib/edition-state';
+import { changeEdition, fitsState, editionParam, loadEdition, ownEdition, referenceEdition, type EditionState } from '../lib/edition-state';
 import type { Work } from '../lib/works';
 
 // The Iliad as a PUBLIC_EDITIONS build carries it: Allen's text (reference)
@@ -135,5 +135,20 @@ describe('PUBLIC_EDITIONS flag', () => {
     expect(eds[1].cite?.(12)).toBe('Murray 1924');
     expect(eds[1].cite?.(13)).toBe('Murray 1925');
     expect(getWork('odyssey')?.greekEditions).toBeUndefined();
+  });
+});
+
+describe('fitsState', () => {
+  it('the Greek view takes any edition; compare only the reference; else the reference or the own edition', () => {
+    expect(fitsState(iliad, { trans: 'butler', view: 'greek' }, 'murray-loeb')).toBe(true);
+    expect(fitsState(iliad, { trans: 'compare', view: 'both' }, 'murray-loeb')).toBe(false);
+    expect(fitsState(iliad, { trans: 'compare', view: 'both' }, 'allen')).toBe(true);
+    expect(fitsState(iliad, { trans: 'murray', view: 'both' }, 'allen')).toBe(true);
+    expect(fitsState(iliad, { trans: 'murray', view: 'both' }, 'murray-loeb')).toBe(true);
+    expect(fitsState(iliad, { trans: 'butler', view: 'both' }, 'murray-loeb')).toBe(false);
+  });
+  it('an unknown or missing edition fits nowhere', () => {
+    expect(fitsState(iliad, { trans: 'murray', view: 'greek' }, 'nonsense')).toBe(false);
+    expect(fitsState(iliad, { trans: 'murray', view: 'greek' }, null)).toBe(false);
   });
 });

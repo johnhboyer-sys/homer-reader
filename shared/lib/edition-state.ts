@@ -5,6 +5,9 @@
 //      (the first of work.greekEditions). The reference may stand beside any
 //      translation when chosen. Compare mode shows the reference.
 //   2. The Greek-only view takes any edition.
+//   4. A reader's pick (Reader.svelte, localStorage reader-ed-<work>) holds
+//      wherever it fits the state (fitsState); John, 2026-12-05: Murray's
+//      English with Murray's Greek by default, with Allen's when chosen.
 //   3. `?ed=` is left out at the default for the state (the translation's own
 //      edition; the reference in compare). A linked edition the translation
 //      cannot stand beside brings that edition's first paired translation.
@@ -35,6 +38,16 @@ export function defaultEdition(work: Work | undefined, trans: string): string | 
 
 const aligned = (work: Work | undefined, trans: string, ed: string | null) =>
   ed === referenceEdition(work) || ed === ownEdition(work, trans);
+
+/** Whether `ed` can be shown in this state without changing the translation:
+ *  any edition in the Greek view, the reference in compare, otherwise the
+ *  reference or the translation's own edition. */
+export function fitsState(work: Work | undefined, state: { trans: string; view: ReaderView }, ed: string | null): boolean {
+  if (!ed || !editions(work).some((e) => e.id === ed)) return false;
+  if (state.view === 'greek') return true;
+  if (state.trans === 'compare') return ed === referenceEdition(work);
+  return aligned(work, state.trans, ed);
+}
 
 /** The edition (and translation) a page opens with, given `?ed=`. */
 export function loadEdition(

@@ -17,7 +17,7 @@
   import { greekFold } from '../lib/search';
   import { highlightPrefixMatches } from '../lib/text';
   import { getWork, visibleTranslations, bookLabel as workBookLabel, HOUSE_AUTHOR, type TranslationRef } from '../lib/works';
-  import { changeEdition, defaultEdition, editionParam, loadEdition, referenceEdition } from '../lib/edition-state';
+  import { changeEdition, defaultEdition, editionParam, fitsState, loadEdition, referenceEdition } from '../lib/edition-state';
   import { touchRecent } from '../lib/resume';
   import { mergeSceneFlowChunks, resolveBoundaryOverrides, selectBoundaryOverrideEntries, sentenceSnapScenePages, type BoundaryOverride, type SceneBoundaryOverrideFile, type SceneFlowChunk, type SceneFlowPart, type TickChunkRange } from '../lib/scene-paging';
   import sceneBoundaryOverridesFile from '../lib/scene-boundary-overrides.json';
@@ -474,6 +474,18 @@
   async function setView(v: View) {
     view = v;
     try { localStorage.setItem('reader-view', v); } catch {}
+    // A ?view= link's view gives way to the reader's, as ?trans= does in
+    // setTrans: a reload otherwise reopens the linked view, and with it
+    // another Greek edition.
+    if (greekEditions.length) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('view') && url.searchParams.get('view') !== v) {
+          url.searchParams.delete('view');
+          history.replaceState(history.state, '', url);
+        }
+      } catch {}
+    }
     // The tracked anchors differ by view (Greek lines vs. whole columns), so
     // rebuild the scroll-spy once the DOM reflects the new view.
     await tick();
@@ -494,8 +506,12 @@
   $: if (edReady) syncEdition(effTrans, view);
   function syncEdition(t: string, v: View) {
     if (t === edTrans && v === edView) return;
-    // Into the Greek view: the edition last picked there, as on a load.
-    const pick = v === 'greek' && edView !== 'greek' ? storedEd() : null;
+    // The reader's remembered pick, where it fits: on entering the Greek view,
+    // and on a change of translation outside it. Leaving the Greek view keeps
+    // what it showed, if the translation can stand beside it.
+    const s = storedEd();
+    const pick = s && fitsState(workMeta, { trans: t, view: v }, s)
+      && (v === 'greek' ? edView !== 'greek' : t !== edTrans) ? s : null;
     const next = changeEdition(workMeta, { ed, trans: edTrans, view: edView },
       { trans: t, view: v, ...(pick ? { ed: pick } : {}) });
     edTrans = t;
@@ -510,15 +526,16 @@
     ed = next;
   }
   // ?ed= names the edition when it is not the default for the state, so a
-  // copied link shows it to anyone; and in the Greek view also when the
-  // edition last picked there differs, so a reload shows it here. `trans`
+  // copied link shows it to anyone; and also when the reader's remembered
+  // pick would show another, so a reload shows it here. `trans`
   // rewrites ?trans= when a link's edition brought another translation, so a
   // reload opens on what the link showed.
   function writeEdParam(trans?: string) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
-      const stored = edView === 'greek' ? storedEd() : null;
+      const s = storedEd();
+      const stored = s && fitsState(workMeta, { trans: edTrans, view: edView }, s) ? s : null;
       const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (stored && stored !== ed ? ed : null);
       if (p) url.searchParams.set('ed', p);
       else url.searchParams.delete('ed');
@@ -526,9 +543,16 @@
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     } catch {}
   }
-  // A pick in the Greek view is remembered for the work's other books (nav
-  // links carry no ?ed=), and forgotten when it is the translation's default.
+  // A pick (Greek view, or beside a translation in the bilingual strip) is
+  // remembered for the work's other books (nav links carry no ?ed=) and
+  // reloads, and forgotten when it is the translation's default.
   const ED_KEY = `reader-ed-${work}`;
+  function rememberEd(id: string | null, t: string) {
+    try {
+      if (!id || id === defaultEdition(workMeta, t)) localStorage.removeItem(ED_KEY);
+      else localStorage.setItem(ED_KEY, id);
+    } catch {}
+  }
   function storedEd(): string | null {
     let id: string | null = null;
     try { id = localStorage.getItem(ED_KEY); } catch {}
@@ -536,11 +560,17 @@
   }
   function onPickEdition(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
+    // Beside a translation it cannot stand beside, the edition brings its
+    // own (Murray's Greek brings Murray's English), as a link does.
+    if (!fitsState(workMeta, { trans: edTrans, view: edView }, id)) {
+      const own = editionMeta(id)?.pairs?.[0];
+      if (!own) return;
+      rememberEd(id, own);
+      setTrans(own);
+      return;
+    }
     setEd(changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { ed: id }).ed);
-    try {
-      if (ed === defaultEdition(workMeta, edTrans)) localStorage.removeItem(ED_KEY);
-      else if (ed) localStorage.setItem(ED_KEY, ed);
-    } catch {}
+    rememberEd(ed, edTrans);
     writeEdParam();
   }
 
@@ -2116,7 +2146,7 @@
   function onEdEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     const open = Object.keys(edOpen).filter((id) => edOpen[id]);
-    if (!open.length) return;
+    if (!open.length || view === 'english') return; // the notes are out of sight
     if (popup || footnote || settingsOpen || sceneRailOpen
       || document.body.classList.contains('toc-open')
       || document.querySelector('[aria-modal="true"]')) return;
@@ -2919,7 +2949,9 @@
     if (greekEditions.length) {
       const want = deferredQueryTrans || trans;
       // No ?ed=: the Greek view reopens on the edition last picked there.
-      const loaded = loadEdition(workMeta, { trans: want, view, ed: params.get('ed') ?? (view === 'greek' ? storedEd() : null) });
+      const s = storedEd();
+      const loaded = loadEdition(workMeta, { trans: want, view,
+        ed: params.get('ed') ?? (s && fitsState(workMeta, { trans: want, view }, s) ? s : null) });
       if (loaded.trans !== want) {
         if (!fullLoaded && loaded.trans !== engSlot?.id) {
           deferredQueryTrans = loaded.trans;
@@ -3987,7 +4019,13 @@
           <span class="rc-col-name">{citeShort(transById(compareLeft))}{@render licenceNote(transById(compareLeft))}</span>
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
-          <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {#if greekEditions.length > 1}
+            <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
+              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+          {:else}
+            <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {/if}
         {:else if selectedTrans}
           <span class="rc-full">{selectedTrans.name}{@render licenceNote(selectedTrans)}</span>
         {/if}
@@ -4651,6 +4689,7 @@
     border-radius: 0.2rem;
     margin-right: 0.5rem;
   }
+  .rc-pair .rc-ed-select { margin-right: 0; }
   .greek-line.ed-line { position: relative; }
   .ed-mark {
     position: absolute;

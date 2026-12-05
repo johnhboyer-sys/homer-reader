@@ -243,6 +243,8 @@ _D = {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}
      "reference that is not the main text"),
     ({"ed_lines": [{**_A, "tokens": [{"t": "B", "o": 0}]}, _B, _C, _D]}, "tokens do not match"),
     ({"record_changes": {"readings_sha256": "0" * 64}}, "readings changed since"),
+    # Grok's read of 504dc6be5
+    ({"ed_lines": [_A, _B, _C, {**_D, "text": "D"}]}, "differs from the main text but is not marked"),
 ])
 def test_preflight_rejects_a_broken_edition(tmp_path, kw, expect):
     assert any(expect in m for m in _edition_problems(tmp_path, **kw))
@@ -274,3 +276,14 @@ def test_standalone_apparatus_reemits_the_editions(monkeypatch):
     calls.clear()
     cli.main(["apparatus", "--work", "Odyssey"])
     assert calls == ["apparatus"]
+
+
+def test_preflight_rejects_an_edition_line_without_tokens_when_the_main_text_has_them(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions
+
+    manifest, loaded = _emitted(tmp_path)
+    for line in loaded["book-01.json"]["segments"][0]["greek"]:
+        line["tokens"] = [{"t": line["text"], "o": 0}]
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, loaded, problems)
+    assert any("has no tokens" in m for _w, _f, m in problems)

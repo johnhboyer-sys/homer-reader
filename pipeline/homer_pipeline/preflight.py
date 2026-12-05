@@ -441,6 +441,7 @@ def _validate_greek_editions(
                 problems.append((work, f"{where}/{name}", f"book or scansion missing or invalid: {exc}"))
                 continue
             main_by_n = {l["n"]: l for s in main.get("segments", []) for l in s.get("greek", [])}
+            main_tokens = any(l.get("tokens") for l in main_by_n.values())
             ed_lines = [l for s in doc.get("segments", []) for l in s.get("greek", [])]
             ns = [l["n"] for l in ed_lines]
             got = set(ns)
@@ -471,10 +472,12 @@ def _validate_greek_editions(
                     bad = "is marked as differing but has the main text's words"
                 elif d in ("letters", "division") and (l.get("edition") or {}).get("reference") != ref.get("text"):
                     bad = "names a reference that is not the main text's line"
+                elif main_tokens and not l.get("tokens"):
+                    bad = "has no tokens"
                 elif any(str(l.get("text", ""))[t.get("o", 0):t.get("o", 0) + len(t.get("t", ""))] != t.get("t")
                          for t in l.get("tokens") or []):
                     bad = "tokens do not match its text (spine and tokens from different runs)"
-                elif d is None and l.get("text") != ref.get("text"):
+                elif d in (None, "unbracketed") and l.get("text") != ref.get("text"):
                     bad = "differs from the main text but is not marked"
                 elif (d == "unbracketed") != (l["n"] in unbracket):
                     bad = "unbracketed mark does not match greek_editions.unbracket"
