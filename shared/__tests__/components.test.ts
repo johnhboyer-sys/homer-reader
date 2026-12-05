@@ -808,6 +808,17 @@ describe('Reader.svelte — Reading Mode scene paging (John, 2026-07-18)', () =>
     await screen.findByText(/Scene 2 of 3/);
   });
 
+  // Codex check of 3f4e2186d: the hash picked scene 2, but the Scenes list
+  // still marked scene 1 as current, and opening it focused scene 1.
+  it('the Scenes list marks the scene a #book.line hash opened as current', async () => {
+    localStorage.setItem('reader-posture', 'reading');
+    window.history.replaceState(null, '', '/iliad/book/1#1.9');
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+    await screen.findByText(/Scene 2 of 3/);
+    const items = Array.from(container.querySelectorAll('.scene-item'));
+    expect(items.map((b) => b.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+  });
+
   it('degrades silently to the whole-book flow when the book carries no scene apparatus', async () => {
     window.history.replaceState(null, '', '/iliad/book/1?mode=reading');
     const noScenes: BookData = {

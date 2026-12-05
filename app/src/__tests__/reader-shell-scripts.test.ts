@@ -114,3 +114,26 @@ describe('pre-paint view for a #book.line citation', () => {
     expect(paint('/odyssey/book/9#9.458', 'greek')).toBe('greek');
   });
 });
+
+// Codex check of 3f4e2186d: with Reading Mode saved, a #book.line link left
+// scene 1's words showing until hydration picked the cited scene. The card
+// now hides its words for a hash, as it does for ?loc= and ?scene=.
+describe('pre-paint Reading Mode card for a #book.line citation', () => {
+  const paint = (url: string) => {
+    localStorage.setItem('reader-posture', 'reading');
+    window.history.replaceState(null, '', url);
+    document.documentElement.removeAttribute('data-rscene');
+    run(inlineScript("setAttribute('data-rscene', '')"));
+    return document.documentElement.hasAttribute('data-rscene');
+  };
+  it('hides scene 1\'s words for a line of this book', () => {
+    expect(paint('/odyssey/book/9#9.458')).toBe(true);
+    expect(paint('/odyssey/book/9#9:458')).toBe(true);
+  });
+  it('leaves them for a line 0, another book, a bare book, or no hash', () => {
+    expect(paint('/odyssey/book/9#9.0')).toBe(false);
+    expect(paint('/odyssey/book/9#3.10')).toBe(false);
+    expect(paint('/odyssey/book/9#9')).toBe(false);
+    expect(paint('/odyssey/book/9')).toBe(false);
+  });
+});

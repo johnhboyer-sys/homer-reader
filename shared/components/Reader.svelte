@@ -3008,11 +3008,11 @@
     const qScene = params.get('scene');
     const resolveSceneIndex = () => {
       if (!scenes.length) return;
-      if (qScene) {
-        const n = parseInt(qScene, 10);
-        if (Number.isFinite(n)) { readingSceneIndex = Math.max(0, Math.min(n - 1, scenes.length - 1)); return; }
-      }
-      if (reading && initialLoc) readingSceneIndex = activeSceneIndex(scenes, initialLoc.line);
+      const n = qScene ? parseInt(qScene, 10) : NaN;
+      if (Number.isFinite(n)) readingSceneIndex = Math.max(0, Math.min(n - 1, scenes.length - 1));
+      else if (reading && initialLoc) readingSceneIndex = activeSceneIndex(scenes, initialLoc.line);
+      // The Scenes list marks, and focuses, the scene on screen (as gotoScene does).
+      if (reading) currentSceneIndex = readingSceneIndex;
     };
     resolveSceneIndex();
     try {
