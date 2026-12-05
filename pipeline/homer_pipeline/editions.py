@@ -23,6 +23,7 @@ Search, lemma pages, repetitions and the other indexes stay on the main text.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
 import unicodedata
@@ -211,6 +212,12 @@ def _line_entry(line: dict, tokens: list[dict]) -> dict:
     }
 
 
+def readings_hash(path: Path) -> str:
+    """The readings file's sha256, kept in edition.json: preflight compares it
+    with the committed file, so a build from older readings fails."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def edition_record(edition: dict, books: int, lines: int, marked: dict) -> dict:
     return {
         "schema_version": "edition.v1",
@@ -223,6 +230,7 @@ def edition_record(edition: dict, books: int, lines: int, marked: dict) -> dict:
         "books": books,
         "lines": lines,
         "marked": marked,
+        "readings_sha256": readings_hash(REPO_ROOT / edition["readings"]),
     }
 
 
@@ -248,6 +256,9 @@ def emit(manifest: Manifest) -> list[dict]:
     out = []
     for edition in declared(manifest):
         eid = edition["id"]
+        if not spine_path(eid).exists():
+            raise FileNotFoundError(f"{spine_path(eid)} is missing: build/stage1 holds another work's run. "
+                                    f"Run `all --work {manifest.work_id}` instead.")
         spine = json.loads(spine_path(eid).read_text(encoding="utf-8"))
         tokens = json.loads(tokens_path(eid).read_text(encoding="utf-8"))
         tok_by_seg = {s["id"]: {l["n"]: l["tokens"] for l in s["lines"]} for s in tokens["segments"]}

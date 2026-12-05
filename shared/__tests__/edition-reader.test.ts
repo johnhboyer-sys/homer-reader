@@ -154,9 +154,15 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
   });
 
   it('shows no marks in Allen’s text', async () => {
-    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'allen' } });
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: allenBook(), edition: 'allen' } });
+    expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
     expect(container.querySelectorAll('.ed-legend')).toHaveLength(0);
+  });
+
+  it('marks follow the edition shown, not the line data', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'allen' } });
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
   });
 
   it('names Murray’s readings in the bilingual strip', async () => {
@@ -559,5 +565,42 @@ describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () 
     now.mockRestore();
     allen.resolve(undefined);
     await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+});
+
+describe('Reader.svelte — Greek editions, Codex review of PR #87', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('5. ?ed= that differs from the saved Greek-view pick stays in the URL, so a reload shows it', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('select.rc-ed-select')).not.toBeNull());
+    expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('4. switching into the Greek view brings the saved Greek-view pick', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+  });
+
+  it('8. a note open when its mark goes away is closed, and Escape is left alone', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    container.querySelector('#L1-10')!.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'murray' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον'));
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
   });
 });

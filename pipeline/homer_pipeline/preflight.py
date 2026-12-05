@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 import re
 import sys
@@ -413,6 +415,16 @@ def _validate_greek_editions(
             continue
         if record.get("schema_version") != "edition.v1" or record.get("id") != eid:
             problems.append((work, f"{where}/edition.json", "schema_version must be edition.v1 and id must match"))
+        readings = manifest.path.parents[1] / str(edition.get("readings"))
+        try:
+            current = hashlib.sha256(readings.read_bytes()).hexdigest()
+        except OSError as exc:
+            problems.append((work, f"{where}/edition.json", f"readings file unreadable: {exc}"))
+        else:
+            if record.get("readings_sha256") != current:
+                problems.append((work, f"{where}/edition.json",
+                                 f"built from other readings: {edition.get('readings')} has "
+                                 f"readings changed since (re-run the edition stage)"))
         adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
         marked: dict[str, int] = {}
         books = lines = 0
@@ -439,14 +451,29 @@ def _validate_greek_editions(
                                  f"missing {sorted(want - got)[:5]}, extra {sorted(got - want)[:5]}"))
             unbracket = {ln for u in edition.get("unbracket") or [] if u.get("book") == n for ln in u["lines"]}
             scenes = [s["lines"] for s in (doc.get("apparatus") or {}).get("scenes") or []]
+            # Outside its Greek lines the book is a copy of the main book, but
+            # for scenes run on over added verses (editions._scenes_cover).
+            book_adds = {ln for b, ln in adds if b == n}
+            if _edition_copy(doc, book_adds) != _edition_copy(main, set()):
+                problems.append((work, f"{where}/{name}",
+                                 "differs from the main book outside its Greek lines: a stale copy "
+                                 "(run the edition stage after apparatus)"))
             for l in ed_lines:
                 d = (l.get("edition") or {}).get("difference")
                 ref = main_by_n.get(l["n"]) or {}
                 if d is not None:
                     marked[d] = marked.get(d, 0) + 1
                 bad = None
-                if d in ("letters", "division") and l.get("text") == ref.get("text"):
+                if (l["n"] not in main_by_n) != (d == "added"):
+                    bad = "is not in the main text but not marked added" if l["n"] not in main_by_n \
+                        else "is marked added but is in the main text"
+                elif d in ("letters", "division") and l.get("text") == ref.get("text"):
                     bad = "is marked as differing but has the main text's words"
+                elif d in ("letters", "division") and (l.get("edition") or {}).get("reference") != ref.get("text"):
+                    bad = "names a reference that is not the main text's line"
+                elif any(str(l.get("text", ""))[t.get("o", 0):t.get("o", 0) + len(t.get("t", ""))] != t.get("t")
+                         for t in l.get("tokens") or []):
+                    bad = "tokens do not match its text (spine and tokens from different runs)"
                 elif d is None and l.get("text") != ref.get("text"):
                     bad = "differs from the main text but is not marked"
                 elif (d == "unbracketed") != (l["n"] in unbracket):
@@ -465,6 +492,20 @@ def _validate_greek_editions(
             problems.append((work, f"{where}/edition.json",
                              f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
                              f"do not match the books ({books}/{lines}/{marked})"))
+
+
+def _edition_copy(doc: dict, adds: set[int]) -> dict:
+    """A book without its Greek lines, scene ends run on over `adds` pulled
+    back to the main text's: what an edition's copy shares with the main book."""
+    out = copy.deepcopy(doc)
+    for seg in out.get("segments") or []:
+        seg.pop("greek", None)
+    for scene in (out.get("apparatus") or {}).get("scenes") or []:
+        a, b = scene["lines"]
+        while b in adds and b > a:
+            b -= 1
+        scene["lines"] = [a, b]
+    return out
 
 
 def _validate_emitted_manifest(manifest: WorkManifest, emitted: Any, problems: list[Problem]) -> None:
