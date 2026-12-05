@@ -27,7 +27,7 @@ const odysseyFormulaCount = odyssey.reduce((n, e) => n + e.formulas.length, 0);
 const glossesFile: { status: 'draft' | 'reviewed' } = JSON.parse(readFileSync('../apparatus/formula-glosses.json', 'utf-8'));
 const isDraft = glossesFile.status === 'draft';
 const pageTitle = 'Formulas — The Homer Reader';
-const metaDescription = 'A computed index of the repeated epithets and formulas attached to named figures in the Iliad and Odyssey.';
+const metaDescription = 'A computed index of the noun-epithet formulas attached to named figures in the Iliad and Odyssey.';
 const canonical = Astro.site ? new URL(`${base}/formulas/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: pageTitle, description: metaDescription, ...(canonical ? { url: canonical } : {}) };
@@ -64,7 +64,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', na
     <header class="pg-head">
     <Crumbs />
     <h1 class="pg-title">Epithets &amp; formulas {isDraft && <span class="draft-badge" title="AI-drafted English glosses, pending review">Draft</span>}</h1>
-    <p class="pg-intro formula-intro">Repeated phrases attached to named figures, set as two parallel ledgers for the two poems. Each Greek formula carries an English gloss and citations that open the corresponding verse in the reader.</p>
+    <p class="pg-intro formula-intro">The fixed descriptive phrases — noun-epithet formulas — that Homer attaches to named figures in the Iliad and the Odyssey, set as two parallel ledgers. Each Greek formula carries an English gloss and citations that open the corresponding verse in the reader.</p>
     </header>
     <div class="pg-poems idx-poems">
       <a class="pg-poem is-iliad formula-index-card" href={`${base}/formulas/iliad/`}>
@@ -80,7 +80,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', na
         <span class="pg-poem-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-320.webp');--art-2x:url('${base}/art/hero/odyssey-480.webp')`}></span>
       </a>
     </div>
-    <footer class="pg-note computed-note">Formula counts are computed automatically from the corpus by n-gram analysis; counts are exact.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
+    <footer class="pg-note computed-note">Computed automatically from the corpus: repeated phrases of a name with the words that describe it.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
   </main>
 </body>
 </html>

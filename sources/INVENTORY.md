@@ -50,6 +50,49 @@ copy until John says.
 Note: catalog UI labels the English editions eng1/eng2; the canonical filenames
 are eng3/eng4 (verified via __cts__.xml). Attribute Perseus on the About page.
 
+**Except Iliad Book 1.** The eng3 Iliad's Book 1 is not Murray's 1924 text: it
+is a light modernisation of it ("The wrath sing, goddess", "you" for "thou",
+"angered" for "wroth"), and it is not Wyatt's 1999 revision either. Books 2-24
+match the 1924-25 printing (90-95% of five-word runs found in the scan's OCR;
+Book 1, 40%). The header names no reviser. Upstream canonical-greekLit @ master
+(checked 2026-12-02) has the same Book 1. The site's Book 1 comes from
+`murray/` below (manifest `english.primary.book_sources`).
+
+## murray/ — Murray's Iliad Book 1 from the 1924 page images (PD)
+
+Added 2026-12-02 (John chose to replace the modernised Book 1, same day).
+
+| File | Content | Source |
+|---|---|---|
+| iliad-01-1924.xml | Iliad Book 1, English, A. T. Murray, with his English-page notes (10) | Homer, *The Iliad*, trans. A. T. Murray, vol. 1, Loeb Classical Library (London: Heinemann; New York: Putnam, 1924), pp. 3-49, odd pages; page images of the first printing, [archive.org in.ernet.dli.2015.12689](https://archive.org/details/in.ernet.dli.2015.12689) (title page MCMXXIV) |
+
+How it was made:
+- Transcribed from the page images, with that scan's OCR as a starting
+  point. Where the 1924 scan has lost a fine mark (full stops, colon dots,
+  diaereses), the reading comes from the 1928 reprint from the same plates
+  ([archive.org iliadmurray01homeuoft](https://archive.org/details/iliadmurray01homeuoft));
+  no word differs between the two.
+- Kept as printed: spelling, punctuation, capitals, paragraphs. Joined:
+  line-end hyphens. Dropped: the print's space before ; : ? !. The opening
+  "THE" is set "The".
+- Notes: the ten notes on the English, each where its mark is printed, in
+  full (some are printed under the facing Greek page). The notes on the
+  Greek text ("Line 63 was rejected by Zenodotus") are left out, as for the
+  other books.
+- Line milestones: Perseus's 123 Book 1 milestones, moved onto this text by
+  word alignment. 32 that fell in reworded places were checked by hand and
+  kept; 13 were moved to the start of the matching clause.
+- Checked against the page images by Codex (GPT-6.1-Sol, 2026-12-02): 139
+  findings, no word, spelling, Greek, note-mark or paragraph difference.
+  134 were punctuation the 1924 scan has lost; all 134 match the 1928
+  reprint (130 read by a second Codex pass, 4 note endings on the Greek
+  pages read by hand). 5 were the notes on the Greek text, left out on
+  purpose. No change to the transcription.
+
+The `loeb-notes/notes-iliad.json` records for Book 1 belong to the Perseus
+markers and are no longer used (the stage 1 report lists them under
+`loeb_notes_superseded_by_book_source`).
+
 ## dices/ — cwf2/dices @ main (code MIT; data CC-BY 4.0 via Borealis doi:10.5683/SP3/N8LS2Y)
 
 - speechdb.json — Django fixture dump, 4689 speeches, both epics, speaker/

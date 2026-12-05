@@ -455,3 +455,77 @@ def test_stripped_marker_pipeline_end_to_end_with_real_filter_and_join():
     report = s1.apply_loeb_note_overrides(parsed["footnotes"], parsed["label_by_book_seq"], notes)
     assert report["missing"] == []
     assert parsed["footnotes"] == {"4.2.1": "Real recovered note for the second marker."}
+
+
+BOOK_SOURCE = Path(__file__).parent / "fixtures" / "perseus_milestone_english" / "book_source.xml"
+
+
+def test_book_source_replaces_one_book_and_leaves_the_others():
+    parsed = s1.parse_translation(FIXTURE, VALID_LINES, [1, 2], True,
+                                  book_sources={1: BOOK_SOURCE})
+    text1 = parsed["chunks"][1]["text"]
+    assert text1.startswith("The wrath do thou sing")
+    assert "Sing, goddess, the wrath" not in text1
+    assert [t["n"] for t in parsed["ticks_by_book"][1]] == [1, 3, 5]
+    assert parsed["chunks"][2]["text"].startswith("Tell me, Muse")
+
+
+def test_book_source_note_keeps_its_printed_number_and_full_text():
+    # A note with an `n` attribute carries its own text; the label still
+    # ends in the printed number, which is what the reader displays.
+    parsed = s1.parse_translation(FIXTURE, VALID_LINES, [1], True,
+                                  book_sources={1: BOOK_SOURCE})
+    assert parsed["footnotes"] == {"1.1.1": "Others connect ἐξ οὗ directly."}
+    assert "O goddess,[^1.1.1] of Peleus’ son" in parsed["chunks"][1]["text"]
+
+
+def test_book_source_markers_are_not_filtered_by_loeb_notes():
+    # kept_seqs_by_book comes from the Perseus-keyed loeb-notes audit; it says
+    # nothing about a book read from its own source, so it must not strip
+    # that book's markers.
+    parsed = s1.parse_translation(FIXTURE, VALID_LINES, [1], True,
+                                  kept_seqs_by_book={1: set()},
+                                  book_sources={1: BOOK_SOURCE})
+    assert list(parsed["footnotes"]) == ["1.1.1"]
+
+
+def test_book_source_without_that_book_is_an_error():
+    import pytest
+    with pytest.raises(ValueError, match="book 2"):
+        s1.parse_translation(FIXTURE, VALID_LINES, [2], True,
+                             book_sources={2: BOOK_SOURCE})
+
+
+def test_book_source_with_that_book_twice_is_an_error():
+    # Codex review of PR #84: with two divs for the book, the last one used to
+    # win without a word.
+    import pytest
+    dup = Path(__file__).parent / "fixtures" / "perseus_milestone_english" / "book_source_dup.xml"
+    with pytest.raises(ValueError, match="2 divs for book 1"):
+        s1.parse_translation(FIXTURE, VALID_LINES, [1], True, book_sources={1: dup})
+
+
+def test_book_source_leaves_note_filtering_on_for_the_other_books():
+    # Codex review of PR #84: replacing book 1 must not switch off the
+    # loeb-notes filter for book 4, which still comes from Perseus.
+    parsed = s1.parse_translation(FIXTURE, VALID_LINES, [1, 4], True,
+                                  kept_seqs_by_book={4: {2}},
+                                  book_sources={1: BOOK_SOURCE})
+    text4 = parsed["chunks"][4]["text"]
+    assert "[^4.1.1]" not in text4
+    assert "[^4.2.1]" in text4
+    assert "1.1.1" in parsed["footnotes"]
+
+
+def test_superseded_loeb_notes_are_set_aside_for_book_source_books_only():
+    # Codex review of PR #84: run() must keep the Perseus-keyed records for a
+    # replaced book away from the join, and leave every other book's records.
+    notes = [
+        _note("fixture.1.1", 1, 1, "Perseus-keyed note for book 1."),
+        _note("fixture.4.1", 4, 1, "Note for book 4."),
+    ]
+    kept, superseded = s1.set_aside_superseded_notes(notes, {1: BOOK_SOURCE})
+    assert [n["book"] for n in kept] == [4]
+    assert [n["book"] for n in superseded] == [1]
+    assert s1.set_aside_superseded_notes(notes, {}) == (notes, [])
+    assert s1.set_aside_superseded_notes(None, {1: BOOK_SOURCE}) == (None, [])

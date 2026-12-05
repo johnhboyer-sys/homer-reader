@@ -1519,7 +1519,7 @@ async function searchWork(
 //
 // `line` is the EMITTED verse number, not an index: line_runs stores the number
 // the vulgate gives the line, so the walk below does no index arithmetic and a
-// numbering gap (Od. 10.455 -> 10.457, 16.100 -> 16.102, 23.48 -> 23.50) simply
+// numbering gap (Od. 10.455 -> 10.457, 16.100 -> 16.102, 23.47 -> 23.49) simply
 // makes two adjacent runs non-consecutive. A resolver that counted lines
 // instead would cite 456 for a line the tradition calls 457.
 //
