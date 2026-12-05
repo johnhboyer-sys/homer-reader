@@ -5828,10 +5828,11 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
   .reader-page .reader-controls { display: none; }
   /* Except in Greek-only view of a work with two Greek texts: the strip's
      edition picker is the only way to change the Greek, so the strip stays
-     for it alone (Reader.svelte sets .ed-choice). */
-  .reader-page .reader-body.view-greek.ed-choice .reader-controls { display: flex; }
-  .reader-page .reader-body.view-greek.ed-choice .rc-cite { display: block; flex: 0 1 auto; }
-  .reader-page .reader-body.view-greek.ed-choice :is(.rc-context, .rc-controls, .rc-greek) { display: none; }
+     for it alone (Reader.svelte sets .ed-choice). Not in Reading Mode, which
+     keeps view-greek while it shows an English translation. */
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .reader-controls { display: flex; }
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .rc-cite { display: block; flex: 0 1 auto; }
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) :is(.rc-context, .rc-controls, .rc-greek) { display: none; }
   .reader-page .verse-bracket-legend { text-align: left; font-size: 0.75rem; line-height: 1.4; min-height: 0; margin-bottom: 0.625rem; }
   .reader-page .segment { clear: both; }
   .reader-page .site-footer { padding-bottom: 8.5rem; }

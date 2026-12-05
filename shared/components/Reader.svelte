@@ -2212,9 +2212,13 @@
       greekVisible ? '.greek-line[id]' : '.segment[id], [data-etick]'));
     if (!els.length) return;
     const headerH = Math.round(document.querySelector('.page-header')?.getBoundingClientRect().height ?? 60);
-    // The reading area starts below the sticky header AND the sticky controls
-    // strip pinned beneath it, so the detection band begins at the strip's bottom.
-    const ctrlBottom = document.querySelector('.reader-controls')?.getBoundingClientRect().bottom ?? 0;
+    // The reading area starts below the sticky header AND the controls strip
+    // when it is pinned beneath it, so the detection band begins at the
+    // strip's bottom. A strip that scrolls with the page (reader pages make it
+    // static) is not chrome: measured here, near the top, it would push the
+    // band down past the first line on screen.
+    const ctrl = document.querySelector('.reader-controls');
+    const ctrlBottom = ctrl && getComputedStyle(ctrl).position === 'sticky' ? ctrl.getBoundingClientRect().bottom : 0;
     const topInset = Math.max(headerH, Math.round(ctrlBottom));
     // Detection band: a strip just below the sticky chrome. The intersecting
     // anchor highest on screen is the line currently at the top of the reading area.
@@ -2850,12 +2854,12 @@
     }
     // A #book.line hash (a shared link, a reload) jumps like ?loc=: to the
     // line, or the nearest one this text has, re-jumped if another edition's
-    // book is on its way. Only a line of this book: "#9.0", "#3.10" on Book 9
-    // and the like do nothing.
+    // book is on its way. Only a line of this book: "#9.0", "#3.10" on Book 9,
+    // a line too long to be a whole number, and the like do nothing.
     let hashLine = false;
     if (!loc) {
       const h = parseLocation(work, window.location.hash.slice(1));
-      if (h && h.line != null && h.line >= 1 && (!epicVerse || h.column === String(bookNum))) {
+      if (h && h.line != null && Number.isSafeInteger(h.line) && h.line >= 1 && (!epicVerse || h.column === String(bookNum))) {
         hashLine = true;
         targetId = `L${h.column}-${h.line}`;
         initialLoc = { col: h.column, line: h.line };
@@ -2996,7 +3000,8 @@
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
-    // ?loc= deep link lands on the scene CONTAINING that line (activeSceneIndex);
+    // ?loc= deep link or a #book.line hash (initialLoc) lands on the scene
+    // CONTAINING that line (activeSceneIndex);
     // otherwise scene 0. Idempotent and re-run once scenes load in the
     // fetch-fallback path below, so a client-only mount (no SSR bookData) still
     // resolves correctly once its fetch completes.
@@ -3007,7 +3012,7 @@
         const n = parseInt(qScene, 10);
         if (Number.isFinite(n)) { readingSceneIndex = Math.max(0, Math.min(n - 1, scenes.length - 1)); return; }
       }
-      if (reading && locLine != null) readingSceneIndex = activeSceneIndex(scenes, locLine);
+      if (reading && initialLoc) readingSceneIndex = activeSceneIndex(scenes, initialLoc.line);
     };
     resolveSceneIndex();
     try {

@@ -799,6 +799,15 @@ describe('Reader.svelte — Reading Mode scene paging (John, 2026-07-18)', () =>
     await screen.findByText(/Scene 2 of 3/);
   });
 
+  // Codex check of 04e485c32: a #book.line hash with Reading Mode saved
+  // opened scene 1, since the scene came from ?loc= only.
+  it('a #book.line hash with Reading Mode saved lands on the scene CONTAINING that line, as ?loc= does', async () => {
+    localStorage.setItem('reader-posture', 'reading');
+    window.history.replaceState(null, '', '/iliad/book/1#1.9');
+    render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+    await screen.findByText(/Scene 2 of 3/);
+  });
+
   it('degrades silently to the whole-book flow when the book carries no scene apparatus', async () => {
     window.history.replaceState(null, '', '/iliad/book/1?mode=reading');
     const noScenes: BookData = {

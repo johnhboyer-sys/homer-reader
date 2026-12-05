@@ -318,8 +318,10 @@ const intro =
           else v = 'both';
           // A #book.line citation of this book shows both columns over a
           // saved English-only view (Reader.svelte's onMount does the same).
-          var h = /^#(\d+)\.(\d+)$/.exec(location.hash), b = /\/book\/(\d+)/.exec(location.pathname);
-          if (v === 'english' && h && b && +h[1] === +b[1] && +h[2] >= 1) v = 'both';
+          // Same test as the reader's: book.line or book:line, the book as
+          // written, a whole line number from 1.
+          var h = /^#(\d+)[.:](\d+)$/.exec(location.hash), b = /\/book\/(\d+)/.exec(location.pathname);
+          if (v === 'english' && h && b && h[1] === String(+b[1]) && Number.isSafeInteger(+h[2]) && +h[2] >= 1) v = 'both';
         }
         if (v !== 'both') document.documentElement.setAttribute('data-rview', v);
       } catch (e) { /* no bridge: falls back to the (pre-fix) reflow */ }

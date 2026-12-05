@@ -193,8 +193,11 @@ describe('the Greek edition picker', () => {
     }
   });
 
-  it('leaves the strip hidden on a phone in the other views, and where there is one Greek text', () => {
-    for (const cls of ['reader-body view-both ed-choice', 'reader-body view-english ed-choice', 'reader-body view-greek']) {
+  // Codex check of 04e485c32: Reading Mode keeps view-greek while it shows
+  // an English translation, and the rule showed the picker there too.
+  it('leaves the strip hidden on a phone in the other views, in Reading Mode, and where there is one Greek text', () => {
+    for (const cls of ['reader-body view-both ed-choice', 'reader-body view-english ed-choice', 'reader-body view-greek',
+      'reader-body view-greek ed-choice reading-mode']) {
       strip(cls);
       expect(displayOf(document.querySelector('.reader-controls')!), cls).toBe('none');
     }
