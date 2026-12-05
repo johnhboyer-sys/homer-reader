@@ -377,6 +377,94 @@ def _validate_work_data(data_dir: Path, manifest: WorkManifest, problems: list[P
     if verse:
         _validate_apparatus(manifest, data_dir, loaded, problems)
         _validate_search_port(manifest.work_id, work_dir, problems)
+        _validate_greek_editions(manifest, work_dir, loaded, problems)
+
+
+def _validate_greek_editions(
+    manifest: WorkManifest,
+    work_dir: Path,
+    loaded: dict[str, Any],
+    problems: list[Problem],
+) -> None:
+    """Every Greek edition the manifest declares (`greek_editions`) is emitted
+    whole under <work>/ed/<id>/ by the 'edition' stage: a book and a scansion
+    file per book, each book holding the main text's lines plus the declared
+    added verses, an edition.json whose counts match the books, and an entry in
+    manifest.json. An ed/ folder no manifest declares fails too."""
+    work = manifest.work_id
+    declared = {e.get("id"): e for e in manifest.data.get("greek_editions") or [] if isinstance(e, dict)}
+    ed_root = work_dir / "ed"
+    if ed_root.is_dir():
+        for extra in sorted(p.name for p in ed_root.iterdir() if p.name not in declared):
+            problems.append((work, f"ed/{extra}", "edition folder emitted but not declared in greek_editions"))
+    emitted_list = (loaded.get("manifest.json") or {}).get("greekEditions") or []
+    listed = {e.get("id"): e for e in emitted_list if isinstance(e, dict)}
+    for extra in sorted(set(listed) - set(declared)):
+        problems.append((work, "manifest.json", f"greekEditions lists undeclared edition {extra!r}"))
+
+    for eid, edition in declared.items():
+        where = f"ed/{eid}"
+        if listed.get(eid, {}).get("path") != f"ed/{eid}/":
+            problems.append((work, "manifest.json", f"greekEditions has no entry with path ed/{eid}/"))
+        try:
+            record = json.loads((ed_root / eid / "edition.json").read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append((work, f"{where}/edition.json", f"missing or invalid: {exc}"))
+            continue
+        if record.get("schema_version") != "edition.v1" or record.get("id") != eid:
+            problems.append((work, f"{where}/edition.json", "schema_version must be edition.v1 and id must match"))
+        adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
+        marked: dict[str, int] = {}
+        books = lines = 0
+        for book in manifest.data.get("books", []):
+            n = book.get("n") if isinstance(book, dict) else None
+            main = loaded.get(f"book-{n:02d}.json") if isinstance(n, int) else None
+            if main is None:
+                continue
+            name = f"book-{n:02d}.json"
+            try:
+                doc = json.loads((ed_root / eid / name).read_text(encoding="utf-8"))
+                scansion = json.loads((ed_root / eid / f"scansion-{n:02d}.json").read_text(encoding="utf-8"))
+            except Exception as exc:
+                problems.append((work, f"{where}/{name}", f"book or scansion missing or invalid: {exc}"))
+                continue
+            main_by_n = {l["n"]: l for s in main.get("segments", []) for l in s.get("greek", [])}
+            ed_lines = [l for s in doc.get("segments", []) for l in s.get("greek", [])]
+            ns = [l["n"] for l in ed_lines]
+            got = set(ns)
+            want = set(main_by_n) | {ln for b, ln in adds if b == n}
+            if got != want or ns != sorted(got):
+                problems.append((work, f"{where}/{name}",
+                                 f"lines differ from the main text plus declared adds, or are out of order: "
+                                 f"missing {sorted(want - got)[:5]}, extra {sorted(got - want)[:5]}"))
+            unbracket = {ln for u in edition.get("unbracket") or [] if u.get("book") == n for ln in u["lines"]}
+            scenes = [s["lines"] for s in (doc.get("apparatus") or {}).get("scenes") or []]
+            for l in ed_lines:
+                d = (l.get("edition") or {}).get("difference")
+                ref = main_by_n.get(l["n"]) or {}
+                if d is not None:
+                    marked[d] = marked.get(d, 0) + 1
+                bad = None
+                if d in ("letters", "division") and l.get("text") == ref.get("text"):
+                    bad = "is marked as differing but has the main text's words"
+                elif d is None and l.get("text") != ref.get("text"):
+                    bad = "differs from the main text but is not marked"
+                elif (d == "unbracketed") != (l["n"] in unbracket):
+                    bad = "unbracketed mark does not match greek_editions.unbracket"
+                elif bool(l.get("bracketed")) != (bool(ref.get("bracketed")) and d != "unbracketed"):
+                    bad = "bracketing differs from the main text's"
+                elif d == "added" and scenes and not any(a <= l["n"] <= b for a, b in scenes):
+                    bad = "added verse is in no scene"
+                elif f"{n}.{l['n']}" not in (scansion.get("lines") or {}):
+                    bad = "has no scansion"
+                if bad:
+                    problems.append((work, f"{where}/{name}", f"{n}.{l['n']} {bad}"))
+            books += 1
+            lines += len(ed_lines)
+        if (record.get("books"), record.get("lines"), record.get("marked")) != (books, lines, marked):
+            problems.append((work, f"{where}/edition.json",
+                             f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
+                             f"do not match the books ({books}/{lines}/{marked})"))
 
 
 def _validate_emitted_manifest(manifest: WorkManifest, emitted: Any, problems: list[Problem]) -> None:

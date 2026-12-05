@@ -1,0 +1,563 @@
+// Reader.svelte with the Iliad's two Greek texts (PUBLIC_EDITIONS=1): the
+// difference marks in Murray's readings, the Greek-view edition picker, and
+// ?ed=. The flag is a build-time constant in works.ts, so it is stubbed before
+// any module of this file loads.
+import { vi } from 'vitest';
+vi.hoisted(() => { vi.stubEnv('PUBLIC_EDITIONS', '1'); });
+
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import Reader from '../components/Reader.svelte';
+import { invalidateBookCache, type BookData, type GreekLine } from '../lib/data';
+import { getWork } from '../lib/works';
+
+const line = (n: number, edition?: GreekLine['edition']): GreekLine => ({
+  n,
+  text: `Greek line ${n}`,
+  tokens: [{ t: 'Greek', o: 0, k: `key${n}` }],
+  ...(edition ? { edition } : {}),
+});
+
+// Murray's readings for a book: a reading (10), a word division (8), an
+// added line with a note (12), an unbracketed line (14), and a line whose
+// words differ from Allen's (350: οἴνοπα, where Allen reads ἀπείρονα).
+const murrayBook = (b = 1): BookData => ({
+  book: b,
+  segments: [{
+    id: 'seg1',
+    column: String(b),
+    greek: [
+      line(8, { difference: 'division', reference: 'Τίς τάρ σφωε' }),
+      line(9),
+      line(10, { difference: 'letters', reference: 'νοῦσον ἀνὰ στρατὸν ὄρσε', note: 'Some read ὄρσε.' }),
+      line(12, { difference: 'added' }),
+      line(14, { difference: 'unbracketed', reference: 'Greek line 14' }),
+      { n: 350, text: 'ἐπὶ οἴνοπα πόντον', tokens: [{ t: 'οἴνοπα', o: 4, k: 'oinops' }] },
+    ],
+    english: { text: 'English filler.', notes: [], markers: [] },
+  }],
+});
+// Allen's book: the same verses less Murray's added line 12, his own 350.
+const allenBook = (b = 1): BookData => ({
+  book: b,
+  segments: [{
+    id: 'seg1',
+    column: String(b),
+    greek: [
+      line(8), line(9), line(10), line(14),
+      { n: 350, text: 'ἐπ’ ἀπείρονα πόντον', tokens: [{ t: 'ἀπείρονα', o: 4, k: 'apeiron' }] },
+    ],
+    english: { text: 'English filler.', notes: [], markers: [] },
+  }],
+});
+
+const ok = (data: unknown) => ({ ok: true, status: 200, json: async () => data });
+const missing = () => ({ ok: false, status: 404, json: async () => ({}) });
+// Allen's book (the reference path) and Murray's (ed/murray-loeb/), by URL.
+const bookUrl = /\/data\/iliad\/(ed\/murray-loeb\/)?book-(\d\d)\.json$/;
+const serveBooks = async (url: string) => {
+  const m = String(url).match(bookUrl);
+  if (!m) return missing();
+  return ok(m[1] ? murrayBook(Number(m[2])) : allenBook(Number(m[2])));
+};
+
+let fetchMock: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  localStorage.clear();
+  invalidateBookCache('iliad');
+  window.history.replaceState(null, '', '/iliad/book/1');
+  fetchMock = vi.fn(serveBooks);
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const lineText = (container: HTMLElement, id: string) =>
+  container.querySelector(`#${id} .line-text`)?.textContent ?? null;
+const pickEdition = async (container: HTMLElement, id: string) => {
+  const select = await waitFor(() => {
+    const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+    expect(el).not.toBeNull();
+    return el!;
+  });
+  select.value = id;
+  await fireEvent.change(select);
+  return select;
+};
+// A fetch held open until the test lets it go.
+const deferred = () => {
+  let resolve!: (v: unknown) => void;
+  const promise = new Promise((r) => { resolve = r; });
+  return { promise, resolve };
+};
+
+describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
+  it('the flag is on for this file', () => {
+    expect(getWork('iliad')?.greekEditions?.map((e) => e.id)).toEqual(['allen', 'murray-loeb']);
+  });
+
+  it('marks a differing reading and an added line, outside .line-text, and not division or unbracketed lines', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+
+    const marks = container.querySelectorAll('.ed-mark');
+    expect(marks).toHaveLength(2);
+    const mark10 = container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement;
+    expect(mark10).not.toBeNull();
+    expect(mark10.tagName).toBe('BUTTON');
+    expect(mark10.textContent).toBe('≠');
+    expect(mark10.closest('.line-text')).toBeNull();
+    expect(mark10.parentElement?.id).toBe('L1-10');
+    // Right after the line number.
+    expect(mark10.previousElementSibling).toHaveClass('line-num');
+    expect(mark10.getAttribute('aria-label')).toBe('Allen reads: νοῦσον ἀνὰ στρατὸν ὄρσε');
+    expect(mark10.getAttribute('title')).toBe('Allen reads: νοῦσον ἀνὰ στρατὸν ὄρσε');
+    expect(container.querySelector('#L1-12 .ed-mark')?.getAttribute('aria-label')).toBe('Not in Allen’s text');
+    expect(container.querySelector('#L1-8 .ed-mark')).toBeNull();
+    expect(container.querySelector('#L1-14 .ed-mark')).toBeNull();
+    expect(container.querySelector('#L1-9 .ed-mark')).toBeNull();
+    // The tokens are untouched: still one .tok per line, inside .line-text.
+    expect(container.querySelectorAll('#L1-10 .line-text .tok')).toHaveLength(1);
+    // One legend line.
+    const legend = container.querySelectorAll('.ed-legend');
+    expect(legend).toHaveLength(1);
+    expect(legend[0].textContent?.trim()).toBe('≠ Murray reads differently from Allen here; select it for Allen’s line.');
+  });
+
+  // happy-dom does not turn Enter or Space on a button into a click, as a
+  // browser does; the mark is a native <button type="button"> with no key
+  // handler of its own, so the click below is what Enter and Space send.
+  it('toggles the note with a click (what Enter and Space fire on a native button) and closes it with Escape, tracking aria-expanded', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+    const mark10 = container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement;
+    expect(mark10.tagName).toBe('BUTTON');
+    expect(mark10.getAttribute('type')).toBe('button');
+    expect(mark10.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+
+    await fireEvent.click(mark10);
+    expect(mark10.getAttribute('aria-expanded')).toBe('true');
+    const note = container.querySelector('#L1-10 .ed-note');
+    expect(note).not.toBeNull();
+    expect(note?.closest('.line-text')).toBeNull();
+    expect(note?.textContent).toContain('Allen (1931): νοῦσον ἀνὰ στρατὸν ὄρσε');
+    expect(note?.textContent).toContain('Murray’s note: Some read ὄρσε.');
+    expect(mark10.getAttribute('aria-controls')).toBe(note?.id);
+
+    await fireEvent.keyDown(mark10, { key: 'Escape' });
+    expect(mark10.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+
+    await fireEvent.click(container.querySelector('#L1-12 .ed-mark') as HTMLButtonElement);
+    const added = container.querySelector('#L1-12 .ed-note');
+    expect(added?.textContent?.trim()).toBe('Not in Allen’s text.');
+  });
+
+  it('shows no marks in Allen’s text', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'allen' } });
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
+    expect(container.querySelectorAll('.ed-legend')).toHaveLength(0);
+  });
+
+  it('names Murray’s readings in the bilingual strip', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+    expect(container.querySelector('.rc-pair')?.textContent).toContain('Murray 1924–25');
+  });
+
+  it('Greek view: a picker of both editions; picking Allen loads his book and writes ?ed=allen', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+    const select = await waitFor(() => {
+      const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(Array.from(select.options, (o) => o.textContent)).toEqual(['Allen 1931', 'Murray 1924–25']);
+    expect(container.querySelector('.rc-greek')?.textContent).toMatch(/^A\. T\. Murray’s readings/);
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringMatching(/book-01\.json$/));
+
+    expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    expect(container.querySelector('#L1-350 .tok')?.textContent).toBe('οἴνοπα');
+
+    select.value = 'allen';
+    await fireEvent.change(select);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/data/iliad/book-01.json'));
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('allen');
+    await waitFor(() => expect(container.querySelector('.rc-greek')?.textContent).toBe(getWork('iliad')?.greekSource.full));
+    // Allen's Greek is on screen: his words and tokens, his lines, no marks.
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(container.querySelector('#L1-350 .tok')?.textContent).toBe('ἀπείρονα');
+    expect(container.querySelector('#L1-12')).toBeNull();
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
+  });
+
+  it('a link to Murray’s readings brings Murray’s English over a saved Butler, and drops the default ?ed=', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb#Il.1.10');
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    expect(window.location.hash).toBe('#Il.1.10');
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(2);
+  });
+
+  it('a saved Butler without a link brings Allen’s text', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
+    // Allen's book replaces the SSR one (fetched, or from fetchBook's cache
+    // when an earlier test here loaded it): his label, no marks.
+    await waitFor(() => expect(container.querySelector('.rc-pair')?.textContent).toContain('Allen 1931'));
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
+    expect(container.querySelector('.reader-body')).toHaveClass('trans-butler');
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+  });
+});
+
+// Fixes from the cross-family review of 00a82f4a8 (findings 1-7).
+describe('Reader.svelte — Greek editions, review fixes', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it('1. a link whose ?ed= overrides ?trans= rewrites ?trans=, so a reload shows the same text', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?view=both&trans=butler&ed=murray-loeb');
+    const first = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    const params = new URL(window.location.href).searchParams;
+    expect(params.get('trans')).toBe('murray');
+    expect(params.has('ed')).toBe(false);
+    expect(params.get('view')).toBe('both');
+    first.unmount();
+    // Reload: the rewritten URL opens on what the link showed.
+    const again = render(Reader, { props: murrayProps(1) });
+    await settle();
+    await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(again.container.querySelector('.rc-pair')?.textContent).toContain('Murray 1924–25');
+    expect(again.container.querySelectorAll('.ed-mark')).toHaveLength(2);
+    expect(fetchMock).not.toHaveBeenCalledWith('/data/iliad/book-01.json');
+  });
+
+  it('1. the same when the overridden translation was the saved one: ?trans= names the shown one', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const first = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(new URL(window.location.href).searchParams.get('trans')).toBe('murray');
+    first.unmount();
+    const again = render(Reader, { props: murrayProps(1) });
+    await settle();
+    await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(again.container.querySelectorAll('.ed-mark')).toHaveLength(2);
+  });
+
+  it('2. a response for an edition the reader has left is dropped', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-04.json')) { await allen.promise; return ok(allenBook(4)); }
+      // Murray's book is the one on screen; a refetch of it would hang here.
+      if (String(url).endsWith('/murray-loeb/book-04.json')) return new Promise(() => {});
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(4) });
+    await pickEdition(container, 'allen');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/data/iliad/book-04.json'));
+    // Back to Murray while Allen's book is still loading; then it arrives.
+    await pickEdition(container, 'murray-loeb');
+    allen.resolve(undefined);
+    await settle();
+    await settle();
+    expect(lineText(container, 'L4-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    expect(container.querySelector('#L4-12')).not.toBeNull();
+    expect(container.querySelector('.rc-greek')?.textContent).toMatch(/^A\. T\. Murray’s readings/);
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+  });
+
+  it('3. a failed edition fetch offers Retry, which loads it', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    let fail = true;
+    fetchMock.mockImplementation(async (url: string) =>
+      (fail && String(url).endsWith('/data/iliad/book-05.json') ? missing() : serveBooks(url)));
+    const { container } = render(Reader, { props: murrayProps(5) });
+    await pickEdition(container, 'allen');
+    const alert = await waitFor(() => {
+      const el = container.querySelector('.translation-load-error');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(alert.getAttribute('role')).toBe('alert');
+    fail = false;
+    await fireEvent.click(alert.querySelector('button') as HTMLButtonElement);
+    await waitFor(() => expect(lineText(container, 'L5-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(container.querySelector('.translation-load-error')).toBeNull();
+  });
+
+  it('3. after a failed edition fetch, picking an edition again fetches it', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    let fail = true;
+    fetchMock.mockImplementation(async (url: string) =>
+      (fail && String(url).endsWith('/data/iliad/book-06.json') ? missing() : serveBooks(url)));
+    const { container } = render(Reader, { props: murrayProps(6) });
+    await pickEdition(container, 'allen');
+    await waitFor(() => expect(container.querySelector('.translation-load-error')).not.toBeNull());
+    fail = false;
+    await pickEdition(container, 'murray-loeb');
+    await waitFor(() => expect(container.querySelector('.translation-load-error')).toBeNull());
+    await pickEdition(container, 'allen');
+    await waitFor(() => expect(lineText(container, 'L6-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+  });
+
+  it('4. a Greek-view pick holds on the next book; picking the default forgets it', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/8');
+    const first = render(Reader, { props: murrayProps(8) });
+    // Butler stands beside Allen, so the Greek view opens on him.
+    await waitFor(() => expect(lineText(first.container, 'L8-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(localStorage.getItem('reader-ed-iliad')).toBeNull();
+    await pickEdition(first.container, 'murray-loeb');
+    await waitFor(() => expect(lineText(first.container, 'L8-350')).toBe('ἐπὶ οἴνοπα πόντον'));
+    expect(localStorage.getItem('reader-ed-iliad')).toBe('murray-loeb');
+    first.unmount();
+
+    // Next book: the nav link carries no ?ed=.
+    window.history.replaceState(null, '', '/iliad/book/9');
+    const second = render(Reader, { props: murrayProps(9) });
+    await waitFor(() => expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb'));
+    await settle();
+    expect(lineText(second.container, 'L9-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    expect(fetchMock).not.toHaveBeenCalledWith('/data/iliad/book-09.json');
+    expect(second.container.querySelector('.rc-greek')?.textContent).toMatch(/^A\. T\. Murray’s readings/);
+
+    // Allen is Butler's own edition: picking him clears the stored pick.
+    await pickEdition(second.container, 'allen');
+    expect(localStorage.getItem('reader-ed-iliad')).toBeNull();
+    await waitFor(() => expect(lineText(second.container, 'L9-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+  });
+
+  it('4. outside the Greek view the stored pick is ignored, and kept', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    localStorage.setItem('reader-ed-iliad', 'murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(container.querySelector('.reader-body')).toHaveClass('trans-butler');
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    expect(localStorage.getItem('reader-ed-iliad')).toBe('murray-loeb');
+  });
+
+  it('5. ?ed=allen&loc= on a line only Murray has lands on Allen’s nearest line once his book arrives', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    // The first jump lands on Murray's 7.12 in the static page.
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    allen.resolve(undefined);
+    // Allen lacks 7.12: the jump moves to the nearest line he has (7.10).
+    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+    expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L7-10'));
+  });
+
+  it('6. copying from the open note cites the reference, not Murray', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    const copyFrom = (node: Node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const sel = window.getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const setData = vi.fn();
+      const ev = new Event('copy', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'clipboardData', { value: { setData } });
+      node.dispatchEvent(ev);
+      return setData.mock.calls[0]?.[1];
+    };
+    // Murray's own line cites his edition.
+    expect(copyFrom(container.querySelector('#L1-10 .line-text')!)).toBe('Greek line 10\n(Il. 1.10, Murray 1924)');
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    const allenLine = container.querySelector('#L1-10 .ed-note [lang="grc"]')!;
+    expect(copyFrom(allenLine)).toBe('νοῦσον ἀνὰ στρατὸν ὄρσε\n(Il. 1.10)');
+  });
+
+  it('7. Escape from anywhere in the reader closes an open note and returns focus to its mark', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    const mark10 = container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement;
+    await fireEvent.click(mark10);
+    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
+    // Focus on a word of the same line, as the arrow keys put it there.
+    const tok = container.querySelector('#L1-10 .tok') as HTMLElement;
+    tok.setAttribute('tabindex', '-1');
+    tok.focus();
+    await fireEvent.keyDown(tok, { key: 'Escape' });
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+    expect(mark10.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(mark10);
+
+    // With nothing focused, too.
+    await fireEvent.click(mark10);
+    mark10.blur();
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+  });
+
+  it('7. Escape closes the word lookup first, and the note only on the next press', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    await fireEvent.click(container.querySelector('#L1-9 .tok') as HTMLElement);
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('word-open'));
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(container.querySelector('.reader-body')).not.toHaveClass('word-open'));
+    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+  });
+});
+
+describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('a. a page moved during the opening ?loc= jump cancels the jump again when the edition arrives', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    // The reader scrolls on, inside the window that ignores our own scrolls.
+    const own = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    Object.defineProperty(window, 'scrollY', { value: 400, configurable: true });
+    try {
+      const calls = scroll.mock.calls.length;
+      allen.resolve(undefined);
+      await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(scroll.mock.calls.length).toBe(calls);
+    } finally {
+      if (own) Object.defineProperty(window, 'scrollY', own);
+      else delete (window as { scrollY?: number }).scrollY;
+    }
+  });
+
+  it('b. a translation picked after a link wrote ?trans= replaces it, so a reload keeps the pick', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?view=both&trans=butler&ed=murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(new URL(window.location.href).searchParams.get('trans')).toBe('murray');
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-butler'));
+    const t = new URL(window.location.href).searchParams.get('trans');
+    expect(t === null || t === 'butler').toBe(true);
+  });
+
+  it('c. Escape on the edition select closes the note without cancelling the select’s own Escape', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    const select = await waitFor(() => {
+      const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    select.focus();
+    const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    select.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    await waitFor(() => expect(container.querySelector('#L1-10 .ed-note')).toBeNull());
+    expect(document.activeElement).toBe(select);
+  });
+
+  it('e. a click or an arrow key on a word during the fetch does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    const tok = container.querySelector('.greek-line .tok') as HTMLElement;
+    await fireEvent.mouseDown(tok);
+    await fireEvent.keyDown(tok, { key: 'ArrowRight' });
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+
+  it('d. a copy from Murray’s line that ends in the note still cites Murray', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    const range = document.createRange();
+    range.setStart(container.querySelector('#L1-10 .line-text')!, 0);
+    range.setEnd(container.querySelector('#L1-10 .ed-note [lang="grc"]')!, 0);
+    const sel = window.getSelection()!;
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const setData = vi.fn();
+    const ev = new Event('copy', { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'clipboardData', { value: { setData } });
+    container.querySelector('#L1-10 .line-text')!.dispatchEvent(ev);
+    expect(String(setData.mock.calls[0]?.[1])).toMatch(/\(Il\. 1\.10, Murray 1924\)$/);
+  });
+});
+
+describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('f. Space, Home or End on a word during the fetch does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    const tok = container.querySelector('.greek-line .tok') as HTMLElement;
+    for (const key of [' ', 'Home', 'End']) await fireEvent.keyDown(tok, { key });
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+
+  it('g. another edition after the opening jump landed does not jump again', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?loc=7.12');
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    await new Promise((r) => setTimeout(r, 0));
+    const calls = scroll.mock.calls.length;
+    // ?loc= opens the bilingual view, where Butler brings Allen's text.
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(scroll.mock.calls.length).toBe(calls);
+  });
+
+  it('h. a scroll event that leaves the page where the jump put it does not cancel the jump', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen&loc=7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(scroll.mock.contexts.some((el) => (el as Element).id === 'L7-12')).toBe(true));
+    await new Promise((r) => setTimeout(r, 0));
+    // A scroll event past the window that ignores our own jumps, with no net move.
+    const later = Date.now() + 5000;
+    const now = vi.spyOn(Date, 'now').mockReturnValue(later);
+    window.dispatchEvent(new Event('scroll'));
+    now.mockRestore();
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+});

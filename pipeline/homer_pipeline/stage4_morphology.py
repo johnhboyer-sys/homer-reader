@@ -121,7 +121,12 @@ def run(manifest: Manifest) -> Path:
     tokens_doc = json.loads(
         (BUILD_DIR / "stage3" / "tokens.json").read_text(encoding="utf-8")
     )
-    needed, freq, samples = collect_needed_keys(tokens_doc)
+    # The forms of any Greek edition beside the main text (editions.py) are
+    # looked up too, so analyses.json covers every text the reader shows.
+    from . import editions
+
+    extra = editions.extra_segments(manifest, tokens_doc)
+    needed, freq, samples = collect_needed_keys({**tokens_doc, "segments": tokens_doc["segments"] + extra})
     analyses_path = manifest.diogenes_data() / "greek-analyses.txt"
     found = scan_analyses(analyses_path, needed)
 

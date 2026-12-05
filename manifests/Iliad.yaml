@@ -77,6 +77,32 @@ english:
       name: "Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society)"
       source: "kosmos/homeric-iliad.html"
 
+# Greek editions beside the main text (docs/greek-editions-plan.md; John,
+# 2026-12-03). Murray's Loeb Greek: his words on Allen's text. The 838 lines
+# where his words differ and the 5 verses he adds come from his printed pages
+# (corpus/editions/murray-iliad.jsonl); every other line is Allen's, accents
+# and punctuation included, so the label says "readings", not "text". Murray
+# prints Il. 8.548 and 550-52 without brackets. Paired with Murray's English:
+# a reader of that translation sees this Greek by default.
+greek_editions:
+  - id: murray-loeb
+    label:
+      short: "Murray (1924–25)"
+      full: "A. T. Murray's readings (Loeb, 1924–25) on Allen's text"
+    editor: "A. T. Murray"
+    years: "1924–25"
+    readings: "corpus/editions/murray-iliad.jsonl"
+    licence:
+      text: public-domain-us
+      transcription: cc0-1.0
+      source: "Page images of the Loeb Iliad on archive.org: vol. 1, a 1928 reprint of the 1924 plates; vol. 2, the 1925 first printing"
+    pairs: [murray]
+    adds:
+      - { book: 9, lines: [458, 459, 460, 461] }
+      - { book: 14, lines: [269] }
+    unbracket:
+      - { book: 8, lines: [548, 550, 551, 552] }
+
 # Verified vulgate numbering skips in perseus-grc2 (lines absent from the TEI).
 # Shape matches scheme.validate_line_sequence: after → next within `book`.
 expected_line_gaps:

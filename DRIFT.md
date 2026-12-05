@@ -1282,3 +1282,25 @@ ring, empty inside the wall and with no ground under it.
 - `shared/components/CommandPalette.svelte` — `<svelte:options
   css="injected" />`: the palette is mounted on first use, so its styles come
   with its chunk instead of a stylesheet linked from every page.
+
+## 2026-12-03 — A switchable Greek edition (Murray's Iliad readings), behind PUBLIC_EDITIONS
+
+- `shared/lib/works.ts` — `GreekEditionMeta` and `Work.greekEditions`
+  (reference first); the Iliad carries `[allen, murray-loeb]` only when the
+  build sets `PUBLIC_EDITIONS=1`. No plato-reader counterpart.
+- `shared/lib/edition-state.ts` — new: which edition the reader shows for a
+  translation and view, and `?ed=`. No plato-reader counterpart (modelled on
+  greek-plays' file of the same name).
+- `shared/lib/data.ts` — `fetchBook` and `fetchScansion` take an edition
+  `path` (cached apart; `invalidateBookCache(work, n)` drops every edition's
+  copy); `GreekLine.edition`. Callers without a path are unchanged.
+- `shared/components/Reader.svelte` — `edition` prop; `ed`/`bookEd` state,
+  the edition's book loaded through `ensureFullBook`, its scansion for Meter;
+  the Greek-view edition picker, edition labels in the strip and print cite,
+  the edition in the copied citation, `?ed=`; difference marks (`.ed-mark`,
+  `.ed-note`) and their legend. No plato-reader counterpart.
+- `app/src/components/ReaderShell.astro` — reads the default translation's
+  edition's book for the static page and passes its id; the nav-control
+  constants moved above the book read. No plato-reader counterpart.
+- `app/src/pages/attribution.astro` — one line for Murray's readings when the
+  Iliad carries them.

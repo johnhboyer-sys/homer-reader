@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { activeSceneIndex, cunliffeShard, fetchBook, fetchCunliffeShard, fetchFootnotes, fetchLsjShard, fetchPlate, fetchRepetitions, invalidateBookCache, lookupWord, lsjShard, normalizeBookData, parseBekker, parseLocation, resolveBekker, stripBookForClient, type Scene } from '../lib/data';
+import { activeSceneIndex, cunliffeShard, fetchBook, fetchCunliffeShard, fetchScansion, fetchFootnotes, fetchLsjShard, fetchPlate, fetchRepetitions, invalidateBookCache, lookupWord, lsjShard, normalizeBookData, parseBekker, parseLocation, resolveBekker, stripBookForClient, type Scene } from '../lib/data';
 
 function mockFetch(map: Record<string, unknown>) {
   vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
@@ -267,6 +267,40 @@ describe('fetch and lookup helpers', () => {
     invalidateBookCache('OtherWork');
     await fetchBook('EvictWork', 1);
     expect(hook).toHaveBeenCalledTimes(2);           // still cached — no spurious re-fetch
+  });
+
+  it('fetchBook with an edition path reads that edition’s book, cached apart from the main one', async () => {
+    mockFetch({
+      'iliad/ed/murray-loeb/book-01.json': { book: 1, segments: [{ id: 'murray', column: '1', greek: [], english: null }] },
+      'iliad/book-01.json': { book: 1, segments: [{ id: 'allen', column: '1', greek: [], english: null }] },
+    });
+    const ed = await fetchBook('iliad', 1, 'ed/murray-loeb/');
+    const main = await fetchBook('iliad', 1);
+    expect(ed.segments[0].id).toBe('murray');
+    expect(main.segments[0].id).toBe('allen');
+    const urls = vi.mocked(globalThis.fetch).mock.calls.map((c) => String(c[0]));
+    expect(urls).toEqual(['/data/iliad/ed/murray-loeb/book-01.json', '/data/iliad/book-01.json']);
+    // Both cached: no second request for either.
+    await fetchBook('iliad', 1, 'ed/murray-loeb/');
+    await fetchBook('iliad', 1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    // Evicting the book evicts it in every edition.
+    invalidateBookCache('iliad', 1);
+    await fetchBook('iliad', 1, 'ed/murray-loeb/');
+    await fetchBook('iliad', 1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(4);
+    invalidateBookCache('iliad');
+  });
+
+  it('fetchScansion with an edition path reads that edition’s scansion, cached apart', async () => {
+    mockFetch({
+      'EdScan/ed/murray-loeb/scansion-01.json': { work: 'EdScan', book: 1, lines: { '1.1': { ed: 'murray' } } },
+      'EdScan/scansion-01.json': { work: 'EdScan', book: 1, lines: { '1.1': { ed: 'allen' } } },
+    });
+    await expect(fetchScansion('EdScan', 1, 'ed/murray-loeb/')).resolves.toEqual({ '1.1': { ed: 'murray' } });
+    await expect(fetchScansion('EdScan', 1)).resolves.toEqual({ '1.1': { ed: 'allen' } });
+    const urls = vi.mocked(globalThis.fetch).mock.calls.map((c) => String(c[0]));
+    expect(urls).toEqual(['/data/EdScan/ed/murray-loeb/scansion-01.json', '/data/EdScan/scansion-01.json']);
   });
 
   it('fetchFootnotes linkifies glossary references for EN only', async () => {
