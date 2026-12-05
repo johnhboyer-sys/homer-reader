@@ -751,6 +751,15 @@ describe('Reader.svelte — Greek editions, Grok read of cf9fa1094', () => {
     expect(lineText(again.container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
   });
 
+  it('1d. a translation picked before hydration replaces a link’s ?trans=', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    (window as { __navPrehydrated?: unknown }).__navPrehydrated = { trans: 'murray' };
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    const t = new URL(window.location.href).searchParams.get('trans');
+    expect(t === null || t === 'murray').toBe(true);
+  });
+
   it('2. a view clicked before hydration drops ?view= too', async () => {
     localStorage.setItem('reader-trans-iliad', 'butler');
     window.history.replaceState(null, '', '/iliad/book/1?view=greek');

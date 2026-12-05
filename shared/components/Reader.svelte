@@ -353,17 +353,19 @@
     trans = t;
     if (t !== 'compare') lastSingle = t;
     try { localStorage.setItem(TRANS_KEY, t); } catch {}
-    // writeEdParam may have put ?trans= in the URL (a link's edition brought
-    // another translation); the reader's own pick now stands in for it.
-    if (greekEditions.length) {
-      try {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
-          url.searchParams.delete('trans');
-          history.replaceState(history.state, '', url);
-        }
-      } catch {}
-    }
+    dropLinkTrans(t);
+  }
+  // A link's ?trans= (or one writeEdParam wrote when a link's edition brought
+  // another translation) gives way to the reader's own pick. Editions only.
+  function dropLinkTrans(t: string) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
+        url.searchParams.delete('trans');
+        history.replaceState(history.state, '', url);
+      }
+    } catch {}
   }
   // The dropdowns select WHICH translation; mode (single vs compare) is chosen
   // in the settings sidebar. Picking a translation always means "show me this
@@ -3024,6 +3026,7 @@
         if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
       }
     }
+    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
     if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
