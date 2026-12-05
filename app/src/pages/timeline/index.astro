@@ -399,7 +399,9 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
       .day34-block { padding: var(--space-4); }
       /* The itinerary on a phone: stop and time on one line, what happens
          under them; the bar goes, the time says the length in words. */
-      .voyage-table thead { display: none; }
+      /* Hidden from sight, not from screen readers: the headers still name
+         each cell ("Time"). */
+      .voyage-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       .voyage-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); padding: 0.5rem 0; }
       .voyage-table td, .voyage-table tbody th { width: auto; padding: 0; }
       .vt-what { grid-column: 1 / -1; grid-row: 2; padding-top: 0.125rem; }

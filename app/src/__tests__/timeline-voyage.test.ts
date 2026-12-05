@@ -23,7 +23,7 @@ describe('voyage table data', () => {
   it('a station with no stated duration shows a dash; a stated one shows its length', () => {
     for (const s of stations) {
       if (!s.duration && !s.stayDuration) expect(voyageTimeText(s), s.id).toBe('—');
-      else expect(voyageTimeText(s), s.id).toMatch(/^\d+ \w+/);
+      else expect(voyageTimeText(s), s.id).toMatch(/^(about )?\d+ \w+/);
     }
     expect(stations.filter((s) => voyageTimeText(s) === '—').map((s) => s.id)).toContain('cyclopes-land');
   });
@@ -32,6 +32,17 @@ describe('voyage table data', () => {
     const ogygia = stations.find((s) => s.id === 'ogygia')!;
     expect(voyageTimeText(ogygia)).toBe('7 years');
     expect(voyageStationTime(ogygia)!.cite).toBe('Od. 7.259');
+  });
+
+  // Codex review, 2026-12-05: the Ithaca crossing read "1 night" as if stated,
+  // under an intro saying times are what the poem states.
+  it('a length read off the narrative, not counted in the Greek, says "about"', () => {
+    const approx = stations.filter((s) => voyageStationTime(s)?.approximate);
+    expect(approx.map((s) => s.id)).toContain('ithaca');
+    for (const s of approx) expect(voyageTimeText(s), s.id).toMatch(/^about \d+ \w+/);
+    for (const s of stations.filter((x) => voyageStationTime(x) && !voyageStationTime(x)!.approximate)) {
+      expect(voyageTimeText(s), s.id).not.toMatch(/^about/);
+    }
   });
 
   it('the raft storm says both nights and days, as the Greek does', () => {
@@ -53,6 +64,13 @@ describe('voyage table markup', () => {
     expect(page).toMatch(/<tr id=\{`voyage-\$\{s\.id\}`\}/);
     expect(page).toMatch(/<summary>\{s\.summary\}<\/summary>/);
     expect(page.match(/voyageTimeText\(s\)/g)?.length).toBe(2);
+  });
+
+  // Codex review, 2026-12-05: display:none on the phone's thead took the
+  // column names out of the accessibility tree ("7 years", no "Time").
+  it('the phone layout hides the column headers from sight only', () => {
+    expect(page).not.toMatch(/\.voyage-table thead\s*\{[^}]*display:\s*none/);
+    expect(page).toMatch(/\.voyage-table thead\s*\{[^}]*clip-path:\s*inset\(50%\)/);
   });
 
   it('the old strip and list are gone', () => {

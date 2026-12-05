@@ -78,3 +78,26 @@ describe('the reader phone breakpoint', () => {
     }
   });
 });
+
+// Codex review, 2026-12-05: on a phone the strip's citation line is hidden,
+// and with it the only Greek edition picker; and the picker's border was the
+// decorative --border (about 1.3:1), not the 3:1 control edge.
+describe('the Greek edition picker', () => {
+  const style = reader.slice(reader.indexOf('<style>') + '<style>'.length).replace(/\/\*[\s\S]*?\*\//g, '');
+  const hide = rulesMatching(css, (s) => s === '.rc-cite').filter((r) => /display:\s*none/.test(r.body));
+
+  it('stays on screen where the strip drops its citation line', () => {
+    expect(hide).toHaveLength(1);
+    const width = hide[0].media.find((q) => /max-width/.test(q));
+    expect(width).toBeDefined();
+    const shown = rulesMatching(style, (s) => /\.rc-cite:has\(\.rc-ed-select\)$/.test(s))
+      .filter((r) => /display:\s*block/.test(r.body));
+    expect(shown).toHaveLength(1);
+    expect(shown[0].media).toContain(width);
+  });
+
+  it('has a 3:1 control edge', () => {
+    const rule = rulesMatching(style, (s) => s === '.rc-ed-select')[0];
+    expect(rule.body).toMatch(/border:\s*1px solid var\(--edge-ui\)/);
+  });
+});

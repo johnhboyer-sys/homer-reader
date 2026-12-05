@@ -139,7 +139,8 @@ const half = (n: NodeDatum, side: 1 | -1) =>
   /* Dialogue draws as a row of dots (zero-length dashes with round caps, spaced
      to the line's own width), kinship as a solid rule: told apart by shape,
      not by two dark tones that merge when a node is highlighted. */
-  .cn-edge-speech { stroke: var(--text-mid); opacity: 0.2; stroke-linecap: round; }
+  /* --edge-ui: the 3:1 graphics token, ~3.9:1 on the page in both themes. */
+  .cn-edge-speech { stroke: var(--edge-ui); stroke-linecap: round; }
   .cn-edge-kin { stroke: var(--rule-strong); stroke-width: calc(1.5px * var(--cn-unit, 1)); opacity: 0.9; }
   .cn-edge-kin-nonhomeric { stroke: var(--accent); stroke-dasharray: 5 3.5; }
   .cn-tall .cn-edge-kin-nonhomeric { stroke-dasharray: 7.5 5.25; }
@@ -163,13 +164,11 @@ const half = (n: NodeDatum, side: 1 | -1) =>
   .cn-svg.is-highlighting .cn-node:not(.is-active) :is(.cn-disc, .cn-half) { opacity: 0.22; }
   .cn-svg.is-highlighting .cn-label:not(.is-active) { opacity: 0.25; }
   .cn-svg.is-highlighting .cn-edge:not(.is-active) { opacity: 0.05; }
-  .cn-svg.is-highlighting .cn-edge-speech.is-active { opacity: 0.75; }
   .cn-svg.is-highlighting .cn-edge-kin.is-active { opacity: 1; }
   /* The page's roster filter: what is filtered out falls back. */
   .cn-svg.is-filtered:not(.is-highlighting) .cn-node:not(.is-match) :is(.cn-disc, .cn-half) { opacity: 0.16; }
   .cn-svg.is-filtered:not(.is-highlighting) .cn-label:not(.is-match) { opacity: 0.2; }
   .cn-svg.is-filtered:not(.is-highlighting) .cn-edge:not(.is-match) { opacity: 0.05; }
-  .cn-svg.is-filtered:not(.is-highlighting) .cn-edge-speech.is-match { opacity: 0.5; }
 
   .cn-flyout {
     position: absolute;

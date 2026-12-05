@@ -330,11 +330,13 @@ export function formatVoyageDuration(d: VoyageDuration): string {
   return `${d.value} ${unit}`;
 }
 
-// The Time column: the stated length in words, or a dash where the poem
+// The Time column: the stated length in words, "about" when it is read off
+// the narrative rather than counted in the Greek, or a dash where the poem
 // states none.
 export function voyageTimeText(s: VoyageStationInput): string {
   const d = voyageStationTime(s);
-  return d ? formatVoyageDuration(d) : '—';
+  if (!d) return '—';
+  return d.approximate ? `about ${formatVoyageDuration(d)}` : formatVoyageDuration(d);
 }
 
 // Bar length, in percent, on a log scale: log(days + 1) / log(longest + 1).

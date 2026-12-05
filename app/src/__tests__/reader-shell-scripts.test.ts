@@ -1,0 +1,72 @@
+// Codex review, 2026-12-05: two of ReaderShell's inline scripts, run against
+// a stand-in DOM.
+//   - The footer credited Allen as the Greek text even with Murray's readings
+//     on screen. It now names the SSR edition and follows edition-state.
+//   - The phone dock's posture button waited for the reader island's
+//     reading-state event to relabel, so a tap before hydration left it
+//     naming the wrong view. It now relabels on its own click.
+import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const shell = readFileSync(path.resolve(process.cwd(), 'src/components/ReaderShell.astro'), 'utf8');
+const inlineScript = (marker: string) => {
+  const found = Array.from(shell.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g), (m) => m[1]).filter((s) => s.includes(marker));
+  expect(found, marker).toHaveLength(1);
+  return found[0];
+};
+const run = (code: string) => new Function(code)();
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  document.documentElement.removeAttribute('data-rposture');
+});
+
+describe('footer Greek credit', () => {
+  it('the static credit is the SSR edition, not always the work\'s main Greek source', () => {
+    expect(shell).toMatch(/Greek text: <span id="footer-greek"[^>]*>\{footerGreek\}<\/span>/);
+    expect(shell).toMatch(/const footerGreek = \(ssrEdition && greekCredits\[ssrEdition\]\) \|\| work\.greekSource\.short;/);
+  });
+
+  it('follows edition-state, and ignores an edition it has no credit for', () => {
+    document.body.innerHTML = `<span id="footer-greek" data-credits='{"allen":"Allen 1931","murray-loeb":"Murray 1924–25, on Allen 1931"}'>Murray 1924–25, on Allen 1931</span>`;
+    run(inlineScript("getElementById('footer-greek')"));
+    const el = document.getElementById('footer-greek')!;
+    window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: 'allen' } }));
+    expect(el.textContent).toBe('Allen 1931');
+    window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: 'nope' } }));
+    expect(el.textContent).toBe('Allen 1931');
+    window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: 'murray-loeb' } }));
+    expect(el.textContent).toBe('Murray 1924–25, on Allen 1931');
+  });
+});
+
+describe('phone dock posture button', () => {
+  const mount = () => {
+    document.body.innerHTML = `
+      <header class="page-header"><button id="nav-posture-action" type="button">Reader ⇄</button></header>
+      <nav class="reader-dock"><button type="button" class="dock-btn" data-dock="posture" aria-label="Switch to Reader view"><span>Reader</span></button></nav>`;
+    run(inlineScript('.reader-dock'));
+    return document.querySelector('[data-dock="posture"]') as HTMLButtonElement;
+  };
+
+  it('relabels on its own click, before any reading-state event', () => {
+    const btn = mount();
+    let headerClicks = 0;
+    document.getElementById('nav-posture-action')!.addEventListener('click', () => headerClicks++);
+    btn.click();
+    expect(headerClicks).toBe(1);
+    expect(btn.textContent).toBe('Scholar');
+    expect(btn.getAttribute('aria-label')).toBe('Switch to Scholar view');
+    btn.click();
+    expect(btn.textContent).toBe('Reader');
+  });
+
+  it('still follows reading-state, and a click after it flips from there', () => {
+    const btn = mount();
+    window.dispatchEvent(new CustomEvent('reading-state', { detail: { reading: true } }));
+    expect(btn.textContent).toBe('Scholar');
+    btn.click();
+    expect(btn.textContent).toBe('Reader');
+  });
+});

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy, afterUpdate, tick } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { fetchBook, parseBekker, parseLocation, fetchSidenotes, fetchFigures, fetchSpeeches, fetchCharacters, fetchScansion, fetchAudioManifest, fetchPlaces, fetchJourneys, fetchCoastline, fetchPlate, activeSceneIndex, type Segment, type GreekLine, type Token, type BookData, type RawBookData, type RossPiece, type Scene, type Speech, type CharacterEntry, type ScansionEntry } from '../lib/data';
+  import { fetchBook, parseLocation, fetchSidenotes, fetchFigures, fetchSpeeches, fetchCharacters, fetchScansion, fetchAudioManifest, fetchPlaces, fetchJourneys, fetchCoastline, fetchPlate, activeSceneIndex, type Segment, type GreekLine, type Token, type BookData, type RawBookData, type RossPiece, type Scene, type Speech, type CharacterEntry, type ScansionEntry } from '../lib/data';
   import { joinScenesToPlaces, SCHEMATIC_PLATE_ID, type PlacesFile, type JourneysFile } from '../lib/scene-place';
   import { renderSceneMap, type Coastline } from '../lib/scenemap';
   // The plate renderer (plate.ts, ~27 KB br) draws only the Chart Room's
@@ -508,14 +508,17 @@
     if (next !== ed) fullBookError = '';
     ed = next;
   }
-  // ?ed= names the edition only when it is not the default for the state.
-  // `trans` rewrites ?trans= when a link's edition brought another translation,
-  // so a reload opens on what the link showed.
+  // ?ed= names the edition only when it is not the default for the state,
+  // unless the page was opened with an ?ed= it honoured: then it keeps naming
+  // the edition shown, so a copied link does not depend on the reader's saved
+  // translation. `trans` rewrites ?trans= when a link's edition brought
+  // another translation, so a reload opens on what the link showed.
+  let edLinked = false;
   function writeEdParam(trans?: string) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
-      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView });
+      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (edLinked ? ed : null);
       if (p) url.searchParams.set('ed', p);
       else url.searchParams.delete('ed');
       if (trans) url.searchParams.set('trans', trans);
@@ -602,6 +605,8 @@
   $: if (mounted) window.dispatchEvent(new CustomEvent('view-state', { detail: { view } }));
   $: if (mounted) window.dispatchEvent(new CustomEvent('reading-state', { detail: { reading } }));
   $: if (mounted) window.dispatchEvent(new CustomEvent('chart-room-state', { detail: { open: chartRoomOpen } }));
+  // The Greek on screen, for the page footer's credit (ReaderShell.astro).
+  $: if (mounted && greekEditions.length) window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: bookEd } }));
 
   // `r` toggles posture; ←/→ page Reading Mode's current scene. Neither fires
   // while focus is in a text field (a reader typing in the Bekker jump /
@@ -2934,6 +2939,7 @@
         }
       }
       ed = loaded.ed;
+      edLinked = !!loaded.ed && loaded.ed === params.get('ed');
       edTrans = loaded.trans;
       edView = view;
       edReady = true;
@@ -3046,12 +3052,17 @@
           // users need instant regardless, so there's no behavior split here.
           if (el) { suppressArmUntil = Date.now() + 1500; el.scrollIntoView({ behavior: 'auto', block: 'center' }); }
         } else if (hash) {
-          const ref = parseBekker(hash);
+          // Through the work's citation scheme, so a verse work's "#9.458"
+          // parses as well as a Bekker "#1097a15".
+          const parsed = parseLocation(work, hash);
+          const ref = parsed && parsed.line != null ? { column: parsed.column, line: parsed.line } : null;
           if (ref) {
             scrollToCitation(ref.column, ref.line);
-            lastCite = `${ref.column}${ref.line}`;
+            lastCite = formatCite(work, ref.column, ref.line);
             // Tint the cited line so a shared link makes the passage obvious.
             targetId = `L${ref.column}-${ref.line}`;
+            // Re-jumped, like ?loc=, if another edition's book is on its way.
+            initialLoc = { col: ref.column, line: ref.line };
           } else {
             // Column-level citations (the scroll-spy writes bare "#1107a" when
             // the Greek column is hidden) target the segment element col-<col>.
@@ -4664,9 +4675,16 @@
     font-size: 0.78rem;
     color: inherit;
     background: transparent;
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: 0.2rem;
     margin-right: 0.5rem;
+  }
+  /* A phone drops the strip's citation line (global.css, max-width 690px),
+     but the picker is the only way to change the Greek text: keep it, and
+     only it. */
+  @media (max-width: 690px) {
+    .reader-body.view-greek .rc-cite:has(.rc-ed-select) { display: block; flex: 0 1 auto; }
+    .reader-body.view-greek .rc-cite:has(.rc-ed-select) .rc-greek { display: none; }
   }
   .greek-line.ed-line { position: relative; }
   .ed-mark {

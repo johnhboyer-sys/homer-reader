@@ -114,6 +114,11 @@ const navDefaultTransId =
 // server-rendered DOM holds; flag off, the main book as before.
 const ssrEdition = ownEdition(work, navDefaultTransId ?? '');
 const ssrEditionPath = work.greekEditions?.find((e) => e.id === ssrEdition)?.path ?? '';
+// The footer names the Greek on screen: the SSR edition here, then whatever
+// Reader.svelte's edition-state event reports (the script after the footer).
+const greekCredits: Record<string, string> = Object.fromEntries((work.greekEditions ?? []).map((e, i, all) =>
+  [e.id, i === 0 ? e.short : `${e.short}, on ${all[0].short}`]));
+const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || work.greekSource.short;
 
 // The book's reading data, read at build time and handed to the Reader island so
 // the Greek + English text is server-rendered into the static HTML (crawlable +
@@ -1315,7 +1320,7 @@ const intro =
   )}
 
   <footer class="site-footer">
-    <span>Greek text: {work.greekSource.short} ({work.greekSource.licence})</span>
+    <span>Greek text: <span id="footer-greek" data-credits={JSON.stringify(greekCredits)}>{footerGreek}</span> ({work.greekSource.licence})</span>
     <span class="footer-sep" aria-hidden="true">·</span>
     <span>Translations: public domain (Murray, Butler, Pope)</span>
     <span class="footer-sep" aria-hidden="true">·</span>
@@ -1325,6 +1330,17 @@ const intro =
     <span class="footer-sep" aria-hidden="true">·</span>
     <a href={SUPPORT_URL} target="_blank" rel="noopener">Support the site</a>
   </footer>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('footer-greek');
+      if (!el) return;
+      var credits = JSON.parse(el.getAttribute('data-credits') || '{}');
+      window.addEventListener('edition-state', function (e) {
+        var credit = e.detail && credits[e.detail.id];
+        if (credit) el.textContent = credit;
+      });
+    })();
+  </script>
   <!-- Phone dock (<=690px): the four things a reader reaches for, labelled,
        under the thumb. Each button forwards to the header control that owns
        the behaviour, so there is one implementation of each. -->
@@ -1362,7 +1378,12 @@ const intro =
         var btn = e.target.closest && e.target.closest('.dock-btn');
         if (!btn) return;
         var el = header.querySelector(target[btn.getAttribute('data-dock')]);
-        if (el) el.click();
+        if (!el) return;
+        var want = !dockReading;
+        el.click();
+        // Relabel at once, as the header toggle does; reading-state confirms
+        // it once the reader island is up.
+        if (btn === posture) pressed(want);
       });
       var sync = function (name, open) {
         var b = dock.querySelector('[data-dock="' + name + '"]');
@@ -1372,7 +1393,9 @@ const intro =
       var posture = dock.querySelector('[data-dock="posture"]');
       // The button names the view it switches to (John, 2026-12-03: it read
       // "Reader" in both views). Not a pressed toggle: its label changes.
+      var dockReading = false;
       var pressed = function (on) {
+        dockReading = on;
         if (!posture) return;
         var next = on ? 'Scholar' : 'Reader';
         posture.setAttribute('aria-label', 'Switch to ' + next + ' view');

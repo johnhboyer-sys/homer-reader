@@ -191,12 +191,12 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
   });
 
-  it('a link to Murray’s readings brings Murray’s English over a saved Butler, and drops the default ?ed=', async () => {
+  it('a link to Murray’s readings brings Murray’s English over a saved Butler, and keeps the linked ?ed=', async () => {
     localStorage.setItem('reader-trans-iliad', 'butler');
     window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb#Il.1.10');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
     await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
-    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
     expect(window.location.hash).toBe('#Il.1.10');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(2);
   });
@@ -224,7 +224,7 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
     const params = new URL(window.location.href).searchParams;
     expect(params.get('trans')).toBe('murray');
-    expect(params.has('ed')).toBe(false);
+    expect(params.get('ed')).toBe('murray-loeb');
     expect(params.get('view')).toBe('both');
     first.unmount();
     // Reload: the rewritten URL opens on what the link showed.
@@ -559,5 +559,59 @@ describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () 
     now.mockRestore();
     allen.resolve(undefined);
     await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+});
+
+// Codex review of claude/redesign-edition, 2026-12-05.
+describe('Reader.svelte — Greek editions, Codex review (2026-12-05)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('2. a linked ?ed= that is the default for the saved translation stays in the URL', async () => {
+    localStorage.setItem('reader-trans-iliad', 'murray');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('2. without a linked ?ed=, the default is still left out', async () => {
+    localStorage.setItem('reader-trans-iliad', 'murray');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+  });
+
+  it('3. a #book.line citation on a line only Murray has lands on Allen’s nearest line once his book arrives', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen#7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-12'));
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+    expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L7-10'));
+  });
+
+  it('5. reports the Greek on screen (edition-state) for the page footer', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    const seen: string[] = [];
+    const on = (e: Event) => seen.push((e as CustomEvent<{ id: string }>).detail.id);
+    window.addEventListener('edition-state', on);
+    try {
+      const { container } = render(Reader, { props: murrayProps(1) });
+      await waitFor(() => expect(seen.at(-1)).toBe('murray-loeb'));
+      await pickEdition(container, 'allen');
+      await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+      expect(seen.at(-1)).toBe('allen');
+    } finally {
+      window.removeEventListener('edition-state', on);
+    }
   });
 });
