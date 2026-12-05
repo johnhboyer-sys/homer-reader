@@ -145,4 +145,9 @@ describe('pre-paint Reading Mode card for a #book.line citation', () => {
     expect(paint('/odyssey/book/9?scene=x#9.458')).toBe(true);
     expect(paint('/odyssey/book/9?scene=x')).toBe(false);
   });
+  // Grok recheck of 0a3c6e356: a ?loc= naming only the book opens scene 1.
+  it('hides for a ?loc= line, not for a ?loc= book', () => {
+    expect(paint('/odyssey/book/9?loc=9.458')).toBe(true);
+    expect(paint('/odyssey/book/9?loc=9')).toBe(false);
+  });
 });

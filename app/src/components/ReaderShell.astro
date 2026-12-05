@@ -342,7 +342,11 @@ const intro =
           var sc = parseInt(p2.get('scene') || '', 10);
           var h2 = /^#(\d+)[.:](\d+)$/.exec(location.hash), b2 = /\/book\/(\d+)/.exec(location.pathname);
           var hashLine = !!(h2 && b2 && h2[1] === String(+b2[1]) && Number.isSafeInteger(+h2[2]) && +h2[2] >= 1);
-          if (isFinite(sc) ? sc > 1 : (p2.get('loc') || hashLine)) document.documentElement.setAttribute('data-rscene', '');
+          // A ?loc= counts only when it names a line: a bare book (?loc=9)
+          // opens on scene 1.
+          var l2 = /^\d+[.:](\d+)$/.exec((p2.get('loc') || '').replace(/\s/g, ''));
+          var locLine = !!(l2 && +l2[1] >= 1);
+          if (isFinite(sc) ? sc > 1 : (locLine || hashLine)) document.documentElement.setAttribute('data-rscene', '');
         }
       } catch (e) { /* no bridge: static Scholar markup stands until hydration */ }
     })();
