@@ -5,12 +5,13 @@
 //      (the first of work.greekEditions). The reference may stand beside any
 //      translation when chosen. Compare mode shows the reference.
 //   2. The Greek-only view takes any edition.
+//   3. `?ed=` is left out at the default for the state (the translation's own
+//      edition; the reference in compare), except in the Greek view, which
+//      always names it. A linked edition the translation cannot stand beside
+//      brings that edition's first paired translation.
 //   4. A reader's pick (Reader.svelte, localStorage reader-ed-<work>) holds
 //      wherever it fits the state (fitsState); John, 2026-12-05: Murray's
 //      English with Murray's Greek by default, with Allen's when chosen.
-//   3. `?ed=` is left out at the default for the state (the translation's own
-//      edition; the reference in compare). A linked edition the translation
-//      cannot stand beside brings that edition's first paired translation.
 // A work without editions has ed null everywhere. Modelled on greek-plays'
 // shared/lib/edition-state.ts, without its concordance or compare editions.
 import type { Work } from './works';
@@ -90,8 +91,11 @@ export function changeEdition(
   return { ed: state.ed, trans, view };
 }
 
-/** The `?ed=` value for a state, or null when it is the default. */
+/** The `?ed=` value for a state, or null when it is the default. The Greek
+ *  view always names its edition: it shows no translation, and drops a
+ *  link's ?trans= (Reader.svelte dropLinkView), so no default is implied. */
 export function editionParam(work: Work | undefined, state: EditionState): string | null {
   if (!editions(work).length || !state.ed) return null;
+  if (state.view === 'greek') return state.ed;
   return state.ed === defaultEdition(work, state.trans) ? null : state.ed;
 }

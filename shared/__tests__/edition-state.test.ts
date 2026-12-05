@@ -92,6 +92,10 @@ describe('editionParam', () => {
     expect(editionParam(iliad, { ed: 'allen', trans: 'butler', view: 'both' })).toBeNull();
     expect(editionParam(iliad, { ed: 'allen', trans: 'compare', view: 'both' })).toBeNull();
   });
+  it('always names the edition in the Greek view', () => {
+    expect(editionParam(iliad, { ed: 'allen', trans: 'butler', view: 'greek' })).toBe('allen');
+    expect(editionParam(iliad, { ed: 'murray-loeb', trans: 'murray', view: 'greek' })).toBe('murray-loeb');
+  });
   it('names a non-default edition', () => {
     expect(editionParam(iliad, { ed: 'allen', trans: 'murray', view: 'both' })).toBe('allen');
     expect(editionParam(iliad, { ed: 'murray-loeb', trans: 'butler', view: 'greek' })).toBe('murray-loeb');

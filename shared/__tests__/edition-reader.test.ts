@@ -278,7 +278,8 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     expect(lineText(container, 'L4-350')).toBe('ἐπὶ οἴνοπα πόντον');
     expect(container.querySelector('#L4-12')).not.toBeNull();
     expect(container.querySelector('.rc-greek')?.textContent).toMatch(/^A\. T\. Murray’s readings/);
-    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    // The Greek view always names its edition (4527cb5e2 follow-up).
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
   });
 
   it('3. a failed edition fetch offers Retry, which loads it', async () => {
@@ -714,6 +715,16 @@ describe('Reader.svelte — Greek editions, Grok read of cf9fa1094', () => {
     const url = new URL(window.location.href);
     expect(url.searchParams.has('trans')).toBe(false);
     expect(url.searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('1b. a ?trans= link’s Greek stays named in the Greek view, where ?trans= is dropped', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-greek'));
+    await waitFor(() => expect(new URL(window.location.href).searchParams.get('ed')).toBe('allen'));
+    expect(new URL(window.location.href).searchParams.has('trans')).toBe(false);
   });
 
   it('2. a view clicked before hydration drops ?view= too', async () => {
