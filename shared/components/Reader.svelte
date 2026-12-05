@@ -472,15 +472,16 @@
   type View = 'both' | 'greek' | 'english';
   let view: View = 'both';
   // A link's ?view= gives way to the reader's own view, as ?trans= does in
-  // setTrans; and the Greek view, which shows no translation, drops ?trans=,
-  // which would reopen the page bilingual. Otherwise a reload reopens the
-  // link's view, and with it another Greek edition. Editions only.
+  // setTrans: a reload otherwise reopens the link's view, and with it another
+  // Greek edition. A link's ?trans= stays (it is the only record of the
+  // link's translation), so the Greek view also writes ?view=greek, which on
+  // load outranks ?trans='s move to the bilingual view. Editions only.
   function dropLinkView(v: View) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('view') && url.searchParams.get('view') !== v) url.searchParams.delete('view');
-      if (v === 'greek') url.searchParams.delete('trans');
+      if (v === 'greek' && url.searchParams.has('trans')) url.searchParams.set('view', 'greek');
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     } catch {}
   }
@@ -2941,7 +2942,8 @@
         trans = qTrans;
         if (qTrans !== 'compare') lastSingle = qTrans;
       }
-      if (view === 'greek') view = 'both';
+      // A ?view=greek beside it (dropLinkView, editions only) keeps the Greek view.
+      if (view === 'greek' && !(greekEditions.length && params.get('view') === 'greek')) view = 'both';
     }
     // ?ed= (PUBLIC_EDITIONS): read after the saved and linked translation, so a
     // linked edition the translation cannot stand beside brings its own
