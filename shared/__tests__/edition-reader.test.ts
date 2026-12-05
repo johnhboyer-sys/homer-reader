@@ -661,9 +661,18 @@ describe('Reader.svelte — Greek editions, the picker in the bilingual view (Jo
     expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
   });
 
-  it('no picker in the English-only view or in compare', async () => {
+  it('no picker in the English-only view', async () => {
     localStorage.setItem('reader-view', 'english');
     const { container } = render(Reader, { props: murrayProps(1) });
+    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+  });
+
+  it('no picker beside the translations in compare', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.rc-pair select.rc-ed-select')).not.toBeNull());
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'compare' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-compare'));
     expect(container.querySelector('select.rc-ed-select')).toBeNull();
   });
 });
@@ -689,6 +698,31 @@ describe('Reader.svelte — Greek editions, Grok read of 504dc6be5', () => {
     const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     container.querySelector('.reader-body')!.dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(false);
+  });
+});
+
+describe('Reader.svelte — Greek editions, Grok read of cf9fa1094', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  afterEach(() => { delete (window as { __navPrehydrated?: unknown }).__navPrehydrated; });
+
+  it('1. entering the Greek view drops a link’s ?trans=, which would force the bilingual view on reload', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-butler'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await pickEdition(container, 'murray-loeb');
+    const url = new URL(window.location.href);
+    expect(url.searchParams.has('trans')).toBe(false);
+    expect(url.searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('2. a view clicked before hydration drops ?view= too', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?view=greek');
+    (window as { __navPrehydrated?: unknown }).__navPrehydrated = { view: 'both' };
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
+    expect(new URL(window.location.href).searchParams.has('view')).toBe(false);
   });
 });
 

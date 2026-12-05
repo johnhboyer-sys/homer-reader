@@ -471,21 +471,23 @@
 
   type View = 'both' | 'greek' | 'english';
   let view: View = 'both';
+  // A link's ?view= gives way to the reader's own view, as ?trans= does in
+  // setTrans; and the Greek view, which shows no translation, drops ?trans=,
+  // which would reopen the page bilingual. Otherwise a reload reopens the
+  // link's view, and with it another Greek edition. Editions only.
+  function dropLinkView(v: View) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('view') && url.searchParams.get('view') !== v) url.searchParams.delete('view');
+      if (v === 'greek') url.searchParams.delete('trans');
+      if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+    } catch {}
+  }
   async function setView(v: View) {
     view = v;
     try { localStorage.setItem('reader-view', v); } catch {}
-    // A ?view= link's view gives way to the reader's, as ?trans= does in
-    // setTrans: a reload otherwise reopens the linked view, and with it
-    // another Greek edition.
-    if (greekEditions.length) {
-      try {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('view') && url.searchParams.get('view') !== v) {
-          url.searchParams.delete('view');
-          history.replaceState(history.state, '', url);
-        }
-      } catch {}
-    }
+    dropLinkView(v);
     // The tracked anchors differ by view (Greek lines vs. whole columns), so
     // rebuild the scroll-spy once the DOM reflects the new view.
     await tick();
@@ -3020,7 +3022,7 @@
         if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
       }
     }
-    if (navPrehydrated.view) view = navPrehydrated.view;
+    if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
