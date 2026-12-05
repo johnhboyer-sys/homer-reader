@@ -566,7 +566,8 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
       <h2 class="pg-h2" id="voyage-heading">The voyage — Troy to Ithaca {voyageDraft && <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>}</h2>
       <p class="pg-lede voyage-intro">
         Odysseus’s ten years from Troy to Ithaca, stop by stop. The time is what the poem states for
-        each leg or stay; a dash means it states none. Open a row for the passage and the Greek.
+        each leg or stay; “about” marks a time the story implies but does not count, and a dash
+        means it gives none. Open a row for the passage and the Greek.
       </p>
       <table class="voyage-table">
         <thead>
@@ -606,9 +607,10 @@ function spanKey(e: DayStripEntry & { kind: 'span' }): string {
       </table>
 
       <p class="voyage-honesty">
-        <strong>An honesty note.</strong> These stated spans — the nine-day storms, Aeolus’s month,
-        Thrinacia’s month, the raft’s four days building and seventeen sailing and two nights adrift, one
-        night’s crossing to Ithaca, Circe’s year, and Calypso’s seven — already sum to about {voyageTotalYears} years,
+        <strong>An honesty note.</strong> These spans — the nine-day storms, Aeolus’s month,
+        Thrinacia’s month, the raft’s four days building and seventeen sailing and two nights adrift,
+        Circe’s year, and Calypso’s seven, all stated, and the crossing to Ithaca, about one night —
+        already sum to about {voyageTotalYears} years,
         not the full ten the poem implies for the wandering. The poem itself never itemizes a ten-year
         total for the return: it simply asserts, four times, that Odysseus comes home in the twentieth
         year overall — counting, by tradition, the ten years of the war at Troy plus this decade of

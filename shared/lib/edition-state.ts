@@ -6,8 +6,10 @@
 //      translation when chosen. Compare mode shows the reference.
 //   2. The Greek-only view takes any edition.
 //   3. `?ed=` is left out at the default for the state (the translation's own
-//      edition; the reference in compare). A linked edition the translation
-//      cannot stand beside brings that edition's first paired translation.
+//      edition; the reference in compare), unless the reader arrived by a link
+//      that named the edition, in which case it stays (John, 2026-12-05). A
+//      linked edition the translation cannot stand beside brings that
+//      edition's first paired translation.
 // A work without editions has ed null everywhere. Modelled on greek-plays'
 // shared/lib/edition-state.ts, without its concordance or compare editions.
 import type { Work } from './works';

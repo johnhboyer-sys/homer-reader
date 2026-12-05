@@ -77,3 +77,23 @@ describe('voyage table markup', () => {
     for (const cls of ['voyage-strip', 'voyage-cell', 'voyage-gap', 'voyage-legend']) expect(page, cls).not.toContain(cls);
   });
 });
+
+// Codex review of 2a32f5a73: the intro and the honesty note still counted the
+// Ithaca crossing, an approximate span, among the spans the poem states.
+describe('voyage prose', () => {
+  const text = (cls: string) => {
+    const m = page.match(new RegExp(`<p class="[^"]*${cls}[^"]*">([\\s\\S]*?)</p>`));
+    expect(m, cls).not.toBeNull();
+    return m![1].replace(/\s+/g, ' ');
+  };
+  it('the intro says what "about" marks', () => {
+    expect(text('voyage-intro')).toMatch(/“about” marks a time the story implies but does not count/);
+  });
+  it('the honesty note does not call the Ithaca crossing stated', () => {
+    const note = text('voyage-honesty');
+    expect(note).not.toMatch(/stated spans/);
+    const stated = note.slice(0, note.indexOf('all stated'));
+    expect(stated).not.toMatch(/Ithaca/);
+    expect(note).toMatch(/the crossing to Ithaca, about one night/);
+  });
+});

@@ -615,3 +615,49 @@ describe('Reader.svelte — Greek editions, Codex review (2026-12-05)', () => {
     }
   });
 });
+
+// Codex review of 2a32f5a73, 2026-12-05: the #book.line hash path.
+describe('Reader.svelte — #book.line citations, Codex second review (2026-12-05)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const settle = () => new Promise((r) => setTimeout(r, 20));
+  // A fresh spy's record: spyOn on an already-spied method hands back the
+  // spy with the calls of the tests above it.
+  const spyScroll = () => {
+    const s = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    s.mockClear();
+    return s;
+  };
+
+  it('2. in a saved English-only view, lands on the cited line, shown bilingual as ?loc= does, without overwriting the saved view', async () => {
+    const scroll = spyScroll();
+    localStorage.setItem('reader-view', 'english');
+    window.history.replaceState(null, '', '/iliad/book/1#1.10');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10'));
+    expect(container.querySelector('.reader-body')).toHaveClass('view-both');
+    await waitFor(() => expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L1-10')));
+    expect(localStorage.getItem('reader-view')).toBe('english');
+  });
+
+  it('2. a cited line the text on screen lacks lands on the nearest line, not the top of the book', async () => {
+    const scroll = spyScroll();
+    window.history.replaceState(null, '', '/iliad/book/1#1.11');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10'));
+    expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L1-10'));
+  });
+
+  for (const hash of ['#1.0', '#3.10', '#1.x']) {
+    it(`3. an invalid citation (${hash}) does nothing`, async () => {
+      const scroll = spyScroll();
+      localStorage.setItem('reader-view', 'english');
+      window.history.replaceState(null, '', `/iliad/book/1${hash}`);
+      const { container } = render(Reader, { props: murrayProps(1) });
+      await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+      await settle();
+      expect(scroll).not.toHaveBeenCalled();
+      expect(container.querySelector('.greek-line.target')).toBeNull();
+      expect(container.querySelector('.reader-body')).toHaveClass('view-english');
+    });
+  }
+});

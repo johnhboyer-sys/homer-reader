@@ -2279,29 +2279,6 @@
     el.scrollIntoView({ behavior: 'auto', block: 'center' });
   }
 
-  // Open at a Bekker citation from the URL hash: the exact Greek line if it's
-  // present and visible, otherwise the owning column. Instant (no animation) so
-  // it doesn't stream scroll-events, and suppressed so it doesn't self-arm.
-  function scrollToCitation(column: string, line: number | null) {
-    suppressArmUntil = Date.now() + 800;
-    // A null line (a lineless-scheme citation like "17a", or any column-only
-    // reference) targets the whole segment; otherwise the exact Greek line if
-    // it's present and visible, else its owning column.
-    const lineEl = line != null ? document.getElementById(`L${column}-${line}`) : null;
-    if (lineEl && (lineEl as HTMLElement).offsetParent !== null) {
-      lineEl.scrollIntoView({ behavior: 'auto', block: 'center' });
-    } else {
-      // col-{column} is the section segment (segment layout) or the section's
-      // Greek gutter tick (turn flow). A hidden tick (English-only view hides
-      // the Greek cells) falls back to the row-level English tick.
-      const colEl = document.getElementById(`col-${column}`);
-      const target = colEl && (colEl as HTMLElement).offsetParent !== null
-        ? colEl
-        : document.querySelector(`[data-etick="${column}"]`) ?? colEl;
-      target?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    }
-  }
-
   let _onToggleSettings: () => void;
   let _onCloseSettings: () => void;
   // Nav-bar bridge (ReaderShell.astro's server-rendered translation/view/
@@ -2871,6 +2848,20 @@
         if (locLine != null) initialLoc = { col: locCol, line: locLine };
       }
     }
+    // A #book.line hash (a shared link, a reload) jumps like ?loc=: to the
+    // line, or the nearest one this text has, re-jumped if another edition's
+    // book is on its way. Only a line of this book: "#9.0", "#3.10" on Book 9
+    // and the like do nothing.
+    let hashLine = false;
+    if (!loc) {
+      const h = parseLocation(work, window.location.hash.slice(1));
+      if (h && h.line != null && h.line >= 1 && (!epicVerse || h.column === String(bookNum))) {
+        hashLine = true;
+        targetId = `L${h.column}-${h.line}`;
+        initialLoc = { col: h.column, line: h.line };
+        lastCite = formatCite(work, h.column, h.line);
+      }
+    }
     // Restore saved view, but a jump-in (loc/highlight) forces bilingual so the
     // target Greek line is on screen. UNTOUCHED by the navPrehydrated fix
     // below (2026-07-25 restructure) — a pre-hydration click is applied at a
@@ -2880,6 +2871,9 @@
     } else {
       const saved = (() => { try { return localStorage.getItem('reader-view'); } catch { return null; } })();
       if (saved === 'greek' || saved === 'english' || saved === 'both') view = saved;
+      // English-only hides the cited line, so a line citation shows both
+      // columns, as ?loc= does; the saved choice is left as it was.
+      if (hashLine && view === 'english') view = 'both';
       // No saved choice: bilingual everywhere. A phone gets the stacked
       // alignment groups (Greek lines, then their English), so the Greek is
       // on the first screen; the toggle and any saved choice override this.
@@ -3041,44 +3035,30 @@
           let el = document.getElementById(targetId);
           // Snap to the nearest existing line in the column if the exact
           // citation line isn't a Greek line break (e.g. mid-line citations).
-          if (!el && locCol && locLine != null) {
-            const best = nearestLineEl(locCol, locLine);
+          if (!el && initialLoc) {
+            const best = nearestLineEl(initialLoc.col, initialLoc.line);
             if (best) { el = best; targetId = best.id; }
           }
-          // Instant, like the hash-citation path below: a smooth animation
+          // Instant: a smooth animation
           // started during client:idle hydration can be delayed/interrupted by
           // layout churn (viewport resize, reactive re-renders settling) and
           // strand the reader before it reaches the target. Reduced-motion
           // users need instant regardless, so there's no behavior split here.
           if (el) { suppressArmUntil = Date.now() + 1500; el.scrollIntoView({ behavior: 'auto', block: 'center' }); }
-        } else if (hash) {
-          // Through the work's citation scheme, so a verse work's "#9.458"
-          // parses as well as a Bekker "#1097a15".
-          const parsed = parseLocation(work, hash);
-          const ref = parsed && parsed.line != null ? { column: parsed.column, line: parsed.line } : null;
-          if (ref) {
-            scrollToCitation(ref.column, ref.line);
-            lastCite = formatCite(work, ref.column, ref.line);
-            // Tint the cited line so a shared link makes the passage obvious.
-            targetId = `L${ref.column}-${ref.line}`;
-            // Re-jumped, like ?loc=, if another edition's book is on its way.
-            initialLoc = { col: ref.column, line: ref.line };
-          } else {
-            // Column-level citations (the scroll-spy writes bare "#1107a" when
-            // the Greek column is hidden) target the segment element col-<col>.
-            // Instant, like scrollToCitation: a smooth animation started during
-            // hydration gets canceled by layout churn and strands the reader at
-            // the top.
-            let el = document.getElementById(hash) ?? document.getElementById(`col-${hash}`);
-            // A hidden target (the turn flow's Greek gutter tick in
-            // English-only view) falls back to the row-level English tick.
-            if (el && (el as HTMLElement).offsetParent === null) {
-              el = (document.querySelector(`[data-etick="${CSS.escape(hash)}"]`) as HTMLElement) ?? el;
-            }
-            if (el) {
-              suppressArmUntil = Date.now() + 1500;
-              el.scrollIntoView({ behavior: 'auto', block: 'start' });
-            }
+        } else if (hash && parseLocation(work, hash)?.line == null) {
+          // A line citation of this book went through targetId above; any
+          // other line citation is not followed. Column-level citations (the
+          // scroll-spy writes bare "#1107a" when the Greek column is hidden)
+          // target the segment element col-<col>. Instant, as above.
+          let el = document.getElementById(hash) ?? document.getElementById(`col-${hash}`);
+          // A hidden target (the turn flow's Greek gutter tick in
+          // English-only view) falls back to the row-level English tick.
+          if (el && (el as HTMLElement).offsetParent === null) {
+            el = (document.querySelector(`[data-etick="${CSS.escape(hash)}"]`) as HTMLElement) ?? el;
+          }
+          if (el) {
+            suppressArmUntil = Date.now() + 1500;
+            el.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
         }
         // Begin live URL tracking once the reader actually scrolls (programmatic
@@ -3979,6 +3959,7 @@
     class:word-open={!!popup}
     class:speeches-on={speechesOn}
     class:audio-on={audioOn}
+    class:ed-choice={greekEditions.length > 1}
     class:hide-translit={!translitOn}
     style="--fs-greek:{fsGreek}rem;--fs-english:{fsEng}rem;--lh-greek:{lhGreek};--lh-english:{lhEng};--colw-scale:{colScale};--fs-scale:{fsScale}"
     on:copy={handleCopy}>
@@ -4678,13 +4659,6 @@
     border: 1px solid var(--edge-ui);
     border-radius: 0.2rem;
     margin-right: 0.5rem;
-  }
-  /* A phone drops the strip's citation line (global.css, max-width 690px),
-     but the picker is the only way to change the Greek text: keep it, and
-     only it. */
-  @media (max-width: 690px) {
-    .reader-body.view-greek .rc-cite:has(.rc-ed-select) { display: block; flex: 0 1 auto; }
-    .reader-body.view-greek .rc-cite:has(.rc-ed-select) .rc-greek { display: none; }
   }
   .greek-line.ed-line { position: relative; }
   .ed-mark {

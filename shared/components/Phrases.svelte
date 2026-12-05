@@ -733,7 +733,8 @@
           Type the English words as they appear in the translation. English
           results give the book, not the line.
         {:else if isLemma}
-          Type Greek or plain letters. Each word matches all its forms:
+          Type Greek or plain letters. Once you type more than one letter,
+          each word matches all its forms:
           <span lang="grc">τὸν δ' ἀπαμειβόμενος</span> also finds
           <span lang="grc">τὴν δ' ἀπαμειβομένη</span>.
         {:else}

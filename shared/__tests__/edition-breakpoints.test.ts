@@ -86,14 +86,123 @@ describe('the Greek edition picker', () => {
   const style = reader.slice(reader.indexOf('<style>') + '<style>'.length).replace(/\/\*[\s\S]*?\*\//g, '');
   const hide = rulesMatching(css, (s) => s === '.rc-cite').filter((r) => /display:\s*none/.test(r.body));
 
-  it('stays on screen where the strip drops its citation line', () => {
-    expect(hide).toHaveLength(1);
-    const width = hide[0].media.find((q) => /max-width/.test(q));
-    expect(width).toBeDefined();
-    const shown = rulesMatching(style, (s) => /\.rc-cite:has\(\.rc-ed-select\)$/.test(s))
-      .filter((r) => /display:\s*block/.test(r.body));
-    expect(shown).toHaveLength(1);
-    expect(shown[0].media).toContain(width);
+  // The cascade, not one rule: every rule in global.css and Reader.svelte that
+  // could set `display` on the picker or an ancestor, applied at 390px wide
+  // (media queries evaluated, specificity and source order respected) to a
+  // stand-in of the strip. Round 1 re-showed .rc-cite while its parent
+  // .reader-controls stayed display:none on .reader-page phones.
+  const WIDTH = 390;
+  const HEIGHT = 844;
+  const mediaHolds = (prelude: string) => prelude.replace(/^@media\s*/, '').split(',').some((alt) => {
+    return alt.split(/\band\b/).map((c) => c.trim()).every((c) => {
+      if (c === 'screen' || c === 'all' || c === '') return true;
+      if (c === 'print') return false;
+      const m = c.match(/^\((min|max)-(width|height):\s*([\d.]+)px\)$/);
+      if (m) {
+        const v = m[2] === 'width' ? WIDTH : HEIGHT;
+        return m[1] === 'min' ? v >= Number(m[3]) : v <= Number(m[3]);
+      }
+      if (/^\(orientation:\s*portrait\)$/.test(c)) return true;
+      if (/^\(orientation:\s*landscape\)$/.test(c)) return false;
+      if (/^\(pointer:\s*coarse\)$/.test(c)) return true;
+      if (/^\(prefers-reduced-motion/.test(c)) return false;
+      throw new Error(`unhandled media condition: ${c}`);
+    });
+  });
+  const splitTop = (sel: string) => {
+    const out: string[] = [];
+    let depth = 0;
+    let cur = '';
+    for (const ch of sel) {
+      if (ch === '(') depth++;
+      if (ch === ')') depth--;
+      if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  };
+  // [ids, classes/attributes/pseudo-classes, types]; :not/:is/:has take their
+  // most specific argument, :where nothing.
+  const specificity = (sel: string): number[] => {
+    let s = sel;
+    const sum = [0, 0, 0];
+    s = s.replace(/:(not|is|has)\(((?:[^()]|\([^()]*\))*)\)/g, (_, _k, arg) => {
+      const best = splitTop(arg).map(specificity).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0];
+      best.forEach((n, i) => { sum[i] += n; });
+      return '';
+    }).replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
+    sum[0] += (s.match(/#[\w-]+/g) ?? []).length;
+    sum[1] += (s.match(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) ?? []).length;
+    sum[2] += (s.match(/(^|[\s>+~])[a-z][\w-]*/gi) ?? []).length + (s.match(/::[\w-]+/g) ?? []).length;
+    return sum;
+  };
+  type Decl = { spec: number[]; order: number; important: boolean; value: string };
+  const sheets = [css, style];
+  const displayOf = (el: Element) => {
+    let best: Decl | null = null;
+    let order = 0;
+    sheets.forEach((sheet, si) => {
+      for (const r of rulesMatching(sheet, () => true)) {
+        order++;
+        if (!r.media.every(mediaHolds)) continue;
+        const d = r.body.match(/(?:^|;)\s*display:\s*([^;!]+?)\s*(!important)?\s*(?:;|$)/);
+        if (!d) continue;
+        for (const raw of splitTop(r.selector)) {
+          if (/:global|::/.test(raw)) continue;
+          let hit = false;
+          try { hit = el.matches(raw); } catch { continue; }
+          if (!hit) continue;
+          const spec = specificity(raw);
+          // Svelte scopes each compound selector of a component rule with a
+          // class: one extra class per compound.
+          if (si === 1) spec[1] += raw.split(/[\s>+~]+/).filter(Boolean).length;
+          const dec: Decl = { spec, order, important: !!d[2], value: d[1].trim() };
+          const wins = !best
+            || (dec.important !== best.important ? dec.important
+              : (dec.spec[0] - best.spec[0] || dec.spec[1] - best.spec[1] || dec.spec[2] - best.spec[2] || dec.order - best.order) >= 0);
+          if (wins) best = dec;
+        }
+      }
+    });
+    return best ? (best as Decl).value : 'initial';
+  };
+  const strip = (bodyClass: string) => {
+    document.body.className = 'reader-page';
+    document.body.innerHTML = `<div class="${bodyClass}"><div class="reader-controls">
+      <span class="rc-context">Book 9</span>
+      <div class="rc-cite"><select class="rc-ed-select" aria-label="Greek text"><option>Allen</option></select><span class="rc-greek">Allen 1931</span></div>
+      <div class="rc-controls"><button type="button" class="posture-btn">Reading Mode</button></div>
+    </div></div>`;
+    return document.querySelector('.rc-ed-select')!;
+  };
+  const chain = (el: Element) => {
+    const out: Element[] = [];
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) out.push(e);
+    return out;
+  };
+
+  it('is displayed at 390px in Greek-only view, with every ancestor displayed', () => {
+    const select = strip('reader-body view-greek ed-choice');
+    for (const el of chain(select)) expect(displayOf(el), el.className).not.toBe('none');
+  });
+
+  it('shows the picker alone there: no chapter label, no second posture button, no edition name', () => {
+    strip('reader-body view-greek ed-choice');
+    for (const cls of ['rc-context', 'rc-controls', 'rc-greek']) {
+      expect(displayOf(document.querySelector(`.${cls}`)!), cls).toBe('none');
+    }
+  });
+
+  it('leaves the strip hidden on a phone in the other views, and where there is one Greek text', () => {
+    for (const cls of ['reader-body view-both ed-choice', 'reader-body view-english ed-choice', 'reader-body view-greek']) {
+      strip(cls);
+      expect(displayOf(document.querySelector('.reader-controls')!), cls).toBe('none');
+    }
+  });
+
+  it('Reader.svelte marks the body when the picker exists', () => {
+    expect(reader).toMatch(/class:ed-choice=\{greekEditions\.length > 1\}/);
+    expect(reader).toMatch(/\{#if view === 'greek'\}\s*\{#if greekEditions\.length > 1\}\s*<select class="rc-ed-select"/);
   });
 
   it('has a 3:1 control edge', () => {

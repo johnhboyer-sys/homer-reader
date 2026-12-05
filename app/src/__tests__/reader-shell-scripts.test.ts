@@ -4,7 +4,8 @@
 //     on screen. It now names the SSR edition and follows edition-state.
 //   - The phone dock's posture button waited for the reader island's
 //     reading-state event to relabel, so a tap before hydration left it
-//     naming the wrong view. It now relabels on its own click.
+//     naming the wrong view. It now relabels when a tap switches the view
+//     (toggle-reading), not on a tap the header control has not wired.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -50,23 +51,66 @@ describe('phone dock posture button', () => {
     return document.querySelector('[data-dock="posture"]') as HTMLButtonElement;
   };
 
-  it('relabels on its own click, before any reading-state event', () => {
+  // The header control's own module script, reduced to what the dock relies
+  // on: a click that will switch the view dispatches toggle-reading.
+  const wire = () => {
+    let clicks = 0;
+    document.getElementById('nav-posture-action')!.addEventListener('click', () => {
+      clicks++;
+      window.dispatchEvent(new CustomEvent('toggle-reading'));
+    });
+    return () => clicks;
+  };
+
+  it('relabels when its tap switches the view, before any reading-state event', () => {
     const btn = mount();
-    let headerClicks = 0;
-    document.getElementById('nav-posture-action')!.addEventListener('click', () => headerClicks++);
+    const clicks = wire();
     btn.click();
-    expect(headerClicks).toBe(1);
+    expect(clicks()).toBe(1);
     expect(btn.textContent).toBe('Scholar');
     expect(btn.getAttribute('aria-label')).toBe('Switch to Scholar view');
     btn.click();
     expect(btn.textContent).toBe('Reader');
   });
 
+  // Codex review of 2a32f5a73: on a slow connection the header control's
+  // module script may not have run, so the tap switches nothing; the label
+  // must not say it did.
+  it('keeps its label when the header control is not wired yet', () => {
+    const btn = mount();
+    btn.click();
+    expect(btn.textContent).toBe('Reader');
+    expect(btn.getAttribute('aria-label')).toBe('Switch to Reader view');
+  });
+
   it('still follows reading-state, and a click after it flips from there', () => {
     const btn = mount();
+    wire();
     window.dispatchEvent(new CustomEvent('reading-state', { detail: { reading: true } }));
     expect(btn.textContent).toBe('Scholar');
     btn.click();
     expect(btn.textContent).toBe('Reader');
+  });
+});
+
+// Codex review of 2a32f5a73: a #book.line citation over a saved English-only
+// view opens bilingual, as Reader.svelte now does, so the pre-paint layout
+// matches the hydrated one.
+describe('pre-paint view for a #book.line citation', () => {
+  const paint = (url: string, saved: string) => {
+    localStorage.setItem('reader-view', saved);
+    window.history.replaceState(null, '', url);
+    document.documentElement.removeAttribute('data-rview');
+    run(inlineScript("setAttribute('data-rview', v)"));
+    return document.documentElement.getAttribute('data-rview');
+  };
+  it('shows both columns for a line of this book over a saved English-only view', () => {
+    expect(paint('/odyssey/book/9#9.458', 'english')).toBeNull();
+  });
+  it('keeps the saved view for a line 0, another book, a bare book, or Greek-only', () => {
+    expect(paint('/odyssey/book/9#9.0', 'english')).toBe('english');
+    expect(paint('/odyssey/book/9#3.10', 'english')).toBe('english');
+    expect(paint('/odyssey/book/9#9', 'english')).toBe('english');
+    expect(paint('/odyssey/book/9#9.458', 'greek')).toBe('greek');
   });
 });

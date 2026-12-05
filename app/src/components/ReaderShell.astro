@@ -316,6 +316,10 @@ const intro =
           var s = localStorage.getItem('reader-view');
           if (s === 'greek' || s === 'english' || s === 'both') v = s;
           else v = 'both';
+          // A #book.line citation of this book shows both columns over a
+          // saved English-only view (Reader.svelte's onMount does the same).
+          var h = /^#(\d+)\.(\d+)$/.exec(location.hash), b = /\/book\/(\d+)/.exec(location.pathname);
+          if (v === 'english' && h && b && +h[1] === +b[1] && +h[2] >= 1) v = 'both';
         }
         if (v !== 'both') document.documentElement.setAttribute('data-rview', v);
       } catch (e) { /* no bridge: falls back to the (pre-fix) reflow */ }
@@ -1378,12 +1382,7 @@ const intro =
         var btn = e.target.closest && e.target.closest('.dock-btn');
         if (!btn) return;
         var el = header.querySelector(target[btn.getAttribute('data-dock')]);
-        if (!el) return;
-        var want = !dockReading;
-        el.click();
-        // Relabel at once, as the header toggle does; reading-state confirms
-        // it once the reader island is up.
-        if (btn === posture) pressed(want);
+        if (el) el.click();
       });
       var sync = function (name, open) {
         var b = dock.querySelector('[data-dock="' + name + '"]');
@@ -1404,6 +1403,11 @@ const intro =
       };
       pressed(document.documentElement.getAttribute('data-rposture') === 'reading');
       window.addEventListener('reading-state', function (e) { pressed(!!e.detail.reading); });
+      // The header control dispatches toggle-reading when a tap will switch
+      // the view, which it can do before the reader island is up: relabel
+      // then. A tap before its own script has run switches nothing, and the
+      // label stays.
+      window.addEventListener('toggle-reading', function () { pressed(!dockReading); });
       window.addEventListener('scenes-state', function (e) { sync('scenes', e.detail.open); });
       window.addEventListener('settings-state', function (e) { sync('settings', e.detail.open); });
       new MutationObserver(function () { sync('toc', document.body.classList.contains('toc-open')); })
