@@ -57,8 +57,9 @@ const TREES = [
 type Sp = GenealogyNode['spouses'][number];
 interface Placed {
   id: string; name: string; greek: string; role?: string;
-  x: number; y: number; h: number; depth: number; pre: Sp[]; post: Sp[]; sibs: string[];
+  x: number; y: number; h: number; depth: number; pre: Sp[]; post: Sp[]; sibs: string[]; sibRoles: Record<string, string | undefined>;
 }
+interface PartnerGroup { label: string; x1: number; x2: number; tx: number; y: number }
 interface Conn { fromId: string; toId: string; x1: number; y1: number; x2: number; y2: number; barY: number; style: 'solid' | 'dashed' }
 interface SibGroup { label: string; xs: number[]; y: number; barY: number; cx: number }
 const TIE = 14;
@@ -85,14 +86,15 @@ function drawTree(
     }
   }
   const roots = allRoots.filter((r) => !absorbedBy.has(r.id));
-  const post = (n: GenealogyNode) => {
-    const mine = n.spouses.filter((s) => absorbedBy.get(s.id) === n.id);
-    return mine.length ? mine : n.spouses;
-  };
-  const pre = (n: GenealogyNode) => {
-    const mine = n.spouses.filter((s) => absorbedBy.get(s.id) === n.id);
-    return mine.length ? n.spouses.filter((s) => !mine.includes(s)) : [];
-  };
+  // One partner sits next to the person with a "+": the sibling absorbed into
+  // his card (Hera), else the first listed. Further partners are plain cards
+  // under a labelled bracket: on his left beside an absorbed sibling, else
+  // after the main partner. No "+" between them, so they never read as couples.
+  const mainOf = (n: GenealogyNode) => n.spouses.find((s) => absorbedBy.get(s.id) === n.id) ?? n.spouses[0];
+  const othersOf = (n: GenealogyNode) => n.spouses.filter((s) => s !== mainOf(n));
+  const hasSib = (n: GenealogyNode) => n.spouses.some((s) => absorbedBy.get(s.id) === n.id);
+  const post = (n: GenealogyNode) => (!n.spouses.length ? [] : hasSib(n) ? [mainOf(n)] : [mainOf(n), ...othersOf(n)]);
+  const pre = (n: GenealogyNode) => (hasSib(n) ? othersOf(n) : []);
   const cardOff = (n: GenealogyNode) => pre(n).length * (TIE + nw);
   const coupleW = (n: GenealogyNode) => nw + n.spouses.length * (TIE + nw);
   const sw = new Map<string, number>();
@@ -151,7 +153,7 @@ function drawTree(
 
   const nodes: Placed[] = nodesFlat.map((n) => {
     const d = depthOf.get(n.id)!;
-    return { id: n.id, name: n.name, greek: n.greek, role: n.role, x: xs.get(n.id)!, y: rowY[d], h: rowH[d], depth: d, pre: pre(n), post: post(n), sibs: n.spouses.filter((s) => absorbedBy.get(s.id) === n.id).map((s) => s.id) };
+    return { id: n.id, name: n.name, greek: n.greek, role: n.role, x: xs.get(n.id)!, y: rowY[d], h: rowH[d], depth: d, pre: pre(n), post: post(n), sibs: n.spouses.filter((s) => absorbedBy.get(s.id) === n.id).map((s) => s.id), sibRoles: Object.fromEntries(n.spouses.filter((s) => absorbedBy.get(s.id) === n.id).map((s) => [s.id, allRoots.find((q) => q.id === s.id)?.role])) };
   });
   const connectors: Conn[] = [];
   for (const n of nodesFlat) {
@@ -173,10 +175,19 @@ function drawTree(
     });
     return { label: `children of ${g[0].parents.map((p) => p.name).join(' and ')}`, xs: gx, y: topPad, barY: topPad - 16, cx: Math.round((Math.min(...gx) + Math.max(...gx)) / 2) };
   });
+  // Further partners: a thin bracket over their cards, one connector to the person.
+  const partnerGroups: PartnerGroup[] = nodes.flatMap((pn) => {
+    const k = pn.pre.length ? pn.pre.length : pn.post.length - 1;
+    if (k < 1) return [];
+    const cardLeft = pn.x - nw / 2, step = TIE + nw;
+    const x1 = pn.pre.length ? cardLeft - k * step : cardLeft + nw + step + TIE;
+    const x2 = pn.pre.length ? cardLeft - TIE : x1 + (k - 1) * step + nw;
+    return [{ label: `other partners of ${pn.name}`, x1, x2, tx: pn.x, y: pn.y }];
+  });
   let right = padX;
   for (const n of nodesFlat) right = Math.max(right, xs.get(n.id)! - nw / 2 - cardOff(n) + coupleW(n));
   return {
-    nodes, connectors, sibGroups, nodeWidth: nw, nodeHeight,
+    nodes, connectors, sibGroups, partnerGroups, nodeWidth: nw, nodeHeight,
     width: Math.ceil(right + padX), height: Math.ceil(yy - vGap + padY),
   };
 }
@@ -326,7 +337,9 @@ function connectorPath(c: {
       stroke: var(--accent);
       stroke-dasharray: 5 3.5;
     }
-    .gen-sib-label {
+    .gen-edge.gen-partner { stroke-width: 1; }
+    .gen-sib-label,
+    .gen-partner-label {
       position: absolute;
       transform: translateX(-50%);
       white-space: nowrap;
@@ -592,7 +605,16 @@ function connectorPath(c: {
                     d={`M ${Math.min(...g.xs)} ${g.barY} H ${Math.max(...g.xs)} ${g.xs.map((x) => `M ${x} ${g.barY} V ${g.y}`).join(' ')}`}
                   />
                 ))}
+                {layout.partnerGroups.map((g) => (
+                  <path
+                    class="gen-edge gen-partner"
+                    d={`M ${g.x1} ${g.y} V ${g.y - 9} H ${g.x2} V ${g.y} M ${g.tx} ${g.y - 9} V ${g.y} M ${g.tx < g.x1 ? g.x1 : g.x2} ${g.y - 9} H ${g.tx}`}
+                  />
+                ))}
               </svg>
+              {layout.partnerGroups.map((g) => (
+                <span class="gen-partner-label" style={`left:${Math.round((g.x1 + g.x2) / 2)}px;top:${g.y - 18}px`}>{g.label}</span>
+              ))}
               {layout.sibGroups.map((g) => (
                 <span class="gen-sib-label" style={`left:${g.cx}px;top:${g.barY - 24}px`}>{g.label}</span>
               ))}
@@ -616,11 +638,12 @@ function connectorPath(c: {
                     const sibling = n.sibs.includes(sp.id);
                     return (
                       <>
-                        <span class="gen-tie" style={`left:${tieLeft}px;top:${n.y}px;width:${TIE}px;height:${n.h}px`}>+</span>
+                        {(side === 'post' && i === 0) && <span class="gen-tie" style={`left:${tieLeft}px;top:${n.y}px;width:${TIE}px;height:${n.h}px`}>+</span>}
                         <div
                           class:list={['gen-placed', 'gen-spouse', { 'non-homeric': sp.nonHomeric, external: !sp.known }]}
                           data-spouse-of={n.id}
                           data-person={sibling ? sp.id : `spouse:${sp.id}`}
+                          title={sibling ? n.sibRoles[sp.id] ?? undefined : undefined}
                           style={`left:${spLeft}px;top:${n.y}px;width:${layout.nodeWidth}px;height:${n.h}px`}
                         >
                           <span class="gen-name">{sp.name}</span>

@@ -36,6 +36,7 @@ describe('genealogies desktop trees', () => {
     expect(page).toContain('class="gen-tie"');
     expect(page).toMatch(/\.gen-spouse\.external \{[^}]*dotted/);
     expect(page).toContain('n.spouses.map');
+    expect(page).toContain("(side === 'post' && i === 0) && <span class=\"gen-tie\"");
   });
   it('the legend line for linked cards is shown on desktop too', () => {
     expect(page).toMatch(/\.legend-mobile-only \{ display: flex; \}/);
@@ -51,6 +52,13 @@ describe('genealogies desktop trees', () => {
     expect(page).toContain("g.xs.map((x) => `M ${x} ${g.barY} V ${g.y}`)");
     expect(page).toContain('Math.min(...g.xs)');
     expect(page).toContain('Math.max(...g.xs)');
+  });
+  it('a "+" joins a person to one partner; further partners sit under a labelled bracket', () => {
+    expect(page).toContain('const mainOf');
+    expect(page).toContain('other partners of ${pn.name}');
+    expect(page).toContain('gen-partner-label');
+    // Zeus + Hera keeps the role tooltip Hera's standalone card had.
+    expect(page).toContain('title={sibling ? n.sibRoles[sp.id]');
   });
   it('rows grow for long names', () => {
     expect(page).toContain('rowH[d] = Math.max');

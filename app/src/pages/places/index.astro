@@ -62,6 +62,12 @@ for (const place of places) {
 const letters = placeRows
   .filter((row): row is { kind: 'letter'; letter: string } => row.kind === 'letter')
   .map((row) => row.letter);
+// Saved links from before accents were stripped (#letter-Ü) still land: an
+// empty anchor sits inside the base-letter heading for each accented initial
+// the data holds. Not a jump-strip entry.
+const aliasesOf = (letter: string) => [...new Set(
+  places.filter((p) => initial(p.name) === letter).map((p) => p.name.slice(0, 1).toUpperCase()).filter((c) => c !== letter),
+)];
 const pageTitle = 'Places — The Homer Reader';
 const metaDescription = 'A gazetteer of places in the Iliad and Odyssey, with Greek names, notes, and anchoring passages.';
 const canonical = Astro.site ? new URL(`${base}/places/`, Astro.site).href : undefined;
@@ -159,7 +165,7 @@ const searchHref = (place: Place) =>
     </nav>
     <ol class="pg-rows places-list" id="places-list">
       {placeRows.map((row) => row.kind === 'letter' ? (
-        <li class="pg-letter place-letter" data-letter={row.letter}><h2 id={`letter-${row.letter}`}>{row.letter}</h2></li>
+        <li class="pg-letter place-letter" data-letter={row.letter}><h2 id={`letter-${row.letter}`}>{aliasesOf(row.letter).map((a) => <span id={`letter-${a}`} />)}{row.letter}</h2></li>
       ) : (
         <li class="pg-entry place-entry" id={`place-${row.place.id}`} data-name={row.place.name} data-tier={row.place.certainty} data-letter={initial(row.place.name)}>
           <div class="place-heading">
