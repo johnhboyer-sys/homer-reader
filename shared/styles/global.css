@@ -3408,7 +3408,7 @@ select {
      `.stacked-both`) so Greek/English get the full comfortable single-column
      type here, not the narrowed two-up sizing — real width is available now
      that the columns aren't parallel. */
-  .reader-body.view-both .stacked-both {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) {
     display: block;
   }
   .align-group + .align-group {
@@ -3416,14 +3416,14 @@ select {
     padding-top: 1rem;
     border-top: 1px solid var(--border);
   }
-  .reader-body.view-both .stacked-both .greek-col {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-col {
     font-size: var(--fs-greek);
     line-height: var(--lh-greek);
     margin-bottom: 0.5rem;
   }
-  .reader-body.view-both .stacked-both .greek-line { gap: 0.35rem; }
-  .reader-body.view-both .stacked-both .line-num { min-width: 1.8rem; font-size: var(--fs-linenum); }
-  .reader-body.view-both .stacked-both .english-col {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-line { gap: 0.35rem; }
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .line-num { min-width: 1.8rem; font-size: var(--fs-linenum); }
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .english-col {
     font-size: var(--fs-english);
     line-height: var(--lh-english);
   }
@@ -4985,6 +4985,74 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
 @media (max-width: 680px) {
   .reader-body.view-both .verse-groups.stacked-both .align-group { display: block; }
 }
+
+/* ── Both view alignment groups (Reader.svelte's .aligned-groups, 2026-12-05)
+   An epic's Both view is cut into the groups alignGroups makes: the Greek
+   lines from one English tick to the next and the English between those
+   ticks. On a wide screen each group is a row, Greek beside English, so the
+   two columns start level at every tick; one column of each let the English
+   run ahead of the Greek. Each row is a subgrid of the .seg-row, so every row
+   shares its column tracks and gutter (print's `auto` Greek track included:
+   one width for the whole book, not one per row). At phone width the groups
+   stack (the :is(.stacked-both, .aligned-groups) rules), the server markup
+   included. `not all and (max-width: 680px)` is the exact complement of the
+   phone's `max-width: 680px`: no fractional width (680.5px) falls between
+   them. (Range syntax, `width > 680px`, says the same, but Safari before
+   16.4 ignores it and would lose the rows.) */
+@media not all and (max-width: 680px) {
+  .reader-body.view-both .aligned-groups .align-group {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  /* No subgrid (Chrome before 117, some print engines): each row takes the
+     .seg-row's own two columns and gutter, as the Kosmos rows above do, so
+     Greek and English still sit side by side. */
+  @supports not (grid-template-columns: subgrid) {
+    .reader-body.view-both .aligned-groups .align-group {
+      grid-template-columns: inherit;
+      column-gap: inherit;
+    }
+  }
+}
+/* A tick on a paragraph break (Murray, Il. 1.205) opens its row's English
+   with the break's <br>, which set the English a line below its Greek. Hide
+   it: the paragraph indent stays, as `.para-br + .bk-seg::before` still
+   matches a hidden <br>. Not while a pending view joins the chunks into one
+   prose (data-rview / data-rposture, below): there the break is real. */
+:root:not([data-rview]):not([data-rposture]) .reader-body.view-both .aligned-groups .align-group .ross-prose > .para-br:first-child { display: none; }
+/* While a saved single-language view or Reader mode is pending (data-rview /
+   data-rposture, removed on mount), the server's groups paint as the one
+   column the island will render: the group boxes drop out so the Greek lines
+   run on, and the English chunks join into one block of prose on the row
+   itself, which carries .ross-prose's gutter and positioning for the
+   .bk-num ticks. */
+:root[data-rview] .reader-body.view-both .aligned-groups .align-group,
+:root[data-rview="english"] .reader-body.view-both .aligned-groups :is(.english-col, .ross-prose),
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .aligned-groups :is(.align-group, .english-col, .ross-prose) { display: contents; }
+/* Greek-only: one centred track as wide as the book's widest line, so every
+   group's Greek shares the left edge the single column will have. */
+:root[data-rview="greek"] .reader-body.view-both .seg-row.aligned-groups {
+  grid-template-columns: fit-content(calc(42rem * var(--colw-scale, 1)));
+  justify-content: center;
+}
+:root[data-rview="greek"] .reader-body.view-both .aligned-groups .greek-col { margin: 0; }
+:root[data-rview="english"] .reader-body.view-both .seg-row.aligned-groups {
+  display: block;
+  position: relative;
+  max-width: calc(42rem * var(--colw-scale, 1));
+  margin: 0 auto;
+  padding-left: 2.6rem;
+}
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .aligned-groups .greek-col { display: none; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row.aligned-groups {
+  display: block;
+  max-width: 36rem;
+  margin: 0 auto;
+  /* Reader mode has no tick gutter (its .bk-num are hidden): no English-only
+     bridge padding either, or the prose shifts and rewraps on mount. */
+  padding-left: 0;
+}
 /* The "Show bracketed Greek" setting: hides the transliteration brackets
    (lib/kosmos.ts `tr` spans) and nothing else. */
 .reader-body.hide-translit .k-tr { display: none; }
@@ -5876,28 +5944,30 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
     .reader-page .reader-body .seg-row { --fs-greek: calc(1rem * var(--fs-scale, 1)); }
   }
   /* Stacked: the English hangs from the same gutter as the Greek above it. */
-  .reader-page .reader-body.verse-line .stacked-both .ross-prose { padding-left: calc(1.375rem + 0.35rem); }
-  .reader-page .reader-body.verse-line .stacked-both .bk-num { width: 1.375rem; transform: translateY(0.62em); }
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .ross-prose { padding-left: calc(1.375rem + 0.35rem); }
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .bk-num { width: 1.375rem; transform: translateY(0.62em); }
   .reader-page .reader-body.verse-line .greek-col { letter-spacing: -0.02em; margin-right: -0.375rem; }
-  .reader-page .reader-body.verse-line .stacked-both .line-num,
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .line-num,
   .reader-page .reader-body.verse-line.view-greek .line-num { min-width: 1.375rem; }
   .reader-page .reader-body.verse-line .line-text { padding-left: 2em; text-indent: -2em; }
   .reader-page .align-group + .align-group { margin-top: 1.25rem; padding-top: 1.125rem; }
-  .reader-page .reader-body.view-both .stacked-both .greek-col { margin-bottom: 0.625rem; }
+  .reader-page .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-col { margin-bottom: 0.625rem; }
 
   /* Before the island wakes, the server markup is two columns; show the
-     Greek at full width until the stacked groups replace it. Not when a
+     Greek at full width until the stacked groups replace it. (An epic's
+     Both view is served as alignment groups, .aligned-groups, which the
+     rules above already stack at this width.) Not when a
      saved single-language view or Reader mode is pending (data-rview /
      data-rposture): those bridges hide a column of their own, and the two
      together would leave the poem blank until hydration. */
-  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups) { grid-template-columns: 1fr; }
-  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups) > .english-col { display: none; }
-  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups) > .greek-col {
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) { grid-template-columns: 1fr; }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) > .english-col { display: none; }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) > .greek-col {
     font-size: var(--fs-greek);
     line-height: var(--lh-greek);
   }
-  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups) .line-num { min-width: 1.375rem; font-size: var(--fs-linenum); }
-  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups) .greek-line { gap: 0.35rem; }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) .line-num { min-width: 1.375rem; font-size: var(--fs-linenum); }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) .greek-line { gap: 0.35rem; }
 
   /* The scene strip sits on the dock: the whole one-line summary, on up to
      two lines, never cut to an ellipsis after a few words. */
@@ -6078,6 +6148,14 @@ a.be-link:hover .be-book { color: var(--accent); }
   display: block;
   max-width: 36rem;
   margin: 0 auto;
+  font-size: var(--fs-english);
+  line-height: var(--lh-english);
+}
+/* The Both view's rows (.aligned-groups) hold each English column in an
+   .align-group, which the rule above does not reach. Those columns paint as
+   one prose (display: contents, the aligned-groups rules); give them Reader
+   mode's size and leading, not the Both view's Greek-pitch strut. */
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row > .align-group > .english-col {
   font-size: var(--fs-english);
   line-height: var(--lh-english);
 }

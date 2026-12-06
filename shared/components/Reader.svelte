@@ -1678,7 +1678,8 @@
   // Fetch on first toggle-on, and again whenever a book switch (bookNum
   // prop change) happens while already on and the data hasn't loaded yet.
   $: if (mounted && speechesOn && (!speechesLoaded || !charactersLoaded)) ensureSpeeches();
-  // Only the phone-stacked Both path and prose Reading Mode call alignGroups.
+  // Only the phone-stacked Both path and prose Reading Mode snap alignGroups
+  // to speech starts (the wide Both rows cut at the ticks' own lines).
   // Do not fetch on desktop/single-column Scholar renders that never need a
   // snapped boundary; when either grouping path becomes active, starts arrive
   // through the same cached fetch as the optional rail data.
@@ -3257,9 +3258,11 @@
   // Show line number only for line 1 and multiples of 5 — the same rule
   // (showsGroupNumber) the English verse-group numbers use. Suppressed entirely
   // for non-Bekker works whose synthetic line numbers aren't meaningful.
-  function showLineNum(n: number): string {
+  // `first`: the line opens a stacked alignment group, which is numbered
+  // whatever its number (a speech-snapped group can start at 17 or 26).
+  function showLineNum(n: number, first = false): string {
     if (hideLineNums) return '';
-    if (showsGroupNumber(n)) return String(n);
+    if (first || showsGroupNumber(n)) return String(n);
     return '';
   }
 
@@ -3296,16 +3299,80 @@
     return (s && f && s !== f) ? `(${abbr} ${s}–${f}${edCite})` : `(${abbr} ${s ?? f}${edCite})`;
   }
 
+  // The Both view's rows (.aligned-groups) put each row's Greek and English
+  // next to each other in the DOM, so a selection from Greek line 4 into
+  // line 5 also spans the English between them. When a selection starts and
+  // ends in columns of one language, return that language's text alone: each
+  // column's part read through the browser's own selection text (line breaks,
+  // unselectable numerals), then the user's selection put back. null: the
+  // selection is in one column, mixes languages, or is outside the rows, so
+  // the browser's text is already right. null too for a selection of several
+  // ranges (Firefox, Ctrl-drag): this reads and restores one range only, so
+  // the browser keeps that copy.
+  function oneLanguageText(sel: Selection, range: Range): string | null {
+    if (sel.rangeCount !== 1) return null;
+    const colOf = (n: Node) => (n instanceof Element ? n : n.parentElement)
+      ?.closest('.aligned-groups > .align-group > :is(.greek-col, .english-col)') ?? null;
+    const a = colOf(range.startContainer);
+    const b = colOf(range.endContainer);
+    if (!a || !b || a === b) return null;
+    const cls = a.classList.contains('greek-col') ? 'greek-col' : 'english-col';
+    if (!b.classList.contains(cls)) return null;
+    const root = range.commonAncestorContainer instanceof Element
+      ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    if (!root) return null;
+    const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
+    // The line breaks (<br class="para-br">) that open or close a column's
+    // English: a verse translation's line end, or a paragraph.
+    const edgeBreaks = (col: Element, first: boolean) => {
+      const prose = col.querySelector(':scope > .ross-prose');
+      let n = 0;
+      for (let el = first ? prose?.firstElementChild : prose?.lastElementChild;
+        el?.classList.contains('para-br');
+        el = first ? el.nextElementSibling : el.previousElementSibling) n++;
+      return n;
+    };
+    let out = '';
+    let tail = 0; // line breaks that close the last chunk taken
+    for (const col of root.querySelectorAll(`.aligned-groups > .align-group > .${cls}`)) {
+      if (!range.intersectsNode(col)) continue;
+      const piece = document.createRange();
+      piece.selectNodeContents(col);
+      if (col.contains(range.startContainer)) piece.setStart(range.startContainer, range.startOffset);
+      if (col.contains(range.endContainer)) piece.setEnd(range.endContainer, range.endOffset);
+      sel.removeAllRanges();
+      sel.addRange(piece);
+      const raw = sel.toString();
+      const text = raw.trim();
+      if (!text) continue;
+      // Greek: one line after another. English: the chunks run on with a
+      // space, except where a line or paragraph break closes one chunk or
+      // opens the next (a verse translation's line end, Pope's blank line):
+      // those breaks are kept, counted from the markup or the browser's text,
+      // whichever shows more.
+      if (out) {
+        const seen = (raw.match(/^\s*/)![0].match(/\n/g) ?? []).length;
+        const n = cls === 'greek-col' ? 1 : Math.max(tail + edgeBreaks(col, true), seen);
+        out += n ? '\n'.repeat(n) : ' ';
+      }
+      out += text;
+      tail = Math.max(edgeBreaks(col, false), (raw.match(/\s*$/)![0].match(/\n/g) ?? []).length);
+    }
+    if (anchorNode && focusNode) sel.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    else { sel.removeAllRanges(); sel.addRange(range); }
+    return out;
+  }
+
   function handleCopy(e: ClipboardEvent) {
-    if (!citeCopy) return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
-    const text = sel.toString().trim();
-    if (!text) return;
     const range = sel.getRangeAt(0);
-    const cite = greekCiteForRange(range);
-    if (!cite) return; // English-only selection; wait for alignment
-    e.clipboardData?.setData('text/plain', text + '\n' + cite);
+    const own = oneLanguageText(sel, range);
+    const cite = citeCopy ? greekCiteForRange(range) : null;
+    if (own === null && !cite) return; // the browser's own copy is right
+    const text = (own ?? sel.toString()).trim();
+    if (!text) return;
+    e.clipboardData?.setData('text/plain', cite ? text + '\n' + cite : text);
     e.preventDefault();
   }
 
@@ -3332,8 +3399,9 @@
   function clickCopyBtn() {
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) { copyBtnPos = null; return; }
-    const text = sel.toString().trim();
-    const cite = greekCiteForRange(sel.getRangeAt(0));
+    const range = sel.getRangeAt(0);
+    const text = (oneLanguageText(sel, range) ?? sel.toString()).trim();
+    const cite = greekCiteForRange(range);
     const full = cite ? text + '\n' + cite : text;
     navigator.clipboard.writeText(full).catch(() => {});
     copyBtnPos = null;
@@ -3510,10 +3578,11 @@
        loop so the Both-view phone stacking (alignGroups, above) can render
        the SAME per-line markup (tokens, speech rail, audio, meter, brackets)
        for a group's sliced lines, byte-identical to what the full block
-       renders. `lines` is `block.lines` on desktop; a group's slice on the
-       phone-stacked layout. -->
-  {#snippet greekLinesRender(seg: Segment, lines: RLine[])}
-    {#each greekItems(lines) as item}
+       renders. `lines` is `block.lines` in a single column; a group's slice
+       in the Both view's alignment groups. `numberFirst` numbers the slice's
+       first line whatever its number (every Both-view group, at any width). -->
+  {#snippet greekLinesRender(seg: Segment, lines: RLine[], numberFirst = false)}
+    {#each greekItems(lines) as item, ii}
       {#if item.table}
         <!-- Greek inline table (the TLG ⎪ column square, e.g. De Int 22a). -->
         <table class="greek-table"><tbody>
@@ -3557,7 +3626,7 @@
                  just this, at its opening line. -->
             <button type="button" class="spk-flag" title={speechDegradedStarts.get(item.line.n)} aria-label={`Speech flagged: ${speechDegradedStarts.get(item.line.n)}`}>†</button>
           {/if}
-          <span class="line-num">{item.line.cont ? '' : showLineNum(item.line.n)}</span>
+          <span class="line-num">{item.line.cont ? '' : showLineNum(item.line.n, numberFirst && ii === 0)}</span>
           {#if edMark}
             <!-- Difference mark: outside .line-text, which rebuildTokensFromDom
                  and lineRenderParts read. -->
@@ -4153,6 +4222,7 @@
             {@render chapterHead(block)}
           {/if}
           {@const groupFlow = view === 'both' && verseGroupIds.has(trans) ? (block.oflows[trans] ?? []) : []}
+          {@const stackFlow = trans === engSlot?.id ? block.flow : (block.oflows[trans] ?? [])}
           {#if groupFlow.length}
             <!-- Both view, a verse-group translation (the Kosmos revision of
                  Butler): one row per group — the Greek lines from this
@@ -4175,29 +4245,34 @@
                 </div>
               {/each}
             </div>
-          {:else if phoneWidth && view === 'both' && trans !== 'compare' && epicVerse}
-            <!-- Both view, phone width (John's ruling, 2026-07-18): interleaved
-                 ALIGNMENT GROUPS instead of squeezed parallel columns — Greek
-                 wrapped to 1–2 words/line otherwise. Each group is a run of
-                 Greek verse lines followed by the English chunk aligned to
-                 that same ~5-line milestone tick (see alignGroups above) —
-                 never a fabricated per-verse pairing (Murray aligns per tick,
-                 not per verse). Reuses greekLinesRender/flowProse, the exact
-                 snippets the desktop columns below use, so tokens, brackets,
-                 speech rail, audio, meter and footnotes behave identically.
-                 Compare mode keeps its existing (pre-existing, out of scope)
-                 phone stacking; busse/sidenotes/figs don't apply to epicVerse
-                 works. Groups are cut from the CHOSEN translation's own flow
-                 (2026-10-26: block.flow here showed Murray under a Butler or
-                 Pope label), with the same speech-snap rule Reading Mode
-                 applies — trans is never 'compare' in this branch, so
-                 readingTransCuratedTicks describes it. -->
-            {@const stackFlow = trans === engSlot?.id ? block.flow : (block.oflows[trans] ?? [])}
-            <div class="seg-row stacked-both" data-chapter={block.currentChapter}>
-              {#each alignGroups(block.lines, stackFlow, readingTransCuratedTicks ? [] : bookSpeechStarts) as group, gi (gi)}
+          {:else if view === 'both' && trans !== 'compare' && epicVerse && stackFlow.length}
+            <!-- Both view, a verse translation cut into ALIGNMENT GROUPS: each
+                 group is a run of Greek verse lines and the English chunk
+                 aligned to that same ~5-line milestone tick (see alignGroups)
+                 -- never a fabricated per-verse pairing (Murray aligns per
+                 tick, not per verse). Reuses greekLinesRender/flowProse, so
+                 tokens, brackets, speech rail, audio, meter and footnotes
+                 behave as in the single-language views. Groups are cut from
+                 the CHOSEN translation's own flow (2026-10-26: block.flow here
+                 showed Murray under a Butler or Pope label). Compare mode keeps
+                 its own layout; busse/sidenotes/figs don't apply to epicVerse.
+                 Wide screen (2026-12-05): the groups are side-by-side rows, so
+                 Greek and English start level again at every tick -- one
+                 column of each let the English run ahead (some 7 lines by Il.
+                 1.120 in the wider type). No speech snap there: the rows start
+                 at the ticks' own lines, so the server markup and the hydrated
+                 page agree and nothing waits on a speeches fetch.
+                 Phone width (John's ruling, 2026-07-18): the groups stack
+                 (.stacked-both) instead of squeezing two columns, with the
+                 speech-snap rule Reading Mode applies (trans is never 'compare'
+                 here, so readingTransCuratedTicks describes it); each group's
+                 first Greek line shows its number, as a snapped start (17, 26)
+                 is not a multiple of five. -->
+            <div class="seg-row aligned-groups" class:stacked-both={phoneWidth} data-chapter={block.currentChapter}>
+              {#each alignGroups(block.lines, stackFlow, phoneWidth && !readingTransCuratedTicks ? bookSpeechStarts : []) as group, gi (gi)}
                 <div class="align-group">
                   <div class="greek-col" lang="grc">
-                    {@render greekLinesRender(seg, group.lines)}
+                    {@render greekLinesRender(seg, group.lines, true)}
                   </div>
                   <div class="english-col" data-trans={trans}>
                     {@render flowProse(group.flowParts, trans, block.otables)}

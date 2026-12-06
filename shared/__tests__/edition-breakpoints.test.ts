@@ -94,13 +94,22 @@ describe('the Greek edition picker', () => {
   const WIDTH = 390;
   const HEIGHT = 844;
   const mediaHolds = (prelude: string) => prelude.replace(/^@media\s*/, '').split(',').some((alt) => {
-    return alt.split(/\band\b/).map((c) => c.trim()).every((c) => {
+    // `not <query>` negates the whole query (Media Queries 4).
+    const neg = /^\s*not\s/.test(alt);
+    if (neg) alt = alt.replace(/^\s*not\s+/, '');
+    return neg !== alt.split(/\band\b/).map((c) => c.trim()).every((c) => {
       if (c === 'screen' || c === 'all' || c === '') return true;
       if (c === 'print') return false;
       const m = c.match(/^\((min|max)-(width|height):\s*([\d.]+)px\)$/);
       if (m) {
         const v = m[2] === 'width' ? WIDTH : HEIGHT;
         return m[1] === 'min' ? v >= Number(m[3]) : v <= Number(m[3]);
+      }
+      const r = c.match(/^\((width|height)\s*(<=|>=|<|>)\s*([\d.]+)px\)$/);
+      if (r) {
+        const v = r[1] === 'width' ? WIDTH : HEIGHT;
+        const n = Number(r[3]);
+        return r[2] === '<=' ? v <= n : r[2] === '>=' ? v >= n : r[2] === '<' ? v < n : v > n;
       }
       if (/^\(orientation:\s*portrait\)$/.test(c)) return true;
       if (/^\(orientation:\s*landscape\)$/.test(c)) return false;
