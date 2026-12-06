@@ -54,11 +54,16 @@ const jsonLd = {
   <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
   <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
+  <style>
+    /* Results fill in after the index loads, so the footer would start in the
+       first screen and drop out of it (CLS 0.1). Hold a screen of height. */
+    .search-island { min-height: 100svh; }
+  </style>
   <Pwa />
 </head>
 <body>
   <SiteHeader section="Search" />
-  <Search client:load />
+  <div class="search-island"><Search client:load /></div>
   <SiteFooter />
 </body>
 </html>

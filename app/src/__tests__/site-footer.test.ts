@@ -42,4 +42,16 @@ describe('shared site footer', () => {
     const source = readFileSync(path.resolve(process.cwd(), 'src/components/ReaderShell.astro'), 'utf8');
     expect(source).not.toMatch(/\bSiteFooter\b/);
   });
+
+  // CLS 0.10 on /maps/ and /search/ (2026-12-05): an island that fills in
+  // after load left the footer in the first screen, then pushed it out.
+  it.each([
+    ['src/pages/maps/index.astro', 'maps-island'],
+    ['src/pages/search.astro', 'search-island'],
+  ])('%s holds a screen of height above the footer', (file, cls) => {
+    const source = readFileSync(path.resolve(process.cwd(), file), 'utf8');
+    expect(source).toMatch(new RegExp(`\\.${cls} \\{ min-height: 100svh; \\}`));
+    expect(source.indexOf(`class="${cls}"`)).toBeGreaterThan(-1);
+    expect(source.indexOf(`class="${cls}"`)).toBeLessThan(source.indexOf('<SiteFooter'));
+  });
 });
