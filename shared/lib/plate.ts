@@ -2366,14 +2366,15 @@ function pinBBox(x: number, y: number, r = 5.5): [number, number, number, number
 //
 // Certainty keeps the colour split the teardrop pins used (--accent for a
 // tier the gazetteer stands behind, --text-mid for one it does not) and adds
-// shape: solid disc / open disc / open square, plus a dashed open disc for
-// `mythical` (the audit's own note: "same visual family as traditional").
+// shape: solid disc / open disc / dashed open disc / open diamond — the same
+// four glyphs as the site-wide certainty key on the Maps page (John,
+// 2026-12-06: the site key is the standard).
 // "Open" fills with --scene-map-label-halo rather than `none` — the same
 // non-transparency argument certaintyPinStyle's own comment makes: a hollow
 // marker over hachured relief must still read as ground covered by a symbol,
 // not as the terrain simply continuing through it.
 interface DotStyle {
-  shape: 'circle' | 'square';
+  shape: 'circle' | 'diamond';
   fill: string;
   stroke: string;
   dasharray?: string;
@@ -2384,9 +2385,9 @@ function certaintyDotStyle(certainty: Certainty | undefined): DotStyle {
     case 'traditional':
       return { shape: 'circle', fill: 'var(--scene-map-label-halo)', stroke: 'var(--accent)' };
     case 'speculative':
-      return { shape: 'square', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)' };
-    case 'mythical':
       return { shape: 'circle', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)', dasharray: '2 2' };
+    case 'mythical':
+      return { shape: 'diamond', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)' };
     case 'certain':
     default:
       return { shape: 'circle', fill: 'var(--accent)', stroke: 'var(--accent)' };
@@ -2397,10 +2398,13 @@ const DOT_STROKE_WIDTH = 1;
 
 function dotSymbol(x: number, y: number, style: DotStyle, r: number): string {
   const dash = style.dasharray ? ` stroke-dasharray="${style.dasharray}"` : '';
-  if (style.shape === 'square') {
-    const half = round1(r * 0.9); // a square at the dot's own radius reads oversized next to a circle of the same r
+  if (style.shape === 'diamond') {
+    // A square turned 45 degrees about its own centre, so its tips reach about
+    // the dot's own radius. It stays a <rect>: its centre is its anchor.
+    const half = round1(r * 0.75);
     return (
       `<rect x="${round1(x - half)}" y="${round1(y - half)}" width="${round1(half * 2)}" height="${round1(half * 2)}" ` +
+      `transform="rotate(45 ${round1(x)} ${round1(y)})" ` +
       `fill="${style.fill}" stroke="${style.stroke}" stroke-width="${DOT_STROKE_WIDTH}"${dash}/>`
     );
   }
@@ -7927,7 +7931,7 @@ export function renderPlate(plate: Plate, places: PlatePlace[], options: PlateOp
     // fewer thing for a reader to learn.
     //
     // The certainty tier survives intact, which is the point: solid disc,
-    // open disc, open square, dashed open disc — four tiers, four shapes, each
+    // open disc, dashed open disc, open diamond — four tiers, four shapes, each
     // an opaque closed body so no terrain reads through it.
     //
     // What DOES go is the per-mark conjectural dash and the dashed leader that

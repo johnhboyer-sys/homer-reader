@@ -1248,8 +1248,16 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
     return { pins, badges };
   }
 
+  // Mythical pins the sheet draws inside a panel's frame (diamonds, <rect>).
+  function sheetDiamonds(raw: unknown, places: PlatePlace[], layerId: string): number {
+    const { pins } = sheetMarksIn(raw, places, layerId);
+    const scratch = document.createElement('div');
+    scratch.innerHTML = renderPlate(parsePlate(raw), places, { showLayerGroups: [], cameraGroup: true }).svg;
+    return pins.filter((id) => scratch.querySelector(`g[data-place-id="${id}"]:not(.plate-key-badge) > rect[transform^="rotate(45"]`)).length;
+  }
+
   for (const p of PANELS) {
-    it(`Enlarge ${p.name} keeps every pin and badge the sheet draws inside the panel, speculative square pins too`, async () => {
+    it(`Enlarge ${p.name} keeps every pin and badge the sheet draws inside the panel, speculative and mythical pins too`, async () => {
       const { getByRole, container, raw, places } = await renderPlain();
       const expected = sheetMarksIn(raw, places, p.layerId);
       expect(expected.pins).toContain(p.speculativePin);
@@ -1262,10 +1270,12 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
         return d;
       })) as HTMLDialogElement;
 
-      // The named speculative pin is a square (<rect>), not a circle.
+      // The named speculative pin is a dashed disc (<circle>).
       const named = dialog.querySelector(`g[data-place-id="${p.speculativePin}"]:not(.plate-key-badge)`);
-      expect(named?.querySelector('rect')).toBeTruthy();
-      expect(named?.querySelector('circle')).toBeNull();
+      expect(named?.querySelector('circle')?.getAttribute('stroke-dasharray')).toBeTruthy();
+      // A mythical pin is a diamond (<rect>), which the clone must keep too.
+      const diamonds = dialog.querySelectorAll('g[data-place-id]:not(.plate-key-badge) > rect[transform^="rotate(45"]');
+      expect(diamonds.length).toBe(sheetDiamonds(raw, places, p.layerId));
       for (const id of expected.pins) {
         expect(dialog.querySelector(`g[data-place-id="${id}"]:not(.plate-key-badge)`)).toBeTruthy();
       }

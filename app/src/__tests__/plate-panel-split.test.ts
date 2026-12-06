@@ -367,7 +367,7 @@ describe('PlatePanel: edge cases of the split sheet', () => {
     return () => style.remove();
   };
 
-  it("scaean-gate: the gate's own mark (an open square, not a circle) takes the accent stroke", async () => {
+  it("scaean-gate: the gate's own mark (a dashed disc, the speculative glyph) takes the accent stroke", async () => {
     const { scrolled, restore } = spyScroll();
     const removeCss = injectPanelCss();
     try {
@@ -376,8 +376,9 @@ describe('PlatePanel: edge cases of the split sheet', () => {
         (g) => !g.classList.contains('plate-key-badge'),
       )!;
       await waitFor(() => expect(pin).toHaveClass('pp-focus-hit'));
-      const mark = pin.querySelector('rect')!;
-      expect(pin.querySelector('circle')).toBeNull();
+      const mark = pin.querySelector('circle')!;
+      expect(mark.getAttribute('stroke-dasharray')).toBeTruthy();
+      expect(pin.querySelector('rect')).toBeNull();
       expect(getComputedStyle(mark).strokeWidth).toBe('2');
       expect(scrolled.length).toBe(1);
     } finally {
@@ -386,14 +387,14 @@ describe('PlatePanel: edge cases of the split sheet', () => {
     }
   });
 
-  it('hovering a key row lights a square mark on the map face too', async () => {
+  it('hovering a key row lights a diamond (mythical) mark on the map face too', async () => {
     const removeCss = injectPanelCss();
     const { container } = await renderPlain();
     const face = container.querySelector('.pp-map') as HTMLElement;
     const pin = Array.from(face.querySelectorAll<SVGGElement>('[data-place-id]')).find(
       (g) => !g.classList.contains('plate-key-badge') && g.querySelector(':scope > rect'),
     );
-    expect(pin, 'the face draws at least one square mark').toBeTruthy();
+    expect(pin, 'the face draws at least one diamond mark').toBeTruthy();
     const badge = Array.from(face.querySelectorAll<SVGGElement>('.plate-key-badge')).find(
       (b) => b.dataset.placeId === pin!.dataset.placeId,
     )!;
@@ -554,5 +555,88 @@ describe('PlatePanel: edge cases of the split sheet', () => {
     rowFor(container, inset).focus();
     await new Promise((r) => setTimeout(r, 20));
     expect(cam(container)).toEqual(before);
+  });
+});
+
+// Badge sizing: insets are sized by their own scale, discs stay clear of each
+// other's centres, and the resize observer is released on unmount.
+describe('PlatePanel: numbered badge sizing', () => {
+  const observers: { observe: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }[] = [];
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    observers.length = 0;
+  });
+  function stubLayout() {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+        constructor() {
+          observers.push(this);
+        }
+      },
+    );
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      // A phone-width column: the face renders 340 px wide, an inset far narrower.
+      const w = this.classList.contains('pp-inset-svg') ? 60 : 340;
+      return { width: w, height: w, left: 0, top: 0, right: 340, bottom: 340, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+  }
+  const centre = (b: Element) => {
+    const c = b.querySelector('circle')!;
+    return { x: +c.getAttribute('cx')!, y: +c.getAttribute('cy')!, r: +c.getAttribute('r')! };
+  };
+  const scaleOf = (el: Element) => {
+    const m = /scale\(([-\d.e]+)\)/.exec(el.getAttribute('transform') ?? '');
+    return m ? parseFloat(m[1]) : 1;
+  };
+
+  it('sizes inset badges from their own scale and never over a neighbour centre', async () => {
+    stubLayout();
+    const { container } = await renderPlain();
+    const insets = Array.from(container.querySelectorAll<SVGSVGElement>('.pp-inset-svg'));
+    expect(insets.length).toBe(2);
+    let boosted = 0;
+    for (const svg of insets) {
+      const badges = Array.from(svg.querySelectorAll<SVGGElement>('.plate-key-badge'));
+      badges.forEach((b) => {
+        const k = scaleOf(b);
+        if (k > 1) boosted++;
+        const me = centre(b);
+        badges.forEach((o) => {
+          if (o === b) return;
+          const oc = centre(o);
+          expect(me.r * k).toBeLessThan(Math.hypot(me.x - oc.x, me.y - oc.y));
+        });
+      });
+    }
+    expect(boosted).toBeGreaterThan(0);
+  });
+
+  it('keeps every face disc clear of every neighbour centre', async () => {
+    stubLayout();
+    const { container } = await renderPlain();
+    const badges = Array.from(container.querySelectorAll<SVGGElement>('.pp-map .plate-key-badge'));
+    expect(badges.length).toBeGreaterThan(2);
+    for (const b of badges) {
+      const k = scaleOf(b.parentElement!);
+      const me = centre(b);
+      for (const o of badges) {
+        if (o === b) continue;
+        const oc = centre(o);
+        expect(me.r * k).toBeLessThan(Math.hypot(me.x - oc.x, me.y - oc.y));
+      }
+    }
+  });
+
+  it('disconnects the badge observer when the panel unmounts', async () => {
+    stubLayout();
+    const { unmount } = await renderPlain();
+    expect(observers.length).toBeGreaterThan(0);
+    unmount();
+    for (const o of observers) expect(o.disconnect).toHaveBeenCalled();
   });
 });

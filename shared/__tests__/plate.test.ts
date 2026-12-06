@@ -3054,12 +3054,32 @@ describe('renderPlate: a marker is never transparent to its own basemap', () => 
     // dashed outline. All four tiers land on a distinct combination.
     const signature = (t: (typeof TIERS)[number]) => {
       const dot = dotFor(t);
-      const isSquare = dot.includes('<rect');
+      const isDiamond = dot.includes('<rect');
       const isSolid = /fill="var\(--accent\)"/.test(dot);
       const isDashed = dot.includes('stroke-dasharray');
-      return [isSquare, isSolid, isDashed].join('|');
+      return [isDiamond, isSolid, isDashed].join('|');
     };
     expect(new Set(TIERS.map(signature)).size).toBe(4);
+  });
+
+  it('draws the site-wide key glyphs: filled disc, open disc, dashed disc, open diamond', () => {
+    const attrs = (t: (typeof TIERS)[number]) => dotFor(t);
+    const certain = attrs('certain');
+    expect(certain).toContain('<circle');
+    expect(certain).toContain('fill="var(--accent)"');
+    expect(certain).not.toContain('stroke-dasharray');
+    const traditional = attrs('traditional');
+    expect(traditional).toContain('<circle');
+    expect(traditional).toContain('fill="var(--scene-map-label-halo)"');
+    expect(traditional).toContain('stroke="var(--accent)"');
+    expect(traditional).not.toContain('stroke-dasharray');
+    const speculative = attrs('speculative');
+    expect(speculative).toContain('<circle');
+    expect(speculative).toContain('stroke-dasharray');
+    const mythical = attrs('mythical');
+    expect(mythical).toContain('<rect');
+    expect(mythical).toMatch(/transform="rotate\(45 /);
+    expect(mythical).not.toContain('stroke-dasharray');
   });
 
   it('draws a schematic mark with the same opaque dot symbology as a geographic one', () => {
@@ -3083,15 +3103,15 @@ describe('renderPlate: a marker is never transparent to its own basemap', () => 
     }));
     const svg = renderPlate(testPlate, places).svg;
     const legend = svg.match(/<g class="plate-legend">[\s\S]*?$/)![0];
-    // Three circular tiers (certain, traditional, mythical) at the legend's
-    // own dot radius, plus one open square (speculative) — no other legend
-    // row on this fixture draws a circle or a 7.2px-square swatch.
+    // Three circular tiers (certain, traditional, speculative) at the legend's
+    // own dot radius, plus one open diamond (mythical) — no other legend
+    // row on this fixture draws a circle or a 6px-square swatch.
     expect(legend.match(/<circle[^>]*r="4"/g)).toHaveLength(3);
-    expect(legend.match(/<rect[^>]*width="7.2"/g)).toHaveLength(1);
+    expect(legend.match(/<rect[^>]*width="6"[^>]*transform="rotate\(45/g)).toHaveLength(1);
     for (const text of ['Location secure', 'Traditional identification', 'Identification speculative', 'Mythical — no known site']) {
       expect(legend).toContain(text);
     }
-    // The dashed (mythical) register reaches the key too.
+    // The dashed (speculative) register reaches the key too.
     expect(legend).toContain('stroke-dasharray="2 2"');
   });
 

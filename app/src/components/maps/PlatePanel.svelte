@@ -20,7 +20,7 @@
   // of this writing) is NOT an error -- fetchPlate resolves to null on a 404
   // and this component shows an honest "not yet drawn" state instead of a
   // crash or an empty box.
-  import { tick } from 'svelte';
+  import { tick, onDestroy } from 'svelte';
   import { fetchPlate } from '@shared/lib/data';
   import {
     parsePlate,
@@ -37,6 +37,7 @@
     type PlateSceneKey,
   } from '@shared/lib/plate';
   import { renderShield, type ShieldPlate } from '@shared/lib/shield';
+  import { badgeBoosts, type BadgeSpot } from '../../lib/plate-badge-size';
 
   // Which apparatus/plates/<id>.json to fetch.
   export let plateId: string;
@@ -292,7 +293,13 @@
   let svgEl: SVGSVGElement | undefined;
   let clipG: SVGGElement | undefined;
   let cameraG: SVGGElement | undefined;
-  let labelWrappers: { el: SVGGElement; x: number; y: number }[] = [];
+  let labelWrappers: { el: SVGGElement; x: number; y: number; badge: boolean; boost: number; r: number }[] = [];
+  // Badges in the citadel insets (separate SVGs, outside the camera): each is
+  // sized by its own inset's scale.
+  let insetBadges: { svg: SVGSVGElement; vbWidth: number; els: { el: SVGGElement; x: number; y: number; r: number }[] }[] = [];
+  // Each badge carries its own boost (see badgeBoosts) so its numeral stays
+  // legible at the sheet's size on screen; 1 = as drawn.
+  let badgeObserver: ResizeObserver | undefined;
   let camK = 1;
   let camTx = 0;
   let camTy = 0;
@@ -459,11 +466,19 @@
     return scratch.firstElementChild?.firstElementChild ?? null;
   }
 
+  onDestroy(() => {
+    badgeObserver?.disconnect();
+    badgeObserver = undefined;
+  });
+
   function teardownCamera() {
     svgEl = undefined;
     clipG = undefined;
     cameraG = undefined;
     labelWrappers = [];
+    insetBadges = [];
+    badgeObserver?.disconnect();
+    badgeObserver = undefined;
     camK = 1;
     camTx = 0;
     camTy = 0;
@@ -518,7 +533,7 @@
     // Numbered badges are `<g>` discs (circle + text), not bare `<text>`:
     // wrap the GROUP, pivoted on the circle centre, so they counter-scale
     // under zoom the same way names do and stay seated on the same anchor.
-    const wrappers: { el: SVGGElement; x: number; y: number }[] = [];
+    const wrappers: typeof labelWrappers = [];
     camera.querySelectorAll<SVGGraphicsElement>('.plate-label, .plate-key-badge').forEach((el) => {
       const isBadge = el.classList.contains('plate-key-badge');
       let x: number;
@@ -551,18 +566,85 @@
       wrapper.setAttribute('class', 'pp-label-descale');
       el.parentNode?.insertBefore(wrapper, el);
       wrapper.appendChild(el);
-      wrappers.push({ el: wrapper, x, y });
+      const r = isBadge ? parseFloat(el.querySelector('circle')?.getAttribute('r') ?? '') : 0;
+      wrappers.push({ el: wrapper, x, y, badge: isBadge, boost: 1, r: Number.isFinite(r) ? r : 0 });
     });
     labelWrappers = wrappers;
+
+    updateBadgeScale();
+    if (typeof ResizeObserver !== 'undefined') {
+      badgeObserver = new ResizeObserver(() => {
+        updateBadgeScale();
+        updateInsetBadges();
+        updateLabelDescale();
+      });
+      badgeObserver.observe(svg);
+    }
 
     wireFeatureKey();
     applyCamera();
   }
 
+  // The sheet draws a numeral at 8.5 sheet units, which is a few CSS px once
+  // the sheet is fitted to the column. Read the drawn size and the sheet's
+  // scale off the DOM and size the badges to the minimum in plate-badge-size,
+  // each capped so its disc stays clear of the nearest other badge's centre.
+  function numeralUnits(badge: Element | null | undefined): number {
+    const text = badge?.querySelector('text');
+    if (!text) return 0;
+    const px = parseFloat(getComputedStyle(text).fontSize);
+    return px > 0 ? px : parseFloat(text.getAttribute('font-size') ?? '') || 0;
+  }
+
+  function updateBadgeScale() {
+    const badges = labelWrappers.filter((w) => w.badge);
+    const width = svgEl?.getBoundingClientRect().width ?? 0;
+    const spots: BadgeSpot[] = badges.map((w) => ({ x: w.x, y: w.y, r: w.r }));
+    const boosts = badgeBoosts(
+      spots,
+      numeralUnits(badges[0]?.el),
+      plateSize[0] > 0 ? width / plateSize[0] : 0,
+      window.innerWidth,
+    );
+    badges.forEach((w, i) => (w.boost = boosts[i]));
+  }
+
+  // Inset badges sit outside the camera and never counter-scale: scale each
+  // on its own centre by its inset's scale (rendered width over viewBox width).
+  function updateInsetBadges() {
+    for (const inset of insetBadges) {
+      const width = inset.svg.getBoundingClientRect().width;
+      const boosts = badgeBoosts(
+        inset.els,
+        numeralUnits(inset.els[0]?.el),
+        inset.vbWidth > 0 ? width / inset.vbWidth : 0,
+        window.innerWidth,
+      );
+      inset.els.forEach(({ el, x, y }, i) => {
+        const k = boosts[i];
+        if (k === 1) el.removeAttribute('transform');
+        else el.setAttribute('transform', `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
+      });
+    }
+  }
+
+  function collectInsetBadges(svg: SVGSVGElement, vbWidth: number) {
+    const els: (typeof insetBadges)[number]['els'] = [];
+    svg.querySelectorAll<SVGGElement>('.plate-key-badge').forEach((el) => {
+      const c = el.querySelector('circle');
+      const x = parseFloat(c?.getAttribute('cx') ?? '');
+      const y = parseFloat(c?.getAttribute('cy') ?? '');
+      const r = parseFloat(c?.getAttribute('r') ?? '');
+      if ([x, y, r].every(Number.isFinite)) els.push({ el, x, y, r });
+    });
+    insetBadges.push({ svg, vbWidth, els });
+    badgeObserver?.observe(svg);
+  }
+
   function updateLabelDescale() {
-    const inv = 1 / camK;
-    for (const { el, x, y } of labelWrappers) {
-      el.setAttribute('transform', camK === 1 ? '' : `translate(${x} ${y}) scale(${inv}) translate(${-x} ${-y})`);
+    for (const { el, x, y, badge, boost } of labelWrappers) {
+      const k = (badge ? boost : 1) / camK;
+      el.setAttribute('transform', k === 1 ? '' : `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
     }
   }
 
@@ -1064,6 +1146,7 @@
 
   async function splitMargin() {
     insetBodies.clear();
+    insetBadges = [];
     if (!splitSheet || !svgEl || !clipG) return;
     const svg = svgEl;
     const sheet = clipG;
@@ -1104,7 +1187,9 @@
       inset.append(body);
       host.replaceChildren(inset);
       insetBodies.set(panel.id, body);
+      collectInsetBadges(inset, insetViewBox(panel)[2]);
     }
+    updateInsetBadges();
     markInsetFocus();
     applyLayerVisibility();
     applyCertaintyVisibility();

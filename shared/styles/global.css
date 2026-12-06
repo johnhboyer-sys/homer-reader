@@ -400,8 +400,9 @@
   --accent-light: #E4B3AA;  /* Wine-dark --gold-deco dark. Was #E8A6BA. */
   --border:       #3A2C38;  /* the old wine-dark value, restored (John, 2026-11-30) */
   --edge-ui:      #7A7285;  /* 3.5-4.2:1 on the dark surfaces */
-  --scene-map-sea:        #0A1C2A; /* deep Aegean water, deepened so warm land reads
-                                       lighter than sea in BOTH themes */
+  --scene-map-sea:        #031C46; /* deep Aegean water: a navy that reads as sea, not
+                                       charcoal (John: sea is blue), yet still darker than
+                                       warm land in BOTH themes (1.59:1). Was #0A1C2A. */
   --flaxman-ink:          rgba(237,230,232,0.67); /* ink A (John): bone, subtle, not inverted */
   --flaxman-hachure:      #D1CACC; /* hachure-only ink, see the @media dark block's comment */
   --scene-map-land:       #473E35; /* warm dark ground, see @media dark block's comment */
