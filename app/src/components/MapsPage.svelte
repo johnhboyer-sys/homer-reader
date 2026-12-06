@@ -177,7 +177,11 @@
     await tick();
     const d = tabsEl?.closest('.mp-root')?.querySelector('.cp-detail .cp-detail-name')?.closest('.cp-detail');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    d?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    if (!d) return;
+    d.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    // Focus follows the scroll: the row that was activated is now off screen.
+    if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1');
+    (d as HTMLElement).focus({ preventScroll: true });
   }
   function pickAchaean(id: string) { toggleAchaean(id); void showDetailOnPhone(); }
   function pickTrojan(id: string) { toggleTrojan(id); void showDetailOnPhone(); }
@@ -188,7 +192,11 @@
     const row = tabsEl;
     const tab = row?.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
     if (!row || !tab) return;
-    const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    // Measure against the row's own box (offsetLeft is relative to the tab's
+    // offset parent, which can sit outside the scrolling row).
+    const r = row.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    const left = row.scrollLeft + (t.left - r.left) - (r.width - t.width) / 2;
     row.scrollLeft = Math.max(0, left);
   }
   $: if (tabsEl && activeTab) void tick().then(revealActiveTab);

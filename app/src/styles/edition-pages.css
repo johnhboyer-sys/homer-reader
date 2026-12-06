@@ -250,6 +250,7 @@ span.pg-chip { cursor: default; }
   /* The letter's id is on the heading, so the heading clears the bars. */
   scroll-margin-top: var(--pg-anchor);
 }
+.pg-letter-alias { scroll-margin-top: var(--pg-anchor); }
 .pg-entry {
   display: grid;
   grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);

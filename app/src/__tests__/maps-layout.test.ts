@@ -61,12 +61,19 @@ describe('MapsPage layout', () => {
 
   it('scrolls the selected tab into view inside the tab row, not the page', () => {
     expect(svelte).toContain('row.scrollLeft =');
+    // Position comes from the row's own box, not offsetLeft (a different offset parent).
+    expect(svelte).toContain('row.getBoundingClientRect()');
+    expect(svelte).toContain('tab.getBoundingClientRect()');
+    expect(svelte).not.toMatch(/tab\.offsetLeft/);
     expect(svelte).toMatch(/\$: if \(tabsEl && activeTab\) void tick\(\)\.then\(revealActiveTab\)/);
   });
 
   it('brings contingent details into view after a list pick on a phone', () => {
     expect(svelte).toContain("matchMedia('(max-width: 860px)')");
     expect(svelte).toContain("block: 'nearest'");
+    // Focus follows the scroll, so a keyboard pick does not leave focus on an off-screen row.
+    expect(svelte).toContain("d.setAttribute('tabindex', '-1')");
+    expect(svelte).toContain('focus({ preventScroll: true })');
     expect(svelte).toContain('prefers-reduced-motion: reduce');
     expect(svelte).toMatch(/onSelect=\{pickAchaean\}/);
     expect(svelte).toMatch(/onSelect=\{pickTrojan\}/);

@@ -60,6 +60,21 @@ describe('genealogies desktop trees', () => {
     // Zeus + Hera keeps the role tooltip Hera's standalone card had.
     expect(page).toContain('title={sibling ? n.sibRoles[sp.id]');
   });
+  it('the phone outline puts "+" before one partner only; others sit under a label', () => {
+    expect(node).toContain('const mainSpouse = node.spouses.find(');
+    expect(node).toContain('node.spouses.filter((s) => s !== mainSpouse)');
+    expect(node).toContain('other partners of {node.name}');
+    expect(node).not.toContain('node.spouses.map');
+  });
+  it('the phone outline picks a sibling spouse (Hera) as the main partner, as desktop does', () => {
+    expect(node).toMatch(/spouses\.find\(\(s\) => siblingIds\.includes\(s\.id\)\) \?\? node\.spouses\[0\]/);
+    expect(node).toMatch(/<Astro\.self node=\{child\} variant="chart" siblingIds=\{node\.children\.map/);
+    expect(page).toMatch(/<GenNode node=\{root\} variant="chart" siblingIds=\{t\.roots\.map/);
+  });
+  it('a row with a partner bracket gets extra gap so the bracket clears the children bar by 20px', () => {
+    expect(page).toContain('const bracketRow');
+    expect(page).toContain('gapAfter[d] / 2');
+  });
   it('rows grow for long names', () => {
     expect(page).toContain('rowH[d] = Math.max');
   });

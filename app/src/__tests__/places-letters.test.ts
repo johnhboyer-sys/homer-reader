@@ -24,7 +24,7 @@ describe('places A-Z strip', () => {
   it('keeps an alias anchor for each accented initial the data holds, not in the jump strip', () => {
     const aliases = new Set(list.map((p) => p.name.charAt(0).toUpperCase()).filter((c) => c !== strip(c)));
     expect(aliases.has('Ü')).toBe(true);
-    expect(src).toContain('<span id={`letter-${a}`} />');
+    expect(src).toContain('<span id={`letter-${a}`} class="pg-letter-alias" />');
     expect(src).toMatch(/<h2 id=\{`letter-\$\{row\.letter\}`\}>\{aliasesOf\(row\.letter\)/);
     expect(src).toMatch(/letters\.map\(\(letter\) => <a href=\{`#letter-\$\{letter\}`\}/);
   });

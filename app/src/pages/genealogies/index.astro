@@ -149,7 +149,12 @@ function drawTree(
   }
   const rowY: number[] = [];
   let yy = topPad;
-  for (let d = 0; d <= maxDepth; d++) { rowY[d] = yy; yy += rowH[d] + vGap; }
+  // A row holding a "further partners" bracket (it hangs 9px above its cards)
+  // gets 18px more gap above it, so the bracket stays >= 20px clear of the
+  // parents' children bar.
+  const bracketRow = (d: number) => nodesFlat.some((n) => depthOf.get(n.id) === d && (pre(n).length > 0 || post(n).length > 1));
+  const gapAfter: number[] = Array.from({ length: maxDepth + 1 }, (_, d) => vGap + (bracketRow(d + 1) ? 18 : 0));
+  for (let d = 0; d <= maxDepth; d++) { rowY[d] = yy; yy += rowH[d] + gapAfter[d]; }
 
   const nodes: Placed[] = nodesFlat.map((n) => {
     const d = depthOf.get(n.id)!;
@@ -162,7 +167,7 @@ function drawTree(
       const father = c.parents.find((p) => p.key === 'father');
       connectors.push({
         fromId: n.id, toId: c.id, x1: xs.get(n.id)!, y1: rowY[d] + rowH[d], x2: xs.get(c.id)!, y2: rowY[d + 1],
-        barY: Math.round(rowY[d] + rowH[d] + vGap / 2), style: father?.nonHomeric ? 'dashed' : 'solid',
+        barY: Math.round(rowY[d] + rowH[d] + gapAfter[d] / 2), style: father?.nonHomeric ? 'dashed' : 'solid',
       });
     }
   }
@@ -188,7 +193,7 @@ function drawTree(
   for (const n of nodesFlat) right = Math.max(right, xs.get(n.id)! - nw / 2 - cardOff(n) + coupleW(n));
   return {
     nodes, connectors, sibGroups, partnerGroups, nodeWidth: nw, nodeHeight,
-    width: Math.ceil(right + padX), height: Math.ceil(yy - vGap + padY),
+    width: Math.ceil(right + padX), height: Math.ceil(yy - gapAfter[maxDepth] + padY),
   };
 }
 
@@ -665,7 +670,7 @@ function connectorPath(c: {
               source of truth at every viewport. */}
           <div class="mtree" aria-hidden="true">
             <ul class="mtree-roots">
-              {t.roots.map((root) => <GenNode node={root} variant="chart" />)}
+              {t.roots.map((root) => <GenNode node={root} variant="chart" siblingIds={t.roots.map((r) => r.id)} />)}
             </ul>
           </div>
           {/* Semantic tree for AT, at every viewport. */}
