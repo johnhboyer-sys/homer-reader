@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import PlatePanel from '../components/maps/PlatePanel.svelte';
 import { parsePlate, renderPlate, type PlatePlace } from '@shared/lib/plate';
 import { renderShield, type ShieldPlate } from '@shared/lib/shield';
@@ -24,12 +24,14 @@ const PLAIN = '../apparatus/plates/trojan-plain-schematic.json';
 type KeyItem = { placeId?: string; layerId?: string; label?: string };
 type KeyGroup = { title: string; inset?: string; items: KeyItem[] };
 
-async function renderPlain() {
+async function renderPlain(focusIds: string[] = []) {
   const raw = readJson(PLAIN);
   const places: PlatePlace[] = readJson('../apparatus/places.json').places;
   mockFetchPlate.mockReset();
   mockFetchPlate.mockResolvedValue(raw);
-  const view = render(PlatePanel, { props: { plateId: 'trojan-plain-schematic', places, title: 'The Trojan Plain' } });
+  const view = render(PlatePanel, {
+    props: { plateId: 'trojan-plain-schematic', places, title: 'The Trojan Plain', focusIds },
+  });
   await waitFor(() => expect(view.container.querySelectorAll('.pp-inset-svg').length).toBe(2));
   // The sheet as the renderer draws it, for expected values.
   const scratch = document.createElement('div');
@@ -202,4 +204,137 @@ describe('PlatePanel: plates without a margin band render as before', () => {
       if (legend) expect(legend.getAttribute('aria-hidden')).toBeNull();
     });
   }
+});
+
+// GPT-6.2-Sol, 2026-12-05 review of ddf5c8ed4.
+const IDENTITY = 'translate(0 0) scale(1)';
+
+// What the bar claims: for each labelled unit, ground distance per sheet unit
+// of bar, read off the drawn bar (outline `h <len>`) and its label.
+function scaleClaims(svg: SVGSVGElement): number[] {
+  const g = svg.querySelector(':scope > g.plate-scale')!;
+  const lens = Array.from(g.querySelectorAll('.plate-scale-bar-outline'), (p) => Number(/ h ([\d.]+)/.exec(p.getAttribute('d')!)![1]));
+  const labels = Array.from(g.querySelectorAll('.plate-scale-label'), (t) => t.textContent!).filter((t) => t !== '0');
+  // Bars and labels come in the same order (stades then km; or metres alone).
+  expect(lens.length).toBe(labels.length);
+  return labels.map((t, i) => {
+    const [, n, unit] = /^([\d.]+) (stades|km|m)$/.exec(t)!;
+    const metres = Number(n) * (unit === 'km' ? 1000 : unit === 'm' ? 1 : 185);
+    return metres / lens[i];
+  });
+}
+
+describe('PlatePanel: the scale bar stays true under zoom', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  for (const id of ['trojan-plain-schematic', 'troad', 'troy-citadel']) {
+    it(`${id}: two presses of + make every sheet unit of bar stand for 1/1.5625 the ground`, async () => {
+      // happy-dom lacks SVGPoint.matrixTransform: zoomBy's no-geometry path.
+      vi.spyOn(SVGGraphicsElement.prototype, 'getScreenCTM').mockReturnValue(null);
+      const raw = readJson(`../apparatus/plates/${id}.json`);
+      mockFetchPlate.mockReset();
+      mockFetchPlate.mockResolvedValue(raw);
+      const { container, getByRole } = render(PlatePanel, { props: { plateId: id, places: [], title: id } });
+      await waitFor(() => expect(container.querySelector('.pp-map > svg > g.plate-scale')).toBeTruthy());
+      const svg = container.querySelector('.pp-map > svg') as SVGSVGElement;
+      const before = scaleClaims(svg);
+      const zoomIn = getByRole('button', { name: /zoom in/i });
+      zoomIn.click();
+      zoomIn.click();
+      await waitFor(() => expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toMatch(/scale\(1\.5625\)/));
+      const after = scaleClaims(svg);
+      expect(after.length).toBe(before.length);
+      // The bar's stated distance per sheet unit, times the zoom, is unchanged
+      // (to the renderer's 0.1-unit rounding of the bar; a stale bar is off 56%).
+      after.forEach((v, i) => expect(Math.abs((v * 1.5625) / before[i] - 1)).toBeLessThan(0.005));
+    });
+  }
+});
+
+describe('PlatePanel: ?focus on a place drawn only in a citadel inset', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const scaeanBadge = (c: HTMLElement) =>
+    Array.from(c.querySelectorAll<SVGGElement>('.pp-inset-svg .plate-key-badge')).find((b) => b.dataset.placeId === 'scaean-gate')!;
+
+  it('scaean-gate: the main map stays unzoomed, the Pergamos inset scrolls into view and lights its numeral', async () => {
+    const scrolled: Element[] = [];
+    const proto = Element.prototype as unknown as { scrollIntoView?: (o?: unknown) => void };
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const { container } = await renderPlain(['scaean-gate']);
+      const badge = scaeanBadge(container);
+      expect(badge.closest('.pp-inset')?.querySelector('h3')?.textContent).toBe('Pergamos');
+      await waitFor(() => expect(badge).toHaveClass('pp-focus-hit'));
+      expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toBe(IDENTITY);
+      expect(scrolled).toEqual([badge.closest('figure')]);
+      // No focus stolen.
+      expect(document.activeElement === document.body || document.activeElement === null).toBe(true);
+      // Only that place is lit.
+      expect(container.querySelectorAll('.plate-key-badge.pp-focus-hit').length).toBe(1);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  });
+
+  it('mixed focus: frames the face id as before and lights the inset id too, without scrolling', async () => {
+    const scrolled: Element[] = [];
+    const proto = Element.prototype as unknown as { scrollIntoView?: (o?: unknown) => void };
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const { container } = await renderPlain(['scaean-gate', 'tomb-of-ilos']);
+      await waitFor(() => expect(scaeanBadge(container)).toHaveClass('pp-focus-hit'));
+      const camera = container.querySelector('.pp-camera')!;
+      await waitFor(() => expect(camera.getAttribute('transform')).not.toBe(IDENTITY));
+      expect(scrolled).toEqual([]);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  });
+});
+
+describe('PlatePanel: the HTML place key is one tab stop', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('exactly one row is tabbable, and Down/Up/End/Home move it (and focus) across groups', async () => {
+    const { container } = await renderPlain();
+    const rows = () => Array.from(container.querySelectorAll<HTMLElement>('.pp-placekey li.plate-key-row'));
+    const tabbable = () => rows().filter((r) => r.getAttribute('tabindex') === '0').map((r) => r.dataset.keyN);
+    expect(rows().length).toBe(42);
+    expect(tabbable()).toEqual(['1']);
+    rows().slice(1).forEach((r) => expect(r.getAttribute('tabindex')).toBe('-1'));
+    // Still a list.
+    expect(rows().every((r) => r.parentElement?.tagName === 'OL')).toBe(true);
+
+    const row = (n: string) => rows().find((r) => r.dataset.keyN === n)!;
+    row('1').focus();
+    await fireEvent.keyDown(row('1'), { key: 'ArrowDown' });
+    await waitFor(() => expect(tabbable()).toEqual(['2']));
+    expect(document.activeElement).toBe(row('2'));
+    // Focusing a row still lights its numeral on the map.
+    await waitFor(() => expect(container.querySelector('.plate-key-badge.plate-key-active')?.getAttribute('data-key-n')).toBe('2'));
+
+    await fireEvent.keyDown(row('2'), { key: 'End' });
+    await waitFor(() => expect(tabbable()).toEqual(['42']));
+    expect(document.activeElement).toBe(row('42'));
+    await fireEvent.keyDown(row('42'), { key: 'ArrowDown' });
+    expect(tabbable()).toEqual(['42']);
+    await fireEvent.keyDown(row('42'), { key: 'ArrowUp' });
+    await waitFor(() => expect(tabbable()).toEqual(['41']));
+    await fireEvent.keyDown(row('41'), { key: 'Home' });
+    await waitFor(() => expect(tabbable()).toEqual(['1']));
+    expect(document.activeElement).toBe(row('1'));
+  });
 });

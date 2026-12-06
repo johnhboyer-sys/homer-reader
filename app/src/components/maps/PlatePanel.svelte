@@ -69,9 +69,13 @@
   // updateScaleBar): `{ ...plateViewport, scale: plateViewport.scale * camK }`
   // is the same viewport plate.ts's scaleBarMarkup was given at zoom 1,
   // scaled the same way the camera's own transform scales the geometry.
-  // Undefined for a schematic plate (no scale bar) and for the shield (not a
-  // plate.ts plate at all).
+  // Set by the same test plate.ts uses to draw a bar (a sheet with a bbox),
+  // not by `kind`: the schematic plain has a bbox and a bar. Undefined for a
+  // sheet with no bar and for the shield (not a plate.ts plate at all).
   let plateViewport: Viewport | undefined;
+  // A schematic sheet drawn to a true scale (troy-citadel) draws a metre bar
+  // off this figure instead; the camera re-derives it the same way.
+  let platePxPerMetre: number | undefined;
   let unlocated: PlatePlace[] = [];
   // Places with a real, defensible position that simply falls outside this
   // plate's own frame (renderPlate's `offCanvas` bucket, 2026-07-28, finding
@@ -214,6 +218,9 @@
       const n = row.dataset.keyN;
       row.style.display = n && hiddenKeyNs.has(n) ? 'none' : '';
     });
+    // The HTML place key's one tab stop must not be a row the filter hid.
+    const shown = visibleKeyRows();
+    if (shown.length && !shown.some((row) => row.dataset.keyN === keyTabN)) keyTabN = shown[0].dataset.keyN ?? '';
   }
 
   function toggleCertainty(tier: Certainty, on: boolean) {
@@ -553,7 +560,12 @@
     if (!svgEl || !plateViewport) return;
     const existing = svgEl.querySelector(':scope > g.plate-scale');
     if (!existing) return;
-    const markup = scaleBarMarkup({ ...plateViewport, scale: plateViewport.scale * camK }, plateSize[0], plateSize[1]);
+    const markup = scaleBarMarkup(
+      { ...plateViewport, scale: plateViewport.scale * camK },
+      plateSize[0],
+      plateSize[1],
+      platePxPerMetre === undefined ? {} : { pxPerMetre: platePxPerMetre * camK },
+    );
     const fresh = markup ? svgFragmentFromMarkup(markup) : null;
     if (fresh) existing.replaceWith(fresh);
     else existing.remove();
@@ -1051,6 +1063,7 @@
     legendRows = legendG ? readLegend(legendG) : [];
     sceneRows = sceneG ? (renderedPlate?.sceneKey ?? []) : [];
     keyGroups = keyG ? readFeatureKey(keyG) : [];
+    if (!keyGroups.some((g) => g.rows.some((r) => r.n === keyTabN))) keyTabN = keyGroups[0]?.rows[0]?.n ?? '';
     for (const g of [legendG, sceneG, keyG]) {
       if (!g) continue;
       g.setAttribute('aria-hidden', 'true');
@@ -1082,6 +1095,7 @@
       host.replaceChildren(inset);
       insetBodies.set(panel.id, body);
     }
+    markInsetFocus();
     applyLayerVisibility();
     applyCertaintyVisibility();
   }
@@ -1091,6 +1105,64 @@
   function insetViewBox(panel: PanelHandle): [number, number, number, number] {
     const [x, y, w, h] = panel.box;
     return [x + 4, y + panel.strip, w - 8, h - panel.strip - 4];
+  }
+
+  // Whether `root` draws the place or layer `id`, a layer standing for the
+  // place included (dataset comparison, never a selector built from the id:
+  // Finding 8).
+  function drawsId(root: Element | undefined, id: string): boolean {
+    if (!root) return false;
+    const placeOf = new Map(plateLayers.map((l) => [l.id, l.placeId]));
+    return [root, ...Array.from(root.querySelectorAll('[data-place-id], [data-layer-id]'))].some((el) => {
+      const d = (el as SVGElement).dataset ?? {};
+      return d.placeId === id || d.layerId === id || placeOf.get(d.layerId ?? '') === id;
+    });
+  }
+
+  // The citadel panel whose pieces draw `id`, if any (read before the split
+  // moves them, so the camera is set in the same tick as before).
+  function panelDrawing(id: string): PanelHandle | undefined {
+    if (!svgEl) return undefined;
+    const byId = new Map<string, Element>();
+    svgEl.querySelectorAll('[id]').forEach((el) => byId.set(el.id, el));
+    return panels.find((panel) => panelMembers(panel, byId).some((m) => drawsId(m, id)));
+  }
+
+  // Focus ids drawn only in an inset: their badges and pins there carry
+  // `pp-focus-hit` (kept apart from the hover class, which hover clears).
+  let insetFocusIds: string[] = [];
+  function markInsetFocus() {
+    for (const body of insetBodies.values()) {
+      body.querySelectorAll<SVGElement>('[data-place-id], [data-layer-id]').forEach((el) => {
+        const hit = insetFocusIds.some((id) => el.dataset.placeId === id || el.dataset.layerId === id);
+        el.classList.toggle('pp-focus-hit', hit);
+      });
+    }
+  }
+
+  // The place key is ONE tab stop (roving tabindex): the row numbered
+  // `keyTabN` takes Tab, and Up/Down/Home/End move between the shown rows,
+  // so a keyboard reader does not tab through 42 rows to reach Enlarge.
+  let placeKeyEl: HTMLDetailsElement | undefined;
+  let keyTabN = '';
+  function visibleKeyRows(): HTMLElement[] {
+    if (!placeKeyEl) return [];
+    return Array.from(placeKeyEl.querySelectorAll<HTMLElement>('li.plate-key-row')).filter((r) => r.style.display !== 'none');
+  }
+  function onKeyRowKeydown(e: KeyboardEvent) {
+    const rows = visibleKeyRows();
+    const i = rows.indexOf(e.currentTarget as HTMLElement);
+    let j: number;
+    if (e.key === 'ArrowDown') j = Math.min(rows.length - 1, i + 1);
+    else if (e.key === 'ArrowUp') j = Math.max(0, i - 1);
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = rows.length - 1;
+    else return;
+    e.preventDefault();
+    const target = rows[j];
+    if (!target) return;
+    keyTabN = target.dataset.keyN ?? keyTabN;
+    target.focus();
   }
 
   function lightKeyRow(n: string) {
@@ -1130,7 +1202,9 @@
     plateSize = splitSheet ? result.frame : plate.size;
     faceInsetPct =
       !splitSheet && plate.size[0] > 0 ? Math.max(0, ((plate.size[0] - result.frame[0]) / plate.size[0]) * 100) : 0;
-    plateViewport = plate.kind === 'geographic' ? result.viewport : undefined;
+    // plate.ts's own rule for which bar a sheet draws (see renderPlate).
+    plateViewport = plate.bbox !== undefined || plate.pxPerMetre !== undefined ? result.viewport : undefined;
+    platePxPerMetre = plate.bbox === undefined ? plate.pxPerMetre : undefined;
     unlocated = result.unlocated;
     offCanvas = result.offCanvas;
     drawnByLayer = result.drawnByLayer;
@@ -1172,10 +1246,12 @@
     renderedPlate = undefined;
     hasConjectural = false;
     plateViewport = undefined;
+    platePxPerMetre = undefined;
     currentPlaces = placesForPlate;
     focusPlate = undefined;
     focusViewport = undefined;
     focusLabelBoxes = {};
+    insetFocusIds = [];
 
     try {
       const raw = await fetchPlate(id);
@@ -1229,8 +1305,17 @@
       applyCertaintyVisibility();
       setupCamera();
       scanPanels();
-      if (focusIdsForPlate.length && focusPlate && focusViewport) {
-        const cam = computeCamera(focusPlate, focusViewport, focusIdsForPlate, {
+      // A focus id drawn only in a citadel inset (the Scaean Gate) is not on
+      // the map face: the camera frames the face ids alone, and the inset ids
+      // are lit in their inset map, the first such map scrolled into view.
+      const insetOf = new Map<string, PanelHandle>();
+      for (const id of focusIdsForPlate) {
+        const panel = splitSheet && !drawsId(cameraG, id) ? panelDrawing(id) : undefined;
+        if (panel) insetOf.set(id, panel);
+      }
+      const onFace = focusIdsForPlate.filter((id) => !insetOf.has(id));
+      if (onFace.length && focusPlate && focusViewport) {
+        const cam = computeCamera(focusPlate, focusViewport, onFace, {
           places: placesForPlate,
           labelBoxes: focusLabelBoxes,
           maxScale: CAM_MAX_K,
@@ -1239,7 +1324,16 @@
         setCamera(cam.scale, cam.tx, cam.ty);
       }
       // The camera only ever frames the map face, so the split can follow it.
+      insetFocusIds = [...insetOf.keys()];
       await splitMargin();
+      if (generation !== loadGeneration) return;
+      const firstInset = insetOf.get(focusIdsForPlate[0]);
+      if (firstInset && !onFace.length) {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        insetHosts[firstInset.id]
+          ?.closest('figure')
+          ?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      }
     } catch (e) {
       // 2026-09-03, stage 6 verification: a stale REJECTION must be dropped
       // too, or an old fetch failing late paints an error over the newer load.
@@ -1372,25 +1466,30 @@
       </div>
 
       {#if splitSheet && keyGroups.length}
-        <details class="pp-placekey" open>
+        <details class="pp-placekey" open bind:this={placeKeyEl}>
           <summary><h3>Place key</h3></summary>
           {#each keyGroups as group, gi (gi)}
             <h4 class="pp-key-heading">{group.title}</h4>
             <ol class="pp-key-list">
               {#each group.rows as row (row.n)}
-                <!-- svelte-ignore a11y_no_noninteractive_tabindex -- a key row is a
-                     focus target by design, as the sheet's own key rows were: focusing it
-                     lights the numeral it names on the map (lightKeyRow). -->
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -- a
+                     key row is a focus target by design, as the sheet's own key rows were:
+                     focusing it lights the numeral it names on the map (lightKeyRow). The
+                     key is one tab stop; arrows move between rows (onKeyRowKeydown). -->
                 <li
                   class="plate-key-row"
                   class:pp-key-unplaced={row.unplaced}
                   data-key-n={row.n}
                   data-unplaced={row.unplaced ? '1' : undefined}
-                  tabindex="0"
+                  tabindex={row.n === keyTabN ? 0 : -1}
                   on:mouseenter={() => lightKeyRow(row.n)}
                   on:mouseleave={deactivateBadge}
-                  on:focusin={() => lightKeyRow(row.n)}
+                  on:focusin={() => {
+                    keyTabN = row.n;
+                    lightKeyRow(row.n);
+                  }}
                   on:focusout={deactivateBadge}
+                  on:keydown={onKeyRowKeydown}
                 ><span class="pp-key-n">{row.n}</span><span class="pp-key-label">{row.label}</span></li>
               {/each}
             </ol>
@@ -1789,7 +1888,8 @@
   .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
   .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
   .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle) {
+  .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
+  .pp-inset-map :global(.pp-focus-hit circle) {
     stroke: var(--accent);
     stroke-width: 2;
   }
