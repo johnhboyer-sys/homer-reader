@@ -4958,22 +4958,20 @@
           </div>
         {/if}
         {#if grkQuery.trim() && !comboActive}        <div class="sopt-g d6-opts d6-opts-g d6-orow">
-{#if matchMode !== 'text'}
-          <div class="seg desktop-option" role="radiogroup" tabindex="-1" aria-label="Greek match" on:keydown={segmentKey}>
-            {#each MODE_OPTS as opt}<button type="button" role="radio" aria-checked={grkMode === opt.v} tabindex={grkMode === opt.v ? 0 : -1} on:click={() => grkMode = opt.v}><span>{opt.v === 'phrase' ? 'exact' : opt.v}</span></button>{/each}
-          </div>{/if}
-<!-- Lemma on searches every form of the dictionary word: no Form choice
-     to say otherwise (Codex review of e03973358). -->
-{#if !lemmaOn}<div class="seg desktop-option form-seg" role="radiogroup" tabindex="-1" aria-label="Greek form" on:keydown={segmentKey}>
-            {#each [{v: 'lemma', l: 'any form'}, {v: 'form', l: 'exact form'}, {v: 'text', l: 'running text'}].filter(o => RUNNING_TEXT || o.v !== 'text') as opt}<button type="button" role="radio" aria-checked={matchMode === opt.v} tabindex={matchMode === opt.v ? 0 : -1} on:click={() => matchMode = opt.v as MatchMode | 'text'}><span>{opt.l}</span></button>{/each}
-          </div>{/if}          {#if matchMode !== 'text'}
+          {#if matchMode !== 'text'}
+          <div class="desktop-option option-row">
+            <span id="grk-match-label" class="option-label"><span class="sr-only">Greek{' '}</span>Match:</span>
+            <div class="seg" role="radiogroup" tabindex="-1" aria-labelledby="grk-match-label" on:keydown={segmentKey}>
+              {#each MODE_OPTS as opt}<button type="button" role="radio" aria-checked={grkMode === opt.v} tabindex={grkMode === opt.v ? 0 : -1} on:click={() => grkMode = opt.v}><span>{lower1(opt.l)}</span></button>{/each}
+            </div>
+          </div>
           <details class="opt phone-option" on:toggle={closeOtherOpts}>
-            <summary><span class="sr-only">Greek match{' '}</span><b>{lower1(modeLabel(grkMode))}{@render caret()}</b></summary>
+            <summary><span class="sr-only">Greek match{' '}</span><span aria-hidden="true">Match:</span><b>{lower1(modeLabel(grkMode))}{@render caret()}</b></summary>
             <fieldset class="opt-panel sheet" {...optSheetAttrs('grk-match-head', optSheetHead, narrowScreen)}>
               <legend class="opt-title sheet-head" id="grk-match-head">{lang === 'both' ? 'Greek match' : 'Match'}</legend>
               {#each MODE_OPTS as opt}
                 <div class="opt-row">
-                  <label class="ck"><input type="radio" name="grkmode" value={opt.v} bind:group={grkMode} aria-describedby={narrowScreen ? undefined : `gm-${opt.v}`} /><span>{opt.l}</span></label>
+                  <label class="ck"><input type="radio" name="grkmode" value={opt.v} bind:group={grkMode} aria-describedby={narrowScreen ? undefined : `gm-${opt.v}`} /><span>{lower1(opt.l)}</span></label>
                   {#if !narrowScreen}<small class="opt-gloss" id={`gm-${opt.v}`}>{opt.g}</small>{/if}
                 </div>
               {/each}
@@ -4981,22 +4979,29 @@
             </fieldset>
           </details>
           {/if}
+          <!-- Lemma searches every form of the picked dictionary word. -->
           {#if !lemmaOn}
+          <div class="desktop-option option-row">
+            <span id="grk-forms-label" class="option-label"><span class="sr-only">Greek{' '}</span>Forms:</span>
+            <div class="seg" role="radiogroup" tabindex="-1" aria-labelledby="grk-forms-label" on:keydown={segmentKey}>
+              {#each [{v: 'lemma', l: 'any form'}, {v: 'form', l: 'exact form'}, {v: 'text', l: 'running text'}].filter(o => RUNNING_TEXT || o.v !== 'text') as opt}<button type="button" role="radio" aria-checked={matchMode === opt.v} tabindex={matchMode === opt.v ? 0 : -1} on:click={() => matchMode = opt.v as MatchMode | 'text'}><span>{opt.l}</span></button>{/each}
+            </div>
+          </div>
           <details class="opt phone-option" on:toggle={closeOtherOpts}>
-            <summary><span class="sr-only">Greek form{' '}</span><b>{matchMode === 'text' ? 'running text' : matchMode === 'lemma' ? 'any form' : 'exact form'}{@render caret()}</b></summary>
+            <summary><span class="sr-only">Greek forms{' '}</span><span aria-hidden="true">Forms:</span><b>{matchMode === 'text' ? 'running text' : matchMode === 'lemma' ? 'any form' : 'exact form'}{@render caret()}</b></summary>
             <fieldset class="opt-panel sheet" {...optSheetAttrs('grk-form-head', optSheetHead, narrowScreen)}>
               <legend class="opt-title sheet-head" id="grk-form-head">{lang === 'both' ? 'Greek form' : 'Form'}</legend>
               <div class="opt-row">
-                <label class="ck"><input type="radio" name="matchmode" value="lemma" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-lemma"} /><span>Any form of this word</span></label>
+                <label class="ck"><input type="radio" name="matchmode" value="lemma" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-lemma"} /><span>any form</span></label>
                 {#if !narrowScreen}<small class="opt-gloss" id="gf-lemma"><span lang="grc">θάλασσα</span> finds <span lang="grc">θαλάσσης</span> and <span lang="grc">θάλασσαν</span></small>{/if}
               </div>
               <div class="opt-row">
-                <label class="ck"><input type="radio" name="matchmode" value="form" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-form"} /><span>Only as I typed it</span></label>
+                <label class="ck"><input type="radio" name="matchmode" value="form" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-form"} /><span>exact form</span></label>
                 {#if !narrowScreen}<small class="opt-gloss" id="gf-form">this spelling and no other</small>{/if}
               </div>
               {#if RUNNING_TEXT}
               <div class="opt-row">
-                <label class="ck"><input type="radio" name="matchmode" value="text" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-text"} /><span>Running text</span></label>
+                <label class="ck"><input type="radio" name="matchmode" value="text" bind:group={matchMode} aria-describedby={narrowScreen ? undefined : "gf-text"} /><span>running text</span></label>
                 {#if !narrowScreen}<small class="opt-gloss" id="gf-text"><span lang="grc">θαλασσ</span> finds <span lang="grc">θαλάσσης</span> and <span lang="grc">θαλάσσια</span></small>{/if}
               </div>
               {/if}
@@ -5053,19 +5058,25 @@
           <textarea id="eng-input" class="query-input" placeholder="e.g. wine-dark sea" rows="1" bind:value={engQuery} on:keydown={onEnter} use:growQuery={engQuery} autocomplete="off"></textarea>
         </div>
         {#if engQuery.trim()}        <div class="sopt-e d6-opts d6-opts-e d6-orow">
-{#if true}
-          <div class="seg desktop-option" role="radiogroup" tabindex="-1" aria-label="English match" on:keydown={segmentKey}>
-            {#each MODE_OPTS as opt}<button type="button" role="radio" aria-checked={engMode === opt.v} tabindex={engMode === opt.v ? 0 : -1} on:click={() => engMode = opt.v}><span>{opt.v === 'phrase' ? 'exact' : opt.v}</span></button>{/each}
-          </div>{/if}
-<div class="seg desktop-option" role="radiogroup" tabindex="-1" aria-label="English form" on:keydown={segmentKey}>
-            {#each [true, false] as any}<button type="button" role="radio" aria-checked={engForms === any} tabindex={engForms === any ? 0 : -1} on:click={() => engForms = any}><span>{any ? 'any form' : 'exact form'}</span></button>{/each}
-          </div>          <details class="opt phone-option" on:toggle={closeOtherOpts}>
-            <summary><span class="sr-only">English match{' '}</span><b>{lower1(modeLabel(engMode))}{@render caret()}</b></summary>
+          <div class="desktop-option option-row">
+            <span id="eng-match-label" class="option-label"><span class="sr-only">English{' '}</span>Match:</span>
+            <div class="seg" role="radiogroup" tabindex="-1" aria-labelledby="eng-match-label" on:keydown={segmentKey}>
+              {#each MODE_OPTS as opt}<button type="button" role="radio" aria-checked={engMode === opt.v} tabindex={engMode === opt.v ? 0 : -1} on:click={() => engMode = opt.v}><span>{lower1(opt.l)}</span></button>{/each}
+            </div>
+          </div>
+          <div class="desktop-option option-row">
+            <span id="eng-forms-label" class="option-label"><span class="sr-only">English{' '}</span>Forms:</span>
+            <div class="seg" role="radiogroup" tabindex="-1" aria-labelledby="eng-forms-label" on:keydown={segmentKey}>
+              {#each [true, false] as any}<button type="button" role="radio" aria-checked={engForms === any} tabindex={engForms === any ? 0 : -1} on:click={() => engForms = any}><span>{any ? 'any form' : 'exact form'}</span></button>{/each}
+            </div>
+          </div>
+          <details class="opt phone-option" on:toggle={closeOtherOpts}>
+            <summary><span class="sr-only">English match{' '}</span><span aria-hidden="true">Match:</span><b>{lower1(modeLabel(engMode))}{@render caret()}</b></summary>
             <fieldset class="opt-panel sheet" {...optSheetAttrs('eng-match-head', optSheetHead, narrowScreen)}>
               <legend class="opt-title sheet-head" id="eng-match-head">{lang === 'both' ? 'English match' : 'Match'}</legend>
               {#each MODE_OPTS as opt}
                 <div class="opt-row">
-                  <label class="ck"><input type="radio" name="engmode" value={opt.v} bind:group={engMode} aria-describedby={narrowScreen ? undefined : `em-${opt.v}`} /><span>{opt.l}</span></label>
+                  <label class="ck"><input type="radio" name="engmode" value={opt.v} bind:group={engMode} aria-describedby={narrowScreen ? undefined : `em-${opt.v}`} /><span>{lower1(opt.l)}</span></label>
                   {#if !narrowScreen}<small class="opt-gloss" id={`em-${opt.v}`}>{opt.g}</small>{/if}
                 </div>
               {/each}
@@ -5073,11 +5084,11 @@
             </fieldset>
           </details>
           <details class="opt phone-option" on:toggle={closeOtherOpts}>
-            <summary><span class="sr-only">English form{' '}</span><b>{engForms ? 'any form' : 'exact form'}{@render caret()}</b></summary>
-            <fieldset class="opt-panel sheet" {...optSheetAttrs('eng-form-head', optSheetHead, narrowScreen)} title="Any form: ship also finds ships and ship’s, man finds men. Only as I typed it: the spelling you gave, and no other.">
+            <summary><span class="sr-only">English forms{' '}</span><span aria-hidden="true">Forms:</span><b>{engForms ? 'any form' : 'exact form'}{@render caret()}</b></summary>
+            <fieldset class="opt-panel sheet" {...optSheetAttrs('eng-form-head', optSheetHead, narrowScreen)} title="Any form: ship also finds ships and ship’s, man finds men. Exact form: the spelling you gave, and no other.">
               <legend class="opt-title sheet-head" id="eng-form-head">{lang === 'both' ? 'English form' : 'Form'}</legend>
-              <div class="opt-row"><label class="ck"><input type="radio" name="engforms" value={true} bind:group={engForms} /><span>Any form of this word</span></label></div>
-              <div class="opt-row"><label class="ck"><input type="radio" name="engforms" value={false} bind:group={engForms} /><span>Only as I typed it</span></label></div>
+              <div class="opt-row"><label class="ck"><input type="radio" name="engforms" value={true} bind:group={engForms} /><span>any form</span></label></div>
+              <div class="opt-row"><label class="ck"><input type="radio" name="engforms" value={false} bind:group={engForms} /><span>exact form</span></label></div>
               {@render sheetDone()}
             </fieldset>
           </details>
@@ -6159,6 +6170,25 @@
   /* The rail and the narrow screen's sheet: shared/styles/b-search.css. */
 
   /* ── Phones ────────────────────────────────────────────────────────────── */
+  @media (min-width: 961px) {
+    .d6-opts-g::before { content: none; }
+    .option-row {
+      display: flex;
+      align-items: center;
+      flex-basis: 100%;
+      gap: 0.75rem;
+    }
+    .option-label {
+      min-width: 3.25rem;
+      color: var(--text-mid);
+      font: 500 16px/1.3 var(--font-ui);
+    }
+  }
+  @media (max-width: 960.98px) {
+    .d6-opts .greek-switches .opt-switch { gap: 8px; }
+    .d6-opts .greek-switches .opt-switch .sw { display: block; }
+    .d6-opts .greek-switches .opt-switch::after { content: none; }
+  }
   @media (max-width: 680px) {
     .sx-note { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
   }
