@@ -18,7 +18,7 @@ describe('characters page on a phone', () => {
 
   it('closes the disclosure at the 680px phone breakpoint and leaves it open without script', () => {
     expect(page).toMatch(/matchMedia\('\(max-width: 680px\)'\)/);
-    expect(page).toMatch(/d\.open = !mq\.matches/);
+    expect(page).toMatch(/if \(!chosen\) d\.open = !phone\.matches/);
     expect(page).toMatch(/<details class="chars-net" open>/);
   });
 
@@ -33,6 +33,24 @@ describe('characters page on a phone', () => {
     expect(page).toMatch(/\.chars-figure \{ overflow-x: auto;/);
     expect(page).toMatch(/\.chars-figure :global\(\.cn-svg\) \{ width: 1000px; max-width: none; \}/);
     expect(page).toMatch(/setAttribute\('tabindex', '0'\)/);
+  });
+
+  it('keeps the full-size frame for every one-column width, not only phones', () => {
+    const rule = page.indexOf(".chars-figure :global(.cn-svg) { width: 1000px");
+    expect(page.lastIndexOf('@media', rule)).toBe(page.lastIndexOf('@media (max-width: 1000px)', rule));
+  });
+
+  it('gives the frame its keyboard stop in the markup, so it works without script', () => {
+    expect(page).toMatch(/<div class="chars-figure" id="chars-figure" tabindex="0" role="region" aria-label="[^"]+">/);
+  });
+
+  it('stops forcing the disclosure once the reader toggles it', () => {
+    expect(page).toMatch(/summary'\)\.addEventListener\('click', function \(\) \{ chosen = true; \}\)/);
+  });
+
+  it('opens the flyout left of the pointer when it would pass the frame edge', () => {
+    expect(net).toMatch(/closest\('\.chars-figure'\)/);
+    expect(net).toMatch(/clientX - 12 - flyout\.offsetWidth/);
   });
 
   it('no longer swaps in a shrunk portrait sheet', () => {

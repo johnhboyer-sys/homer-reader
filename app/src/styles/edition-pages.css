@@ -572,15 +572,19 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
      phone, so its pages run in one row that scrolls sideways, the page the
      reader is on scrolled into view (SiteHeader), its cut edge faded
      (lib/scroll-hint.ts). Every group keeps all its pages on a phone. */
-  .pg-crumbs { flex-wrap: nowrap; }
+  .pg-crumbs:has(> ul > li:nth-child(5)) { flex-wrap: nowrap; }
   .pg-crumbs ul:has(> li:nth-child(5)) {
     flex: 1 1 auto;
     flex-wrap: nowrap;
     min-width: 0;
     overflow-x: auto;
+    /* Room for the focus ring: an overflow box clips what leaves it. */
+    padding: 3px;
+    margin: -3px -3px -3px calc(0.25rem - 3px);
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
   .pg-crumbs ul:has(> li:nth-child(5))::-webkit-scrollbar { display: none; }
   .pg-crumbs ul:has(> li:nth-child(5)) a { white-space: nowrap; }
+  .pg-crumbs ul:has(> li:nth-child(5)) a:focus-visible { outline-offset: -2px; }
 }

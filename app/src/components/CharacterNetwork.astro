@@ -265,9 +265,15 @@ const half = (n: NodeDatum, side: 1 | -1) =>
         (role ? `<span class="cn-flyout-role">${role}</span>` : '');
       const host = el.closest('.cn-figure') as HTMLElement;
       const hostRect = host.getBoundingClientRect();
-      flyout.style.left = `${Math.max(4, clientX - hostRect.left + 12)}px`;
-      flyout.style.top = `${Math.max(4, clientY - hostRect.top + 12)}px`;
       flyout.hidden = false;
+      // Inside a sideways-scrolling frame the flyout is clipped at the frame's
+      // edge: open it left of the pointer when it would run past that edge.
+      const frame = (el.closest('.chars-figure') as HTMLElement | null)?.getBoundingClientRect();
+      const right = frame ? Math.min(frame.right, window.innerWidth) : window.innerWidth;
+      const left = clientX + 12 + flyout.offsetWidth > right - 4 ? clientX - 12 - flyout.offsetWidth : clientX + 12;
+      const minLeft = frame ? Math.max(frame.left, 0) + 4 : 4;
+      flyout.style.left = `${Math.max(minLeft, left) - hostRect.left}px`;
+      flyout.style.top = `${Math.max(4, clientY - hostRect.top + 12)}px`;
     }
 
     for (const el of nodeEls) {

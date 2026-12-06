@@ -406,6 +406,10 @@ const jsonLd = {
       .chars-net[open] .chars-net-toggle::before { content: '\2212'; }
       .chars-net-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .chars-net .chars-network { border-top: 1px solid var(--border); border-bottom: 0; }
+    }
+    /* While the sheet has one column (1000px and under) the 1000px drawing
+       keeps its size, so no name shrinks, inside a frame that scrolls sideways. */
+    @media (max-width: 1000px) {
       .chars-figure { overflow-x: auto; overscroll-behavior-x: contain; }
       .chars-figure:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
       .chars-figure :global(.cn-svg) { width: 1000px; max-width: none; }
@@ -472,7 +476,7 @@ const jsonLd = {
     <summary class="chars-net-toggle"><span class="chars-net-show">Show the network</span><span class="chars-net-hide">Hide the network</span></summary>
     <section class="chars-network" aria-labelledby="network-heading">
       <h2 id="network-heading" class="sr-only">Character relationship network</h2>
-      <div class="chars-figure" id="chars-figure">
+      <div class="chars-figure" id="chars-figure" tabindex="0" role="region" aria-label="Character network, scrolls sideways">
         <CharacterNetwork sheets={[{ ...wide, variant: 'wide' }]} />
       </div>
       <div class="chars-side">
@@ -502,17 +506,22 @@ const jsonLd = {
     </details>
     <script is:inline>
       // Phone: the roster leads and the network is closed until asked for;
-      // wider screens always show it. Without script the details stay open.
+      // wider screens show it. Once the reader toggles it, their choice stands.
+      // Without script the details stay open and the frame keeps its tabindex.
       (function () {
         var d = document.querySelector('.chars-net'), f = document.getElementById('chars-figure');
-        var mq = window.matchMedia('(max-width: 680px)');
+        var phone = window.matchMedia('(max-width: 680px)');
+        var scrolls = window.matchMedia('(max-width: 1000px)');
+        var chosen = false;
+        d.querySelector('summary').addEventListener('click', function () { chosen = true; });
         function sync() {
-          d.open = !mq.matches;
-          if (mq.matches) { f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Character network, scrolls sideways'); }
+          if (!chosen) d.open = !phone.matches;
+          if (scrolls.matches) { f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Character network, scrolls sideways'); }
           else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
         }
         sync();
-        mq.addEventListener('change', sync);
+        phone.addEventListener('change', sync);
+        scrolls.addEventListener('change', sync);
       })();
     </script>
 
