@@ -200,7 +200,7 @@ const ILIAD_EDITIONS: GreekEditionMeta[] = [
     id: 'murray-loeb',
     short: 'Murray 1924–25',
     full: 'A. T. Murray’s readings (Loeb, 1924–25) on Allen’s text: his Greek '
-      + 'in the 843 lines where it differs from Allen’s, transcribed from the '
+      + 'in the 836 lines where it differs from Allen’s, transcribed from the '
       + 'page images; elsewhere Allen’s text.',
     path: 'ed/murray-loeb/',
     pairs: ['murray'],

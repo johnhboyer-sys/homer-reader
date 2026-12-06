@@ -80,11 +80,18 @@ def test_the_iliad_spine_is_the_one_the_build_has_always_made():
     # The spine stage 1 makes from the line file, pinned. It was proved byte
     # for byte the spine the old code made from the export (HANDOFF-PORTABILITY.md,
     # phase 1 record); a change to the file or to stage 1 that moves it fails here.
+    # Without the six word corrections (CORRECTED_WORDS, 2026-12-05) it is
+    # still that spine, so the corrections are the only change since.
     m = Manifest.for_work("Iliad")
-    spine = stage1_tlg_iliad.parse_rows(stage1_tlg_iliad.read_lines(m), m)
-    body = json.dumps(spine, ensure_ascii=False, indent=1).encode("utf-8")
+    rows = stage1_tlg_iliad.read_lines(m)
+    uncorrected = stage1_tlg_iliad.parse_rows(rows, m, corrections={})
+    assert uncorrected.pop("corrected_words") == []
+    body = json.dumps(uncorrected, ensure_ascii=False, indent=1).encode("utf-8")
     assert (len(body), hashlib.sha256(body).hexdigest()) == (
         2075799, "de46221e5fe26876d10146727efd37460a8e3fa82a54b96c1bf91ceb7fd6e4b3"), "the Iliad's spine moved"
+    body = json.dumps(stage1_tlg_iliad.parse_rows(rows, m), ensure_ascii=False, indent=1).encode("utf-8")
+    assert (len(body), hashlib.sha256(body).hexdigest()) == (
+        2076373, "184aa0f89b0929f6b8a8abd808fce3fe16c5a83f1dbb301d23a091d4465b18a5"), "the Iliad's spine moved"
 
 
 def test_stage_1_stops_on_a_missing_line_file_and_does_not_run_diogenes(tmp_path, monkeypatch):

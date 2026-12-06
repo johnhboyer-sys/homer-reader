@@ -30,6 +30,7 @@ import unicodedata
 from pathlib import Path
 
 from .config import BUILD_DIR, REPO_ROOT, Manifest
+from .stage1_tlg_iliad import correct_word
 
 # The Iliad's main text (corpus/greek/Iliad.tsv) writes elision with ' and
 # has no quotation marks; stage 1 makes it NFC, which turns its ano teleia
@@ -103,7 +104,10 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
         if seg is None:
             raise ValueError(f"{eid}: {book}.{n}: no such book")
         lines = {line["n"]: line for line in seg["lines"]}
-        text = normalize_line(r["murray"])
+        printed = unicodedata.normalize("NFC", r["murray"])
+        for m in r.get("misprints") or []:
+            printed = correct_word(printed, book, n, m["printed"], m["corrected"])
+        text = normalize_line(printed)
         if kind == "words":
             line = lines.get(n)
             if line is None:
@@ -111,6 +115,8 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
             if line["text"] != r["site"]:
                 raise ValueError(f"{eid}: {book}.{n}: the main text now reads {line['text']!r}, "
                                  f"not {r['site']!r}; re-check the reading")
+            if text == line["text"]:
+                raise ValueError(f"{eid}: {book}.{n}: the reading is the main text's line")
             line["edition"] = {"reference": line["text"], "difference": difference(text, line["text"]),
                                **({"note": r["murray_footnote"]} if r.get("murray_footnote") else {})}
             line["text"] = text
@@ -157,6 +163,7 @@ def write_spines(manifest: Manifest, reference: dict) -> list[dict]:
     for edition in declared(manifest):
         readings = load_readings(REPO_ROOT / edition["readings"])
         spine = edition_spine(reference, edition, readings)
+        spine["readings_sha256"] = readings_hash(REPO_ROOT / edition["readings"])
         spine_path(edition["id"]).write_text(json.dumps(spine, ensure_ascii=False), encoding="utf-8")
         marked = [l["edition"]["difference"] for s in spine["segments"] for l in s["lines"] if "edition" in l]
         out.append({"id": edition["id"], "readings": len(readings),
@@ -260,6 +267,9 @@ def emit(manifest: Manifest) -> list[dict]:
             raise FileNotFoundError(f"{spine_path(eid)} is missing: build/stage1 holds another work's run. "
                                     f"Run `all --work {manifest.work_id}` instead.")
         spine = json.loads(spine_path(eid).read_text(encoding="utf-8"))
+        if spine.get("readings_sha256") != readings_hash(REPO_ROOT / edition["readings"]):
+            raise ValueError(f"{eid}: {edition['readings']} changed since stage 1 built the edition. "
+                             f"Run `all --work {manifest.work_id}` instead.")
         tokens = json.loads(tokens_path(eid).read_text(encoding="utf-8"))
         tok_by_seg = {s["id"]: {l["n"]: l["tokens"] for l in s["lines"]} for s in tokens["segments"]}
         target = dist / "ed" / eid

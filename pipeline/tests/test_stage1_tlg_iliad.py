@@ -11,9 +11,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from lxml import etree
 
 from homer_pipeline.config import Manifest
+from homer_pipeline import greek_lines
 from homer_pipeline import stage1_tlg_iliad as s1
 from homer_pipeline import scheme as scheme_mod
 
@@ -169,3 +171,61 @@ def test_real_supplement_constant_covers_exactly_the_four_book8_lines():
     for text in s1.SUPPLEMENTED_LINES[8].values():
         assert text.strip() == text
         assert text  # non-empty
+
+
+def _corrected(corrections) -> dict:
+    return s1.parse_rows(greek_lines.rows_from_xml(FIXTURE), _manifest(), corrections=corrections)
+
+
+def test_correction_replaces_the_one_word_and_is_reported():
+    spine = _corrected({(2, 2): ("ἱερὸν", "ἱρὸν")})
+    line2 = next(l for s in spine["segments"] if s["book"] == 2 for l in s["lines"] if l["n"] == 2)
+    assert line2["text"] == "πλάγχθη, ἐπεὶ Τροίης ἱρὸν πτολίεθρον ἔπερσε·"
+    assert spine["corrected_words"] == [{"book": 2, "n": 2, "from": "ἱερὸν", "to": "ἱρὸν"}]
+
+
+def test_correction_whose_word_is_not_in_the_line_stops_the_build():
+    """A re-extract that changes the line must not leave a correction
+    silently doing nothing (or hitting part of another word)."""
+    with pytest.raises(ValueError, match="2.2"):
+        _corrected({(2, 2): ("ἱερ", "ἱρ")})
+    with pytest.raises(ValueError, match="2.2"):
+        _corrected({(2, 2): ("οὐκ", "οὐχ")})
+
+
+def test_real_corrections_fix_the_six_typing_errors_in_the_committed_text():
+    """Il. 5.797, 5.823, 8.374, 13.818, 15.600, 19.175: the TLG encoding has
+    a non-word where the printed Oxford text (and Murray's Loeb) has the
+    expected one."""
+    m = Manifest.for_work("Iliad")
+    spine = s1.parse_rows(s1.read_lines(m), m)
+    text = {(s["book"], l["n"]): l["text"] for s in spine["segments"] for l in s["lines"]}
+    assert set(s1.CORRECTED_WORDS) == {(5, 797), (5, 823), (8, 374), (13, 818), (15, 600), (19, 175)}
+    for (b, n), (wrong, right) in s1.CORRECTED_WORDS.items():
+        words = [w.rstrip(",.·;") for w in text[(b, n)].split()]
+        assert right in words and wrong not in words, (b, n)
+    assert len(spine["corrected_words"]) == 6
+
+
+def test_correction_on_a_verse_the_book_does_not_have_stops_the_build():
+    # Fixture book 2 has lines 1, 2 and 4: a correction at 2.3 can never apply.
+    with pytest.raises(ValueError, match="2.3"):
+        _corrected({(2, 3): ("ἱερὸν", "ἱρὸν")})
+
+
+@pytest.mark.parametrize("text", ["ἀλλὰ σὰ' μὲν", "ἀλλὰ σὰ’ μὲν", "σὰ μὲν σὰ"])
+def test_correction_is_never_made_to_an_elided_or_repeated_word(text):
+    with pytest.raises(ValueError):
+        s1.correct_word(text, 8, 374, "σὰ", "σὺ")
+
+
+def test_a_supplied_line_does_not_hide_a_correction_that_cannot_apply():
+    with pytest.raises(ValueError, match="2.3"):
+        s1.parse_rows(greek_lines.rows_from_xml(FIXTURE), _manifest(),
+                      supplement={2: {3: "πολλῶν"}}, corrections={(2, 3): ("πολλῶν", "πολλῶ")})
+
+
+@pytest.mark.parametrize("text", ["ἀλλὰ σὰ᾽ μὲν", "ἀλλὰ σὰ̄ μὲν"])
+def test_correction_refuses_a_coronis_or_a_trailing_combining_mark(text):
+    with pytest.raises(ValueError):
+        s1.correct_word(text, 8, 374, "σὰ", "σὺ")

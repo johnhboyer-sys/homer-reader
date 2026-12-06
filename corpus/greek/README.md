@@ -29,6 +29,9 @@ UTF-8, tab-separated, one row per printed line, in reading order.
 - `pipeline/homer_pipeline/stage1_tlg_iliad.py` reads the file: only the
   obelos brackets a line, the bullet joins the line's signs, and the four
   lines of Book 8 that Allen does not print are supplied there, bracketed.
+  Six typing errors in the encoding (5.797, 5.823, 8.374, 13.818, 15.600,
+  19.175) are corrected there too, from the printed Oxford text; this file
+  keeps them as the export has them.
 
 ## Edition
 

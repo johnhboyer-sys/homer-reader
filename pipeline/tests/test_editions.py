@@ -102,11 +102,11 @@ def murray():
 
 def test_murray_readings_apply_to_the_committed_main_text(murray):
     reference, spine, readings = murray
-    assert len(readings) == 843
+    assert len(readings) == 836
     marked = [l["edition"]["difference"] for s in spine["segments"] for l in s["lines"] if "edition" in l]
     assert (marked.count("letters") + marked.count("division"), marked.count("added"),
-            marked.count("unbracketed")) == (838, 5, 4)
-    assert marked.count("letters") == 356
+            marked.count("unbracketed")) == (831, 5, 4)
+    assert marked.count("letters") == 349
 
 
 def test_murray_line_set_is_the_main_text_plus_his_five_verses(murray):
@@ -287,3 +287,56 @@ def test_preflight_rejects_an_edition_line_without_tokens_when_the_main_text_has
     problems: list = []
     _validate_greek_editions(manifest, tmp_path, loaded, problems)
     assert any("has no tokens" in m for _w, _f, m in problems)
+
+
+# --- misprints on Murray's page ------------------------------------------------
+
+
+def test_a_misprint_is_corrected_in_the_edition_and_kept_in_the_record():
+    r = copy.deepcopy(READINGS)
+    r[0].update(murray="Μῆνιν ἀειδε, θεά,", misprints=[{"printed": "ἀειδε", "corrected": "ἄειδε"}])
+    spine = editions.edition_spine(REFERENCE, EDITION, r)
+    assert spine["segments"][0]["lines"][0]["text"] == "Μῆνιν ἄειδε, θεά,"
+    assert r[0]["murray"] == "Μῆνιν ἀειδε, θεά,"
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r[0].update(misprints=[{"printed": "ἀειδε", "corrected": "ἄειδε"}]),  # not on the line
+    lambda r: r[0].update(murray="μῆνιν ἄειδε θεὰ"),                                # no difference left
+    lambda r: r[0].update(murray="μῆνιν ἀειδε θεὰ",
+                          misprints=[{"printed": "ἀειδε", "corrected": "ἄειδε"}]),  # none once corrected
+])
+def test_misprints_and_empty_readings_fail_loudly(change):
+    r = copy.deepcopy(READINGS)
+    change(r)
+    with pytest.raises(ValueError):
+        editions.edition_spine(REFERENCE, EDITION, r)
+
+
+def test_murrays_misprints_are_corrected(murray):
+    _, spine, readings = murray
+    text = {(s["book"], l["n"]): l["text"] for s in spine["segments"] for l in s["lines"]}
+    assert {(r["book"], r["line"]) for r in readings if r.get("misprints")} == {(2, 111), (6, 318), (16, 169), (20, 202)}
+    assert "βαρείῃ" in text[(2, 111)] and "διΐφιλος" in text[(6, 318)] and "διΐφιλος" in text[(16, 169)]
+    assert "αἴσιμα" in text[(20, 202)]
+    # 7.315: once πανταέτηρον is read as πενταέτηρον, Murray agrees with Allen.
+    assert (7, 315) not in {(r["book"], r["line"]) for r in readings}
+
+
+def test_emit_refuses_a_spine_built_from_other_readings(tmp_path, monkeypatch):
+    """A standalone `edition` stage after the readings changed would emit the
+    old spine under the new file's hash; it must stop instead."""
+    from homer_pipeline.config import Manifest
+
+    monkeypatch.setattr(editions, "BUILD_DIR", tmp_path / "build")
+    monkeypatch.setattr(editions, "REPO_ROOT", tmp_path)
+    (tmp_path / "build" / "stage1").mkdir(parents=True)
+    (tmp_path / "build" / "stage3").mkdir(parents=True)
+    (tmp_path / "corpus").mkdir()
+    (tmp_path / "corpus" / "r.jsonl").write_text(_READINGS, encoding="utf-8")
+    manifest = Manifest({"work": {"id": "fixture"}, "greek_editions": [{"id": "ed", "readings": "corpus/r.jsonl"}]},
+                        tmp_path / "manifests" / "fixture.yaml")
+    editions.spine_path("ed").write_text(json.dumps({"segments": [], "readings_sha256": "0" * 64}), encoding="utf-8")
+    editions.tokens_path("ed").write_text(json.dumps({"segments": []}), encoding="utf-8")
+    with pytest.raises(ValueError, match="all --work"):
+        editions.emit(manifest)

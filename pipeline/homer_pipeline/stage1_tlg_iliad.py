@@ -83,6 +83,33 @@ SUPPLEMENTED_LINES: dict[int, dict[int, str]] = {
 }
 
 
+# Typing errors in the TLG encoding of Allen's text: each is a non-word where
+# the printed Oxford text (Monro and Allen, 3rd ed. 1920, read on page images:
+# vol. 1 leaves n147, n148, n200; vol. 2 leaves n34, n75, n165, on archive.org
+# as homerioperarecog01homeuoft / homerioperarecog02homeuoft) prints the
+# expected word, with no variant in its apparatus, and so does Murray's Loeb
+# (1924-25). Allen's 1931 pages are not yet checked (borrow-only on
+# archive.org). corpus/greek/Iliad.tsv keeps the export as it is; the
+# correction is made here, and stops the build if the word is not in the line.
+CORRECTED_WORDS: dict[tuple[int, int], tuple[str, str]] = {
+    (5, 797): ("εὐκύλου", "εὐκύκλου"),
+    (5, 823): ("ἐνδάδε", "ἐνθάδε"),
+    (8, 374): ("σὰ", "σὺ"),
+    (13, 818): ("ἄλλις", "ἄλλοις"),
+    (15, 600): ("ἰδέθαι", "ἰδέσθαι"),
+    (19, 175): ("Ἀργείοσιν", "Ἀργείοισιν"),
+}
+
+
+def correct_word(text: str, book: int, n: int, wrong: str, right: str) -> str:
+    """``text`` with the one whole word ``wrong`` replaced by ``right``: not
+    part of a longer word, not elided, and not twice in the line."""
+    pattern = re.compile(rf"(?<![\w'’᾿᾽]){re.escape(wrong)}(?![\w'’᾿᾽\u0300-\u036f])")
+    if len(pattern.findall(text)) != 1:
+        raise ValueError(f"correction at {book}.{n}: {wrong!r} is not one whole word of {text!r}")
+    return pattern.sub(right, text)
+
+
 # A second, unwrapped sigil this export produces: TLG Beta Code "%11" decodes
 # straight to U+2022 BULLET as literal line-initial text (not inside a <seg
 # rend="Marginalia">, unlike every other critical mark here) — confirmed
@@ -125,24 +152,28 @@ def parse_spine(
     xml_path: Path,
     manifest: Manifest,
     supplement: dict[int, dict[int, str]] | None = None,
+    corrections: dict[tuple[int, int], tuple[str, str]] | None = None,
 ) -> dict:
     """Parse a TLG verse-mode export (Diogenes ``xml-export.pl -y``) into the
     stage1 greek_spine dict: the tests' fixtures, and extract's proof that a
     line file reads as its export does. The build reads the line file."""
-    return parse_rows(greek_lines.rows_from_xml(xml_path), manifest, supplement)
+    return parse_rows(greek_lines.rows_from_xml(xml_path), manifest, supplement, corrections)
 
 
 def parse_rows(
     rows: list[greek_lines.Row],
     manifest: Manifest,
     supplement: dict[int, dict[int, str]] | None = None,
+    corrections: dict[tuple[int, int], tuple[str, str]] | None = None,
 ) -> dict:
     """The stage1 greek_spine dict from a work's lines (greek_lines.Row, read
     from corpus/greek/ or from an export). ``supplement`` defaults to
     ``SUPPLEMENTED_LINES`` (real Book 8 data); tests may pass a synthetic
     dict to exercise the injection mechanism without real vulgate line
-    numbers."""
+    numbers. ``corrections`` defaults to ``CORRECTED_WORDS`` likewise."""
     supplement = SUPPLEMENTED_LINES if supplement is None else supplement
+    corrections = CORRECTED_WORDS if corrections is None else corrections
+    corrected: list[dict] = []
 
     segments: list[dict] = []
     headings: list[dict] = []
@@ -180,12 +211,20 @@ def parse_rows(
             text, sigla = _finish(*line)
             if line_no in by_n:
                 continue  # first occurrence wins if a duplicate n= appears
+            if (book_n, line_no) in corrections:
+                wrong, right = corrections[(book_n, line_no)]
+                text = correct_word(text, book_n, line_no, wrong, right)
+                corrected.append({"book": book_n, "n": line_no, "from": wrong, "to": right})
             entry: dict = {"n": line_no, "text": text}
             if sigla:
                 entry["sigla"] = sigla
                 if _OBELOS in sigla:
                     entry["bracketed"] = True
             by_n[line_no] = entry
+
+        for (c_book, c_n) in corrections:
+            if c_book == book_n and c_n not in by_n:
+                raise ValueError(f"correction at {c_book}.{c_n}: the book has no such line")
 
         for line_no, supplied_text in sorted(supplement.get(book_n, {}).items()):
             if line_no in by_n:
@@ -217,6 +256,8 @@ def parse_rows(
         "title_lines_skipped": title_n_count,
         # Diagnostic: decorated-n normalizations applied (e.g. 18/"605*"/605).
         "normalized_line_attrs": normalized_n,
+        # Diagnostic: CORRECTED_WORDS applied.
+        "corrected_words": corrected,
     }
 
 
