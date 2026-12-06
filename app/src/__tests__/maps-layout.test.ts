@@ -14,7 +14,7 @@ const svelte = readFileSync(path.resolve(process.cwd(), 'src/components/MapsPage
 describe('MapsPage layout', () => {
   afterEach(() => { document.body.innerHTML = ''; });
 
-  it('puts tabs and key before the map, and the note and draft badge after it', () => {
+  it('puts the tabs, draft badge and key before the map, and the note after it', () => {
     const cat = readJson('../apparatus/catalogue.json');
     const { container } = render(MapsPage, {
       props: {
@@ -36,7 +36,11 @@ describe('MapsPage layout', () => {
     const about = root.querySelector('.mp-about')!;
     expect(about.querySelector('details.mp-source-details summary')!.textContent).toBe('About these maps');
     expect(about.querySelector('.mp-source-note')!.textContent).toContain('Strabo');
-    expect(about.querySelector('.draft-badge')).not.toBeNull();
+    expect(about.querySelector('.draft-badge')).toBeNull();
+    const badge = root.querySelector('.mp-tabhead > .draft-badge')!;
+    expect(badge).not.toBeNull();
+    expect(order('.mp-tabhead > .draft-badge')).toBeLessThan(panel);
+    expect(badge.nextElementSibling!.getAttribute('role')).toBe('tablist');
     expect(root.querySelectorAll('[role=tablist][aria-label="Maps"] [role=tab]').length).toBe(6);
   });
 
@@ -53,5 +57,18 @@ describe('MapsPage layout', () => {
   it('lets the contingent list fill the map height on desktop and show every row on a phone', () => {
     expect(svelte).toMatch(/min-width: 861px\)[\s\S]*?:global\(\.cp-panel \.cp-list\) \{ flex: 1 1 0;[^}]*max-height: none/);
     expect(svelte).toMatch(/max-width: 860px\)[\s\S]*?:global\(\.cp-panel \.cp-list\) \{ max-height: none; overflow-y: visible/);
+  });
+
+  it('scrolls the selected tab into view inside the tab row, not the page', () => {
+    expect(svelte).toContain('row.scrollLeft =');
+    expect(svelte).toMatch(/\$: if \(tabsEl && activeTab\) void tick\(\)\.then\(revealActiveTab\)/);
+  });
+
+  it('brings contingent details into view after a list pick on a phone', () => {
+    expect(svelte).toContain("matchMedia('(max-width: 860px)')");
+    expect(svelte).toContain("block: 'nearest'");
+    expect(svelte).toContain('prefers-reduced-motion: reduce');
+    expect(svelte).toMatch(/onSelect=\{pickAchaean\}/);
+    expect(svelte).toMatch(/onSelect=\{pickTrojan\}/);
   });
 });

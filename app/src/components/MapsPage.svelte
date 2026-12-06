@@ -5,7 +5,7 @@
   // badge/source note. Mounted client:only="svelte" by app/src/pages/maps/
   // index.astro — Leaflet needs `window`, so this island never runs during
   // SSR (see LandmarkMap.svelte).
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
   import { initScrollHints } from '../lib/scroll-hint';
   import {
     placesForMap,
@@ -168,6 +168,30 @@
   else if (focusContingent?.side === 'trojan') { shipSubtab = 'trojan'; selectedTrojan = focusContingent.id; }
   function toggleAchaean(id: string) { selectedAchaean = selectedAchaean === id ? null : id; }
   function toggleTrojan(id: string) { selectedTrojan = selectedTrojan === id ? null : id; }
+
+  // On a phone the list runs full length, so the details sit more than a
+  // screen below the first rows. After a pick from the list, bring them in
+  // (nearest: no move if already visible).
+  async function showDetailOnPhone() {
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 860px)').matches) return;
+    await tick();
+    const d = tabsEl?.closest('.mp-root')?.querySelector('.cp-detail .cp-detail-name')?.closest('.cp-detail');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+  function pickAchaean(id: string) { toggleAchaean(id); void showDetailOnPhone(); }
+  function pickTrojan(id: string) { toggleTrojan(id); void showDetailOnPhone(); }
+
+  // Scroll the selected tab into view inside the tab row only (scrollLeft,
+  // so the page itself never moves).
+  function revealActiveTab() {
+    const row = tabsEl;
+    const tab = row?.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
+    if (!row || !tab) return;
+    const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    row.scrollLeft = Math.max(0, left);
+  }
+  $: if (tabsEl && activeTab) void tick().then(revealActiveTab);
 
   // ContingentPanel owns roving focus for its list. Listen to its bubbling
   // navigation keys here so moving focus is also a direct section change:
@@ -506,6 +530,10 @@
 
 <div class="mp-root">
   <div class="mp-tabbar">
+    <div class="mp-tabhead">
+    {#if isDraft}
+      <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
+    {/if}
     <div
       bind:this={tabsEl}
       class="mp-tabs"
@@ -526,6 +554,7 @@
           on:click={() => setActiveTab(t.id)}
         >{t.label}</button>
       {/each}
+    </div>
     </div>
     <div class="mp-legend" aria-label="Certainty legend">
       <span class="mp-legend-item"><span class="mp-mark certain" aria-hidden="true"></span>certain</span>
@@ -598,7 +627,7 @@
             showShips={true}
             readerWork="iliad"
             readerBook={2}
-            onSelect={toggleAchaean}
+            onSelect={pickAchaean}
             onSortChange={(m) => (sort = m)}
           />
         </div>
@@ -642,7 +671,7 @@
             showShips={false}
             readerWork="iliad"
             readerBook={2}
-            onSelect={toggleTrojan}
+            onSelect={pickTrojan}
             onSortChange={(m) => (sort = m)}
           />
         </div>
@@ -923,9 +952,6 @@
   {/if}
 
   <div class="mp-about">
-    {#if isDraft}
-      <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
-    {/if}
     <details class="mp-source-details">
       <summary>About these maps</summary>
       <p class="mp-source-note">
@@ -969,7 +995,6 @@
      the shared .draft-badge rule are unchanged. */
 
   .mp-about { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-  .mp-about > .draft-badge { align-self: center; }
   .mp-source-details { flex: 1 1 100%; font-family: var(--font-ui); font-size: 0.9375rem; color: var(--text-mid); }
   .mp-source-details summary { cursor: pointer; font-weight: 600; color: var(--text); }
   .mp-source-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -986,12 +1011,14 @@
   /* One scrolling line of tabs, never a wrap (page chrome; the plates are untouched). */
   .mp-tabs, .mp-subtabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .mp-tabs::-webkit-scrollbar, .mp-subtabs::-webkit-scrollbar { display: none; }
-  .mp-tabs { margin-top: 0; }
+  .mp-tabs { margin-top: 0; flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+  .mp-tabhead { display: flex; align-items: center; gap: 0.5rem; min-width: 0; border-bottom: 1px solid var(--border); }
+  .mp-tabhead > .draft-badge { flex: none; align-self: center; }
   /* Sheet tabs and the certainty key share one band on a wide screen. */
   .mp-tabbar { display: flex; flex-direction: column; gap: 0.5rem; }
   @media (min-width: 1100px) {
     .mp-tabbar { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--border); }
-    .mp-tabbar .mp-tabs { border-bottom: 0; min-width: 0; }
+    .mp-tabhead { border-bottom: 0; min-width: 0; }
     .mp-tabbar .mp-legend { padding-bottom: 0.85rem; flex: none; }
   }
   @media (max-width: 680px) { .mp-legend { gap: 0.25rem 0.75rem; font-size: 0.8125rem; } .mp-legend-item { gap: 0.35rem; } }
