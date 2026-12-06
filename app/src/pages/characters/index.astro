@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Pwa from '../../components/Pwa.astro';
 import CharacterNetwork from '../../components/CharacterNetwork.astro';
@@ -266,9 +267,6 @@ const speechEdgeData = speechEdgesRaw.map((e) => {
 return { width: WIDTH, height: HEIGHT, labelSize: LABEL_SIZE, unit, nodes, kinshipEdges: kinshipEdgeData, speechEdges: speechEdgeData, labeledCount };
 }
 const wide = drawNetwork({ width: 1000, height: 700, labelSize: 13, unit: 1, padX: 64, padTop: 26, padBottom: 40, charW: 0.58, gap: 30 });
-// A phone: 600 units across a 343-358px column is 0.57-0.6px to the unit,
-// so a 20-unit name is set at 11.5-12px.
-const tall = drawNetwork({ width: 600, height: 1500, labelSize: 20, unit: 1.4, padX: 70, padTop: 40, padBottom: 60, charW: 0.66, gap: 42 });
 
 
 // Deep links to /formulas/: only when the character actually has a formula
@@ -393,11 +391,24 @@ const jsonLd = {
     .chars-legend-swatch.nonhomeric { border-top-color: var(--accent); border-top-style: dashed; }
     .chars-legend-swatch.speech { border-top: 3px dotted var(--edge-ui); }
     .chars-legend-dot { flex: none; display: inline-block; width: 1.75rem; height: 0.875rem; background: radial-gradient(circle at 0.3rem 50%, var(--text-mid) 0.2rem, transparent 0.22rem), radial-gradient(circle at 1.3rem 50%, var(--text-mid) 0.42rem, transparent 0.44rem); }
-    /* The caption counts the names on the sheet a reader is shown. */
-    .chars-n-tall { display: none; }
-    @media (max-width: 760px) {
-      .chars-n-wide { display: none; }
-      .chars-n-tall { display: inline; }
+    /* Phone (680px): the network sits behind a one-line disclosure and the
+       roster follows at once; opened it keeps the desktop sheet's size inside a frame that scrolls
+       sideways, so no name is shrunk or clipped. */
+    .chars-net-toggle { display: none; }
+    .chars-net-hide { display: none; }
+    .chars-net[open] .chars-net-show { display: none; }
+    .chars-net[open] .chars-net-hide { display: inline; }
+    @media (max-width: 680px) {
+      .chars-net { border-top: 2px solid var(--text); border-bottom: 1px solid var(--border); }
+      .chars-net-toggle { display: block; list-style: none; cursor: pointer; padding: var(--space-4) 0; min-height: 2.75rem; font: 600 var(--step-0)/1.3 var(--font-ui); color: var(--text); }
+      .chars-net-toggle::-webkit-details-marker { display: none; }
+      .chars-net-toggle::before { content: '+'; display: inline-block; width: 1.25rem; font-weight: 400; }
+      .chars-net[open] .chars-net-toggle::before { content: '\2212'; }
+      .chars-net-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .chars-net .chars-network { border-top: 1px solid var(--border); border-bottom: 0; }
+      .chars-figure { overflow-x: auto; overscroll-behavior-x: contain; }
+      .chars-figure:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+      .chars-figure :global(.cn-svg) { width: 1000px; max-width: none; }
     }
     .chars-caption { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); font: 400 0.875rem/1.55 var(--font-ui); color: var(--text-mid); }
 
@@ -457,10 +468,12 @@ const jsonLd = {
       <span class="pg-count" id="chars-count" aria-live="polite"></span>
     </div>
 
+    <details class="chars-net" open>
+    <summary class="chars-net-toggle"><span class="chars-net-show">Show the network</span><span class="chars-net-hide">Hide the network</span></summary>
     <section class="chars-network" aria-labelledby="network-heading">
       <h2 id="network-heading" class="sr-only">Character relationship network</h2>
-      <div class="chars-figure">
-        <CharacterNetwork sheets={[{ ...wide, variant: 'wide' }, { ...tall, variant: 'tall' }]} />
+      <div class="chars-figure" id="chars-figure">
+        <CharacterNetwork sheets={[{ ...wide, variant: 'wide' }]} />
       </div>
       <div class="chars-side">
         <h3>Nodes: the poem a figure speaks in</h3>
@@ -476,7 +489,7 @@ const jsonLd = {
         </div>
         <p class="chars-caption">
           All {connectedIds.length} of {characters.length} characters with at least one kinship or dialogue link are
-          shown ({isolateCount} with neither link in the joined data appear in the roster only). {wide.labeledCount === tall.labeledCount ? wide.labeledCount : <><span class="chars-n-wide">{wide.labeledCount}</span><span class="chars-n-tall">{tall.labeledCount}</span></>} of the
+          shown ({isolateCount} with neither link in the joined data appear in the roster only). {wide.labeledCount} of the
           most-connected are labeled directly; hover a node, or Tab to a roster name below, to see the rest. Node size scales with
           kinship + dialogue links. {kinshipEdges.length} kinship lines come from this edition's genealogy data ({nonHomericKinshipCount} dashed,
           attested outside Homer). {speechEdgesRaw.length} dialogue lines aggregate {joinedSpeechCount} of {totalSpeechCount} DICES-derived
@@ -486,6 +499,22 @@ const jsonLd = {
         </p>
       </div>
     </section>
+    </details>
+    <script is:inline>
+      // Phone: the roster leads and the network is closed until asked for;
+      // wider screens always show it. Without script the details stay open.
+      (function () {
+        var d = document.querySelector('.chars-net'), f = document.getElementById('chars-figure');
+        var mq = window.matchMedia('(max-width: 680px)');
+        function sync() {
+          d.open = !mq.matches;
+          if (mq.matches) { f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Character network, scrolls sideways'); }
+          else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
+        }
+        sync();
+        mq.addEventListener('change', sync);
+      })();
+    </script>
 
     <div class="chars-roster-head">
       <h2 class="pg-h2 chars-roster-heading" id="roster">Roster</h2>
@@ -522,6 +551,7 @@ const jsonLd = {
       speech spans (CC BY 4.0), joined to this apparatus by name.{isDraft && ' Character apparatus is a draft, pending review.'}
     </footer>
   </main>
+  <SiteFooter />
   <script>
     import { wireIndexFilter } from '../../lib/index-filter';
     wireIndexFilter({

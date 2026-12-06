@@ -1,0 +1,42 @@
+// The Characters page on a phone: the roster leads, the network sits behind a
+// closed-by-default disclosure, and an opened graph keeps a readable size
+// inside a frame that scrolls sideways. Checked from source.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const page = readFileSync(path.resolve(process.cwd(), 'src/pages/characters/index.astro'), 'utf8');
+const net = readFileSync(path.resolve(process.cwd(), 'src/components/CharacterNetwork.astro'), 'utf8');
+
+describe('characters page on a phone', () => {
+  it('wraps the network in a details disclosure labelled "Show the network"', () => {
+    expect(page).toMatch(/<details class="chars-net"[^>]*>/);
+    expect(page).toMatch(/<summary class="chars-net-toggle">[\s\S]*Show the network/);
+    expect(page.indexOf('<details class="chars-net"')).toBeLessThan(page.indexOf('<section class="chars-network"'));
+    expect(page.indexOf('</section>')).toBeLessThan(page.indexOf('</details>'));
+  });
+
+  it('closes the disclosure at the 680px phone breakpoint and leaves it open without script', () => {
+    expect(page).toMatch(/matchMedia\('\(max-width: 680px\)'\)/);
+    expect(page).toMatch(/d\.open = !mq\.matches/);
+    expect(page).toMatch(/<details class="chars-net" open>/);
+  });
+
+  it('shows only a one-line toggle above the roster on a phone, so the roster leads the page', () => {
+    const phone = page.slice(page.indexOf('@media (max-width: 680px)'));
+    expect(phone).toMatch(/\.chars-net-toggle \{ display: block;/);
+    expect(page).toMatch(/\.chars-net-toggle \{ display: none; \}/);
+    expect(page.indexOf('</details>')).toBeLessThan(page.indexOf('id="roster"'));
+  });
+
+  it('keeps the opened graph at full size in a sideways-scrolling frame', () => {
+    expect(page).toMatch(/\.chars-figure \{ overflow-x: auto;/);
+    expect(page).toMatch(/\.chars-figure :global\(\.cn-svg\) \{ width: 1000px; max-width: none; \}/);
+    expect(page).toMatch(/setAttribute\('tabindex', '0'\)/);
+  });
+
+  it('no longer swaps in a shrunk portrait sheet', () => {
+    expect(page).not.toMatch(/variant: 'tall'/);
+    expect(net).not.toMatch(/\.cn-wide \{ display: none; \}/);
+  });
+});
