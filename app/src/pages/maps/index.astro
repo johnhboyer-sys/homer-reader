@@ -88,7 +88,9 @@ const jsonLd = {
     body { overflow-x: hidden; max-width: 100%; }
     /* Title block is the shared reference-page pattern
        (styles/edition-pages.css); the atlas below it is MapsPage.svelte. */
-    .maps-body .pg-head { padding-bottom: var(--space-5); }
+    .maps-body .pg-head { padding: var(--space-4) 0 var(--space-3); }
+    .maps-body .pg-title { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+    .maps-body .pg-intro { font-size: 1rem; max-width: 64rem; margin-top: var(--space-2); }
   </style>
   <Pwa />
 </head>

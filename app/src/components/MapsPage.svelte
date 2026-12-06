@@ -6,6 +6,7 @@
   // index.astro — Leaflet needs `window`, so this island never runs during
   // SSR (see LandmarkMap.svelte).
   import { onMount, onDestroy } from 'svelte';
+  import { initScrollHints } from '../lib/scroll-hint';
   import {
     placesForMap,
     splitByCoords,
@@ -460,11 +461,17 @@
     }
   }
 
+  // The tab row is one line that scrolls sideways on a phone; data-more drives
+  // the edge fade already styled in edition-pages.css.
+  let tabsEl: HTMLElement;
+  let stopHints: (() => void) | undefined;
   onMount(() => {
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('keydown', onWindowKeydown);
+    if (tabsEl) stopHints = initScrollHints([tabsEl]);
   });
   onDestroy(() => {
+    stopHints?.();
     clearPlayTimer();
     if (typeof window !== 'undefined') {
       window.removeEventListener('blur', onWindowBlur);
@@ -498,42 +505,34 @@
 </script>
 
 <div class="mp-root">
-  {#if isDraft}
-    <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
-  {/if}
-
-  <p class="mp-source-note">
-    Identifications follow the recorded traditions (Strabo, Barrington Atlas,
-    Simpson &amp; Lazenby's Catalogue survey); certainty is marked per pin, not
-    asserted for the map as a whole.
-  </p>
-
-  <div class="mp-legend" aria-label="Certainty legend">
-    <span class="mp-legend-item"><span class="mp-mark certain" aria-hidden="true"></span>certain</span>
-    <span class="mp-legend-item"><span class="mp-mark traditional" aria-hidden="true"></span>traditional</span>
-    <span class="mp-legend-item"><span class="mp-mark speculative" aria-hidden="true"></span>speculative</span>
-    <span class="mp-legend-item"><span class="mp-mark mythical" aria-hidden="true"></span>mythical</span>
-  </div>
-
-  <div
-    class="mp-tabs"
-    role="tablist"
-    aria-label="Maps"
-    on:keydown={(e) => onTabKeydown(e, TABS.map((t) => t.id), () => activeTab, setActiveTab)}
-  >
-    {#each TABS as t}
-      <button
-        type="button"
-        role="tab"
-        data-tabid={t.id}
-        id="mp-tab-{t.id}"
-        aria-selected={activeTab === t.id}
-        aria-controls="mp-panel-{t.id}"
-        tabindex={activeTab === t.id ? 0 : -1}
-        class="mp-tab"
-        on:click={() => setActiveTab(t.id)}
-      >{t.label}</button>
-    {/each}
+  <div class="mp-tabbar">
+    <div
+      bind:this={tabsEl}
+      class="mp-tabs"
+      role="tablist"
+      aria-label="Maps"
+      on:keydown={(e) => onTabKeydown(e, TABS.map((t) => t.id), () => activeTab, setActiveTab)}
+    >
+      {#each TABS as t}
+        <button
+          type="button"
+          role="tab"
+          data-tabid={t.id}
+          id="mp-tab-{t.id}"
+          aria-selected={activeTab === t.id}
+          aria-controls="mp-panel-{t.id}"
+          tabindex={activeTab === t.id ? 0 : -1}
+          class="mp-tab"
+          on:click={() => setActiveTab(t.id)}
+        >{t.label}</button>
+      {/each}
+    </div>
+    <div class="mp-legend" aria-label="Certainty legend">
+      <span class="mp-legend-item"><span class="mp-mark certain" aria-hidden="true"></span>certain</span>
+      <span class="mp-legend-item"><span class="mp-mark traditional" aria-hidden="true"></span>traditional</span>
+      <span class="mp-legend-item"><span class="mp-mark speculative" aria-hidden="true"></span>speculative</span>
+      <span class="mp-legend-item"><span class="mp-mark mythical" aria-hidden="true"></span>mythical</span>
+    </div>
   </div>
 
   {#if activeTab === 'ships'}
@@ -922,6 +921,20 @@
       </details>
     </div>
   {/if}
+
+  <div class="mp-about">
+    {#if isDraft}
+      <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
+    {/if}
+    <details class="mp-source-details">
+      <summary>About these maps</summary>
+      <p class="mp-source-note">
+        Identifications follow the recorded traditions (Strabo, Barrington Atlas,
+        Simpson &amp; Lazenby's Catalogue survey); certainty is marked per pin, not
+        asserted for the map as a whole.
+      </p>
+    </details>
+  </div>
 </div>
 
 <style>
@@ -954,11 +967,15 @@
      bordered bar instead of the compact chip every other surface uses
      (Wave A #9, 2026-07-17). Opt this one item out of stretch; markup and
      the shared .draft-badge rule are unchanged. */
-  .mp-root > .draft-badge { align-self: flex-start; }
 
-  .mp-source-note { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--text-mid); font-style: italic; max-width: 46rem; text-wrap: pretty; }
+  .mp-about { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .mp-about > .draft-badge { align-self: center; }
+  .mp-source-details { flex: 1 1 100%; font-family: var(--font-ui); font-size: 0.9375rem; color: var(--text-mid); }
+  .mp-source-details summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  .mp-source-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mp-source-note { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.55; color: var(--text-mid); font-style: italic; max-width: 46rem; text-wrap: pretty; }
 
-  .mp-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font: 600 var(--step--1)/1.2 var(--font-ui); color: var(--text); }
+  .mp-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font: 600 var(--step--1)/1.2 var(--font-ui); color: var(--text); }
   .mp-legend-item { display: flex; align-items: center; gap: 0.5rem; }
   .mp-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
   .mp-mark.certain { border-radius: 50%; background: var(--accent); }
@@ -969,7 +986,15 @@
   /* One scrolling line of tabs, never a wrap (page chrome; the plates are untouched). */
   .mp-tabs, .mp-subtabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .mp-tabs::-webkit-scrollbar, .mp-subtabs::-webkit-scrollbar { display: none; }
-  .mp-tabs { margin-top: 0.5rem; }
+  .mp-tabs { margin-top: 0; }
+  /* Sheet tabs and the certainty key share one band on a wide screen. */
+  .mp-tabbar { display: flex; flex-direction: column; gap: 0.5rem; }
+  @media (min-width: 1100px) {
+    .mp-tabbar { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--border); }
+    .mp-tabbar .mp-tabs { border-bottom: 0; min-width: 0; }
+    .mp-tabbar .mp-legend { padding-bottom: 0.85rem; flex: none; }
+  }
+  @media (max-width: 680px) { .mp-legend { gap: 0.25rem 0.75rem; font-size: 0.8125rem; } .mp-legend-item { gap: 0.35rem; } }
   .mp-tab, .mp-subtab {
     flex: none;
     min-height: 2.75rem;
@@ -984,20 +1009,31 @@
     color: var(--text-mid);
     cursor: pointer;
   }
-  /* Six sheets are a short set: a phone shows them all, on two rows with a
-     rule under each, not three and a hidden rest off the right edge. */
-  @media (max-width: 680px) {
-    .mp-tabs { flex-wrap: wrap; overflow: visible; gap: 0; border-bottom: 0; }
-    .mp-tab { flex: 1 1 auto; padding: 0 0.75rem; border-bottom: 1px solid var(--border); }
-    .mp-tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
-  }
   .mp-tab[aria-selected="true"], .mp-subtab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
   .mp-tab:hover, .mp-subtab:hover { color: var(--accent); }
   .mp-tab:focus-visible, .mp-subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* Achaeans / Trojans & allies: a small two-way switch, a sub-choice under the
+     sheet tabs, not a second row of tabs. */
+  .mp-subtabs { display: inline-flex; align-self: flex-start; overflow: visible; gap: 0; border: 1px solid var(--edge-ui); border-radius: var(--radius-1); }
+  .mp-subtab { min-height: 2.25rem; padding: 0 0.75rem; font-size: 0.8125rem; border-bottom: 0; border-radius: calc(var(--radius-1) - 1px); }
+  .mp-subtab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+  .mp-subtab[aria-selected="true"]:hover { color: var(--on-accent); }
+  .mp-subtab:focus-visible { outline-offset: 0; }
+
   .mp-panel { display: flex; flex-direction: column; gap: 0.8rem; }
   .mp-explorer { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
-  @media (max-width: 860px) { .mp-explorer { grid-template-columns: 1fr; } }
+  /* The contingent list runs the height of the map (the panel takes the row's
+     height without adding to it); on a narrow screen it stacks and shows every row. */
+  @media (min-width: 861px) {
+    .mp-explorer { align-items: stretch; }
+    .mp-explorer :global(.cp-panel) { height: 0; min-height: 100%; }
+    .mp-explorer :global(.cp-panel .cp-list) { flex: 1 1 0; min-height: 10rem; max-height: none; }
+  }
+  @media (max-width: 860px) {
+    .mp-explorer { grid-template-columns: 1fr; }
+    .mp-explorer :global(.cp-panel .cp-list) { max-height: none; overflow-y: visible; }
+  }
   .mp-map-column { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
   .mp-selection-note { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; color: var(--text-mid); }
   .mp-clear-selection { margin-left: 0.35rem; padding: 0; color: var(--accent); background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
