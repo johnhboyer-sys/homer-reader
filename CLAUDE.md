@@ -292,7 +292,8 @@ non-negotiable.
   build` over a copy of live's data. Then `npm run deploy:cloudflare:dry`, then
   `npm run deploy:cloudflare` (gates, changed data to R2, `wrangler deploy`).
   No pipeline venv exists on this machine since 2026-11: `HOMER_PY=$(which
-  python3)` works for the gates. The auto-mode classifier may block an agent's
+  python3)` works for the gates. Greek editions are ON (John, 2026-12-05):
+  every deploy build also sets `PUBLIC_EDITIONS=1`. The auto-mode classifier may block an agent's
   live deploy; John then runs the one command. Rsync to
   `~/Developer/homer-reader-site` is retired.
 

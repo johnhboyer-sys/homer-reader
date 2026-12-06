@@ -51,6 +51,8 @@ corpus:
    or, for an app-only change, with `build/dist` a copy of live's `data/`:
    `cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com npm run build`.
    The last line should read `postbuild-data-root: sw.js and .assetsignore written for …`.
+   Greek editions are on (John, 2026-12-05): set `PUBLIC_EDITIONS=1` for
+   either build, or the reader loses the Murray/Allen picker.
 2. Rehearse: `npm run deploy:cloudflare:dry`. It refuses a build without the
    data address or whose `.assetsignore` lets `data/` or `.DS_Store` through,
    checks the page count against the live sitemap (90% floor), runs the link
