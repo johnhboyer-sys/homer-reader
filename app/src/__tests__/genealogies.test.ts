@@ -93,4 +93,10 @@ describe('genealogies desktop trees', () => {
   it('the phone outline component keeps its spouse markup', () => {
     expect(node).toContain('mtree-spouse-pair');
   });
+  it('the phone chart skips absorbed roots (Hera), the list keeps every root', () => {
+    expect(page).toContain('function absorbedRoots(');
+    expect(page).toMatch(/absorbedBy = absorbedRoots\(allRoots\)/);
+    expect(page).toMatch(/chartRoots\.map\(\(root\) => <GenNode node=\{root\} variant="chart"/);
+    expect(page).toMatch(/gen-list-fallback[^>]*>\s*\{t\.roots\.map\(\(root\) => <GenNode node=\{root\} \/>\)\}/);
+  });
 });

@@ -63,20 +63,12 @@ interface PartnerGroup { label: string; x1: number; x2: number; tx: number; y: n
 interface Conn { fromId: string; toId: string; x1: number; y1: number; x2: number; y2: number; barY: number; style: 'solid' | 'dashed' }
 interface SibGroup { label: string; xs: number[]; y: number; barY: number; cx: number }
 const TIE = 14;
-function drawTree(
-  allRoots: GenealogyNode[],
-  o: { nodeWidth: number; nodeHeight: number; hGap: number; vGap: number },
-) {
-  const { nodeWidth: nw, nodeHeight, hGap, vGap } = o;
-  const padX = 16, padY = 12;
-  const font = nw < 120 ? 14 : 17;
-  // Siblings (roots with the same recorded parents) are joined by a bracket.
-  // A childless sibling who is also a sibling's spouse (Hera, Zeus's sister and
-  // wife) is drawn once, as a card beside that sibling under the bracket, not
-  // again as a second root. The sibling's other spouses sit on his left, outside
-  // the bracket's span.
-  const sibKey = (r: GenealogyNode) => (r.parents.length ? r.parents.map((p) => p.id).join('|') : '');
-  const absorbedBy = new Map<string, string>(); // partner id -> host id
+// A childless sibling-root who is also a sibling's spouse (Hera, Zeus's sister
+// and wife) is absorbed into that sibling's card: partner id -> host id. The
+// desktop chart and the phone chart both drop absorbed roots as separate roots.
+const sibKey = (r: GenealogyNode) => (r.parents.length ? r.parents.map((p) => p.id).join('|') : '');
+function absorbedRoots(allRoots: GenealogyNode[]): Map<string, string> {
+  const absorbedBy = new Map<string, string>();
   for (const r of allRoots) {
     const k = sibKey(r);
     if (!k) continue;
@@ -85,6 +77,19 @@ function drawTree(
       if (p && !absorbedBy.has(p.id) && !absorbedBy.has(r.id)) absorbedBy.set(p.id, r.id);
     }
   }
+  return absorbedBy;
+}
+function drawTree(
+  allRoots: GenealogyNode[],
+  o: { nodeWidth: number; nodeHeight: number; hGap: number; vGap: number },
+) {
+  const { nodeWidth: nw, nodeHeight, hGap, vGap } = o;
+  const padX = 16, padY = 12;
+  const font = nw < 120 ? 14 : 17;
+  // Siblings are joined by a bracket; an absorbed root is drawn as a card
+  // beside its sibling (see absorbedRoots), not again as a second root. The
+  // sibling's other spouses sit on his left, outside the bracket's span.
+  const absorbedBy = absorbedRoots(allRoots);
   const roots = allRoots.filter((r) => !absorbedBy.has(r.id));
   // One partner sits next to the person with a "+": the sibling absorbed into
   // his card (Hera), else the first listed. Further partners are plain cards
@@ -213,7 +218,8 @@ const trees = TREES.map((t) => {
   const COLUMN = 1240;
   const layouts = SIZES.map((opts) => drawTree(roots, opts));
   const layout = layouts.find((l) => l.width <= COLUMN) ?? layouts[layouts.length - 1];
-  return { ...t, roots, layout, compact: layout.nodeWidth < 120, half: layout.width <= 560, top: false };
+  const absorbed = absorbedRoots(roots);
+  return { ...t, roots, chartRoots: roots.filter((r) => !absorbed.has(r.id)), layout, compact: layout.nodeWidth < 120, half: layout.width <= 560, top: false };
 });
 // Two small trees in a row share one line of the page on a wide screen. `top`
 // marks the trees that open the list, so a pair's second tree drops its rule
@@ -670,7 +676,7 @@ function connectorPath(c: {
               source of truth at every viewport. */}
           <div class="mtree" aria-hidden="true">
             <ul class="mtree-roots">
-              {t.roots.map((root) => <GenNode node={root} variant="chart" siblingIds={t.roots.map((r) => r.id)} />)}
+              {t.chartRoots.map((root) => <GenNode node={root} variant="chart" siblingIds={t.roots.map((r) => r.id)} />)}
             </ul>
           </div>
           {/* Semantic tree for AT, at every viewport. */}
