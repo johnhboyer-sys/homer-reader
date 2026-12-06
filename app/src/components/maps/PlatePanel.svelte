@@ -34,6 +34,7 @@
     type Plate,
     type PlateLayerGroup,
     type LabelBox,
+    type PlateSceneKey,
   } from '@shared/lib/plate';
   import { renderShield, type ShieldPlate } from '@shared/lib/shield';
 
@@ -110,7 +111,8 @@
   let categoryVisible: Record<LayerCategory, boolean> = { relief: true, river: true, coast: true };
 
   function applyLayerVisibility() {
-    if (!mapEl) return;
+    const root = sheetRoot();
+    if (!root) return;
     const categoryById = new Map(plateLayers.map((l) => [l.id, layerCategory(l)]));
     // Finding 8 (2026-07-28): a layer id is validator-accepted apparatus
     // data, not a trusted literal -- an id like `x"]` interpolated straight
@@ -128,7 +130,7 @@
     // is plate.ts stamping the relationship explicitly on every element a
     // layer draws (see renderLayer's own comment) -- this component never
     // has to know the renderer's suffix vocabulary.
-    mapEl.querySelectorAll<SVGElement>('[data-layer-id]').forEach((el) => {
+    root.querySelectorAll<SVGElement>('[data-layer-id]').forEach((el) => {
       const category = categoryById.get(el.dataset.layerId ?? '');
       // A layer outside the three toggle categories (wall/route/region/
       // shipRow/tumulus/band) has no checkbox and stays visible -- same as
@@ -159,11 +161,12 @@
   let currentPlaces: PlatePlace[] = [];
 
   function applyCertaintyVisibility() {
-    if (!mapEl) return;
+    const root = sheetRoot();
+    if (!root) return;
     const hidden = new Set(
       currentPlaces.filter((p) => certaintyVisible[p.certainty ?? 'certain'] === false).map((p) => p.id),
     );
-    mapEl.querySelectorAll<SVGElement>('[data-place-id]').forEach((el) => {
+    root.querySelectorAll<SVGElement>('[data-place-id]').forEach((el) => {
       const id = el.dataset.placeId;
       el.style.display = id && hidden.has(id) ? 'none' : '';
     });
@@ -178,7 +181,7 @@
     const hiddenLayers = new Set(
       plateLayers.filter((l) => l.placeId && hidden.has(l.placeId)).map((l) => l.id),
     );
-    mapEl.querySelectorAll<SVGElement>('[data-layer-id]').forEach((el) => {
+    root.querySelectorAll<SVGElement>('[data-layer-id]').forEach((el) => {
       const id = el.dataset.layerId;
       if (!id) return;
       const layer = plateLayers.find((l) => l.id === id);
@@ -189,7 +192,7 @@
     // A label carries `data-label-for` naming the place OR layer id it
     // letters (plate.ts, 2026-07-30) -- hide a place's name together with
     // its pin, and a layer's name together with its linework.
-    mapEl.querySelectorAll<SVGElement>('[data-label-for]').forEach((el) => {
+    root.querySelectorAll<SVGElement>('[data-label-for]').forEach((el) => {
       const id = el.dataset.labelFor;
       el.style.display = id && (hidden.has(id) || hiddenLayers.has(id)) ? 'none' : '';
     });
@@ -201,13 +204,13 @@
     // matching that badge's own data-key-n, so the key never keeps
     // numbering a feature the certainty filter just hid.
     const hiddenKeyNs = new Set<string>();
-    mapEl.querySelectorAll<SVGElement>('.plate-key-badge').forEach((badge) => {
+    root.querySelectorAll<SVGElement>('.plate-key-badge').forEach((badge) => {
       const pid = badge.dataset.placeId;
       const lid = badge.dataset.layerId;
       const isHidden = (pid && hidden.has(pid)) || (lid && hiddenLayers.has(lid));
       if (isHidden && badge.dataset.keyN) hiddenKeyNs.add(badge.dataset.keyN);
     });
-    mapEl.querySelectorAll<SVGElement>('.plate-key-row').forEach((row) => {
+    root.querySelectorAll<HTMLElement | SVGElement>('.plate-key-row').forEach((row) => {
       const n = row.dataset.keyN;
       row.style.display = n && hiddenKeyNs.has(n) ? 'none' : '';
     });
@@ -245,6 +248,7 @@
     applyCertaintyVisibility();
     setupCamera();
     scanPanels();
+    await splitMargin();
     setCamera(k, tx, ty);
   }
 
@@ -293,7 +297,7 @@
   let tipLeft = 0;
   let tipTop = 0;
   let activeBadgeEl: SVGGElement | null = null;
-  let activeRowEls: SVGElement[] = [];
+  let activeRowEls: (HTMLElement | SVGElement)[] = [];
   let activePinEl: SVGGElement | null = null;
 
   function badgeCertainty(el: SVGGElement): Certainty | undefined {
@@ -312,11 +316,12 @@
   // plate-key-badge class, so `:not(.plate-key-badge)` alone tells the two
   // apart without re-deriving a selector from the id itself.
   function findPin(el: SVGGElement): SVGGElement | null {
-    if (!mapEl) return null;
+    const root = sheetRoot();
+    if (!root) return null;
     const placeId = el.dataset.placeId;
     const layerId = el.dataset.layerId;
     let found: SVGGElement | null = null;
-    mapEl.querySelectorAll<SVGGElement>('[data-place-id], [data-layer-id]').forEach((candidate) => {
+    root.querySelectorAll<SVGGElement>('[data-place-id], [data-layer-id]').forEach((candidate) => {
       if (found || candidate.classList.contains('plate-key-badge')) return;
       if (placeId && candidate.dataset.placeId === placeId) found = candidate;
       else if (layerId && candidate.dataset.layerId === layerId) found = candidate;
@@ -330,7 +335,9 @@
     // traditionHoverText); a numeral's does not.
     const tier = el.classList.contains('plate-tradition-target') ? undefined : badgeCertainty(el as SVGGElement);
     tipText = tier ? `${label} (${tier})` : label;
-    const frameRect = mapFrameEl?.getBoundingClientRect();
+    // Relative to the panel body, not the map frame: a numeral in a citadel
+    // inset, or a key row's badge, sits outside the map frame on a split sheet.
+    const frameRect = (bodyEl ?? mapFrameEl)?.getBoundingClientRect();
     const badgeRect = el.getBoundingClientRect();
     if (frameRect) {
       tipLeft = badgeRect.left - frameRect.left + badgeRect.width / 2;
@@ -350,11 +357,12 @@
     activeBadgeEl = el;
     activeRowEls = [];
     activePinEl = null;
-    if (!el || !mapEl) return;
+    const root = sheetRoot();
+    if (!el || !root) return;
     el.classList.add('plate-key-active');
     const n = el.dataset.keyN;
     if (n) {
-      mapEl.querySelectorAll<SVGElement>('.plate-key-row').forEach((row) => {
+      root.querySelectorAll<HTMLElement | SVGElement>('.plate-key-row').forEach((row) => {
         if (row.dataset.keyN === n) {
           row.classList.add('plate-key-active');
           activeRowEls.push(row);
@@ -376,9 +384,10 @@
   }
 
   function findBadgeByKeyN(n: string): SVGGElement | null {
-    if (!mapEl) return null;
+    const root = sheetRoot();
+    if (!root) return null;
     let found: SVGGElement | null = null;
-    mapEl.querySelectorAll<SVGGElement>('.plate-key-badge').forEach((b) => {
+    root.querySelectorAll<SVGGElement>('.plate-key-badge').forEach((b) => {
       if (!found && b.dataset.keyN === n) found = b;
     });
     return found;
@@ -716,6 +725,11 @@
     caption: string;
     // The frame in sheet (viewBox) units, and the title strip's share of the sheet.
     box: [number, number, number, number];
+    // The title strip's own depth in sheet units (a split sheet's inset crops it
+    // off and sets the panel's label as HTML instead).
+    strip: number;
+    // The panel label's lines, verbatim (title, then what follows it).
+    lines: string[];
     left: number;
     top: number;
     width: number;
@@ -763,6 +777,8 @@
         title: lines[0],
         caption: lines.join('. '),
         box: [x, y, w, h],
+        strip: stripH,
+        lines,
         left: ((x - vb[0]) / vb[2]) * 100,
         top: ((y - vb[1]) / vb[3]) * 100,
         width: (w / vb[2]) * 100,
@@ -803,6 +819,9 @@
   // group (plate.ts emits a panel in pieces so the ground paints over the
   // opaque frame), so they are found by where they sit.
   function panelMembers(panel: PanelHandle, byId: Map<string, Element>): Element[] {
+    // On a split sheet the pieces already live in the panel's own inset map.
+    const moved = insetBodies.get(panel.id);
+    if (moved?.isConnected) return Array.from(moved.children);
     if (!clipG) return [];
     const out: Element[] = [];
     for (const child of Array.from(clipG.children)) {
@@ -847,7 +866,9 @@
   function buildPanelClone(panel: PanelHandle): SVGSVGElement | null {
     if (!svgEl) return null;
     const byId = new Map<string, Element>();
-    svgEl.querySelectorAll('[id]').forEach((el) => byId.set(el.id, el));
+    // The panel body, not the sheet alone: a split sheet's inset maps hold the
+    // panels' pieces, and they reach the sheet's defs by id.
+    (bodyEl ?? svgEl).querySelectorAll('[id]').forEach((el) => byId.set(el.id, el));
 
     const prefix = `pp-enlarge-${++cloneSeq}-`;
     const [x, y, w, h] = panel.box;
@@ -930,6 +951,153 @@
     dialogOpener = null;
   }
 
+  // ── Split sheet: the margin band set as page content (John, 2026-12-03) ──
+  // A plate with a `marginRight` band (the schematic plain) draws its legend,
+  // scene key, numbered place key and two citadel insets in a margin that
+  // prints at about 5px on screen. Here the map shows the map face alone. The
+  // place key, symbol legend and scene key become HTML in body type, read off
+  // the sheet's own rendered SVG (same wording, numbering and groups; the
+  // legend's swatches are the sheet's own swatch marks). Each inset panel
+  // becomes its own map below: its pieces are MOVED out of the sheet into an
+  // <svg> whose viewBox is the panel's drawing area, so no id repeats and its
+  // numerals keep their hover and focus. The sheet's margin groups stay in the
+  // SVG, hidden and aria-hidden, since the HTML carries them. plate.ts and the
+  // static renders are untouched.
+  let splitSheet = false;
+  let bodyEl: HTMLDivElement | undefined;
+  type LegendRow = { swatch: string; viewBox: string; text: string };
+  type KeyRow = { n: string; label: string; unplaced: boolean };
+  type KeyGroup = { title: string; rows: KeyRow[] };
+  let legendRows: LegendRow[] = [];
+  let keyGroups: KeyGroup[] = [];
+  let sceneRows: PlateSceneKey[] = [];
+  let insetHosts: Record<string, HTMLDivElement | undefined> = {};
+  // Not reactive: each panel's drawing group in its inset map, for the dialog.
+  const insetBodies = new Map<string, SVGGElement>();
+  // plate.ts's legend row geometry (LEGEND_SWATCH_W 22 plus the 7-unit gap
+  // before the text; LEGEND_FONT 9.5 and its 0.35 baseline drop): where a
+  // row's swatch sits relative to its text.
+  const LEGEND_TEXT_OFFSET = 22 + 7;
+  const LEGEND_BASELINE_DROP = 9.5 * 0.35;
+
+  // Everything the panel draws: the sheet, and on a split sheet its inset maps
+  // and HTML key rows too.
+  function sheetRoot(): HTMLElement | undefined {
+    return bodyEl ?? mapEl;
+  }
+
+  // A wrapped row is one <text> of <tspan> lines split at single spaces
+  // (plate.ts wrapLegendText); one space between them restores the row.
+  function textOf(el: Element): string {
+    const spans = el.querySelectorAll('tspan');
+    return spans.length ? Array.from(spans, (t) => t.textContent ?? '').join(' ') : (el.textContent ?? '');
+  }
+
+  function readLegend(g: Element): LegendRow[] {
+    const rows: LegendRow[] = [];
+    let swatch: Element[] = [];
+    for (const child of Array.from(g.children)) {
+      if (child.classList.contains('plate-legend-panel')) continue;
+      // A row's label is the <text> filled with the text token; what comes
+      // before it (an "Aa" sample included) is that row's swatch.
+      if (child.tagName.toLowerCase() !== 'text' || child.getAttribute('fill') !== 'var(--text)') {
+        swatch.push(child);
+        continue;
+      }
+      const lines = Array.from(child.querySelectorAll('tspan'));
+      const anchor = lines[0] ?? child;
+      const ys = (lines.length ? lines : [child]).map((t) => Number(t.getAttribute('y')));
+      const x = Number(anchor.getAttribute('x')) - LEGEND_TEXT_OFFSET;
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2 - LEGEND_BASELINE_DROP;
+      const markup = swatch
+        .map((el) => {
+          const copy = el.cloneNode(true) as Element;
+          copy.removeAttribute('id');
+          copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+          return copy.outerHTML;
+        })
+        .join('');
+      rows.push({ swatch: markup, viewBox: `${x - 1} ${cy - 8} 24 16`, text: textOf(child) });
+      swatch = [];
+    }
+    return rows;
+  }
+
+  function readFeatureKey(g: Element): KeyGroup[] {
+    const groups: KeyGroup[] = [];
+    for (const child of Array.from(g.children)) {
+      if (child.classList.contains('plate-key-heading')) {
+        groups.push({ title: child.textContent ?? '', rows: [] });
+      } else if (child.classList.contains('plate-key-row') && child.getAttribute('text-anchor') !== 'end') {
+        // A row is two <text>s: the right-aligned numeral, then the label.
+        groups.at(-1)?.rows.push({
+          n: child.getAttribute('data-key-n') ?? '',
+          label: textOf(child),
+          unplaced: child.hasAttribute('data-unplaced'),
+        });
+      }
+    }
+    return groups;
+  }
+
+  async function splitMargin() {
+    insetBodies.clear();
+    if (!splitSheet || !svgEl || !clipG) return;
+    const svg = svgEl;
+    const sheet = clipG;
+    const legendG = sheet.querySelector(':scope > g.plate-legend');
+    const sceneG = sheet.querySelector(':scope > g.plate-scene-key');
+    const keyG = sheet.querySelector(':scope > g.plate-feature-key');
+    legendRows = legendG ? readLegend(legendG) : [];
+    sceneRows = sceneG ? (renderedPlate?.sceneKey ?? []) : [];
+    keyGroups = keyG ? readFeatureKey(keyG) : [];
+    for (const g of [legendG, sceneG, keyG]) {
+      if (!g) continue;
+      g.setAttribute('aria-hidden', 'true');
+      (g as SVGGElement).style.display = 'none';
+      g.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'));
+    }
+    // Gather every panel's pieces before any of them moves (panelMembers reads
+    // the sheet's own children), then show the map face alone.
+    const byId = new Map<string, Element>();
+    svg.querySelectorAll('[id]').forEach((el) => byId.set(el.id, el));
+    const pieces = panels.map((panel) => ({ panel, members: panelMembers(panel, byId) }));
+    svg.setAttribute('viewBox', `0 0 ${plateSize[0]} ${plateSize[1]}`);
+    await tick();
+    if (svgEl !== svg) return;
+    for (const { panel, members } of pieces) {
+      const host = insetHosts[panel.id];
+      if (!host) continue;
+      const inset = document.createElementNS(SVG_NS, 'svg');
+      inset.setAttribute('xmlns', SVG_NS);
+      inset.setAttribute('viewBox', insetViewBox(panel).join(' '));
+      inset.setAttribute('role', 'group');
+      inset.setAttribute('aria-label', panel.title);
+      inset.setAttribute('class', 'pp-inset-svg');
+      const body = document.createElementNS(SVG_NS, 'g');
+      body.append(...members);
+      // The strip's lettering is cropped off; the HTML caption carries it.
+      body.querySelectorAll('text.plate-inset-title').forEach((t) => t.setAttribute('aria-hidden', 'true'));
+      inset.append(body);
+      host.replaceChildren(inset);
+      insetBodies.set(panel.id, body);
+    }
+    applyLayerVisibility();
+    applyCertaintyVisibility();
+  }
+
+  // The panel's drawing area: below its title strip and inside its drawn
+  // double frame (4 sheet units in from the panel's edge).
+  function insetViewBox(panel: PanelHandle): [number, number, number, number] {
+    const [x, y, w, h] = panel.box;
+    return [x + 4, y + panel.strip, w - 8, h - panel.strip - 4];
+  }
+
+  function lightKeyRow(n: string) {
+    const badge = findBadgeByKeyN(n);
+    if (badge) activateBadge(badge);
+  }
+
   let mapEl: HTMLDivElement | undefined;
 
   $: aspectRatio = `${plateSize[0]} / ${plateSize[1]}`;
@@ -957,8 +1125,11 @@
     svgMarkup = result.svg;
     plateTitle = plate.title;
     isDraft = plate.status === 'draft';
-    plateSize = plate.size;
-    faceInsetPct = plate.size[0] > 0 ? Math.max(0, ((plate.size[0] - result.frame[0]) / plate.size[0]) * 100) : 0;
+    // A margin band means a split sheet: the map shows the face alone.
+    splitSheet = result.frame[0] < plate.size[0];
+    plateSize = splitSheet ? result.frame : plate.size;
+    faceInsetPct =
+      !splitSheet && plate.size[0] > 0 ? Math.max(0, ((plate.size[0] - result.frame[0]) / plate.size[0]) * 100) : 0;
     plateViewport = plate.kind === 'geographic' ? result.viewport : undefined;
     unlocated = result.unlocated;
     offCanvas = result.offCanvas;
@@ -991,6 +1162,10 @@
     plateLayers = [];
     panels = [];
     faceInsetPct = 0;
+    splitSheet = false;
+    legendRows = [];
+    keyGroups = [];
+    sceneRows = [];
     layerCategories = [];
     layerGroups = [];
     groupVisible = {};
@@ -1063,6 +1238,8 @@
         });
         setCamera(cam.scale, cam.tx, cam.ty);
       }
+      // The camera only ever frames the map face, so the split can follow it.
+      await splitMargin();
     } catch (e) {
       // 2026-09-03, stage 6 verification: a stale REJECTION must be dropped
       // too, or an old fetch failing late paints an error over the newer load.
@@ -1090,7 +1267,7 @@
   {:else if status === 'error'}
     <p class="pp-status pp-error">Couldn't load this plate{errorMessage ? `: ${errorMessage}` : '.'}</p>
   {:else}
-    <div class="pp-body">
+    <div class="pp-body" class:pp-split={splitSheet} bind:this={bodyEl}>
       <div class="pp-map-col">
         <div class="pp-map-frame" bind:this={mapFrameEl}>
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -- role="application" is not in
@@ -1117,7 +1294,7 @@
             <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             {@html svgMarkup}
           </div>
-          {#each panels as panel (panel.id)}
+          {#each splitSheet ? [] : panels as panel (panel.id)}
             <button
               type="button"
               class="pp-panel-enlarge"
@@ -1136,9 +1313,6 @@
             <button type="button" class="pp-cam-btn" on:click={resetCamera} aria-label="Reset map view">Reset</button>
             <button type="button" class="pp-cam-btn" on:click={() => zoomBy(ZOOM_STEP)} aria-label="Zoom in">+</button>
           </div>
-          {#if tipVisible}
-            <div class="pp-tip" role="tooltip" style="left: {tipLeft}px; top: {tipTop}px;">{tipText}</div>
-          {/if}
         </div>
 
         {#if layerCategories.length}
@@ -1197,6 +1371,95 @@
         </div>
       </div>
 
+      {#if splitSheet && keyGroups.length}
+        <details class="pp-placekey" open>
+          <summary><h3>Place key</h3></summary>
+          {#each keyGroups as group, gi (gi)}
+            <h4 class="pp-key-heading">{group.title}</h4>
+            <ol class="pp-key-list">
+              {#each group.rows as row (row.n)}
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -- a key row is a
+                     focus target by design, as the sheet's own key rows were: focusing it
+                     lights the numeral it names on the map (lightKeyRow). -->
+                <li
+                  class="plate-key-row"
+                  class:pp-key-unplaced={row.unplaced}
+                  data-key-n={row.n}
+                  data-unplaced={row.unplaced ? '1' : undefined}
+                  tabindex="0"
+                  on:mouseenter={() => lightKeyRow(row.n)}
+                  on:mouseleave={deactivateBadge}
+                  on:focusin={() => lightKeyRow(row.n)}
+                  on:focusout={deactivateBadge}
+                ><span class="pp-key-n">{row.n}</span><span class="pp-key-label">{row.label}</span></li>
+              {/each}
+            </ol>
+          {/each}
+        </details>
+      {/if}
+
+      {#if splitSheet && panels.length}
+        <div class="pp-insets">
+          {#each panels as panel (panel.id)}
+            {@const vb = insetViewBox(panel)}
+            <figure class="pp-inset" style="flex: {vb[2] / vb[3]} 1 0;">
+              <figcaption class="pp-inset-head">
+                <div class="pp-inset-titles">
+                  <h3 class="pp-inset-title">{panel.lines[0]}</h3>
+                  {#each panel.lines.slice(1) as line, li (li)}
+                    <p class="pp-inset-line">{line}</p>
+                  {/each}
+                </div>
+                <button
+                  type="button"
+                  class="pp-panel-enlarge pp-inset-enlarge"
+                  aria-label="Enlarge {panel.title}"
+                  aria-haspopup="dialog"
+                  on:click={(e) => openPanel(panel, e.currentTarget)}
+                >
+                  <svg class="pp-enlarge-glyph" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                    <path d="M7 1h4v4M11 1 7 5M5 11H1V7M1 11l4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Enlarge
+                </button>
+              </figcaption>
+              <div class="pp-inset-map" style="aspect-ratio: {vb[2]} / {vb[3]};" bind:this={insetHosts[panel.id]}></div>
+            </figure>
+          {/each}
+        </div>
+      {/if}
+
+      {#if splitSheet && (legendRows.length || sceneRows.length)}
+        <div class="pp-keys">
+          {#if legendRows.length}
+            <section class="pp-symbols">
+              <h3>Symbols</h3>
+              <ul class="pp-symbol-list">
+                {#each legendRows as row, ri (ri)}
+                  <li>
+                    <svg class="pp-swatch" viewBox={row.viewBox} aria-hidden="true" focusable="false">
+                      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+                      {@html row.swatch}
+                    </svg>
+                    <span>{row.text}</span>
+                  </li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
+          {#if sceneRows.length}
+            <section class="pp-scenes">
+              <h3>Scenes</h3>
+              <ul class="pp-scene-list">
+                {#each sceneRows as row (row.letter)}
+                  <li><b class="pp-scene-letter">{row.letter}</b> — {row.title} — <span class="pp-scene-ref">{row.ref}</span></li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
+        </div>
+      {/if}
+
       {#if unlocated.length || offCanvas.length || drawnByLayer.length}
         <div class="pp-honesty-lists">
           {#if offCanvas.length}
@@ -1242,6 +1505,9 @@
           {/if}
         </div>
       {/if}
+      {#if tipVisible}
+        <div class="pp-tip" role="tooltip" style="left: {tipLeft}px; top: {tipTop}px;">{tipText}</div>
+      {/if}
     </div>
   {/if}
   <!-- Full-size view of one citadel panel (see openPanel). Native <dialog>:
@@ -1270,8 +1536,95 @@
   .pp-status.pp-missing { font-style: italic; }
   .pp-status.pp-error { color: var(--error); }
 
-  .pp-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: 1rem; align-items: start; }
+  /* position: relative hosts the numeral tooltip (.pp-tip), which can point
+     at a badge in the map or in a split sheet's inset maps. */
+  .pp-body { position: relative; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: 1rem; align-items: start; }
   @media (max-width: 860px) { .pp-body { grid-template-columns: 1fr; } }
+
+  /* Split sheet (a plate with a margin band): the map face beside the place
+     key, the citadel insets as their own maps below, then symbols and scenes,
+     then the place lists. One column on a phone, in that order. */
+  .pp-body.pp-split {
+    grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr);
+    grid-template-areas: 'map key' 'insets insets' 'keys keys' 'lists lists';
+    gap: 2rem 1.75rem;
+  }
+  .pp-split > .pp-map-col { grid-area: map; }
+  .pp-split > .pp-placekey { grid-area: key; }
+  .pp-split > .pp-insets { grid-area: insets; }
+  .pp-split > .pp-keys { grid-area: keys; }
+  .pp-split > .pp-honesty-lists {
+    grid-area: lists;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.5rem;
+  }
+  @media (max-width: 860px) {
+    .pp-body.pp-split {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'map' 'key' 'insets' 'keys' 'lists';
+    }
+  }
+
+  .pp-placekey, .pp-keys { font-family: var(--font-ui); font-size: 0.875rem; line-height: 1.4; color: var(--text); min-width: 0; }
+  .pp-placekey summary { cursor: pointer; }
+  .pp-placekey summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pp-placekey summary h3 { display: inline; }
+  .pp-placekey h3, .pp-keys h3 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); }
+  .pp-key-heading {
+    margin: 0.85rem 0 0.2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.03em;
+    color: var(--text-mid);
+  }
+  .pp-key-list { list-style: none; margin: 0; padding: 0; }
+  .pp-key-list li {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    column-gap: 0.55rem;
+    padding: 0.08rem 0.3rem;
+    border-radius: var(--radius-1);
+  }
+  .pp-key-n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-mid); }
+  .pp-key-list li.pp-key-unplaced { color: var(--text-mid); }
+  .pp-key-list li:global(.plate-key-active),
+  .pp-key-list li:global(.plate-key-active) .pp-key-n { color: var(--accent); }
+  .pp-key-list li:global(.plate-key-active) { font-weight: 600; }
+  .pp-key-list li:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .pp-insets { display: flex; gap: 1.75rem; align-items: stretch; }
+  @media (max-width: 860px) { .pp-insets { flex-direction: column; } }
+  .pp-inset { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+  .pp-inset-head { flex: 1 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .pp-inset-titles { min-width: 0; }
+  .pp-inset-title { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); }
+  .pp-inset-line { margin: 0.15rem 0 0; font-family: var(--font-ui); font-size: 0.875rem; line-height: 1.4; color: var(--text-mid); }
+  .pp-panel-enlarge.pp-inset-enlarge {
+    position: static;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    border-color: var(--edge-ui);
+    border-radius: var(--radius-1);
+  }
+  .pp-inset-map { border: 1px solid var(--border); border-radius: var(--radius-1); overflow: hidden; background: var(--page-bg); }
+  .pp-inset-map :global(svg) { display: block; width: 100%; height: 100%; }
+
+  .pp-keys { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.75rem; }
+  @media (max-width: 860px) { .pp-keys { grid-template-columns: minmax(0, 1fr); } }
+  .pp-symbol-list { list-style: none; margin: 0; padding: 0; columns: 3 13rem; column-gap: 1.25rem; }
+  .pp-symbol-list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.12rem 0; break-inside: avoid; }
+  .pp-swatch { width: 2.25rem; height: 1.5rem; flex: none; overflow: visible; }
+  .pp-scene-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .pp-scene-letter { font-weight: 700; }
+  .pp-scene-ref { color: var(--text-mid); }
 
   .pp-map-col { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
   .pp-map-frame { position: relative; }
@@ -1300,7 +1653,9 @@
      applyCamera at camK >= 2.5) -- a tier-2 label's own leader (plate.ts's
      leaderElement) hides with it, never left dangling. */
   .pp-map :global(svg .plate-label-tier2),
-  .pp-map :global(svg .plate-leader-tier2) { display: none; }
+  .pp-map :global(svg .plate-leader-tier2),
+  .pp-inset-map :global(svg .plate-label-tier2),
+  .pp-inset-map :global(svg .plate-leader-tier2) { display: none; }
   .pp-map :global(svg.plate-zoomed .plate-label-tier2),
   .pp-map :global(svg.plate-zoomed .plate-leader-tier2) { display: inline; }
 
@@ -1421,16 +1776,20 @@
      gets the accent stroke a Greek token's hover state already uses
      elsewhere in the reader; the matching key row and pin get the same
      accent, so all three read as one highlighted feature. */
-  .pp-map :global(.plate-key-badge.plate-key-active circle) {
+  .pp-map :global(.plate-key-badge.plate-key-active circle),
+  .pp-inset-map :global(.plate-key-badge.plate-key-active circle) {
     stroke: var(--accent);
     stroke-width: 1.6;
   }
-  .pp-map :global(.plate-key-badge:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pp-map :global(.plate-key-badge:focus-visible),
+  .pp-inset-map :global(.plate-key-badge:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pp-map :global(.plate-key-row.plate-key-active) { fill: var(--accent); font-weight: 600; }
   .pp-map :global(.plate-key-row:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pp-map :global(.plate-tradition-target:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle) {
+  .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
+  .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
+  .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle) {
     stroke: var(--accent);
     stroke-width: 2;
   }
