@@ -139,8 +139,8 @@
   // shown again after a switch keeps the highlight and stays put.
   let tabSwitched = false;
   function setActiveTab(id: TabId) {
+    if (id !== activeTab) tabSwitched = true;
     activeTab = id;
-    tabSwitched = true;
     const url = new URL(window.location.href);
     url.searchParams.set('map', id);
     window.history.replaceState(window.history.state, '', url);

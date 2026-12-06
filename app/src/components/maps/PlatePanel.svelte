@@ -1185,6 +1185,9 @@
   // by the zoomed view: pan (same zoom, clamped as ever) to centre it. Not at
   // zoom 1, not for a mouse press or hover, not for an inset's numeral. The
   // pan is a jump, never animated.
+  // The flag is cleared by the focus it caused, or by any key press (a Tab
+  // into the key after a press that focused nothing), never by the previous
+  // row's focusout, which fires between a press and the next row's focusin.
   let keyRowPointerDown = false;
   function revealKeyBadge(n: string) {
     if (camK <= 1 || !cameraG) return;
@@ -1381,6 +1384,8 @@
   $: load(plateId, places, focusIds);
 </script>
 
+<svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} />
+
 <div class="pp-root">
   {#if status === 'ready' && isDraft}
     <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
@@ -1523,10 +1528,7 @@
                     keyRowPointerDown = false;
                     lightKeyRow(row.n);
                   }}
-                  on:focusout={() => {
-                    keyRowPointerDown = false;
-                    deactivateBadge();
-                  }}
+                  on:focusout={deactivateBadge}
                   on:keydown={onKeyRowKeydown}
                 ><span class="pp-key-n">{row.n}</span><span class="pp-key-label">{row.label}</span></li>
               {/each}

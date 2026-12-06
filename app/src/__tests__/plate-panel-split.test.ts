@@ -523,6 +523,23 @@ describe('PlatePanel: edge cases of the split sheet', () => {
     expect(cam(container)).toEqual(before);
   });
 
+  // GPT-6.2-Sol, 2026-12-05: with one row focused, a press on another row
+  // fired the first row's focusout between the press and the new focusin,
+  // which cleared the mouse flag and panned.
+  it('a mouse press moving from one focused key row to another does not pan', async () => {
+    const { container } = await zoomedPlain();
+    const inset = container.querySelector<SVGGElement>('.pp-inset-svg .plate-key-badge')!;
+    rowFor(container, inset).focus();
+    await new Promise((r) => setTimeout(r, 20));
+    const badge = farBadge(container);
+    const before = cam(container);
+    const row = rowFor(container, badge);
+    await fireEvent.pointerDown(row);
+    row.focus();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(cam(container)).toEqual(before);
+  });
+
   it('no pan at zoom 1, and none for a numeral in an inset', async () => {
     const { container, getByRole } = await renderPlain();
     rowFor(container, farBadge(container)).focus();

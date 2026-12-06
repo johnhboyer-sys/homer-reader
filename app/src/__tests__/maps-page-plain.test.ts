@@ -116,4 +116,29 @@ describe('MapsPage: the Trojan Plain tab', () => {
       proto.scrollIntoView = original;
     }
   }, 60000);
+
+  // GPT-6.2-Sol, 2026-12-05: a click on the tab already shown, while the plate
+  // loads, counted as a switch and cancelled the first inset scroll.
+  it('clicking the Plain tab that is already shown does not cancel the first inset scroll', async () => {
+    const schematic = readJson('../apparatus/plates/trojan-plain-schematic.json');
+    mockFetchPlate.mockImplementation(async (id: string) => (id === 'trojan-plain-schematic' ? schematic : null));
+    window.history.replaceState(null, '', '/maps/?map=plain&focus=scaean-gate');
+    const scrolled: Element[] = [];
+    const proto = Element.prototype as unknown as { scrollIntoView?: (o?: unknown) => void };
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const { container } = render(MapsPage, {
+        props: { base: '', places: readJson('../apparatus/places.json').places, achaean: [], trojan: [], characters: [] },
+      });
+      (container.querySelector('#mp-tab-plain') as HTMLElement).click();
+      const gate = () => container.querySelector('#mp-panel-plain .pp-inset-svg .plate-key-badge[data-place-id="scaean-gate"]');
+      await waitFor(() => expect(gate()).toHaveClass('pp-focus-hit'), { timeout: 20000 });
+      await waitFor(() => expect(scrolled).toEqual([gate()!.closest('figure')]));
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  }, 60000);
 });
