@@ -50,7 +50,8 @@ describe('shared site footer', () => {
     ['src/pages/search.astro', 'search-island'],
   ])('%s holds a screen of height above the footer', (file, cls) => {
     const source = readFileSync(path.resolve(process.cwd(), file), 'utf8');
-    expect(source).toMatch(new RegExp(`\\.${cls} \\{ min-height: 100svh; \\}`));
+    // Screen only (print keeps its natural height), with a vh fallback for Safari < 15.4.
+    expect(source).toContain(`@media screen { .${cls} { min-height: 100vh; min-height: 100svh; } }`);
     expect(source.indexOf(`class="${cls}"`)).toBeGreaterThan(-1);
     expect(source.indexOf(`class="${cls}"`)).toBeLessThan(source.indexOf('<SiteFooter'));
   });

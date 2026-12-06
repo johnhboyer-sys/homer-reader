@@ -94,7 +94,7 @@ const jsonLd = {
     /* The atlas is a client:only island: until it mounts, the footer would sit
        a few hundred px down the first screen, then jump off it (CLS 0.1).
        Hold a screen of height so the footer starts below the fold. */
-    .maps-island { min-height: 100svh; }
+    @media screen { .maps-island { min-height: 100vh; min-height: 100svh; } }
   </style>
   <Pwa />
 </head>

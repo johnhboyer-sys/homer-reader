@@ -57,7 +57,7 @@ const jsonLd = {
   <style>
     /* Results fill in after the index loads, so the footer would start in the
        first screen and drop out of it (CLS 0.1). Hold a screen of height. */
-    .search-island { min-height: 100svh; }
+    @media screen { .search-island { min-height: 100vh; min-height: 100svh; } }
   </style>
   <Pwa />
 </head>
