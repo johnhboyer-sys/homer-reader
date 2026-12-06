@@ -24,8 +24,8 @@ import GenNode from '../../components/GenNode.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
 import {
   buildGenealogyTree,
-  layoutGenealogyTree,
   type CharacterRecord,
+  type GenealogyNode,
 } from '@shared/lib/genealogy';
 import '@shared/styles/global.css';
 import '../../styles/edition-pages.css';
@@ -46,6 +46,141 @@ const TREES = [
   { id: 'olympians', label: 'The Olympians' },
 ] as const;
 
+// The chart layout is drawn here, not by shared/lib's layoutGenealogyTree: that
+// one gives every person the same one-card slot, so there is no room beside a
+// person for the spouse cards the phone outline shows. Same tidy-tree idea:
+// leaves pack left to right, a parent sits over its children (over the widest
+// child when one child's branch is at least half the row, so a long single line
+// of ancestors sits over the widest row, not over the far edge), roots side
+// by side. A person with spouses takes a wider slot: [card] + [spouse] + ...
+// Rows grow to the tallest name in them, so a long name keeps its padding.
+type Sp = GenealogyNode['spouses'][number];
+interface Placed {
+  id: string; name: string; greek: string; role?: string;
+  x: number; y: number; h: number; depth: number; pre: Sp[]; post: Sp[]; sibs: string[];
+}
+interface Conn { fromId: string; toId: string; x1: number; y1: number; x2: number; y2: number; barY: number; style: 'solid' | 'dashed' }
+interface SibGroup { label: string; xs: number[]; y: number; barY: number; cx: number }
+const TIE = 14;
+function drawTree(
+  allRoots: GenealogyNode[],
+  o: { nodeWidth: number; nodeHeight: number; hGap: number; vGap: number },
+) {
+  const { nodeWidth: nw, nodeHeight, hGap, vGap } = o;
+  const padX = 16, padY = 12;
+  const font = nw < 120 ? 14 : 17;
+  // Siblings (roots with the same recorded parents) are joined by a bracket.
+  // A childless sibling who is also a sibling's spouse (Hera, Zeus's sister and
+  // wife) is drawn once, as a card beside that sibling under the bracket, not
+  // again as a second root. The sibling's other spouses sit on his left, outside
+  // the bracket's span.
+  const sibKey = (r: GenealogyNode) => (r.parents.length ? r.parents.map((p) => p.id).join('|') : '');
+  const absorbedBy = new Map<string, string>(); // partner id -> host id
+  for (const r of allRoots) {
+    const k = sibKey(r);
+    if (!k) continue;
+    for (const sp of r.spouses) {
+      const p = allRoots.find((q) => q.id === sp.id && q !== r && sibKey(q) === k && !q.children.length);
+      if (p && !absorbedBy.has(p.id) && !absorbedBy.has(r.id)) absorbedBy.set(p.id, r.id);
+    }
+  }
+  const roots = allRoots.filter((r) => !absorbedBy.has(r.id));
+  const post = (n: GenealogyNode) => {
+    const mine = n.spouses.filter((s) => absorbedBy.get(s.id) === n.id);
+    return mine.length ? mine : n.spouses;
+  };
+  const pre = (n: GenealogyNode) => {
+    const mine = n.spouses.filter((s) => absorbedBy.get(s.id) === n.id);
+    return mine.length ? n.spouses.filter((s) => !mine.includes(s)) : [];
+  };
+  const cardOff = (n: GenealogyNode) => pre(n).length * (TIE + nw);
+  const coupleW = (n: GenealogyNode) => nw + n.spouses.length * (TIE + nw);
+  const sw = new Map<string, number>();
+  const kidsW = (n: GenealogyNode) =>
+    n.children.reduce((t, c) => t + measure(c), 0) + hGap * Math.max(0, n.children.length - 1);
+  function measure(n: GenealogyNode): number {
+    if (!sw.has(n.id)) sw.set(n.id, Math.max(coupleW(n), n.children.length ? kidsW(n) : 0));
+    return sw.get(n.id)!;
+  }
+  const xs = new Map<string, number>();
+  const depthOf = new Map<string, number>();
+  function place(n: GenealogyNode, left: number, depth: number) {
+    depthOf.set(n.id, depth);
+    const w = measure(n);
+    const off = cardOff(n);
+    let x = left + off + nw / 2;
+    if (n.children.length) {
+      let cur = left;
+      for (const c of n.children) { place(c, cur, depth + 1); cur += measure(c) + hGap; }
+      const first = xs.get(n.children[0].id)!;
+      const last = xs.get(n.children[n.children.length - 1].id)!;
+      const widest = n.children.reduce((m, c) => (measure(c) > measure(m) ? c : m), n.children[0]);
+      x = measure(widest) * 2 >= kidsW(n) ? xs.get(widest.id)! : (first + last) / 2;
+      x = Math.min(Math.max(x, left + off + nw / 2), left + w - coupleW(n) + off + nw / 2);
+    }
+    xs.set(n.id, Math.round(x));
+  }
+  let left = padX;
+  for (const r of roots) { place(r, left, 0); left += measure(r) + hGap * 2; }
+
+  // Roots that share the same recorded parents are siblings: join them.
+  const groups = new Map<string, GenealogyNode[]>();
+  for (const r of allRoots) {
+    const k = sibKey(r);
+    if (!k) continue;
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  const sibs = [...groups.values()].filter((g) => g.length > 1);
+  const topPad = sibs.length ? 46 : padY;
+
+  const all: GenealogyNode[] = [];
+  (function walk(n: GenealogyNode) { all.push(n); n.children.forEach(walk); })({ children: roots } as unknown as GenealogyNode);
+  all.shift();
+  const nodesFlat = all;
+  const maxDepth = Math.max(...nodesFlat.map((n) => depthOf.get(n.id)!));
+  const rowH: number[] = Array.from({ length: maxDepth + 1 }, () => nodeHeight);
+  for (const n of nodesFlat) {
+    const names = [n.name, ...n.spouses.map((s) => s.name)];
+    const lines = Math.max(...names.map((t) => Math.ceil((t.length * font * 0.52) / (nw - 18))));
+    const d = depthOf.get(n.id)!;
+    rowH[d] = Math.max(rowH[d], nodeHeight + (lines - 1) * Math.ceil(font * 1.2));
+  }
+  const rowY: number[] = [];
+  let yy = topPad;
+  for (let d = 0; d <= maxDepth; d++) { rowY[d] = yy; yy += rowH[d] + vGap; }
+
+  const nodes: Placed[] = nodesFlat.map((n) => {
+    const d = depthOf.get(n.id)!;
+    return { id: n.id, name: n.name, greek: n.greek, role: n.role, x: xs.get(n.id)!, y: rowY[d], h: rowH[d], depth: d, pre: pre(n), post: post(n), sibs: n.spouses.filter((s) => absorbedBy.get(s.id) === n.id).map((s) => s.id) };
+  });
+  const connectors: Conn[] = [];
+  for (const n of nodesFlat) {
+    const d = depthOf.get(n.id)!;
+    for (const c of n.children) {
+      const father = c.parents.find((p) => p.key === 'father');
+      connectors.push({
+        fromId: n.id, toId: c.id, x1: xs.get(n.id)!, y1: rowY[d] + rowH[d], x2: xs.get(c.id)!, y2: rowY[d + 1],
+        barY: Math.round(rowY[d] + rowH[d] + vGap / 2), style: father?.nonHomeric ? 'dashed' : 'solid',
+      });
+    }
+  }
+  const sibGroups: SibGroup[] = sibs.map((g) => {
+    const gx = g.map((r) => {
+      const host = absorbedBy.get(r.id);
+      if (!host) return xs.get(r.id)!;
+      const h = allRoots.find((q) => q.id === host)!;
+      return xs.get(host)! + (post(h).findIndex((s) => s.id === r.id) + 1) * (TIE + nw);
+    });
+    return { label: `children of ${g[0].parents.map((p) => p.name).join(' and ')}`, xs: gx, y: topPad, barY: topPad - 16, cx: Math.round((Math.min(...gx) + Math.max(...gx)) / 2) };
+  });
+  let right = padX;
+  for (const n of nodesFlat) right = Math.max(right, xs.get(n.id)! - nw / 2 - cardOff(n) + coupleW(n));
+  return {
+    nodes, connectors, sibGroups, nodeWidth: nw, nodeHeight,
+    width: Math.ceil(right + padX), height: Math.ceil(yy - vGap + padY),
+  };
+}
+
 const trees = TREES.map((t) => {
   const roots = buildGenealogyTree(raw.characters, t.id);
   // Card size is chosen per tree: the roomiest of these that lets the whole
@@ -60,7 +195,7 @@ const trees = TREES.map((t) => {
     { nodeWidth: 94, nodeHeight: 62, hGap: 5, vGap: 40 },
   ];
   const COLUMN = 1240;
-  const layouts = SIZES.map((opts) => layoutGenealogyTree(roots, opts));
+  const layouts = SIZES.map((opts) => drawTree(roots, opts));
   const layout = layouts.find((l) => l.width <= COLUMN) ?? layouts[layouts.length - 1];
   return { ...t, roots, layout, compact: layout.nodeWidth < 120, half: layout.width <= 560, top: false };
 });
@@ -138,9 +273,8 @@ function connectorPath(c: {
     .legend-swatch.muted { border-top-style: dotted; }
     /* Decorative "+" glyph, not a line -- no border-top swatch. */
     .legend-swatch.tie { width: auto; border-top: none; font-weight: 700; color: var(--text-mid); }
-    /* Describes the mobile chart's spouse-pairing convention only; that
-       chart doesn't exist above the ~700px breakpoint (see .mtree below). */
-    .legend-mobile-only { display: none; }
+    /* The spouse-pairing convention, drawn in both the desktop and mobile charts. */
+    .legend-mobile-only { display: flex; }
 
     .gen-tree .pg-h2 { margin-bottom: var(--space-5); }
     @media (min-width: 1200px) {
@@ -179,8 +313,12 @@ function connectorPath(c: {
     }
     .gen-edge {
       fill: none;
+      /* Whole-pixel coordinates and a 2px stroke: a 1.5px line on a half pixel
+         blurred to about 1.3:1 against the page. --text-mid is well over 3:1
+         on the page in both themes (WCAG 1.4.11). */
       stroke: var(--text-mid);
-      stroke-width: 1.5;
+      stroke-width: 2;
+      shape-rendering: crispEdges;
       stroke-linecap: square;
       stroke-linejoin: miter;
     }
@@ -188,6 +326,30 @@ function connectorPath(c: {
       stroke: var(--accent);
       stroke-dasharray: 5 3.5;
     }
+    .gen-sib-label {
+      position: absolute;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font: 500 var(--step--1)/1.3 var(--font-ui);
+      color: var(--text-mid);
+      padding: 0 0.4em;
+      background: var(--page-bg);
+      z-index: 1;
+    }
+    /* Spouse/partner cards: same convention as the phone outline. */
+    .gen-tie {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 700 0.85rem var(--font-ui);
+      color: var(--text-mid);
+    }
+    .gen-spouse { opacity: 0.94; }
+    .gen-spouse.non-homeric { border-style: dashed; border-color: var(--accent); }
+    .gen-spouse.non-homeric .gen-name { color: var(--accent); }
+    .gen-spouse.external { border-style: dotted; font-style: italic; }
+    .gen-spouse.external.non-homeric { border-style: dashed; }
 
     /* Label card at each laid-out person node. */
     .gen-placed {
@@ -218,7 +380,7 @@ function connectorPath(c: {
       text-wrap: balance;
     }
     .gen-chart.is-compact .gen-placed { padding: 0.125rem 0.1875rem; }
-    .gen-chart.is-compact .gen-name { font-size: 0.9375rem; line-height: 1.08; }
+    .gen-chart.is-compact .gen-name { font-size: 0.875rem; line-height: 1.08; }
     .gen-chart.is-compact .gen-greek { font-size: 0.8125rem; }
     .gen-placed .gen-greek {
       font-family: var(--font-greek);
@@ -354,7 +516,6 @@ function connectorPath(c: {
     @media (max-width: 700px) {
       .gen-scroll { display: none; }
       .mtree { display: block; max-width: 100%; }
-      .legend-mobile-only { display: flex; }
     }
   </style>
   <Pwa />
@@ -425,17 +586,50 @@ function connectorPath(c: {
                     data-to={c.toId}
                   />
                 ))}
+                {layout.sibGroups.map((g) => (
+                  <path
+                    class="gen-edge gen-sib"
+                    d={`M ${Math.min(...g.xs)} ${g.barY} H ${Math.max(...g.xs)} ${g.xs.map((x) => `M ${x} ${g.barY} V ${g.y}`).join(' ')}`}
+                  />
+                ))}
               </svg>
+              {layout.sibGroups.map((g) => (
+                <span class="gen-sib-label" style={`left:${g.cx}px;top:${g.barY - 24}px`}>{g.label}</span>
+              ))}
               {layout.nodes.map((n) => (
-                <div
-                  class="gen-placed"
-                  data-person={n.id}
-                  style={`left:${n.x - halfW}px;top:${n.y}px;width:${layout.nodeWidth}px;height:${layout.nodeHeight}px`}
-                  title={n.role ?? undefined}
-                >
-                  <span class="gen-name">{n.name}</span>
-                  {n.greek && <span class="gen-greek" lang="grc">{n.greek}</span>}
-                </div>
+                <>
+                  <div
+                    class="gen-placed"
+                    data-person={n.id}
+                    style={`left:${n.x - halfW}px;top:${n.y}px;width:${layout.nodeWidth}px;height:${n.h}px`}
+                    title={n.role ?? undefined}
+                  >
+                    <span class="gen-name">{n.name}</span>
+                    {n.greek && <span class="gen-greek" lang="grc">{n.greek}</span>}
+                  </div>
+                  {[...n.pre.map((sp, i) => ({ sp, side: 'pre' as const, i })), ...n.post.map((sp, i) => ({ sp, side: 'post' as const, i }))].map(({ sp, side, i }) => {
+                    const step = TIE + layout.nodeWidth;
+                    const cardLeft = n.x - halfW;
+                    // Left of the card: [spouse][+] ... [card]. Right: [card][+][spouse] ...
+                    const spLeft = side === 'pre' ? cardLeft - (n.pre.length - i) * step : cardLeft + layout.nodeWidth + i * step + TIE;
+                    const tieLeft = side === 'pre' ? spLeft + layout.nodeWidth : spLeft - TIE;
+                    const sibling = n.sibs.includes(sp.id);
+                    return (
+                      <>
+                        <span class="gen-tie" style={`left:${tieLeft}px;top:${n.y}px;width:${TIE}px;height:${n.h}px`}>+</span>
+                        <div
+                          class:list={['gen-placed', 'gen-spouse', { 'non-homeric': sp.nonHomeric, external: !sp.known }]}
+                          data-spouse-of={n.id}
+                          data-person={sibling ? sp.id : `spouse:${sp.id}`}
+                          style={`left:${spLeft}px;top:${n.y}px;width:${layout.nodeWidth}px;height:${n.h}px`}
+                        >
+                          <span class="gen-name">{sp.name}</span>
+                          {sp.greek && <span class="gen-greek" lang="grc">{sp.greek}</span>}
+                        </div>
+                      </>
+                    );
+                  })}
+                </>
               ))}
             </figure>
           </div>

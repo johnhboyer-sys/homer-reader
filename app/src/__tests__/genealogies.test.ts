@@ -1,0 +1,73 @@
+// Genealogies page, desktop trees (design review 2026-12-05): spouse cards are
+// drawn beside their partner as on the phone outline, sibling roots are joined,
+// and every connector is at least 3:1 against the page in both themes
+// (WCAG 1.4.11), solid and dashed kept apart by shape and colour.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const src = (rel: string) => readFileSync(path.resolve(process.cwd(), rel), 'utf-8');
+const css = src('../shared/styles/global.css');
+const page = src('src/pages/genealogies/index.astro');
+const node = src('src/components/GenNode.astro');
+
+function token(name: string, theme: 'light' | 'dark'): string {
+  const defs = [...css.matchAll(new RegExp(`^\\s*${name}:\\s*(#[0-9A-Fa-f]{6})`, 'gm'))].map((m) => m[1]);
+  expect(defs.length, `${name} definitions`).toBe(2);
+  return theme === 'light' ? defs[0] : defs[1];
+}
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (c: number[]) => {
+  const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: number[], b: number[]) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+const edge = page.match(/\.gen-edge \{([^}]*)\}/)![1];
+const dashed = page.match(/\.gen-edge\.dashed \{([^}]*)\}/)![1];
+const tokenOf = (rule: string) => rule.match(/stroke:\s*var\((--[\w-]+)\)/)![1];
+
+describe('genealogies desktop trees', () => {
+  it('draw spouse cards with a "+" connector', () => {
+    expect(page).toContain('data-spouse-of');
+    expect(page).toContain('class="gen-tie"');
+    expect(page).toMatch(/\.gen-spouse\.external \{[^}]*dotted/);
+    expect(page).toContain('n.spouses.map');
+  });
+  it('the legend line for linked cards is shown on desktop too', () => {
+    expect(page).toMatch(/\.legend-mobile-only \{ display: flex; \}/);
+  });
+  it('join roots that share parents', () => {
+    expect(page).toContain('gen-sib');
+  });
+  it('draws each person once, and a sibling bracket drops onto siblings only', () => {
+    // A sibling who is also a sibling's spouse is one card beside him, not a second root.
+    expect(page).toContain('absorbedBy');
+    expect(page).toContain('data-person={sibling ? sp.id : `spouse:${sp.id}`}');
+    // The bracket has one drop per sibling, from the same list that sets its span.
+    expect(page).toContain("g.xs.map((x) => `M ${x} ${g.barY} V ${g.y}`)");
+    expect(page).toContain('Math.min(...g.xs)');
+    expect(page).toContain('Math.max(...g.xs)');
+  });
+  it('rows grow for long names', () => {
+    expect(page).toContain('rowH[d] = Math.max');
+  });
+  it('whole-pixel, 2px, crisp connectors', () => {
+    expect(edge).toMatch(/stroke-width:\s*2/);
+    expect(edge).toContain('crispEdges');
+  });
+  for (const theme of ['light', 'dark'] as const) {
+    for (const [label, rule] of [['solid', edge], ['dashed', dashed]] as const) {
+      it(`${theme}: ${label} connector at least 3:1 on the page`, () => {
+        const bg = rgb(token('--page-bg', theme));
+        expect(ratio(rgb(token(tokenOf(rule), theme)), bg)).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+  it('the phone outline component keeps its spouse markup', () => {
+    expect(node).toContain('mtree-spouse-pair');
+  });
+});
