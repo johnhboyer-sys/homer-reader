@@ -465,7 +465,7 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
 
 /* ── Round 3: wayfinding ─────────────────────────────────────────────── */
 /* "You are here": Home / group, then the group's pages with this one marked.
-   It wraps; it never scrolls sideways. */
+   It wraps, except a long group on a phone (below), which scrolls sideways. */
 .pg-crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -569,6 +569,18 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
   .lx-onward { flex-direction: column; gap: 0; }
   .lx-onward a { min-height: 2.75rem; }
   /* A group of many pages would wrap to three lines above the title on a
-     phone: it names the page the reader is on, and the menu has the rest. */
-  .pg-crumbs ul:has(> li:nth-child(5)) > li:not(:has(.is-current)) { display: none; }
+     phone, so its pages run in one row that scrolls sideways, the page the
+     reader is on scrolled into view (SiteHeader), its cut edge faded
+     (lib/scroll-hint.ts). Every group keeps all its pages on a phone. */
+  .pg-crumbs { flex-wrap: nowrap; }
+  .pg-crumbs ul:has(> li:nth-child(5)) {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pg-crumbs ul:has(> li:nth-child(5))::-webkit-scrollbar { display: none; }
+  .pg-crumbs ul:has(> li:nth-child(5)) a { white-space: nowrap; }
 }

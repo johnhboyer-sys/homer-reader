@@ -126,6 +126,14 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     closeSheetOnGoto(sheet, triggers);
     initGoto({ triggers, work: h.dataset.gotoWork || null });
   });
+  // On a phone a long "you are here" row scrolls sideways: bring the page the
+  // reader is on into view (edition-pages.css).
+  document.querySelectorAll<HTMLElement>('.pg-crumbs ul').forEach((ul) => {
+    const cur = ul.querySelector<HTMLElement>('a.is-current');
+    if (!cur || ul.scrollWidth <= ul.clientWidth) return;
+    const left = cur.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft;
+    ul.scrollLeft = Math.max(0, left - 16);
+  });
   initScrollHints(document.querySelectorAll<HTMLElement>(SCROLLERS));
 </script>
 
