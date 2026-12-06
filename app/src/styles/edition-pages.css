@@ -521,17 +521,23 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
 /* A sideways scroller fades the edge that has more beyond it
    (lib/scroll-hint.ts sets data-more as the reader scrolls). */
 [data-more] { --more-fade: 2.5rem; }
+/* The widths a row's current item leaves free (lib/scroll-hint.ts sets
+   --fade-start / --fade-end), so a fade never dims it; full width otherwise. */
 [data-more="end"] {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--more-fade)), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--more-fade)), transparent);
+  --fe: var(--fade-end, var(--more-fade));
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fe)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fe)), transparent);
 }
 [data-more="start"] {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--more-fade)), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - var(--more-fade)), transparent);
+  --fs: var(--fade-start, var(--more-fade));
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--fs)), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--fs)), transparent);
 }
 [data-more="both"] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--more-fade), #000 calc(100% - var(--more-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--more-fade), #000 calc(100% - var(--more-fade)), transparent);
+  --fs: var(--fade-start, var(--more-fade));
+  --fe: var(--fade-end, var(--more-fade));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
 }
 /* A handful of section names wraps on a phone, so each one is in view. */
 @media (max-width: 680px) {

@@ -3,7 +3,7 @@ interface Props {
   greek?: string;
 }
 
-const { greek = 'Greek text: Perseus (CC BY-SA)' } = Astro.props;
+const { greek = 'Greek text: Iliad, Allen (1931, TLG); Odyssey, Perseus (CC BY-SA)' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const attributionHref = `${base}/attribution`;
 const startHref = `${base}/start/`;

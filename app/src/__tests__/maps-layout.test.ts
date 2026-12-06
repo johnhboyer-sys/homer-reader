@@ -9,6 +9,7 @@ import MapsPage from '../components/MapsPage.svelte';
 vi.mock('@shared/lib/data', () => ({ fetchPlate: async () => null }));
 
 const readJson = (rel: string) => JSON.parse(readFileSync(path.resolve(process.cwd(), rel), 'utf-8'));
+const scrollHint = readFileSync(path.resolve(process.cwd(), 'src/lib/scroll-hint.ts'), 'utf-8');
 const svelte = readFileSync(path.resolve(process.cwd(), 'src/components/MapsPage.svelte'), 'utf-8');
 
 describe('MapsPage layout', () => {
@@ -60,11 +61,12 @@ describe('MapsPage layout', () => {
   });
 
   it('scrolls the selected tab into view inside the tab row, not the page', () => {
-    expect(svelte).toContain('row.scrollLeft =');
-    // Position comes from the row's own box, not offsetLeft (a different offset parent).
-    expect(svelte).toContain('row.getBoundingClientRect()');
-    expect(svelte).toContain('tab.getBoundingClientRect()');
-    expect(svelte).not.toMatch(/tab\.offsetLeft/);
+    // settleRow moves the row's own scrollLeft, measured from the row's box (never offsetLeft, never the page).
+    expect(svelte).toContain('keepSettled(tabsEl');
+    expect(scrollHint).toContain('settleRow(row, a)');
+    expect(scrollHint).toContain('row.scrollLeft = to');
+    expect(scrollHint).toContain('row.getBoundingClientRect()');
+    expect(scrollHint).not.toMatch(/\.offsetLeft/);
     expect(svelte).toMatch(/\$: if \(tabsEl && activeTab\) void tick\(\)\.then\(revealActiveTab\)/);
   });
 
@@ -77,5 +79,19 @@ describe('MapsPage layout', () => {
     expect(svelte).toContain('prefers-reduced-motion: reduce');
     expect(svelte).toMatch(/onSelect=\{pickAchaean\}/);
     expect(svelte).toMatch(/onSelect=\{pickTrojan\}/);
+  });
+
+  it('says how many contingents lie below the fold of the desktop list', () => {
+    const panel = readFileSync(path.resolve(process.cwd(), 'src/components/maps/ContingentPanel.svelte'), 'utf-8');
+    expect(panel).toContain('rowsBelow(listEl)');
+    expect(panel).toMatch(/class="cp-more"[^>]*aria-hidden="true"/);
+    expect(panel).toMatch(/\.cp-list\[data-more="end"\][^{]*\{[^}]*mask-image: linear-gradient\(to bottom/);
+    // A keyboard-focused row is never dimmed by the fade.
+    expect(panel).toMatch(/\.cp-list:has\(:focus-visible\) \{[^}]*mask-image: none/);
+    expect(panel.indexOf('.cp-list:has(:focus-visible)')).toBeGreaterThan(panel.indexOf('.cp-list[data-more="end"]'));
+    // On resize the focused row moves only if it was in view before the resize
+    // (read on scroll and focus), since a shrink can clip it.
+    expect(panel).toContain('if (focusShown) clearFocused()');
+    expect(panel).toMatch(/on:scroll=\{\(\) => \{ measure\(\); noteFocus\(\); \}\}/);
   });
 });

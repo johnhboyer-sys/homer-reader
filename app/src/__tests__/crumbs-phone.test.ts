@@ -23,8 +23,8 @@ describe('crumbs row on a phone', () => {
     expect(header).toMatch(/new ResizeObserver\(showCurrentCrumb\)\.observe\(ul\)/);
     // Scrolls whenever the current page is cut off, until the reader scrolls
     // the row themselves (Sol: a row already a few px over was missed).
-    expect(header).toMatch(/if \(touched \|\| !cur \|\| ul\.contains\(document\.activeElement\)\) return;/);
-    expect(header).toMatch(/cr\.left < ur\.left \|\| cr\.right > ur\.right/);
+    expect(header).toMatch(/if \(hand\.touched\(\) \|\| !cur \|\| ul\.contains\(document\.activeElement\)\) return;/);
+    expect(header).toContain('settleRow(ul, cur);');
     expect(header).not.toMatch(/overflowed/);
   });
 

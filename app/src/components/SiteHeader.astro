@@ -112,7 +112,7 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
 <script>
   import { initSiteMenus, closeSheetOnGoto } from '../lib/site-menu';
   import { initGoto } from '../lib/goto';
-  import { initScrollHints, SCROLLERS } from '../lib/scroll-hint';
+  import { initScrollHints, settleRow, trackHandScroll, SCROLLERS } from '../lib/scroll-hint';
   document.querySelectorAll<HTMLElement>('header.sh').forEach((h) => {
     initSiteMenus(h);
     // The Go-to hint reads ⌘K by default; the palette binds Ctrl+K elsewhere.
@@ -132,16 +132,12 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
   // runs this whenever the row's size changes, whatever width the page opened
   // at, until the reader scrolls the row themselves.
   document.querySelectorAll<HTMLElement>('.pg-crumbs ul').forEach((ul) => {
-    let touched = false;
-    ['pointerdown', 'wheel', 'touchstart'].forEach((t) => ul.addEventListener(t, () => { touched = true; }, { passive: true }));
+    const hand = trackHandScroll(ul);
     const showCurrentCrumb = () => {
       const cur = ul.querySelector<HTMLElement>('a.is-current');
       // Never scroll a link the reader has focused out of view.
-      if (touched || !cur || ul.contains(document.activeElement)) return;
-      const cr = cur.getBoundingClientRect(), ur = ul.getBoundingClientRect();
-      if (cr.left < ur.left || cr.right > ur.right) {
-        ul.scrollLeft = Math.max(0, cr.left - ur.left + ul.scrollLeft - 16);
-      }
+      if (hand.touched() || !cur || ul.contains(document.activeElement)) return;
+      settleRow(ul, cur);
     };
     showCurrentCrumb();
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(showCurrentCrumb).observe(ul);

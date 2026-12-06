@@ -6,7 +6,7 @@
   // index.astro — Leaflet needs `window`, so this island never runs during
   // SSR (see LandmarkMap.svelte).
   import { onMount, onDestroy, tick } from 'svelte';
-  import { initScrollHints } from '../lib/scroll-hint';
+  import { initScrollHints, keepSettled } from '../lib/scroll-hint';
   import {
     placesForMap,
     splitByCoords,
@@ -193,16 +193,14 @@
   // Scroll the selected tab into view inside the tab row only (scrollLeft,
   // so the page itself never moves).
   function revealActiveTab() {
-    const row = tabsEl;
-    const tab = row?.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
-    if (!row || !tab) return;
-    // Measure against the row's own box (offsetLeft is relative to the tab's
-    // offset parent, which can sit outside the scrolling row).
-    const r = row.getBoundingClientRect();
-    const t = tab.getBoundingClientRect();
-    const left = row.scrollLeft + (t.left - r.left) - (r.width - t.width) / 2;
-    row.scrollLeft = Math.max(0, left);
+    // Whole tab in view, row resting on a tab's edge (lib/scroll-hint.ts).
+    // The row settles again when its width changes, unless the reader has
+    // scrolled it since the last selection.
+    if (!tabsEl) return;
+    keeper ??= keepSettled(tabsEl, () => tabsEl.querySelector<HTMLElement>('[role=tab][aria-selected=true]'));
+    keeper.reset();
   }
+  let keeper: ReturnType<typeof keepSettled> | undefined;
   $: if (tabsEl && activeTab) void tick().then(revealActiveTab);
 
   // ContingentPanel owns roving focus for its list. Listen to its bubbling
@@ -508,6 +506,7 @@
   });
   onDestroy(() => {
     stopHints?.();
+    keeper?.stop();
     clearPlayTimer();
     if (typeof window !== 'undefined') {
       window.removeEventListener('blur', onWindowBlur);

@@ -64,3 +64,211 @@ describe('sideways-scroll hints', () => {
     expect(row.dataset.more).toBe('end');
   });
 });
+
+// A list that scrolls down (the Ships contingent list beside the map) says how
+// many rows are still below the fold.
+import { rowsBelow } from '../lib/scroll-hint';
+
+describe('rows below the fold', () => {
+  const rows = (n: number, h = 30) => Array.from({ length: n }, (_, i) => ({ offsetTop: i * h, offsetHeight: h }));
+
+  it('counts rows not fully in view', () => {
+    expect(rowsBelow({ scrollTop: 0, clientHeight: 420, children: rows(29) })).toBe(15);
+    expect(rowsBelow({ scrollTop: 0, clientHeight: 450, children: rows(29) })).toBe(14);
+  });
+
+  it('is zero when the list fits or the reader reaches the end', () => {
+    expect(rowsBelow({ scrollTop: 0, clientHeight: 900, children: rows(29) })).toBe(0);
+    expect(rowsBelow({ scrollTop: 450, clientHeight: 420, children: rows(29) })).toBe(0);
+  });
+});
+
+// The active tab or sub-nav item opens fully visible, and the row rests on an
+// item's edge, never partway through a word.
+import { settleLeft, keepSettled, scrollClearOfFade, fadeWidths, rowInView, settleRow } from '../lib/scroll-hint';
+import { vi } from 'vitest';
+
+describe('settling a sideways row on load', () => {
+  // Crumb row at 390px: 226 wide, content 518. Items are [left, right] in content coordinates.
+  const items = [[0, 87], [89, 162], [164, 251], [253, 319], [321, 385], [387, 512]] as [number, number][];
+  const FADE = 40;
+
+  it('leaves a row alone when the active item already sits clear of both fades', () => {
+    expect(settleLeft(items, 1, { scrollLeft: 0, clientWidth: 226, scrollWidth: 518, fade: FADE })).toBe(0);
+  });
+
+  it('rests on the left edge of the earliest item that keeps the active one whole', () => {
+    // Active is "Repetitions" (index 2, right edge 251): Formulas (left 89) fits, Vocabulary does not.
+    expect(settleLeft(items, 2, { scrollLeft: 0, clientWidth: 226, scrollWidth: 518, fade: FADE })).toBe(89);
+  });
+
+  it('does not rest mid-word when the row was already scrolled to one', () => {
+    expect(settleLeft(items, 2, { scrollLeft: 151, clientWidth: 226, scrollWidth: 518, fade: FADE })).toBe(89);
+  });
+
+  it('keeps the active item out of the end fade, and stops at the last edge for the last item', () => {
+    expect(settleLeft(items, 5, { scrollLeft: 0, clientWidth: 226, scrollWidth: 518, fade: FADE })).toBe(292);
+  });
+});
+
+describe('settling when the row is short', () => {
+  const items = [[0, 87], [89, 162], [164, 251], [253, 319], [321, 385], [387, 512]] as [number, number][];
+  const row = (clientWidth: number, scrollLeft = 0) => ({ scrollLeft, clientWidth, scrollWidth: 518, fade: 40 });
+
+  it('shows the active item whole in a 120px row, letting the fades shrink', () => {
+    const s = settleLeft(items, 2, row(120));
+    expect(s).toBe(164);
+    expect(items[2][0]).toBeGreaterThanOrEqual(s);
+    expect(items[2][1]).toBeLessThanOrEqual(s + 120);
+  });
+
+  it('starts an item wider than the row at the row\'s left edge', () => {
+    expect(settleLeft([[0, 50], [60, 400]], 1, { scrollLeft: 0, clientWidth: 200, scrollWidth: 500, fade: 40 })).toBe(60);
+  });
+
+  it('keeps a position that already rests on an item edge and clears the fades', () => {
+    expect(settleLeft(items, 2, row(226, 89))).toBe(89);
+  });
+});
+
+describe('keeping a row settled as it resizes', () => {
+  let callback: () => void = () => {};
+  const OriginalRO = globalThis.ResizeObserver;
+  afterEach(() => { globalThis.ResizeObserver = OriginalRO; document.body.innerHTML = ''; });
+
+  function setup() {
+    globalThis.ResizeObserver = class { constructor(cb: () => void) { callback = cb; } observe() {} disconnect() {} } as any;
+    const row = document.createElement('div');
+    let width = 1000, left = 0;
+    Object.defineProperty(row, 'clientWidth', { get: () => width, configurable: true });
+    Object.defineProperty(row, 'scrollWidth', { get: () => 518, configurable: true });
+    Object.defineProperty(row, 'scrollLeft', { get: () => left, set: (v: number) => { left = v; }, configurable: true });
+    row.getBoundingClientRect = () => ({ left: 0, right: 0 } as DOMRect);
+    const spans = [[0, 87], [89, 162], [164, 251], [253, 319], [321, 385], [387, 512]].map(([l, r]) => {
+      const e = document.createElement('span');
+      e.getBoundingClientRect = () => ({ left: l - left, right: r - left } as DOMRect);
+      row.appendChild(e);
+      return e;
+    });
+    document.body.appendChild(row);
+    return { row, spans, resize: (w: number) => { width = w; callback(); }, left: () => left, setLeft: (v: number) => { left = v; } };
+  }
+
+  it('settles on the active item when the row narrows', () => {
+    const t = setup();
+    const k = keepSettled(t.row, () => t.spans[5]);
+    t.resize(150);
+    expect(t.left()).toBeGreaterThan(0);
+    expect(t.left() + 150).toBeGreaterThanOrEqual(512);
+    k.stop();
+  });
+
+  it('leaves a row the reader scrolled alone until the next selection', () => {
+    const t = setup();
+    const k = keepSettled(t.row, () => t.spans[5]);
+    t.setLeft(30);
+    t.row.dispatchEvent(new Event('scroll'));
+    t.resize(150);
+    expect(t.left()).toBe(30);
+    k.reset();
+    expect(t.left()).toBeGreaterThan(30);
+    k.stop();
+  });
+
+  it('a click on the selected tab, with no scroll, keeps settling on resize', () => {
+    const t = setup();
+    const k = keepSettled(t.row, () => t.spans[5]);
+    t.row.dispatchEvent(new Event('pointerdown'));
+    t.row.dispatchEvent(new Event('touchstart'));
+    t.row.dispatchEvent(new Event('click'));
+    t.resize(150);
+    expect(t.left()).toBeGreaterThan(0);
+    k.stop();
+  });
+
+  it('a settle that does not move the row does not count as the reader scrolling', () => {
+    // Journeys picked on a wide screen: the first settle has nothing to move,
+    // but still fires a scroll event so the hint re-reads its edges.
+    const t = setup();
+    const k = keepSettled(t.row, () => t.spans[5]);
+    settleRow(t.row, t.spans[5]);
+    expect(t.left()).toBe(0);
+    t.resize(150);
+    expect(t.left() + 150).toBeGreaterThanOrEqual(512);
+    k.stop();
+  });
+
+  it('the scroll events our own settle causes do not count as the reader scrolling', () => {
+    const t = setup();
+    const k = keepSettled(t.row, () => t.spans[5]);
+    t.resize(150);
+    const first = t.left();
+    expect(first).toBeGreaterThan(0);
+    t.row.dispatchEvent(new Event('scroll')); // the browser's own event after our scrollLeft write
+    t.resize(130);
+    expect(t.left() + 130).toBeGreaterThanOrEqual(512);
+    k.stop();
+  });
+});
+
+describe('a focused list row stays out of the bottom fade', () => {
+  const list = (scrollTop: number) => ({ scrollTop, clientHeight: 260, scrollHeight: 870 });
+  const row = (i: number) => ({ offsetTop: i * 30, offsetHeight: 30 });
+
+  it('scrolls the 14th row up from the fade band', () => {
+    // Row 14 (index 13) ends at 420; a 260px list at scrollTop 160 shows to 420: it sits in the band.
+    const to = scrollClearOfFade(list(160), row(13), 40);
+    expect(to).toBeGreaterThan(160);
+    expect(row(13).offsetTop + 30).toBeLessThanOrEqual(to + 260 - 40);
+  });
+
+  it('does not move for a row already clear, or above the top', () => {
+    expect(scrollClearOfFade(list(0), row(3), 40)).toBe(0);
+    expect(scrollClearOfFade(list(300), row(5), 40)).toBe(150);
+  });
+
+  it('does not move for rows at the end, where the fade is off', () => {
+    expect(scrollClearOfFade(list(610), row(28), 40)).toBe(610);
+  });
+});
+
+describe('fades give way to the active item', () => {
+  it('fadeWidths: each fade is the room between the item and that edge, 0..40', () => {
+    expect(fadeWidths([100, 200], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 40, end: 40 });
+    expect(fadeWidths([10, 290], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 10, end: 10 });
+    expect(fadeWidths([0, 300], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 0, end: 0 });
+    // an item wider than the row: no negative widths
+    expect(fadeWidths([-20, 330], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 0, end: 0 });
+  });
+
+  it('settleRow sets --fade-start / --fade-end so the active item is never under a fade', () => {
+    const row = document.createElement('ul');
+    Object.defineProperty(row, 'clientWidth', { get: () => 226, configurable: true });
+    Object.defineProperty(row, 'scrollWidth', { get: () => 518, configurable: true });
+    let left = 0;
+    Object.defineProperty(row, 'scrollLeft', { get: () => left, set: (v: number) => { left = v; }, configurable: true });
+    row.getBoundingClientRect = () => ({ left: 0, right: 226 } as DOMRect);
+    const spans = [[0, 87], [89, 162], [164, 251], [253, 319], [321, 385], [387, 512]].map(([l, r]) => {
+      const e = document.createElement('li');
+      e.getBoundingClientRect = () => ({ left: l - left, right: r - left } as DOMRect);
+      row.appendChild(e);
+      return e;
+    });
+    document.body.appendChild(row);
+    settleRow(row, spans[2]); // item 164-251, row settles at 89: item sits 75..162 of 226
+    const start = parseFloat(row.style.getPropertyValue('--fade-start'));
+    const end = parseFloat(row.style.getPropertyValue('--fade-end'));
+    expect(start).toBeLessThanOrEqual(75);
+    expect(end).toBeLessThanOrEqual(226 - 162);
+    row.remove();
+  });
+});
+
+describe('a focused row that the reader scrolled away', () => {
+  const list = (scrollTop: number) => ({ scrollTop, clientHeight: 260 });
+  it('rowInView: true only while the row is inside the scrollport', () => {
+    expect(rowInView(list(0), { offsetTop: 60, offsetHeight: 30 })).toBe(true);
+    expect(rowInView(list(300), { offsetTop: 60, offsetHeight: 30 })).toBe(false);
+    expect(rowInView(list(0), { offsetTop: 400, offsetHeight: 30 })).toBe(false);
+  });
+});
