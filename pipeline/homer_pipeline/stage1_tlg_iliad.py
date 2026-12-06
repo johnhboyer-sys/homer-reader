@@ -104,7 +104,7 @@ CORRECTED_WORDS: dict[tuple[int, int], tuple[str, str]] = {
 def correct_word(text: str, book: int, n: int, wrong: str, right: str) -> str:
     """``text`` with the one whole word ``wrong`` replaced by ``right``: not
     part of a longer word, not elided, and not twice in the line."""
-    pattern = re.compile(rf"(?<![\w'’᾿᾽]){re.escape(wrong)}(?![\w'’᾿᾽\u0300-\u036f])")
+    pattern = re.compile(rf"(?<![\w'’᾿᾽\u0300-\u036f]){re.escape(wrong)}(?![\w'’᾿᾽\u0300-\u036f])")
     if len(pattern.findall(text)) != 1:
         raise ValueError(f"correction at {book}.{n}: {wrong!r} is not one whole word of {text!r}")
     return pattern.sub(right, text)
@@ -274,6 +274,9 @@ def read_lines(manifest: Manifest) -> list[greek_lines.Row]:
 
 def run(manifest: Manifest) -> Path:
     spine = parse_rows(read_lines(manifest), manifest)
+    if len(spine["corrected_words"]) != len(CORRECTED_WORDS):
+        raise ValueError(f"only {len(spine['corrected_words'])} of the {len(CORRECTED_WORDS)} "
+                         f"CORRECTED_WORDS applied: is a book missing from the line file?")
     out_dir = BUILD_DIR / "stage1"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "greek_spine.json"

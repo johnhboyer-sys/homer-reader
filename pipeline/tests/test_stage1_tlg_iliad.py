@@ -229,3 +229,18 @@ def test_a_supplied_line_does_not_hide_a_correction_that_cannot_apply():
 def test_correction_refuses_a_coronis_or_a_trailing_combining_mark(text):
     with pytest.raises(ValueError):
         s1.correct_word(text, 8, 374, "σὰ", "σὺ")
+
+
+def test_correction_refuses_a_word_after_a_combining_mark():
+    with pytest.raises(ValueError):
+        s1.correct_word("ἀλλὰ ὰ̄σὰ μὲν", 8, 374, "σὰ", "σὺ")
+
+
+def test_stage_1_stops_when_a_correction_never_applies(tmp_path, monkeypatch):
+    # The line file lacks Book 19, so 19.175 is never reached.
+    m = Manifest.for_work("Iliad")
+    rows = [r for r in s1.read_lines(m) if r.book != "19"]
+    monkeypatch.setattr(s1, "read_lines", lambda _m: rows)
+    monkeypatch.setattr(s1, "BUILD_DIR", tmp_path)
+    with pytest.raises(ValueError, match="5 of the 6"):
+        s1.run(m)
