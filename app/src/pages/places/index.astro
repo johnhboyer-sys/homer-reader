@@ -35,10 +35,14 @@ interface Place {
 
 type PlacesFile = { status?: 'draft' | 'reviewed'; places: Place[] } | Place[];
 
+// Sort and file names without diacritics (NFD, drop combining marks), so an
+// accented initial sits under its base letter; spelling is untouched.
+const strip = (name: string) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const placesFile = JSON.parse(readFileSync('../apparatus/places.json', 'utf-8')) as PlacesFile;
 const places = (Array.isArray(placesFile) ? placesFile : placesFile.places)
   .slice()
-  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  .sort((a, b) => strip(a.name).localeCompare(strip(b.name), 'en'));
+const initial = (name: string) => strip(name).charAt(0).toUpperCase();
 const isDraft = !Array.isArray(placesFile) && placesFile.status === 'draft';
 
 // 274 places sorted alphabetically is a wall without a scan affordance — group
@@ -48,7 +52,7 @@ type PlaceRow = { kind: 'letter'; letter: string } | { kind: 'place'; place: Pla
 const placeRows: PlaceRow[] = [];
 let lastLetter = '';
 for (const place of places) {
-  const letter = place.name.charAt(0).toUpperCase();
+  const letter = initial(place.name);
   if (letter !== lastLetter) {
     placeRows.push({ kind: 'letter', letter });
     lastLetter = letter;
@@ -157,7 +161,7 @@ const searchHref = (place: Place) =>
       {placeRows.map((row) => row.kind === 'letter' ? (
         <li class="pg-letter place-letter" data-letter={row.letter}><h2 id={`letter-${row.letter}`}>{row.letter}</h2></li>
       ) : (
-        <li class="pg-entry place-entry" id={`place-${row.place.id}`} data-name={row.place.name} data-tier={row.place.certainty} data-letter={row.place.name.charAt(0).toUpperCase()}>
+        <li class="pg-entry place-entry" id={`place-${row.place.id}`} data-name={row.place.name} data-tier={row.place.certainty} data-letter={initial(row.place.name)}>
           <div class="place-heading">
             <h3 class="pg-entry-name">{row.place.name}</h3>
             <span class="pg-entry-greek place-greek" lang="grc">{row.place.greek}</span>
