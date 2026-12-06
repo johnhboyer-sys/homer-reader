@@ -10,6 +10,7 @@
 // OG/FAQPage meta, and layout; content is the default slot.
 import ThemeInit from './ThemeInit.astro';
 import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
 import Pwa from './Pwa.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import '@shared/styles/global.css';
@@ -186,5 +187,6 @@ const faqLd = faqs.length > 0 ? {
       )}
     </div>
   </main>
+  <SiteFooter />
 </body>
 </html>

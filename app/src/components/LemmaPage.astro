@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from './ThemeInit.astro';
 import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
 import Crumbs from './Crumbs.astro';
 import Pwa from './Pwa.astro';
 import { getWork, workPath, workLanding, bookLabel, isBookless } from '@shared/lib/works';
@@ -318,6 +319,7 @@ const breadcrumb = Astro.site ? {
 
     <a class="lx-back" href={`${base}/lemma/`}>‹ All lexicon entries</a>
   </main>
+  <SiteFooter />
 </body>
 </html>
 

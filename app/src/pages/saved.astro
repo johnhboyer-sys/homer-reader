@@ -6,6 +6,7 @@
 import SavedSearches from '@shared/components/SavedSearches.svelte';
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
 import '@shared/styles/global.css';
 
@@ -29,6 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <h1>Saved searches</h1>
     <SavedSearches client:load />
   </main>
+  <SiteFooter />
 </body>
 </html>
 

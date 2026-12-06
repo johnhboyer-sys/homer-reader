@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
@@ -82,5 +83,6 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', na
     </div>
     <footer class="pg-note computed-note">Computed automatically from the corpus: repeated phrases of a name with the words that describe it.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
   </main>
+  <SiteFooter />
 </body>
 </html>

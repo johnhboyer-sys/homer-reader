@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
@@ -181,6 +182,7 @@ const searchHref = (place: Place) =>
     </ol>
     <p class="pg-empty" id="places-empty" hidden>No place matches.</p>
   </main>
+  <SiteFooter />
   <script>
     import { wireIndexFilter } from '../../lib/index-filter';
     wireIndexFilter({ list: 'places-list', input: 'places-find', count: 'places-count', empty: 'places-empty', chips: '.places-legend [data-tier]', chipKey: 'tier' });

@@ -10,6 +10,7 @@
 // not a ReaderShell page).
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import DoorCards from '../../components/DoorCards.astro';
 import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
@@ -161,5 +162,6 @@ const jsonLd = {
       <DoorCards hrefs={doorHrefs} />
     </div>
   </main>
+  <SiteFooter />
 </body>
 </html>

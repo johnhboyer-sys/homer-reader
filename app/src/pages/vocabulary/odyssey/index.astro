@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../../components/ThemeInit.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import Pwa from '../../../components/Pwa.astro';
 import { jsonLdSafe } from '../../../lib/jsonld';
@@ -105,5 +106,6 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', na
     ))}
     <footer class="pg-note computed-note">Computed automatically from lemma frequency. Common words and proper names are excluded; Morpheus glosses are draft apparatus.{isDraft && ' English glosses are pending review.'}</footer>
   </main>
+  <SiteFooter />
 </body>
 </html>

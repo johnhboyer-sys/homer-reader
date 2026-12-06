@@ -1,6 +1,7 @@
 ---
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import '@shared/styles/global.css';
@@ -82,6 +83,7 @@ const jsonLd = {
       <a href={`${base}/odyssey`}>Odyssey</a>
     </nav>
   </main>
+  <SiteFooter />
 
   <style>
     body { background: var(--page-bg); color: var(--text); margin: 0; }

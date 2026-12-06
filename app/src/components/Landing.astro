@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from './ThemeInit.astro';
 import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
 import Pwa from './Pwa.astro';
 import {
   AUTHENTICITY_LABEL, getWork, bookLabel, isBookless, workPath, visibleTranslations,
@@ -613,13 +614,7 @@ const breadcrumbLd = Astro.site
     </div>
   </main>
 
-  <footer class="site-footer">
-    <span>Greek text: {work.greekSource.short} ({work.greekSource.licence})</span>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <span>Translations: Murray, Butler, Pope (public domain); Kosmos Society (CC BY-NC-ND 3.0)</span>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href={`${base}/attribution`}>Texts &amp; Licences</a>
-  </footer>
+  <SiteFooter greek={`Greek text: ${work.greekSource.short} (${work.greekSource.licence})`} />
 <script>
   // "Resume" CTA: appears when the reader has a saved position for this work
   // (localStorage — see shared/lib/resume.ts), linking to the remembered

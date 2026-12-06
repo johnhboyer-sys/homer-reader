@@ -17,6 +17,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Pwa from '../../components/Pwa.astro';
 import GenNode from '../../components/GenNode.astro';
@@ -459,5 +460,6 @@ function connectorPath(c: {
     })}
     </div>
   </main>
+  <SiteFooter />
 </body>
 </html>

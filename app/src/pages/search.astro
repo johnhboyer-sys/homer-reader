@@ -2,6 +2,7 @@
 import Search from '@shared/components/Search.svelte';
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import '@shared/styles/global.css';
@@ -58,5 +59,6 @@ const jsonLd = {
 <body>
   <SiteHeader section="Search" />
   <Search client:load />
+  <SiteFooter />
 </body>
 </html>

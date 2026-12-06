@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Pwa from '../../components/Pwa.astro';
 import RepetitionsIndex from '../../components/RepetitionsIndex.svelte';
@@ -64,5 +65,6 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', na
     <RepetitionsIndex client:load initialEntries={initialEntries} base={base} />
     <footer class="pg-note computed-note">Computed automatically from the corpus by n-gram analysis; counts are exact.</footer>
   </main>
+  <SiteFooter />
 </body>
 </html>

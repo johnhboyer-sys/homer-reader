@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from '../../../components/ThemeInit.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import Pwa from '../../../components/Pwa.astro';
 import FormulaLedger from '../../../components/FormulaLedger.astro';
@@ -70,6 +71,7 @@ const characterGreek = (id: string) => characters.get(id)?.greek;
     <FormulaLedger work="odyssey" label="Odyssey" entries={entries} glosses={glossesFile.glosses} characterName={characterName} characterGreek={characterGreek} base={base} />
     <footer class="pg-note computed-note">Computed automatically from the corpus: repeated phrases of a name with the words that describe it.{isDraft && ' English glosses are draft translations, pending review.'}</footer>
   </main>
+  <SiteFooter />
   <script>
     import { wireIndexFilter } from '../../../lib/index-filter';
     wireIndexFilter({ list: 'formula-ledger', input: 'formula-find', count: 'formula-count', empty: 'formula-empty' });
