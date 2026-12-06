@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { project, viewportFromBBox } from '../lib/geo';
@@ -19,6 +19,7 @@ import {
   hypsometricLevels,
   insetCopyId,
   hypsometricStep,
+  scaleBarLengths,
   scaleBarMarkup,
   lineworkExtent,
   columnDots,
@@ -2303,6 +2304,68 @@ describe('renderPlate: frame, scale and legend', () => {
     // midline, not hugging the left/top.
     expect(Number(xs) + Number(ws)).toBeGreaterThan(size[0] * 0.5);
     expect(Number(ys) + Number(hs)).toBeGreaterThan(size[1] * 0.5);
+  });
+});
+
+describe('renderPlate: optional sheet furniture', () => {
+  const platesDir = path.resolve(process.cwd(), '../apparatus/plates');
+  const places: PlatePlace[] = JSON.parse(readFileSync(path.resolve(platesDir, '../places.json'), 'utf8')).places;
+  const plates = readdirSync(platesDir)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(path.join(platesDir, file), 'utf8')))
+    .filter((raw) => !Array.isArray(raw.bands))
+    .map(parsePlate);
+  const furniture = /<g class="plate-(?:scale|north|hypsometric-key)">/;
+  const stripFurniture = (svg: string) =>
+    svg
+      .replace(/<g class="plate-(?:scale|hypsometric-key)">.*?<\/g>/gs, '')
+      .replace(/<g class="plate-north">.*?<text class="plate-north-caption".*?<\/text><\/g>/s, '');
+  const labelPositions = (svg: string) => {
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    return Array.from(doc.querySelectorAll('text[data-label-for]'), (label) => [
+      label.getAttribute('data-label-for'), label.getAttribute('x'), label.getAttribute('y'),
+    ]);
+  };
+
+  it.each(plates)('$id: omits only the three furniture groups', (plate) => {
+    const original = renderPlate(plate, places).svg;
+    const without = renderPlate(plate, places, { furniture: false }).svg;
+    expect(original).toMatch(furniture);
+    expect(without).not.toMatch(furniture);
+    expect(without === stripFurniture(original)).toBe(true);
+  });
+
+  it.each(plates)('$id: keeps the same label ids and positions without furniture', (plate) => {
+    const original = renderPlate(plate, places);
+    const without = renderPlate(plate, places, { furniture: false });
+    const labels = labelPositions(original.svg);
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labelPositions(without.svg)).toEqual(labels);
+    expect(without.labelBoxes).toEqual(original.labelBoxes);
+    expect(without.svg).not.toMatch(furniture);
+  });
+
+  it('picks the same lengths as the geographic and metre sheet bars', () => {
+    const { viewport } = renderPlate(testPlate, []);
+    for (const width of [400, 960]) {
+      const maxPx = Math.min(width * 0.34, 240);
+      for (const scale of [viewport.scale, viewport.scale * 3]) {
+        const markup = scaleBarMarkup({ ...viewport, scale }, width, SIZE[1]);
+        const bars = scaleBarLengths(1 / (110.574 / scale), maxPx);
+        expect(bars.map(({ length, unit }) => `${length} ${unit}`).sort()).toEqual(
+          Array.from(markup.matchAll(/>([\d.]+ (?:km|stades))<\/text>/g), (m) => m[1]).sort(),
+        );
+        for (const { length, unit, px } of bars) {
+          expect(px).toBeCloseTo((length * (unit === 'km' ? 1 : 0.185) * scale) / 110.574);
+        }
+      }
+      const pxPerMetre = 4.404;
+      const markup = scaleBarMarkup(viewport, width, SIZE[1], { pxPerMetre });
+      const bars = scaleBarLengths(pxPerMetre, maxPx, 'metres');
+      expect(bars).toHaveLength(1);
+      expect(`${bars[0].length} ${bars[0].unit}`).toBe(markup.match(/>([\d.]+ m)<\/text>/)?.[1]);
+      expect(bars[0].px).toBe(bars[0].length * pxPerMetre);
+    }
   });
 });
 

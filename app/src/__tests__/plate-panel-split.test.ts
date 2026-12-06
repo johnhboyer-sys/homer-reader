@@ -13,6 +13,7 @@ import PlatePanel from '../components/maps/PlatePanel.svelte';
 import { parsePlate, renderPlate, type PlatePlace } from '@shared/lib/plate';
 import { renderShield, type ShieldPlate } from '@shared/lib/shield';
 import { compile } from 'svelte/compiler';
+import type { Window as HappyWindow } from 'happy-dom';
 
 const mockFetchPlate = vi.fn();
 vi.mock('@shared/lib/data', () => ({
@@ -44,6 +45,17 @@ async function renderPlain(focusIds: string[] = []) {
 const svgText = (el: Element) => {
   const spans = el.querySelectorAll('tspan');
   return spans.length ? Array.from(spans, (t) => t.textContent).join(' ') : (el.textContent ?? '');
+};
+
+// The component's own stylesheet, unscoped, so getComputedStyle sees the
+// highlight rules (the test build does not inject component CSS).
+const injectPanelCss = () => {
+  const src = readFileSync(path.resolve(process.cwd(), 'src/components/maps/PlatePanel.svelte'), 'utf-8');
+  const css = compile(src, { filename: 'PlatePanel.svelte', css: 'external' }).css!.code;
+  const style = document.createElement('style');
+  style.textContent = css.replace(/:where\(\.svelte-[a-z0-9]+\)|\.svelte-[a-z0-9]+/g, '');
+  document.head.appendChild(style);
+  return () => style.remove();
 };
 
 describe('PlatePanel: a sheet with a margin band (the schematic plain)', () => {
@@ -210,48 +222,139 @@ describe('PlatePanel: plates without a margin band render as before', () => {
 // GPT-6.2-Sol, 2026-12-05 review of ddf5c8ed4.
 const IDENTITY = 'translate(0 0) scale(1)';
 
-// What the bar claims: for each labelled unit, ground distance per sheet unit
-// of bar, read off the drawn bar (outline `h <len>`) and its label.
-function scaleClaims(svg: SVGSVGElement): number[] {
-  const g = svg.querySelector(':scope > g.plate-scale')!;
-  const lens = Array.from(g.querySelectorAll('.plate-scale-bar-outline'), (p) => Number(/ h ([\d.]+)/.exec(p.getAttribute('d')!)![1]));
-  const labels = Array.from(g.querySelectorAll('.plate-scale-label'), (t) => t.textContent!).filter((t) => t !== '0');
-  // Bars and labels come in the same order (stades then km; or metres alone).
-  expect(lens.length).toBe(labels.length);
-  return labels.map((t, i) => {
-    const [, n, unit] = /^([\d.]+) (stades|km|m)$/.exec(t)!;
-    const metres = Number(n) * (unit === 'km' ? 1000 : unit === 'm' ? 1 : 185);
-    return metres / lens[i];
-  });
-}
+describe('PlatePanel: the furniture strip', () => {
+  const viewport = (window as unknown as HappyWindow).happyDOM;
+  const originalWidth = window.innerWidth;
 
-describe('PlatePanel: the scale bar stays true under zoom', () => {
   afterEach(() => {
     document.body.innerHTML = '';
+    viewport.setViewport({ width: originalWidth });
+    vi.unstubAllGlobals();
   });
 
-  for (const id of ['trojan-plain-schematic', 'troad', 'troy-citadel']) {
-    it(`${id}: two presses of + make every sheet unit of bar stand for 1/1.5625 the ground`, async () => {
-      // happy-dom lacks SVGPoint.matrixTransform: zoomBy's no-geometry path.
-      vi.spyOn(SVGGraphicsElement.prototype, 'getScreenCTM').mockReturnValue(null);
-      const raw = readJson(`../apparatus/plates/${id}.json`);
-      mockFetchPlate.mockReset();
-      mockFetchPlate.mockResolvedValue(raw);
-      const { container, getByRole } = render(PlatePanel, { props: { plateId: id, places: [], title: id } });
-      await waitFor(() => expect(container.querySelector('.pp-map > svg > g.plate-scale')).toBeTruthy());
-      const svg = container.querySelector('.pp-map > svg') as SVGSVGElement;
-      const before = scaleClaims(svg);
-      const zoomIn = getByRole('button', { name: /zoom in/i });
-      zoomIn.click();
-      zoomIn.click();
-      await waitFor(() => expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toMatch(/scale\(1\.5625\)/));
-      const after = scaleClaims(svg);
-      expect(after.length).toBe(before.length);
-      // The bar's stated distance per sheet unit, times the zoom, is unchanged
-      // (to the renderer's 0.1-unit rounding of the bar; a stale bar is off 56%).
-      after.forEach((v, i) => expect(Math.abs((v * 1.5625) / before[i] - 1)).toBeLessThan(0.005));
+  function stubLayout(initialWidth: number) {
+    let width = initialWidth;
+    let resize: ResizeObserverCallback;
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+      constructor(callback: ResizeObserverCallback) { resize = callback; }
     });
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() =>
+      new DOMRect(0, 0, width, width),
+    );
+    // happy-dom lacks SVGPoint.matrixTransform.
+    vi.spyOn(SVGGraphicsElement.prototype, 'getScreenCTM').mockReturnValue(null);
+    return (newWidth: number) => {
+      width = newWidth;
+      resize([], {} as ResizeObserver);
+    };
   }
+
+  it('places the plain’s scale, north arrow and elevation key directly below the map', async () => {
+    stubLayout(620);
+    const { container, sheet } = await renderPlain();
+    const map = container.querySelector('.pp-map')!;
+    const strip = container.querySelector('.pp-furniture')!;
+    expect(strip).toBeTruthy();
+    expect(map.closest('.pp-map-frame')!.nextElementSibling).toBe(strip);
+    expect(map.querySelector('g.plate-scale, g.plate-north, g.plate-hypsometric-key')).toBeNull();
+    expect(Array.from(strip.children, (el) => el.getAttribute('aria-label'))).toEqual([
+      expect.stringMatching(/^Scale: [\d.]+ km; [\d.]+ stades$/),
+      'True north',
+      'Elevation, meters',
+    ]);
+    const [scale, north, elevation] = Array.from(strip.children);
+    expect(scale.getAttribute('role')).toBe('img');
+    expect(north.querySelector('g[transform]')?.getAttribute('transform')).toMatch(/^rotate\(-90(?:[ ,)]|$)/);
+    expect(north.textContent).toContain(sheet.querySelector('.plate-north-caption')!.textContent);
+    const cells = Array.from(elevation.querySelectorAll('rect[fill^="var("]'));
+    expect(cells.map((cell) => cell.getAttribute('fill'))).toEqual(
+      Array.from(sheet.querySelectorAll('.plate-hypsometric-key rect[width="14"]'), (cell) => cell.getAttribute('fill')),
+    );
+    for (const cell of cells) expect(Number(cell.getAttribute('width'))).toBeGreaterThanOrEqual(14);
+    expect(Array.from(elevation.querySelectorAll('text'), (label) => label.textContent)).toEqual(
+      Array.from(sheet.querySelectorAll('.plate-hypsometric-key text'), (label) => label.textContent),
+    );
+  });
+
+  it.each([[1440, 11], [390, 10]])('letters every furniture label at %i viewport px in %i px type', async (width, fontSize) => {
+    viewport.setViewport({ width });
+    expect(window.innerWidth).toBe(width);
+    stubLayout(width === 390 ? 340 : 620);
+    const removeCss = injectPanelCss();
+    try {
+      const { container } = await renderPlain();
+      const labels = Array.from(container.querySelectorAll('.pp-furniture text, .pp-north-caption'));
+      expect(labels.length).toBeGreaterThan(6);
+      for (const label of labels) expect(getComputedStyle(label).fontSize).toBe(fontSize + 'px');
+    } finally {
+      removeCss();
+    }
+  });
+
+  it.each([
+    ['trojan-plain-schematic', 1440, 620, 220],
+    ['trojan-plain-schematic', 390, 340, 160],
+    ['troad', 1440, 620, 220],
+    ['troy-citadel', 390, 340, 160],
+  ])('%s: keeps the CSS-pixel scale true at %i viewport px through zoom and resize', async (id, width, mapWidth, maxBarPx) => {
+    viewport.setViewport({ width });
+    const resizeMap = stubLayout(mapWidth);
+    const raw = readJson('../apparatus/plates/' + id + '.json');
+    const plate = parsePlate(raw);
+    const { frame, viewport: projection } = renderPlate(plate, [], { showLayerGroups: [] });
+    const sheetPxPerUnit = plate.bbox ? projection.scale / 110.574 : plate.pxPerMetre!;
+    mockFetchPlate.mockReset();
+    mockFetchPlate.mockResolvedValue(raw);
+    const { container, getByRole } = render(PlatePanel, { props: { plateId: id, places: [], title: id } });
+    const bar = () => container.querySelector('.pp-furniture svg[aria-label^="Scale:"]');
+    const checkLengths = (zoom: number, renderedWidth: number) => {
+      const scale = bar()!;
+      const outlines = Array.from(scale.querySelectorAll('rect.pp-scale-outline'));
+      const claims = Array.from(scale.getAttribute('aria-label')!.matchAll(/([\d.]+) (stades|km|m)/g));
+      expect(claims.map((m) => m[2])).toEqual(plate.bbox ? ['km', 'stades'] : ['m']);
+      expect(outlines).toHaveLength(claims.length);
+      claims.forEach(([, length, unit], i) => {
+        const drawn = Number(outlines[i].getAttribute('width'));
+        const expected = Number(length) * (unit === 'stades' ? 0.185 : 1) *
+          sheetPxPerUnit * (renderedWidth / frame[0]) * zoom;
+        expect(Math.abs(drawn - expected)).toBeLessThan(0.5);
+        expect(drawn).toBeLessThanOrEqual(maxBarPx);
+        // Each length is lettered at its own bar's end, inside the strip's svg.
+        const label = Array.from(scale.querySelectorAll('text')).find((t) => t.textContent === `${length} ${unit}`)!;
+        const end = Number(outlines[i].getAttribute('x')) + drawn;
+        expect(Number(label.getAttribute('x'))).toBeCloseTo(end + 4, 5);
+        expect(Number(scale.getAttribute('width'))).toBeGreaterThan(end + 4 + 5 * label.textContent!.length);
+        // Wider reader text spacing (WCAG 1.4.12) may run a label past the box: let it paint.
+        expect(scale.getAttribute('overflow')).toBe('visible');
+      });
+    };
+    await waitFor(() => expect(bar()).toBeTruthy());
+    checkLengths(1, mapWidth);
+    const zoomIn = getByRole('button', { name: /zoom in/i });
+    zoomIn.click();
+    zoomIn.click();
+    await waitFor(() => expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toMatch(/scale\(1\.5625\)/));
+    checkLengths(1.5625, mapWidth);
+    resizeMap(mapWidth - 60);
+    await waitFor(() => checkLengths(1.5625, mapWidth - 60));
+  });
+
+  const noFurniturePlate = { id: 'no-furniture', title: 'No furniture', kind: 'schematic', status: 'draft', size: [200, 200], layers: [] };
+  it.each([
+    ['shield', readJson('../apparatus/plates/shield-of-achilles.json')],
+    ['schematic without furniture', noFurniturePlate],
+  ])('shows no strip after switching from the plain to a %s', async (_kind, raw) => {
+    stubLayout(620);
+    const { container, rerender } = await renderPlain();
+    const hadFurniture = !!container.querySelector('.pp-furniture');
+    mockFetchPlate.mockResolvedValue(raw);
+    await rerender({ plateId: raw.id });
+    await waitFor(() => expect(container.querySelector('.pp-map')?.getAttribute('aria-label')).toContain(raw.title));
+    expect(container.querySelector('.pp-furniture')).toBeNull();
+    expect(hadFurniture).toBe(true);
+  });
 });
 
 describe('PlatePanel: ?focus on a place drawn only in a citadel inset', () => {
@@ -354,17 +457,6 @@ describe('PlatePanel: edge cases of the split sheet', () => {
       scrolled.push(this);
     };
     return { scrolled, restore: () => (proto.scrollIntoView = original) };
-  };
-
-  // The component's own stylesheet, unscoped, so getComputedStyle sees the
-  // highlight rules (the test build does not inject component CSS).
-  const injectPanelCss = () => {
-    const src = readFileSync(path.resolve(process.cwd(), 'src/components/maps/PlatePanel.svelte'), 'utf-8');
-    const css = compile(src, { filename: 'PlatePanel.svelte', css: 'external' }).css!.code;
-    const style = document.createElement('style');
-    style.textContent = css.replace(/\.svelte-[a-z0-9]+/g, '');
-    document.head.appendChild(style);
-    return () => style.remove();
   };
 
   it("scaean-gate: the gate's own mark (a dashed disc, the speculative glyph) takes the accent stroke", async () => {

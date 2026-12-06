@@ -25,7 +25,8 @@
   import {
     parsePlate,
     renderPlate,
-    scaleBarMarkup,
+    plateFurniture,
+    scaleBarLengths,
     computeCamera,
     RELIEF_HALO_WIDTH,
     type PlatePlace,
@@ -33,6 +34,7 @@
     type Certainty,
     type Viewport,
     type Plate,
+    type PlateFurniture,
     type PlateLayerGroup,
     type LabelBox,
     type PlateSceneKey,
@@ -70,18 +72,13 @@
   let plateTitle = '';
   let isDraft = false;
   let plateSize: [number, number] = [4, 3];
-  // The plate's own projection, as returned by renderPlate -- kept only so
-  // the camera can re-derive an honest scale bar at the current zoom (see
-  // updateScaleBar): `{ ...plateViewport, scale: plateViewport.scale * camK }`
-  // is the same viewport plate.ts's scaleBarMarkup was given at zoom 1,
-  // scaled the same way the camera's own transform scales the geometry.
-  // Set by the same test plate.ts uses to draw a bar (a sheet with a bbox),
-  // not by `kind`: the schematic plain has a bbox and a bar. Undefined for a
-  // sheet with no bar and for the shield (not a plate.ts plate at all).
-  let plateViewport: Viewport | undefined;
-  // A schematic sheet drawn to a true scale (troy-citadel) draws a metre bar
-  // off this figure instead; the camera re-derives it the same way.
-  let platePxPerMetre: number | undefined;
+  let furniture: PlateFurniture = {};
+  let scaleCssPxPerSheetUnit = 0;
+  let scaleMaxPx = 220;
+  const scaleStart = 5;
+  const scaleHeight = 4;
+  const elevationStart = 6;
+  const elevationCell = 16;
   let unlocated: PlatePlace[] = [];
   // Places with a real, defensible position that simply falls outside this
   // plate's own frame (renderPlate's `offCanvas` bucket, 2026-07-28, finding
@@ -280,10 +277,8 @@
   // on the SAME element would scale the clip window along with the content
   // (clip-path's userSpaceOnUse geometry is resolved in the element's own,
   // already-transformed, local space), which would defeat cropping to the
-  // panel's frame entirely. Legend, scale bar, hypsometric key and neatline
-  // stay OUTSIDE this group (scale bar/key/neatline already were, by
-  // plate.ts's own paint order; the legend is pulled out here) so they read
-  // as fixed chrome rather than panning away with the map.
+  // panel's frame entirely. The legend and neatline stay outside this group
+  // so they stay in place while the map pans.
   const CAM_MIN_K = 1;
   const CAM_MAX_K = 8;
   const TIER_2_ZOOM = 2.5;
@@ -463,18 +458,6 @@
     });
   }
 
-  function svgFragmentFromMarkup(markup: string): Element | null {
-    // Same trick Svelte's own {@html} relies on to parse a raw SVG string:
-    // the HTML parser only promotes `<g>`/`<path>`/etc. into the SVG
-    // namespace inside an `<svg>` integration point, so the wrapper is
-    // required even though only its first child is kept. Built via
-    // innerHTML on a same-document, unattached <div> -- appending the result
-    // elsewhere in the SAME document needs no adoptNode.
-    const scratch = document.createElement('div');
-    scratch.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`;
-    return scratch.firstElementChild?.firstElementChild ?? null;
-  }
-
   onDestroy(() => {
     svgEl = undefined;
     badgeObserver?.disconnect();
@@ -585,8 +568,9 @@
     faceBadges = wrappers.filter((w) => w.badge);
 
     refreshFaceBadges();
+    measureFurnitureScale();
     if (typeof ResizeObserver !== 'undefined') {
-      badgeObserver = new ResizeObserver(resizeBadges);
+      badgeObserver = new ResizeObserver(resizeMap);
       badgeObserver.observe(svg);
     }
     void document.fonts?.ready.then(() => {
@@ -634,9 +618,10 @@
     refreshFaceBadges();
   }
 
-  function resizeBadges() {
+  function resizeMap() {
     refreshFaceBadges();
     updateInsetBadges();
+    measureFurnitureScale();
   }
 
   function updateBadgeScale() {
@@ -728,20 +713,22 @@
     }
   }
 
-  function updateScaleBar() {
-    if (!svgEl || !plateViewport) return;
-    const existing = svgEl.querySelector(':scope > g.plate-scale');
-    if (!existing) return;
-    const markup = scaleBarMarkup(
-      { ...plateViewport, scale: plateViewport.scale * camK },
-      plateSize[0],
-      plateSize[1],
-      platePxPerMetre === undefined ? {} : { pxPerMetre: platePxPerMetre * camK },
-    );
-    const fresh = markup ? svgFragmentFromMarkup(markup) : null;
-    if (fresh) existing.replaceWith(fresh);
-    else existing.remove();
+  function measureFurnitureScale() {
+    if (!svgEl || !furniture.scale) return;
+    scaleCssPxPerSheetUnit = svgEl.getBoundingClientRect().width / plateSize[0];
+    scaleMaxPx = window.innerWidth <= 700 ? 160 : 220;
   }
+
+  // Use the same camera magnification as applyCamera, with the measured SVG width.
+  $: scale = furniture.scale;
+  $: scaleBars = scale && scaleCssPxPerSheetUnit > 0
+    ? scaleBarLengths(
+        (scale.kind === 'geo' ? scale.pxPerKm : scale.pxPerMetre) * scaleCssPxPerSheetUnit * camK,
+        scaleMaxPx,
+        scale.kind,
+        { fit: true },
+      )
+    : [];
 
   function applyCamera() {
     if (!cameraG) return;
@@ -757,7 +744,6 @@
     // Only a zoom changes the caps; a pan at the same zoom does not.
     if (camK !== boostK) updateBadgeScale();
     updateLabelDescale();
-    updateScaleBar();
   }
 
   function clampCamera(k: number, tx: number, ty: number): { k: number; tx: number; ty: number } {
@@ -1396,7 +1382,9 @@
   // load() and toggleGroup(), which re-renders with a different set of layer
   // groups shown.
   function paintPlate(plate: Plate, placesForPlate: PlatePlace[]) {
-    const result = renderPlate(plate, placesForPlate, { showLayerGroups: shownGroupIds(), cameraGroup: true });
+    const result = renderPlate(plate, placesForPlate, {
+      showLayerGroups: shownGroupIds(), cameraGroup: true, furniture: false,
+    });
     renderedPlate = plate;
     svgMarkup = result.svg;
     plateTitle = plate.title;
@@ -1406,9 +1394,7 @@
     plateSize = splitSheet ? result.frame : plate.size;
     faceInsetPct =
       !splitSheet && plate.size[0] > 0 ? Math.max(0, ((plate.size[0] - result.frame[0]) / plate.size[0]) * 100) : 0;
-    // plate.ts's own rule for which bar a sheet draws (see renderPlate).
-    plateViewport = plate.bbox !== undefined || plate.pxPerMetre !== undefined ? result.viewport : undefined;
-    platePxPerMetre = plate.bbox === undefined ? plate.pxPerMetre : undefined;
+    furniture = plateFurniture(plate, result.viewport);
     unlocated = result.unlocated;
     offCanvas = result.offCanvas;
     drawnByLayer = result.drawnByLayer;
@@ -1449,8 +1435,8 @@
     groupVisible = {};
     renderedPlate = undefined;
     hasConjectural = false;
-    plateViewport = undefined;
-    platePxPerMetre = undefined;
+    furniture = {};
+    scaleCssPxPerSheetUnit = 0;
     currentPlaces = placesForPlate;
     focusPlate = undefined;
     focusViewport = undefined;
@@ -1555,7 +1541,7 @@
   $: load(plateId, places, focusIds);
 </script>
 
-<svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} on:resize={resizeBadges} />
+<svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} on:resize={resizeMap} />
 
 <div class="pp-root">
   {#if status === 'ready' && isDraft}
@@ -1616,6 +1602,57 @@
             <button type="button" class="pp-cam-btn" on:click={() => zoomBy(ZOOM_STEP)} aria-label="Zoom in">+</button>
           </div>
         </div>
+
+        {#if scaleBars.length || furniture.north || furniture.elevation}
+          <div class="pp-furniture">
+            {#if scaleBars.length}
+              <svg
+                width={Math.max(90, ...scaleBars.map((bar) => Math.ceil(bar.px + scaleStart + 4 + 6.5 * `${bar.length} ${bar.unit}`.length)))}
+                height="42"
+                overflow="visible"
+                role="img"
+                aria-label="Scale: {scaleBars.map((bar) => `${bar.length} ${bar.unit}`).join('; ')}"
+              >
+                <text x={scaleStart} y="11" text-anchor="middle">0</text>
+                {#each scaleBars as bar, i (bar.unit)}
+                  {@const y = 17 + i * scaleHeight}
+                  {#each [1, 3] as segment (segment)}
+                    <rect x={scaleStart + segment * bar.px / 4} {y} width={bar.px / 4} height={scaleHeight} fill="var(--flaxman-ink)" />
+                  {/each}
+                  <rect class="pp-scale-outline" x={scaleStart} {y} width={bar.px} height={scaleHeight} fill="none" stroke="var(--flaxman-ink)" stroke-width="0.6" />
+                  <path d="M {scaleStart} {y - 2} v 8 M {scaleStart + bar.px} {y - 2} v 8" fill="none" stroke="var(--flaxman-ink)" stroke-width="0.6" />
+                  <text x={scaleStart + bar.px + 4} y={i === 0 ? 11 : 39}>{bar.length} {bar.unit}</text>
+                {/each}
+              </svg>
+            {/if}
+            {#if furniture.north}
+              <div class="pp-north" role="img" aria-label={furniture.north.caption}>
+                <svg width="28" height="25" aria-hidden="true">
+                  <g transform="rotate({furniture.north.rotationDeg} 14 12)">
+                    <path d="M 14 3 L 18 21 L 14 17 Z" fill="var(--flaxman-ink)" />
+                    <path d="M 14 3 L 10 21 L 14 17 Z" fill="none" stroke="var(--flaxman-ink)" stroke-width="0.7" stroke-linejoin="round" />
+                  </g>
+                </svg>
+                <span class="pp-north-caption">{furniture.north.caption}</span>
+              </div>
+            {/if}
+            {#if furniture.elevation}
+              {@const { title, levels, fills, ticks } = furniture.elevation}
+              {@const rampWidth = fills.length * elevationCell}
+              <svg width={Math.max(110, rampWidth + 2 * elevationStart)} height="42" role="group" aria-label={title}>
+                <text x={elevationStart} y="11">{title}</text>
+                {#each fills as fill, i (i)}
+                  <rect x={elevationStart + i * elevationCell} y="17" width={elevationCell} height="8" {fill} />
+                {/each}
+                <rect x={elevationStart} y="17" width={rampWidth} height="8" fill="none" stroke="var(--plate-contour)" stroke-width="0.5" stroke-opacity="0.55" />
+                <text x={elevationStart} y="39" text-anchor="middle">0</text>
+                {#each ticks as i (i)}
+                  <text x={elevationStart + (i + 1) * elevationCell} y="39" text-anchor="middle">{levels[i]}</text>
+                {/each}
+              </svg>
+            {/if}
+          </div>
+        {/if}
 
         {#if layerCategories.length}
           <div class="pp-toggles" role="group" aria-label="Plate layers">
@@ -1953,6 +1990,28 @@
   .pp-map:active { cursor: grabbing; }
   .pp-map:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .pp-map :global(svg) { display: block; width: 100%; height: 100%; }
+  .pp-furniture {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 2px;
+  }
+  .pp-furniture text, .pp-north-caption {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    fill: var(--text-mid);
+    color: var(--text-mid);
+  }
+  .pp-north { display: grid; justify-items: center; }
+  .pp-north-caption { letter-spacing: 0.6px; line-height: 1.3; text-align: center; }
+  @media (max-width: 700px) {
+    .pp-furniture text, .pp-north-caption { font-size: 10px; }
+  }
+  @media print {
+    .pp-map-frame { break-after: avoid; }
+    .pp-furniture { break-inside: avoid; print-color-adjust: exact; }
+  }
   /* The camera group's own contents (ships, waterlines, relief, pins) are
      meant to magnify under zoom -- only .pp-label-descale (wrapped around
      every .plate-label and .plate-key-badge by setupCamera) is ever given a
