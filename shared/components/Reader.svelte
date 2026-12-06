@@ -17,6 +17,7 @@
   import { greekFold } from '../lib/search';
   import { highlightPrefixMatches } from '../lib/text';
   import { getWork, visibleTranslations, bookLabel as workBookLabel, HOUSE_AUTHOR, type TranslationRef } from '../lib/works';
+  import { changeEdition, defaultEdition, editionParam, fitsState, loadEdition, referenceEdition } from '../lib/edition-state';
   import { touchRecent } from '../lib/resume';
   import { mergeSceneFlowChunks, resolveBoundaryOverrides, selectBoundaryOverrideEntries, sentenceSnapScenePages, type BoundaryOverride, type SceneBoundaryOverrideFile, type SceneFlowChunk, type SceneFlowPart, type TickChunkRange } from '../lib/scene-paging';
   import sceneBoundaryOverridesFile from '../lib/scene-boundary-overrides.json';
@@ -44,6 +45,9 @@
   // speaker-name colours are stable across books and match the landing cast
   // list. Null on hosts that mount a single book without it (desktop).
   export let speakerRoster: string[] | null = null;
+  // The Greek edition whose text `bookData` holds (works.ts greekEditions; set
+  // by ReaderShell.astro in a PUBLIC_EDITIONS build). Absent ⇒ the reference.
+  export let edition: string | null = null;
 
   const workMeta = getWork(work);
   // The citation scheme this work is cited by (bekker / busse / stephanus) — the
@@ -213,25 +217,61 @@
   // replacing the SSR-safe single translation with empty compare columns.
   let deferredQueryTrans = '';
   let mounted = false;
+
+  // ── Greek edition (PUBLIC_EDITIONS; shared/lib/edition-state.ts) ─────────
+  // `ed` is the edition the reader wants; `bookEd` the edition `segments`
+  // holds. They differ while a book loads, and the Greek on screen (marks,
+  // labels, citations) always follows `bookEd`. Both are null for a work
+  // without editions, so nothing below changes there.
+  const greekEditions = workMeta?.greekEditions ?? [];
+  const refEd = referenceEdition(workMeta);
+  const editionMeta = (id: string | null) => greekEditions.find((e) => e.id === id) ?? null;
+  let bookEd: string | null = greekEditions.length && activeBook ? (edition ?? refEd) : null;
+  let ed: string | null = bookEd ?? refEd;
+  $: shownEdition = editionMeta(bookEd);
+  // A non-reference edition is on screen: its marks, labels and citations show.
+  $: edVariant = !!shownEdition && bookEd !== refEd;
+
   async function ensureFullBook(): Promise<void> {
-    if (fullLoaded) return;
+    if (fullLoaded && bookEd === ed) return;
     if (fullBookRequest) return fullBookRequest;
     fullBookLoading = true;
     fullBookError = '';
-    const request = fetchBook(work, bookNum).then((data) => {
+    // The book of the edition wanted now. If the reader picks another edition
+    // (or the book changes) while it loads, the response is dropped and the
+    // reactive below fetches what is wanted then: the current request wins.
+    const wantEd = ed;
+    const wantBook = bookNum;
+    const stale = () => ed !== wantEd || bookNum !== wantBook;
+    const request = fetchBook(work, bookNum, editionMeta(wantEd)?.path ?? '').then((data) => {
+      if (stale()) return;
+      // An opening ?loc= jump that already ran, and a page that has not moved
+      // since: these lines replace the ones it found, so it runs again, once.
+      // Before the opening jump has run, it runs against these lines itself.
+      let loc: typeof initialLoc = null;
+      if (initialLocY != null) {
+        if (Math.abs(window.scrollY - initialLocY) < 4) loc = initialLoc;
+        initialLoc = null;
+        initialLocY = null;
+      }
       segments = data.segments;
       turnFlow = data.turnFlow ?? null;
       scenes = data.scenes ?? scenes;
       scenesDraft = (data as RawBookData).apparatus?.draft === true || scenesDraft;
       fullLoaded = true;
+      const swapped = bookEd !== wantEd;
+      bookEd = wantEd;
+      if (swapped) edOpen = {}; // their marks went with the other edition's lines
       if (deferredQueryTrans) {
         const next = deferredQueryTrans;
         deferredQueryTrans = '';
         trans = next;
         if (next !== 'compare') lastSingle = next;
       }
+      if (swapped && loc) tick().then(() => jumpToLoc(loc));
     }).catch(() => {
-      fullBookError = 'Unable to load this translation.';
+      if (stale()) return;
+      fullBookError = wantEd !== bookEd ? 'Unable to load this Greek text.' : 'Unable to load this translation.';
     }).finally(() => {
       fullBookLoading = false;
       fullBookRequest = null;
@@ -313,6 +353,19 @@
     trans = t;
     if (t !== 'compare') lastSingle = t;
     try { localStorage.setItem(TRANS_KEY, t); } catch {}
+    dropLinkTrans(t);
+  }
+  // A link's ?trans= (or one writeEdParam wrote when a link's edition brought
+  // another translation) gives way to the reader's own pick. Editions only.
+  function dropLinkTrans(t: string) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
+        url.searchParams.delete('trans');
+        history.replaceState(history.state, '', url);
+      }
+    } catch {}
   }
   // The dropdowns select WHICH translation; mode (single vs compare) is chosen
   // in the settings sidebar. Picking a translation always means "show me this
@@ -411,18 +464,119 @@
     const y = yearOf(t.name);
     return y ? `${t.short} (${y})` : t.short;
   };
+  // The Greek on screen, named: the shown edition's labels when the work has
+  // editions (Allen's are greekSrc's own), else greekSrc.
+  $: greekShort = shownEdition?.short ?? greekSrc?.short;
+  $: greekFull = shownEdition?.full ?? greekSrc?.full;
   // Bilingual strip: short Greek source · short translation (omit either if absent).
-  $: pairText = [greekSrc?.short, citeShort(selectedTrans)].filter(Boolean).join(' · ');
+  $: pairText = [greekShort, citeShort(selectedTrans)].filter(Boolean).join(' · ');
 
   type View = 'both' | 'greek' | 'english';
   let view: View = 'both';
+  // A link's ?view= gives way to the reader's own view, as ?trans= does in
+  // setTrans: a reload otherwise reopens the link's view, and with it another
+  // Greek edition. A link's ?trans= stays (it is the only record of the
+  // link's translation), so the Greek view also writes ?view=greek, which on
+  // load outranks ?trans='s move to the bilingual view. Editions only.
+  function dropLinkView(v: View) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('view') && url.searchParams.get('view') !== v) url.searchParams.delete('view');
+      if (v === 'greek' && url.searchParams.has('trans')) url.searchParams.set('view', 'greek');
+      if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+    } catch {}
+  }
   async function setView(v: View) {
     view = v;
     try { localStorage.setItem('reader-view', v); } catch {}
+    dropLinkView(v);
     // The tracked anchors differ by view (Greek lines vs. whole columns), so
     // rebuild the scroll-spy once the DOM reflects the new view.
     await tick();
     if (spyArmed) setupScrollSpy();
+  }
+
+  // The edition follows the translation and the view (changeEdition): Murray's
+  // English brings Murray's Greek, any other translation and compare bring the
+  // reference, the Greek view keeps what it has. `edTrans`/`edView` are the
+  // state `ed` was last settled for; onMount seeds them from ?ed= and sets
+  // edReady, after which every translation or view change passes through here
+  // (setTrans, setView, the nav-bar bridge, a deferred ?trans= resolving).
+  let edReady = false;
+  let edTrans = '';
+  let edView: View = 'both';
+  // A ?trans= translation still loading is the one the reader is settling on.
+  $: effTrans = deferredQueryTrans || trans;
+  $: if (edReady) syncEdition(effTrans, view);
+  function syncEdition(t: string, v: View) {
+    if (t === edTrans && v === edView) return;
+    // The reader's remembered pick, where it fits: on entering the Greek view,
+    // and on a change of translation outside it. Leaving the Greek view keeps
+    // what it showed, if the translation can stand beside it.
+    const s = storedEd();
+    const pick = s && fitsState(workMeta, { trans: t, view: v }, s)
+      && (v === 'greek' ? edView !== 'greek' : t !== edTrans) ? s : null;
+    const next = changeEdition(workMeta, { ed, trans: edTrans, view: edView },
+      { trans: t, view: v, ...(pick ? { ed: pick } : {}) });
+    edTrans = t;
+    edView = v;
+    setEd(next.ed);
+    writeEdParam();
+  }
+  // A new edition clears a failed fetch of the last one, so the reactive
+  // ensureFullBook call fetches the new one.
+  function setEd(next: string | null) {
+    if (next !== ed) fullBookError = '';
+    ed = next;
+  }
+  // ?ed= names the edition when it is not the default for the state, so a
+  // copied link shows it to anyone; and also when the reader's remembered
+  // pick would show another, so a reload shows it here. `trans`
+  // rewrites ?trans= when a link's edition brought another translation, so a
+  // reload opens on what the link showed.
+  function writeEdParam(trans?: string) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      const s = storedEd();
+      const stored = s && fitsState(workMeta, { trans: edTrans, view: edView }, s) ? s : null;
+      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (stored && stored !== ed ? ed : null);
+      if (p) url.searchParams.set('ed', p);
+      else url.searchParams.delete('ed');
+      if (trans) url.searchParams.set('trans', trans);
+      if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+    } catch {}
+  }
+  // A pick (Greek view, or beside a translation in the bilingual strip) is
+  // remembered for the work's other books (nav links carry no ?ed=) and
+  // reloads, and forgotten when it is the translation's default.
+  const ED_KEY = `reader-ed-${work}`;
+  function rememberEd(id: string | null, t: string) {
+    try {
+      if (!id || id === defaultEdition(workMeta, t)) localStorage.removeItem(ED_KEY);
+      else localStorage.setItem(ED_KEY, id);
+    } catch {}
+  }
+  function storedEd(): string | null {
+    let id: string | null = null;
+    try { id = localStorage.getItem(ED_KEY); } catch {}
+    return greekEditions.some((e) => e.id === id) ? id : null;
+  }
+  function onPickEdition(e: Event) {
+    const id = (e.currentTarget as HTMLSelectElement).value;
+    // Beside a translation it cannot stand beside, the edition brings its
+    // own (Murray's Greek brings Murray's English), as a link does.
+    if (!fitsState(workMeta, { trans: edTrans, view: edView }, id)) {
+      const own = editionMeta(id)?.pairs?.[0];
+      if (!own) return;
+      rememberEd(id, own);
+      setTrans(own);
+      return;
+    }
+    setEd(changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { ed: id }).ed);
+    rememberEd(ed, edTrans);
+    writeEdParam();
   }
 
   // ── Reading Mode posture (Phase 3 flagship; scene-paged since 2026-07-18) ──
@@ -664,7 +818,9 @@
     shownTransIds.some((id) => !!id && id !== engSlot?.id) ||
     (reading && readingTransId !== engSlot?.id) ||
     (deferredQueryTrans !== '' && deferredQueryTrans !== engSlot?.id);
-  $: if (mounted && !fullLoaded && wantsNonDefaultTrans && !fullBookLoading && !fullBookError) ensureFullBook();
+  $: if (mounted && ((!fullLoaded && wantsNonDefaultTrans) || ed !== bookEd) && !fullBookLoading && !fullBookError) ensureFullBook();
+  // The edition wanted failed to load (the Greek on screen is still bookEd's).
+  $: edLoadError = !!fullBookError && ed !== bookEd;
 
   // Landmark-style scene apparatus for this book (see data.ts Scene). Absent on
   // every payload today, so `scenes` is empty and Reading Mode degrades to
@@ -1631,27 +1787,31 @@
   let meterOn = false;
   function saveMeter() { try { localStorage.setItem(METER_KEY, String(meterOn)); } catch {} }
   let bookScansion: Record<string, ScansionEntry> = {};
-  // The book number `bookScansion` currently holds (or is being fetched
-  // for) — null once a fetch fails, so a later toggle/book-switch retries.
-  let meterLoadedFor: number | null = null;
-  async function ensureMeter(book: number): Promise<void> {
-    if (meterLoadedFor === book) return;
-    meterLoadedFor = book; // guard re-entry; reset below if the fetch fails
+  // The book (and Greek edition, whose scansion is its own) `bookScansion`
+  // currently holds or is being fetched for — null once a fetch fails, so a
+  // later toggle/book-switch retries.
+  let meterLoadedFor: string | null = null;
+  $: meterKey = `${bookNum}|${bookEd ?? ''}`;
+  async function ensureMeter(book: number, key: string): Promise<void> {
+    if (meterLoadedFor === key) return;
+    meterLoadedFor = key; // guard re-entry; reset below if the fetch fails
+    bookScansion = {};    // never another edition's scansion beside this Greek
     try {
-      bookScansion = await fetchScansion(work, book);
+      const sc = await fetchScansion(work, book, editionMeta(bookEd)?.path ?? '');
+      if (meterLoadedFor === key) bookScansion = sc;
     } catch {
-      if (meterLoadedFor === book) meterLoadedFor = null; // allow a later retry
+      if (meterLoadedFor === key) meterLoadedFor = null; // allow a later retry
     }
   }
   function toggleMeter() { meterOn = !meterOn; saveMeter(); }
   // Fetch on first toggle-on, and again whenever a book switch happens while
   // already on and this book's scansion hasn't loaded yet. epicVerse-gated:
   // the toggle only exists for Homer (verse-line) works.
-  $: if (mounted && meterOn && epicVerse && meterLoadedFor !== bookNum) ensureMeter(bookNum);
+  $: if (mounted && meterOn && epicVerse && meterLoadedFor !== meterKey) ensureMeter(bookNum, meterKey);
   // line n -> this book's scansion entry, or undefined (a line the pipeline
   // has no scan for — e.g. a vulgate numbering gap). Empty (cheap no-op) while
   // the toggle is off or the fetch hasn't landed yet.
-  $: meterEntries = meterOn && meterLoadedFor === bookNum ? bookScansion : ({} as Record<string, ScansionEntry>);
+  $: meterEntries = meterOn && meterLoadedFor === meterKey ? bookScansion : ({} as Record<string, ScansionEntry>);
 
   // ── "Hear this passage" audio (feature #19) ───────────────────────────────
   // Off by default; a play affordance at each recorded chunk's start line
@@ -1937,10 +2097,10 @@
   // Masthead pieces (critical-edition design): author eyebrow + work title;
   // the full source citation(s) adapted to the printed view live in the footer.
   $: printCite = view === 'greek'
-    ? (greekSrc?.full ? `Greek text: ${greekSrc.full}` : '')
+    ? (greekFull ? `Greek text: ${greekFull}` : '')
     : view === 'english'
       ? (selectedTrans?.name ? `Translation: ${selectedTrans.name}` : '')
-      : [greekSrc?.full ? `Greek text: ${greekSrc.full}` : '',
+      : [greekFull ? `Greek text: ${greekFull}` : '',
          selectedTrans?.name ? `Translation: ${selectedTrans.name}` : '']
           .filter(Boolean).join('   ·   ');
 
@@ -1973,6 +2133,40 @@
   // today). Reactive on `segments` so it recomputes after the fetch-fallback
   // path resolves.
   $: hasBracketedLines = epicVerse && segments.some(s => s.greek.some(l => l.bracketed));
+
+  // Difference marks, in a non-reference edition only: a line whose reading
+  // differs from the reference (`letters`) or that the reference lacks
+  // (`added`). Word division, accent and unbracketing get none (John,
+  // 2026-12-03). The mark opens a note under the line, keyed by line id.
+  const edMarkable = (line: GreekLine) =>
+    line.edition?.difference === 'letters' || line.edition?.difference === 'added';
+  $: hasEdMarks = edVariant && view !== 'english' && segments.some(s => s.greek.some(edMarkable));
+  let edOpen: Record<string, boolean> = {};
+  function toggleEdNote(id: string) { edOpen = { ...edOpen, [id]: !edOpen[id] }; }
+  // Escape closes the open notes from anywhere in the reader (window, capture
+  // phase, so it sees the state before any other Escape handler runs). Whatever
+  // sits above the notes takes the Escape instead, so one press closes only
+  // the topmost thing: the word lookup, a footnote, the settings, scenes or
+  // contents drawer, a modal dialog, or a control outside the reader.
+  function onEdEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const open = Object.keys(edOpen).filter((id) => edOpen[id]);
+    if (!open.length || view === 'english') return; // the notes are out of sight
+    if (popup || footnote || settingsOpen || sceneRailOpen
+      || document.body.classList.contains('toc-open')
+      || document.querySelector('[aria-modal="true"]')) return;
+    const t = e.target;
+    if (t instanceof Node && t !== document.body && t !== document.documentElement && !readerBodyEl?.contains(t)) return;
+    // A form control keeps its own Escape (a select closes its list): the
+    // note still closes, but the key is not cancelled.
+    if (!(t instanceof Element && t.closest('select, input, textarea, [contenteditable="true"]'))) e.preventDefault();
+    // Focus inside a noted line goes back to its mark, which opened the note.
+    const line = (document.activeElement as HTMLElement | null)?.closest?.('.greek-line');
+    edOpen = {};
+    if (line && open.includes(line.id)) line.querySelector<HTMLElement>('.ed-mark')?.focus();
+  }
+  const edMarkLabel = (line: GreekLine) =>
+    line.edition?.difference === 'added' ? 'Not in Allen’s text' : `Allen reads: ${line.edition?.reference ?? ''}`;
 
   // ── Live URL tracking (aquinas.cc style) ─────────────────────────────────
   // As the reader scrolls, rewrite the location hash to the Bekker citation at
@@ -2081,6 +2275,37 @@
     resizeTimer = setTimeout(() => { if (spyArmed) setupScrollSpy(); }, 200);
   }
 
+  // The Greek line nearest `line` in column `col`, for a citation line that is
+  // not a line break of the text on screen (a mid-line citation, or a verse
+  // this edition lacks). Queried by line-id prefix, not by segment nesting, so
+  // it works in both the section-segment layout and the turn flow (where a
+  // section's lines aren't nested under its col-{token} tick).
+  function nearestLineEl(col: string, line: number): HTMLElement | null {
+    let best: HTMLElement | null = null;
+    let bestDist = Infinity;
+    document.querySelectorAll<HTMLElement>(`.greek-line[id^="L${CSS.escape(col)}-"]`).forEach((node) => {
+      const m = node.id.match(/-(\d+)$/);
+      if (!m) return;
+      const d = Math.abs(Number(m[1]) - line);
+      if (d < bestDist) { bestDist = d; best = node; }
+    });
+    return best;
+  }
+  // An opening ?loc= line, kept only while another edition's book is on its
+  // way, with the page position the opening jump left (initialLocY): when
+  // that book replaces the lines the jump found (ensureFullBook), the jump
+  // runs again against them, falling back to the nearest line, unless the
+  // page has moved since.
+  let initialLoc: { col: string; line: number } | null = null;
+  let initialLocY: number | null = null;
+  function jumpToLoc(loc: { col: string; line: number }) {
+    const el = document.getElementById(`L${loc.col}-${loc.line}`) ?? nearestLineEl(loc.col, loc.line);
+    if (!el) return;
+    targetId = el.id;
+    suppressArmUntil = Date.now() + 1500;
+    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }
+
   // Open at a Bekker citation from the URL hash: the exact Greek line if it's
   // present and visible, otherwise the owning column. Instant (no animation) so
   // it doesn't stream scroll-events, and suppressed so it doesn't self-arm.
@@ -2131,6 +2356,7 @@
       window.removeEventListener('scroll', onSceneScroll);
       readerBodyEl?.removeEventListener('click', onReaderClick);
       readerBodyEl?.removeEventListener('keydown', onReaderKeydown);
+      window.removeEventListener('keydown', onEdEscape, true);
       document.removeEventListener('mouseup', checkCopyBtn);
       document.removeEventListener('selectionchange', onSelectionChange);
     }
@@ -2652,6 +2878,7 @@
     // instead of a listener pair on each of ~7000 token spans (see greekToks).
     readerBodyEl?.addEventListener('click', onReaderClick);
     readerBodyEl?.addEventListener('keydown', onReaderKeydown);
+    if (greekEditions.length) window.addEventListener('keydown', onEdEscape, true);
     const params = new URLSearchParams(window.location.search);
     hlGrkFolds = (params.get('hlg') ?? '').trim().split(/\s+/).filter(Boolean)
       .map(t => greekFold(t.replace(/\*/g, ''))).filter(Boolean);
@@ -2668,6 +2895,7 @@
         locCol = parsed.column;
         locLine = parsed.line;
         targetId = locLine != null ? `L${locCol}-${locLine}` : `col-${locCol}`;
+        if (locLine != null) initialLoc = { col: locCol, line: locLine };
       }
     }
     // Restore saved view, but a jump-in (loc/highlight) forces bilingual so the
@@ -2716,7 +2944,35 @@
         trans = qTrans;
         if (qTrans !== 'compare') lastSingle = qTrans;
       }
-      if (view === 'greek') view = 'both';
+      // A ?view=greek beside it (dropLinkView, editions only) keeps the Greek view.
+      if (view === 'greek' && !(greekEditions.length && params.get('view') === 'greek')) view = 'both';
+    }
+    // ?ed= (PUBLIC_EDITIONS): read after the saved and linked translation, so a
+    // linked edition the translation cannot stand beside brings its own
+    // translation (the link wins). A pre-hydration nav click, applied at the
+    // choke point below, still overrides it: syncEdition then moves the
+    // edition with that translation.
+    if (greekEditions.length) {
+      const want = deferredQueryTrans || trans;
+      // No ?ed=: the Greek view reopens on the edition last picked there.
+      const s = storedEd();
+      const loaded = loadEdition(workMeta, { trans: want, view,
+        ed: params.get('ed') ?? (s && fitsState(workMeta, { trans: want, view }, s) ? s : null) });
+      if (loaded.trans !== want) {
+        if (!fullLoaded && loaded.trans !== engSlot?.id) {
+          deferredQueryTrans = loaded.trans;
+          trans = engSlot?.id ?? translations[0]?.id ?? trans;
+        } else {
+          deferredQueryTrans = '';
+          trans = loaded.trans;
+          if (loaded.trans !== 'compare') lastSingle = loaded.trans;
+        }
+      }
+      ed = loaded.ed;
+      edTrans = loaded.trans;
+      edView = view;
+      edReady = true;
+      writeEdParam(loaded.trans !== want ? loaded.trans : undefined);
     }
     // All translation/compare restoration is settled: arm the lazy full-book
     // reactive so a restored NON-default translation pulls the full book in (the
@@ -2770,7 +3026,8 @@
         if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
       }
     }
-    if (navPrehydrated.view) view = navPrehydrated.view;
+    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
+    if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
@@ -2792,7 +3049,9 @@
       // Already seeded from the build-time prop in the normal (SSR) path; only
       // fetch when the reader was mounted without it.
       if (!bookData) {
-        const data = await fetchBook(work, bookNum);
+        const wantEd = ed;
+        const data = await fetchBook(work, bookNum, editionMeta(wantEd)?.path ?? '');
+        bookEd = wantEd;
         segments = data.segments;
         turnFlow = data.turnFlow ?? null;
         scenes = data.scenes ?? [];
@@ -2811,19 +3070,9 @@
           let el = document.getElementById(targetId);
           // Snap to the nearest existing line in the column if the exact
           // citation line isn't a Greek line break (e.g. mid-line citations).
-          // Queried by line-id prefix, not by segment nesting, so it works in
-          // both the section-segment layout and the turn flow (where a
-          // section's lines aren't nested under its col-{token} tick).
           if (!el && locCol && locLine != null) {
-            let best: Element | null = null;
-            let bestDist = Infinity;
-            document.querySelectorAll(`.greek-line[id^="L${CSS.escape(locCol)}-"]`).forEach((node) => {
-              const m = node.id.match(/-(\d+)$/);
-              if (!m) return;
-              const d = Math.abs(Number(m[1]) - locLine);
-              if (d < bestDist) { bestDist = d; best = node; }
-            });
-            if (best) { el = best as HTMLElement; targetId = (best as HTMLElement).id; }
+            const best = nearestLineEl(locCol, locLine);
+            if (best) { el = best; targetId = best.id; }
           }
           // Instant, like the hash-citation path below: a smooth animation
           // started during client:idle hydration can be delayed/interrupted by
@@ -2859,6 +3108,11 @@
         // Begin live URL tracking once the reader actually scrolls (programmatic
         // jumps above are suppressed), so an opened #citation isn't overwritten.
         window.addEventListener('scroll', onScrollArm, { passive: true });
+        // Kept only while another edition's book is still on its way.
+        if (initialLoc) {
+          if (greekEditions.length && ed !== bookEd) initialLocY = window.scrollY;
+          else initialLoc = null;
+        }
         window.addEventListener('scroll', onCtxScroll, { passive: true });
         window.addEventListener('resize', onResize);
         document.addEventListener('mouseup', checkCopyBtn);
@@ -3070,7 +3324,13 @@
     const s = startLine ? idToCite(startLine.id) : null;
     const f = endLine   ? idToCite(endLine.id)   : null;
     const abbr = workMeta?.abbr ?? '';
-    return (s && f && s !== f) ? `(${abbr} ${s}–${f})` : `(${abbr} ${s ?? f})`;
+    // A non-reference edition names itself: "(Il. 1.350, Murray 1924)". Not
+    // for a selection wholly inside a difference note, which shows the
+    // reference's line: that cites as the reference, "(Il. 1.10)".
+    const inNote = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest('.ed-note');
+    const edCite = edVariant && shownEdition?.cite && !(inNote(range.startContainer) && inNote(range.endContainer))
+      ? `, ${shownEdition.cite(bookNum)}` : '';
+    return (s && f && s !== f) ? `(${abbr} ${s}–${f}${edCite})` : `(${abbr} ${s ?? f}${edCite})`;
   }
 
   function handleCopy(e: ClipboardEvent) {
@@ -3304,13 +3564,15 @@
           {/each}
         </tbody></table>
       {:else}
+        {@const edLid = `L${seg.column}-${item.line.n}`}
+        {@const edMark = edVariant && !item.line.cont && edMarkable(item.line) ? item.line.edition : null}
         {#if speechesOn && !item.line.cont && speechRailStarts.has(item.line.n)}
           <!-- Speaker→addressee margin label: real text (not
                aria-hidden), CSS small-caps. Sits at the span's
                opening line only — never repeated down the rail. -->
           <p class="spk-rail-label">{speechRailStarts.get(item.line.n)}</p>
         {/if}
-        <div class="greek-line" id={item.line.cont ? `L${seg.column}-${item.line.n}-c` : `L${seg.column}-${item.line.n}`} class:target={!item.line.cont && targetId === `L${seg.column}-${item.line.n}`} class:cont={item.line.cont} class:bracketed={!!item.line.bracketed} class:spk-rail={speechesOn && !item.line.cont && speechRailLines.has(item.line.n)} title={item.line.bracketed ? 'athetized/bracketed in the editorial tradition' : undefined}>
+        <div class="greek-line" id={item.line.cont ? `L${seg.column}-${item.line.n}-c` : `L${seg.column}-${item.line.n}`} class:target={!item.line.cont && targetId === `L${seg.column}-${item.line.n}`} class:cont={item.line.cont} class:bracketed={!!item.line.bracketed} class:spk-rail={speechesOn && !item.line.cont && speechRailLines.has(item.line.n)} class:ed-line={!!edMark} class:ed-open={!!edMark && !!edOpen[edLid]} title={item.line.bracketed ? 'athetized/bracketed in the editorial tradition' : undefined}>
           {#if audioOn && !item.line.cont && audioChunkStarts.has(item.line.n)}
             {@const chunk = audioChunkStarts.get(item.line.n)}
             <!-- Play affordance at a recorded chunk's start line only
@@ -3333,6 +3595,19 @@
             <button type="button" class="spk-flag" title={speechDegradedStarts.get(item.line.n)} aria-label={`Speech flagged: ${speechDegradedStarts.get(item.line.n)}`}>†</button>
           {/if}
           <span class="line-num">{item.line.cont ? '' : showLineNum(item.line.n)}</span>
+          {#if edMark}
+            <!-- Difference mark: outside .line-text, which rebuildTokensFromDom
+                 and lineRenderParts read. -->
+            <button
+              type="button"
+              class="ed-mark"
+              aria-expanded={!!edOpen[edLid]}
+              aria-controls={`${edLid}-ed`}
+              aria-label={edMarkLabel(item.line)}
+              title={edMarkLabel(item.line)}
+              on:click={() => toggleEdNote(edLid)}
+            >≠</button>
+          {/if}
           <span class="line-text" lang="grc">{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">[</span>{/if}{@render greekToks(lineRenderParts(item.line.text, item.line.tokens, speakerEvents(seg, item.line)))}{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">]</span>{/if}</span>
           {#if meterOn && !item.line.cont}
             {@const sc = meterEntries[scansionKey(bookNum, item.line.n)]}
@@ -3351,6 +3626,12 @@
                 aria-hidden="true"
               >{sd.text}</span>
             {/if}
+          {/if}
+          {#if edMark && edOpen[edLid]}
+            <div class="ed-note" id={`${edLid}-ed`}>
+              {#if edMark.difference === 'added'}Not in Allen’s text.{:else}Allen (1931): <span lang="grc">{edMark.reference ?? ''}</span>{/if}
+              {#if edMark.note}<span class="ed-note-murray">Murray’s note: {edMark.note}</span>{/if}
+            </div>
           {/if}
         </div>
       {/if}
@@ -3429,7 +3710,7 @@
   {#snippet fullBookLoadState()}
     {#if !fullLoaded && fullBookLoading}
       <p class="translation-load-state" aria-live="polite">Loading {deferredQueryTrans ? (transById(deferredQueryTrans)?.short ?? 'translation') : 'translation'}…</p>
-    {:else if !fullLoaded && fullBookError}
+    {:else if !fullLoaded && fullBookError && !edLoadError}
       <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
     {/if}
   {/snippet}
@@ -3734,13 +4015,24 @@
       {/if}
       <div class="rc-cite">
         {#if view === 'greek'}
-          {#if greekSrc}<span class="rc-greek">{greekSrc.full}</span>{/if}
+          {#if greekEditions.length > 1}
+            <select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
+              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+            </select>
+          {/if}
+          {#if greekFull}<span class="rc-greek">{greekFull}</span>{/if}
         {:else if trans === 'compare'}
           {#if view === 'both'}<span class="rc-col-spacer" aria-hidden="true"></span>{/if}
           <span class="rc-col-name">{citeShort(transById(compareLeft))}{@render licenceNote(transById(compareLeft))}</span>
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
-          <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {#if greekEditions.length > 1}
+            <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
+              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+          {:else}
+            <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {/if}
         {:else if selectedTrans}
           <span class="rc-full">{selectedTrans.name}{@render licenceNote(selectedTrans)}</span>
         {/if}
@@ -3764,6 +4056,11 @@
         >{reading ? 'Scholar view' : 'Reading Mode'}</button>
       </div>
     </div>
+    {#if edLoadError}
+      <!-- A Greek edition that failed to load, in any view (the English
+           column's load state below covers translations only). -->
+      <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
+    {/if}
     {#if scenes.length && !reading && chartRoomOpen}
       <aside class="scene-context-rail" id="scene-context-rail" aria-label="Chart Room scene context">
         <div class="scene-context-rail-head">
@@ -3823,6 +4120,11 @@
            explained where it's used, not as permanent front matter). -->
       <div class="verse-bracket-legend">
         <span class="bracket-sample" aria-hidden="true">[ ]</span> marks lines athetized/bracketed in the editorial tradition.
+      </div>
+    {/if}
+    {#if hasEdMarks}
+      <div class="verse-bracket-legend ed-legend">
+        <span aria-hidden="true">≠</span> Murray reads differently from Allen here; select it for Allen’s line.
       </div>
     {/if}
     {#if meterOn && epicVerse && !reading}
@@ -4380,6 +4682,51 @@
      global.css (avoids widening the shared-core drift surface tracked in
      DRIFT.md for a Homer-only feature — see the module docstring above). -->
 <style>
+  /* Greek edition picker (Greek-only view) and difference marks: see the
+     edition block in the script. Muted --text-light, as .spk-flag, which is
+     AA in both themes; --accent on hover/focus/open. The mark sits in the
+     line's left gutter, absolutely placed so the Greek never shifts; the
+     gutters the speech rails and audio reserve push it right. */
+  .rc-ed-select {
+    font: inherit;
+    font-size: 0.78rem;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0.2rem;
+    margin-right: 0.5rem;
+  }
+  .rc-pair .rc-ed-select { margin-right: 0; }
+  .greek-line.ed-line { position: relative; }
+  .ed-mark {
+    position: absolute;
+    left: 0;
+    top: 0.25em;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-light);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .reader-body.speeches-on .ed-mark { left: 0.6rem; }
+  .reader-body.audio-on .ed-mark { left: 1.05rem; }
+  .reader-body.audio-on.speeches-on .ed-mark { left: 1.7rem; }
+  .ed-mark:hover, .ed-mark:focus-visible, .ed-mark[aria-expanded='true'] { color: var(--accent); }
+  .ed-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .greek-line.ed-open { flex-wrap: wrap; }
+  .ed-note {
+    flex: 1 1 100%;
+    margin: 0.15rem 0 0.4rem calc(1.8rem + 0.35rem);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--text-mid);
+  }
+  .ed-note [lang='grc'] { font-family: var(--font-greek); font-size: 1.1em; }
+  .ed-note-murray { display: block; }
+
   /* Reading Mode's honest-degradation notice for a book-level-only
      translation (John, 2026-07-19 — see readingHasSceneAnchors in the
      script above: Pope carries one bekker anchor per book, no real

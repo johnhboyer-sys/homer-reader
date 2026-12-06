@@ -71,6 +71,20 @@ export interface MissingBooks {
   linkLabel: string;  // link text, e.g. 'Nicomachean Ethics V–VII'
 }
 
+// A Greek text a work can be read in (behind PUBLIC_EDITIONS; see EDITIONS
+// below). The first entry of Work.greekEditions is the reference text, the
+// one every translation may stand beside and the one compare mode shows.
+export interface GreekEditionMeta {
+  id: string;
+  short: string;    // the edition picker and the bilingual strip
+  full: string;     // the Greek-only strip, the print footer
+  path: string;     // data subfolder under the work's dir: '' for the reference, 'ed/murray-loeb/'
+  // The translations that stand beside this edition's Greek by default.
+  pairs?: string[];
+  // The edition named in a copied citation, by book: "Murray 1924".
+  cite?: (book: number) => string;
+}
+
 export interface Work {
   id: string;       // slug + data dir, e.g. 'Euthyphro'
   title: string;
@@ -93,6 +107,9 @@ export interface Work {
   // every work, which was both the wrong source AND a false licence claim for
   // the Iliad's licensed-TLG Allen text).
   greekSource: { short: string; full: string; licence: string };
+  // Switchable Greek texts, reference first. Absent ⇒ the work has one Greek
+  // text (greekSource) and the reader shows no edition control.
+  greekEditions?: GreekEditionMeta[];
   translations: TranslationRef[];
   // Which translation the reader shows by default (a translations[].id). When
   // omitted the reader falls back to the primary 'english'-slot translation.
@@ -136,6 +153,10 @@ export const AUTHENTICITY_LABEL: Record<'dubious' | 'spurious', string> = {
 // this rollout carries a private translation yet, but `visibleTranslations`
 // below still gates on this flag for when one does.
 const SHOW_PRIVATE = import.meta.env.PUBLIC_SHOW_PRIVATE === '1';
+// Switchable Greek editions (Murray's readings beside Allen's Iliad) ship only
+// when a build sets PUBLIC_EDITIONS=1. Off, no work carries greekEditions and
+// the reader behaves as before.
+const EDITIONS = import.meta.env.PUBLIC_EDITIONS === '1';
 
 // The site's house author. Works BY this author show a bare title everywhere a
 // label is composed (work switcher, breadcrumbs); a work by anyone else (a
@@ -170,6 +191,22 @@ const TLG_ALLEN_GREEK_SOURCE = {
     + 'supplied from the vulgate (Perseus) and rendered as athetized.',
   licence: 'licensed TLG export',
 };
+// The Iliad's Greek texts: Allen's (the reference) and Murray's Loeb readings
+// applied to it. Murray's Loeb Iliad is two volumes: books 1-12 (1924),
+// 13-24 (1925).
+const ILIAD_EDITIONS: GreekEditionMeta[] = [
+  { id: 'allen', short: TLG_ALLEN_GREEK_SOURCE.short, full: TLG_ALLEN_GREEK_SOURCE.full, path: '' },
+  {
+    id: 'murray-loeb',
+    short: 'Murray 1924–25',
+    full: 'A. T. Murray’s readings (Loeb, 1924–25) on Allen’s text: his Greek '
+      + 'in the 836 lines where it differs from Allen’s, transcribed from the '
+      + 'page images; elsewhere Allen’s text.',
+    path: 'ed/murray-loeb/',
+    pairs: ['murray'],
+    cite: (book) => (book <= 12 ? 'Murray 1924' : 'Murray 1925'),
+  },
+];
 
 export const WORKS: Work[] = [
   {
@@ -183,6 +220,7 @@ export const WORKS: Work[] = [
     bookLabels: BOOK_LABELS_24,
     greekEdition: 'T. W. Allen, editio maior (Oxford, 1931)',
     greekSource: TLG_ALLEN_GREEK_SOURCE,
+    ...(EDITIONS ? { greekEditions: ILIAD_EDITIONS } : {}),
     translations: [
       { id: 'murray', name: 'A. T. Murray (Loeb, 1924–25)', short: 'Murray', slot: 'english', footnotes: true },
       { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', slot: 'ross' },
