@@ -1678,15 +1678,12 @@
   // Fetch on first toggle-on, and again whenever a book switch (bookNum
   // prop change) happens while already on and the data hasn't loaded yet.
   $: if (mounted && speechesOn && (!speechesLoaded || !charactersLoaded)) ensureSpeeches();
-  // Only the phone-stacked Both path and prose Reading Mode snap alignGroups
-  // to speech starts (the wide Both rows cut at the ticks' own lines).
-  // Do not fetch on desktop/single-column Scholar renders that never need a
-  // snapped boundary; when either grouping path becomes active, starts arrive
-  // through the same cached fetch as the optional rail data.
-  $: speechAlignmentNeeded = mounted && (
-    (reading && !flowRows) ||
-    (phoneWidth && view === 'both' && trans !== 'compare' && epicVerse)
-  );
+  // Only prose Reading Mode snaps alignGroups to speech starts (the Both
+  // view, wide or phone, cuts at the ticks' own lines). Do not fetch on
+  // renders that never need a snapped boundary; when Reading Mode becomes
+  // active, starts arrive through the same cached fetch as the optional rail
+  // data.
+  $: speechAlignmentNeeded = mounted && reading && !flowRows;
   $: if (speechAlignmentNeeded && !speechesLoaded) ensureSpeechStarts();
 
   // This book's speeches (any level — classifySpeech needs the whole set to
@@ -1696,9 +1693,9 @@
   $: bookRealLines = speechesOn ? realLinesFromSegments(segments) : new Set<number>();
   // Every speech's OPENING line in this book, any nesting level (FIX 1,
   // John's phone report 2026-07-18 — see shared/lib/speech-snap.ts): fed to
-  // alignGroups below so the mobile "Both" view snaps a tick 1-2 lines ahead
-  // of a speech's own start forward to that start, instead of splitting the
-  // speech's opening Greek line into the wrong alignment group. This compact
+  // alignGroups in Reading Mode's chunker (readingChunks), which snaps a tick
+  // 1-2 lines ahead of a speech's own start forward to that start. The phone
+  // "Both" view no longer snaps (John, 2026-12-06). This compact
   // alignment input deliberately remains available when the rail is hidden.
   $: bookSpeechStarts = allSpeeches.filter((s) => s.book === bookNum).map((s) => s.lines[0]);
   $: speechRenders = bookSpeeches.map((s) => ({ speech: s, cls: classifySpeech(s, bookSpeeches, bookRealLines) }));
@@ -4265,13 +4262,13 @@
                  at the ticks' own lines, so the server markup and the hydrated
                  page agree and nothing waits on a speeches fetch.
                  Phone width (John's ruling, 2026-07-18): the groups stack
-                 (.stacked-both) instead of squeezing two columns, with the
-                 speech-snap rule Reading Mode applies (trans is never 'compare'
-                 here, so readingTransCuratedTicks describes it); each group's
-                 first Greek line shows its number, as a snapped start (17, 26)
-                 is not a multiple of five. -->
+                 (.stacked-both) instead of squeezing two columns; each group's
+                 first Greek line shows its number. No speech snap here either
+                 (John, 2026-12-06): snapping moved the Greek start (Il. 1.17)
+                 but not the English (1.15), so the pairs fell out of step.
+                 Phone groups break at the ticks, as on desktop. -->
             <div class="seg-row aligned-groups" class:stacked-both={phoneWidth} data-chapter={block.currentChapter}>
-              {#each alignGroups(block.lines, stackFlow, phoneWidth && !readingTransCuratedTicks ? bookSpeechStarts : []) as group, gi (gi)}
+              {#each alignGroups(block.lines, stackFlow) as group, gi (gi)}
                 <div class="align-group">
                   <div class="greek-col" lang="grc">
                     {@render greekLinesRender(seg, group.lines, true)}

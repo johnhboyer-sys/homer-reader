@@ -4,8 +4,10 @@
 // the English ran ahead of the Greek (some 7 lines by Il. 1.120). It now cuts
 // the book into the same alignment groups the phone stacks, one row per
 // English tick, Greek and English side by side in each row. The phone keeps
-// its stacking and its speech snap; each stacked group's first Greek line
-// shows its number, so a group the snap starts at 17 or 26 says so.
+// its stacking; each stacked group's first Greek line shows its number. The
+// phone's speech snap is gone (John, 2026-12-06): it moved the Greek start to
+// a speech (Il. 1.17) but left the English at its tick (1.15), so each Greek
+// group sat over the wrong English. Phone groups break at the ticks too.
 import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Reader from '../components/Reader.svelte';
@@ -226,21 +228,24 @@ describe('Both view, desktop: one side-by-side row per English tick', () => {
 });
 
 describe('Both view, phone: stacked groups number their first line', () => {
-  it('with speech starts at 17 and 26, the snapped groups show 17 and 26', async () => {
+  it('with speech starts at 17 and 26, each Greek group still starts on its English tick', async () => {
     setWidth(true);
     vi.mocked(fetchSpeeches).mockResolvedValue([speech('s1', 17, 19), speech('s2', 26, 28)]);
     window.history.replaceState(null, '', '/iliad/book/1?view=both&trans=murray');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: book as unknown as BookData } });
-    const expected = ['L1-1', 'L1-5', 'L1-10', 'L1-17', 'L1-20', 'L1-26', 'L1-30'];
-    await waitFor(() => expect(firstLineIds(container)).toEqual(expected));
-    expect(container.querySelector('.seg-row.stacked-both')).not.toBeNull();
-    const nums = Array.from(container.querySelectorAll('.align-group')).map(
-      (g) => g.querySelector('.greek-col .greek-line .line-num')?.textContent,
-    );
-    expect(nums).toEqual(['1', '5', '10', '17', '20', '26', '30']);
-    // Lines inside a group keep the every-fifth rule: 18 and 27 stay unnumbered.
-    expect(container.querySelector('#L1-18 .line-num')?.textContent).toBe('');
-    expect(container.querySelector('#L1-27 .line-num')?.textContent).toBe('');
+    await waitFor(() => expect(container.querySelector('.seg-row.stacked-both')).not.toBeNull());
+    // Give a speeches fetch, if any, time to land and regroup, so the checks
+    // below see the settled grouping and not the first paint.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(firstLineIds(container)).toEqual(TICKS.map((n) => `L1-${n}`));
+    const pairs = Array.from(container.querySelectorAll('.align-group')).map((g) => [
+      g.querySelector('.greek-col .greek-line .line-num')?.textContent,
+      g.querySelector('.english-col .bk-num')?.textContent,
+    ]);
+    expect(pairs).toEqual(TICKS.map((n) => [String(n), String(n)]));
+    // Lines inside a group keep the every-fifth rule: 17 and 26 stay unnumbered.
+    expect(container.querySelector('#L1-17 .line-num')?.textContent).toBe('');
+    expect(container.querySelector('#L1-26 .line-num')?.textContent).toBe('');
     vi.mocked(fetchSpeeches).mockResolvedValue([]);
   });
 });
