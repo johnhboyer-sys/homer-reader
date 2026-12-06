@@ -135,8 +135,12 @@
   // Persist the active tab to `?map=` on every switch — same replaceState
   // idiom as setStoryMode below — so the URL a reader copies/reloads always
   // reflects what's on screen.
+  // A plate scrolls to a focused inset on the page's first view only; a tab
+  // shown again after a switch keeps the highlight and stays put.
+  let tabSwitched = false;
   function setActiveTab(id: TabId) {
     activeTab = id;
+    tabSwitched = true;
     const url = new URL(window.location.href);
     url.searchParams.set('map', id);
     window.history.replaceState(window.history.state, '', url);
@@ -740,7 +744,7 @@
            sheet is retired; its tradition sites are this sheet's optional
            "Later tradition and survey" layer. The Chart Room postcard links
            here with `?map=plain&focus=<ids>`. -->
-      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} />
+      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} scrollToFocusInset={!tabSwitched} />
     </div>
   {:else if activeTab === 'wanderings'}
     <div id="mp-panel-wanderings" role="tabpanel" aria-labelledby="mp-tab-wanderings" tabindex="0" class="mp-panel">

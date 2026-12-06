@@ -84,4 +84,36 @@ describe('MapsPage: the Trojan Plain tab', () => {
     await waitFor(() => expect(panel.querySelector('[data-place-id="kum-tepe"]')).toBeNull(), { timeout: 20000 });
     expect(panel.textContent).not.toContain('Kesik basin');
   }, 60000);
+
+  // GPT-6.2-Sol, 2026-12-05: with ?focus=scaean-gate, going to another tab
+  // and back re-ran the inset scroll and took the tabs offscreen. The scroll
+  // belongs to the page's first view; the highlight stays on re-show.
+  it('?focus=scaean-gate scrolls to the Pergamos inset on load only, not when the tab is shown again', async () => {
+    const schematic = readJson('../apparatus/plates/trojan-plain-schematic.json');
+    mockFetchPlate.mockImplementation(async (id: string) => (id === 'trojan-plain-schematic' ? schematic : null));
+    window.history.replaceState(null, '', '/maps/?map=plain&focus=scaean-gate');
+    const scrolled: Element[] = [];
+    const proto = Element.prototype as unknown as { scrollIntoView?: (o?: unknown) => void };
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const { container } = render(MapsPage, {
+        props: { base: '', places: readJson('../apparatus/places.json').places, achaean: [], trojan: [], characters: [] },
+      });
+      const gate = () => container.querySelector('#mp-panel-plain .pp-inset-svg .plate-key-badge[data-place-id="scaean-gate"]');
+      await waitFor(() => expect(gate()).toHaveClass('pp-focus-hit'), { timeout: 20000 });
+      await waitFor(() => expect(scrolled).toEqual([gate()!.closest('figure')]));
+
+      (container.querySelector('#mp-tab-troad') as HTMLElement).click();
+      await waitFor(() => expect(container.querySelector('#mp-panel-plain')).toBeNull());
+      (container.querySelector('#mp-tab-plain') as HTMLElement).click();
+      await waitFor(() => expect(gate()).toHaveClass('pp-focus-hit'), { timeout: 20000 });
+      await new Promise((r) => setTimeout(r, 50));
+      expect(scrolled.length).toBe(1);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  }, 60000);
 });

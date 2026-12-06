@@ -55,6 +55,10 @@
   // Only ever consulted for a plate.ts `layers` plate -- the shield takes no
   // camera at all.
   export let focusIds: string[] = [];
+  // Whether a focus id drawn only in an inset scrolls that inset into view.
+  // MapsPage turns it off once the reader has switched tabs, so showing a tab
+  // again never scrolls the page away from the tabs.
+  export let scrollToFocusInset = true;
 
   type Status = 'loading' | 'ready' | 'missing' | 'error';
   let status: Status = 'loading';
@@ -167,6 +171,8 @@
   function applyCertaintyVisibility() {
     const root = sheetRoot();
     if (!root) return;
+    // Read before the rows are hidden: a browser drops focus from a hidden row.
+    const focusedRow = placeKeyEl?.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
     const hidden = new Set(
       currentPlaces.filter((p) => certaintyVisible[p.certainty ?? 'certain'] === false).map((p) => p.id),
     );
@@ -221,6 +227,10 @@
     // The HTML place key's one tab stop must not be a row the filter hid.
     const shown = visibleKeyRows();
     if (shown.length && !shown.some((row) => row.dataset.keyN === keyTabN)) keyTabN = shown[0].dataset.keyN ?? '';
+    // And if the filter hid the row holding focus, focus follows the tab stop.
+    if (focusedRow?.style.display === 'none') {
+      shown.find((row) => row.dataset.keyN === keyTabN)?.focus({ preventScroll: true });
+    }
   }
 
   function toggleCertainty(tier: Certainty, on: boolean) {
@@ -1161,6 +1171,7 @@
     e.preventDefault();
     const target = rows[j];
     if (!target) return;
+    keyRowPointerDown = false;
     keyTabN = target.dataset.keyN ?? keyTabN;
     target.focus();
   }
@@ -1168,6 +1179,25 @@
   function lightKeyRow(n: string) {
     const badge = findBadgeByKeyN(n);
     if (badge) activateBadge(badge);
+  }
+
+  // A key row focused from the keyboard, its numeral on the map face cut off
+  // by the zoomed view: pan (same zoom, clamped as ever) to centre it. Not at
+  // zoom 1, not for a mouse press or hover, not for an inset's numeral. The
+  // pan is a jump, never animated.
+  let keyRowPointerDown = false;
+  function revealKeyBadge(n: string) {
+    if (camK <= 1 || !cameraG) return;
+    const badge = findBadgeByKeyN(n);
+    if (!badge || !cameraG.contains(badge)) return;
+    const circle = badge.querySelector('circle');
+    const [cx, cy, r] = ['cx', 'cy', 'r'].map((a) => parseFloat(circle?.getAttribute(a) ?? ''));
+    if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
+    const pad = Number.isFinite(r) ? r : 0; // badges keep their size under zoom
+    const [w, h] = plateSize;
+    const [x, y] = [camTx + camK * cx, camTy + camK * cy];
+    if (x - pad >= 0 && x + pad <= w && y - pad >= 0 && y + pad <= h) return;
+    setCamera(camK, w / 2 - camK * cx, h / 2 - camK * cy);
   }
 
   let mapEl: HTMLDivElement | undefined;
@@ -1313,7 +1343,9 @@
         const panel = splitSheet && !drawsId(cameraG, id) ? panelDrawing(id) : undefined;
         if (panel) insetOf.set(id, panel);
       }
-      const onFace = focusIdsForPlate.filter((id) => !insetOf.has(id));
+      // On a split sheet an id drawn nowhere neither frames the face nor
+      // blocks the inset scroll.
+      const onFace = focusIdsForPlate.filter((id) => !insetOf.has(id) && (!splitSheet || drawsId(cameraG, id)));
       if (onFace.length && focusPlate && focusViewport) {
         const cam = computeCamera(focusPlate, focusViewport, onFace, {
           places: placesForPlate,
@@ -1327,8 +1359,8 @@
       insetFocusIds = [...insetOf.keys()];
       await splitMargin();
       if (generation !== loadGeneration) return;
-      const firstInset = insetOf.get(focusIdsForPlate[0]);
-      if (firstInset && !onFace.length) {
+      const firstInset = insetOf.values().next().value;
+      if (firstInset && !onFace.length && scrollToFocusInset) {
         const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         insetHosts[firstInset.id]
           ?.closest('figure')
@@ -1484,11 +1516,17 @@
                   tabindex={row.n === keyTabN ? 0 : -1}
                   on:mouseenter={() => lightKeyRow(row.n)}
                   on:mouseleave={deactivateBadge}
+                  on:pointerdown={() => (keyRowPointerDown = true)}
                   on:focusin={() => {
                     keyTabN = row.n;
+                    if (!keyRowPointerDown) revealKeyBadge(row.n);
+                    keyRowPointerDown = false;
                     lightKeyRow(row.n);
                   }}
-                  on:focusout={deactivateBadge}
+                  on:focusout={() => {
+                    keyRowPointerDown = false;
+                    deactivateBadge();
+                  }}
                   on:keydown={onKeyRowKeydown}
                 ><span class="pp-key-n">{row.n}</span><span class="pp-key-label">{row.label}</span></li>
               {/each}
@@ -1885,11 +1923,15 @@
   .pp-map :global(.plate-key-row.plate-key-active) { fill: var(--accent); font-weight: 600; }
   .pp-map :global(.plate-key-row:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pp-map :global(.plate-tradition-target:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
+  /* A place's mark is a circle, an open square (speculative, conjectural),
+     or a teardrop pin (a path); light whichever shape it is. A layer keeps
+     the circle-only rule, so a wall or road is never stroked whole. */
+  .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path)),
   .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) circle),
+  .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path)),
   .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-inset-map :global(.pp-focus-hit circle) {
+  .pp-inset-map :global([data-place-id].pp-focus-hit :is(circle, rect, path)),
+  .pp-inset-map :global([data-layer-id].pp-focus-hit circle) {
     stroke: var(--accent);
     stroke-width: 2;
   }

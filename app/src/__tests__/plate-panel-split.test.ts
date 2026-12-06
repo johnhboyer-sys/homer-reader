@@ -12,6 +12,7 @@ import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import PlatePanel from '../components/maps/PlatePanel.svelte';
 import { parsePlate, renderPlate, type PlatePlace } from '@shared/lib/plate';
 import { renderShield, type ShieldPlate } from '@shared/lib/shield';
+import { compile } from 'svelte/compiler';
 
 const mockFetchPlate = vi.fn();
 vi.mock('@shared/lib/data', () => ({
@@ -336,5 +337,205 @@ describe('PlatePanel: the HTML place key is one tab stop', () => {
     await fireEvent.keyDown(row('41'), { key: 'Home' });
     await waitFor(() => expect(tabbable()).toEqual(['1']));
     expect(document.activeElement).toBe(row('1'));
+  });
+});
+
+// GPT-6.2-Sol, 2026-12-05 second review of f4b447491.
+describe('PlatePanel: edge cases of the split sheet', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const spyScroll = () => {
+    const scrolled: Element[] = [];
+    const proto = Element.prototype as unknown as { scrollIntoView?: (o?: unknown) => void };
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    return { scrolled, restore: () => (proto.scrollIntoView = original) };
+  };
+
+  // The component's own stylesheet, unscoped, so getComputedStyle sees the
+  // highlight rules (the test build does not inject component CSS).
+  const injectPanelCss = () => {
+    const src = readFileSync(path.resolve(process.cwd(), 'src/components/maps/PlatePanel.svelte'), 'utf-8');
+    const css = compile(src, { filename: 'PlatePanel.svelte', css: 'external' }).css!.code;
+    const style = document.createElement('style');
+    style.textContent = css.replace(/\.svelte-[a-z0-9]+/g, '');
+    document.head.appendChild(style);
+    return () => style.remove();
+  };
+
+  it("scaean-gate: the gate's own mark (an open square, not a circle) takes the accent stroke", async () => {
+    const { scrolled, restore } = spyScroll();
+    const removeCss = injectPanelCss();
+    try {
+      const { container } = await renderPlain(['scaean-gate']);
+      const pin = Array.from(container.querySelectorAll<SVGGElement>('.pp-inset-svg [data-place-id="scaean-gate"]')).find(
+        (g) => !g.classList.contains('plate-key-badge'),
+      )!;
+      await waitFor(() => expect(pin).toHaveClass('pp-focus-hit'));
+      const mark = pin.querySelector('rect')!;
+      expect(pin.querySelector('circle')).toBeNull();
+      expect(getComputedStyle(mark).strokeWidth).toBe('2');
+      expect(scrolled.length).toBe(1);
+    } finally {
+      restore();
+      removeCss();
+    }
+  });
+
+  it('hovering a key row lights a square mark on the map face too', async () => {
+    const removeCss = injectPanelCss();
+    const { container } = await renderPlain();
+    const face = container.querySelector('.pp-map') as HTMLElement;
+    const pin = Array.from(face.querySelectorAll<SVGGElement>('[data-place-id]')).find(
+      (g) => !g.classList.contains('plate-key-badge') && g.querySelector(':scope > rect'),
+    );
+    expect(pin, 'the face draws at least one square mark').toBeTruthy();
+    const badge = Array.from(face.querySelectorAll<SVGGElement>('.plate-key-badge')).find(
+      (b) => b.dataset.placeId === pin!.dataset.placeId,
+    )!;
+    const row = container.querySelector(`.pp-placekey li[data-key-n="${badge.dataset.keyN}"]`)!;
+    await fireEvent.mouseEnter(row);
+    await waitFor(() => expect(pin).toHaveClass('plate-key-active'));
+    expect(getComputedStyle(pin!.querySelector('rect')!).strokeWidth).toBe('2');
+    removeCss();
+  });
+
+  it('focus=no-such-place,scaean-gate: the unknown id is ignored, so the inset still scrolls into view', async () => {
+    const { scrolled, restore } = spyScroll();
+    try {
+      const { container } = await renderPlain(['no-such-place', 'scaean-gate']);
+      const badge = Array.from(container.querySelectorAll<SVGGElement>('.pp-inset-svg .plate-key-badge')).find(
+        (b) => b.dataset.placeId === 'scaean-gate',
+      )!;
+      await waitFor(() => expect(badge).toHaveClass('pp-focus-hit'));
+      await waitFor(() => expect(scrolled).toEqual([badge.closest('figure')]));
+      expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toBe(IDENTITY);
+    } finally {
+      restore();
+    }
+  });
+
+  it('scrollToFocusInset=false: the inset is lit but not scrolled to', async () => {
+    const { scrolled, restore } = spyScroll();
+    try {
+      const raw = readJson(PLAIN);
+      mockFetchPlate.mockReset();
+      mockFetchPlate.mockResolvedValue(raw);
+      const { container } = render(PlatePanel, {
+        props: {
+          plateId: 'trojan-plain-schematic',
+          places: readJson('../apparatus/places.json').places,
+          focusIds: ['scaean-gate'],
+          scrollToFocusInset: false,
+        },
+      });
+      await waitFor(() =>
+        expect(container.querySelector('.pp-inset-svg .plate-key-badge[data-place-id="scaean-gate"]')).toHaveClass('pp-focus-hit'),
+      );
+      await new Promise((r) => setTimeout(r, 50));
+      expect(scrolled).toEqual([]);
+    } finally {
+      restore();
+    }
+  });
+
+  it('when the certainty filter hides the focused row, focus moves to the new tab-stop row', async () => {
+    const { container } = await renderPlain();
+    const rows = () => Array.from(container.querySelectorAll<HTMLElement>('.pp-placekey li.plate-key-row'));
+    // Switch off whichever tier row 1's place has.
+    const places: PlatePlace[] = readJson('../apparatus/places.json').places;
+    const badge1 = container.querySelector<SVGGElement>('.plate-key-badge[data-key-n="1"]')!;
+    const layerPlace = (readJson(PLAIN).layers as { id: string; placeId?: string }[]).find((l) => l.id === badge1.dataset.layerId)?.placeId;
+    const tier = places.find((p) => p.id === (badge1.dataset.placeId ?? layerPlace))?.certainty ?? 'certain';
+    const row1 = rows()[0];
+    row1.focus();
+    expect(document.activeElement).toBe(row1);
+    const box = Array.from(container.querySelectorAll<HTMLInputElement>('.pp-certainty-filter input')).find(
+      (i) => i.closest('label')?.textContent?.trim() === tier,
+    )!;
+    box.click();
+    await waitFor(() => expect(row1.style.display).toBe('none'));
+    const stop = rows().find((r) => r.getAttribute('tabindex') === '0')!;
+    expect(stop).not.toBe(row1);
+    expect(stop.style.display).toBe('');
+    expect(document.activeElement).toBe(stop);
+  });
+
+  // Zoom far in with the + button (about the centre), then pick the face
+  // numeral farthest from the centre: at that zoom it lies outside the view.
+  async function zoomedPlain() {
+    vi.spyOn(SVGGraphicsElement.prototype, 'getScreenCTM').mockReturnValue(null);
+    const view = await renderPlain();
+    const zoomIn = view.getByRole('button', { name: /zoom in/i });
+    for (let i = 0; i < 8; i++) zoomIn.click();
+    await waitFor(() => expect(cam(view.container).k).toBeGreaterThan(4));
+    return view;
+  }
+  const cam = (c: HTMLElement) => {
+    const t = c.querySelector('.pp-camera')!.getAttribute('transform')!;
+    const [, tx, ty, k] = /translate\(([-\d.e]+) ([-\d.e]+)\) scale\(([-\d.e]+)\)/.exec(t)!.map(Number);
+    return { tx, ty, k };
+  };
+  const centre = (b: SVGGElement) => {
+    const circle = b.querySelector('circle')!;
+    return [Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy'))];
+  };
+  const viewSize = (c: HTMLElement) => c.querySelector('.pp-map > svg')!.getAttribute('viewBox')!.split(' ').map(Number).slice(2);
+  const inView = (c: HTMLElement, b: SVGGElement) => {
+    const { tx, ty, k } = cam(c);
+    const [x, y] = centre(b);
+    const [w, h] = viewSize(c);
+    return tx + k * x >= 0 && tx + k * x <= w && ty + k * y >= 0 && ty + k * y <= h;
+  };
+  const farBadge = (c: HTMLElement) => {
+    const [w, h] = viewSize(c);
+    const face = Array.from(c.querySelectorAll<SVGGElement>('.pp-camera .plate-key-badge'));
+    return face.sort((a, b) => {
+      const d = (g: SVGGElement) => Math.hypot(centre(g)[0] - w / 2, centre(g)[1] - h / 2);
+      return d(b) - d(a);
+    })[0];
+  };
+  const rowFor = (c: HTMLElement, b: SVGGElement) =>
+    c.querySelector<HTMLElement>(`.pp-placekey li[data-key-n="${b.dataset.keyN}"]`)!;
+
+  it('a key row focused from the keyboard pans the zoomed map, same zoom, to show its numeral', async () => {
+    const { container } = await zoomedPlain();
+    const badge = farBadge(container);
+    expect(inView(container, badge)).toBe(false);
+    const { k } = cam(container);
+    rowFor(container, badge).focus();
+    await waitFor(() => expect(inView(container, badge)).toBe(true));
+    expect(cam(container).k).toBe(k);
+  });
+
+  it('a key row pressed with the mouse does not pan', async () => {
+    const { container } = await zoomedPlain();
+    const badge = farBadge(container);
+    const before = cam(container);
+    const row = rowFor(container, badge);
+    await fireEvent.pointerDown(row);
+    row.focus();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(cam(container)).toEqual(before);
+  });
+
+  it('no pan at zoom 1, and none for a numeral in an inset', async () => {
+    const { container, getByRole } = await renderPlain();
+    rowFor(container, farBadge(container)).focus();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toBe(IDENTITY);
+    vi.spyOn(SVGGraphicsElement.prototype, 'getScreenCTM').mockReturnValue(null);
+    const zoomIn = getByRole('button', { name: /zoom in/i });
+    for (let i = 0; i < 8; i++) zoomIn.click();
+    await waitFor(() => expect(cam(container).k).toBeGreaterThan(4));
+    const before = cam(container);
+    const inset = container.querySelector<SVGGElement>('.pp-inset-svg .plate-key-badge')!;
+    rowFor(container, inset).focus();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(cam(container)).toEqual(before);
   });
 });
