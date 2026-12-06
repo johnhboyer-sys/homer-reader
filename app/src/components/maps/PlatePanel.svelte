@@ -27,6 +27,7 @@
     renderPlate,
     scaleBarMarkup,
     computeCamera,
+    RELIEF_HALO_WIDTH,
     type PlatePlace,
     type PlateLayer,
     type Certainty,
@@ -37,7 +38,7 @@
     type PlateSceneKey,
   } from '@shared/lib/plate';
   import { renderShield, type ShieldPlate } from '@shared/lib/shield';
-  import { badgeBoosts, BADGE_STROKE, type BadgeSpot } from '../../lib/plate-badge-size';
+  import { badgeBoost, badgeBoosts, BADGE_STROKE, type BadgeObstacle, type BadgeSpot } from '../../lib/plate-badge-size';
 
   // Which apparatus/plates/<id>.json to fetch.
   export let plateId: string;
@@ -153,6 +154,7 @@
     categoryVisible = { ...categoryVisible, [category]: on };
     applyLayerVisibility();
     applyCertaintyVisibility();
+    refreshBadgeObstacles();
   }
 
   // ── Certainty filter ────────────────────────────────────────────────────
@@ -238,6 +240,7 @@
     certaintyVisible = { ...certaintyVisible, [tier]: on };
     applyLayerVisibility();
     applyCertaintyVisibility();
+    refreshBadgeObstacles();
   }
 
   // ── Layer groups (plate.ts Plate.layerGroups, 2026-09-15) ──────────────
@@ -283,6 +286,7 @@
   // as fixed chrome rather than panning away with the map.
   const CAM_MIN_K = 1;
   const CAM_MAX_K = 8;
+  const TIER_2_ZOOM = 2.5;
   // How far past the content's own edge a pan may go before it clamps --
   // enough slack to bring an edge feature to the panel's centre, not so much
   // that the map can be panned entirely out of view and "lost."
@@ -293,7 +297,10 @@
   let svgEl: SVGSVGElement | undefined;
   let clipG: SVGGElement | undefined;
   let cameraG: SVGGElement | undefined;
-  let labelWrappers: { el: SVGGElement; x: number; y: number; badge: boolean; boost: number; r: number }[] = [];
+  let labelWrappers: (BadgeSpot & { el: SVGGElement; badge: boolean; boost: number })[] = [];
+  let faceBadges: typeof labelWrappers = [];
+  let faceBadgeSize = { fontUnits: 0, pxPerUnit: 0, viewportWidth: 0 };
+  let badgeObstacles: { primary: BadgeObstacle[]; all: BadgeObstacle[] } | undefined;
   // Badges in the citadel insets (separate SVGs, outside the camera): each is
   // sized by its own inset's scale.
   let insetBadges: { svg: SVGSVGElement; vbWidth: number; els: { el: SVGGElement; x: number; y: number; r: number }[] }[] = [];
@@ -469,6 +476,7 @@
   }
 
   onDestroy(() => {
+    svgEl = undefined;
     badgeObserver?.disconnect();
     badgeObserver = undefined;
   });
@@ -478,6 +486,8 @@
     clipG = undefined;
     cameraG = undefined;
     labelWrappers = [];
+    faceBadges = [];
+    badgeObstacles = undefined;
     insetBadges = [];
     badgeObserver?.disconnect();
     badgeObserver = undefined;
@@ -572,16 +582,16 @@
       wrappers.push({ el: wrapper, x, y, badge: isBadge, boost: 1, r: Number.isFinite(r) ? r : 0 });
     });
     labelWrappers = wrappers;
+    faceBadges = wrappers.filter((w) => w.badge);
 
-    updateBadgeScale();
+    refreshFaceBadges();
     if (typeof ResizeObserver !== 'undefined') {
-      badgeObserver = new ResizeObserver(() => {
-        updateBadgeScale();
-        updateInsetBadges();
-        updateLabelDescale();
-      });
+      badgeObserver = new ResizeObserver(resizeBadges);
       badgeObserver.observe(svg);
     }
+    void document.fonts?.ready.then(() => {
+      if (svgEl === svg && svg.isConnected) refreshBadgeObstacles();
+    });
 
     wireFeatureKey();
     applyCamera();
@@ -598,20 +608,85 @@
     return px > 0 ? px : parseFloat(text.getAttribute('font-size') ?? '') || 0;
   }
 
+  function refreshFaceBadges() {
+    const svg = svgEl;
+    if (!svg?.isConnected || !faceBadges.length) return;
+    const width = svg.getBoundingClientRect().width;
+    const fontUnits = numeralUnits(faceBadges[0].el);
+    const pxPerUnit = plateSize[0] > 0 ? width / plateSize[0] : 0;
+    const viewportWidth = window.innerWidth;
+    faceBadgeSize = { fontUnits, pxPerUnit, viewportWidth };
+    if (!badgeObstacles && badgeBoost(fontUnits, pxPerUnit, viewportWidth) > 1) {
+      // Measure both label tiers together so crossing the zoom threshold needs no layout read.
+      svg.classList.add('plate-zoomed');
+      try {
+        badgeObstacles = faceObstacles();
+      } finally {
+        svg.classList.toggle('plate-zoomed', camK >= TIER_2_ZOOM);
+      }
+    }
+    updateBadgeScale();
+    updateLabelDescale();
+  }
+
+  function refreshBadgeObstacles() {
+    badgeObstacles = undefined;
+    refreshFaceBadges();
+  }
+
+  function resizeBadges() {
+    refreshFaceBadges();
+    updateInsetBadges();
+  }
+
   function updateBadgeScale() {
     boostK = camK;
-    const badges = labelWrappers.filter((w) => w.badge);
-    const width = svgEl?.getBoundingClientRect().width ?? 0;
-    const spots: BadgeSpot[] = badges.map((w) => ({ x: w.x, y: w.y, r: w.r }));
+    const { fontUnits, pxPerUnit, viewportWidth } = faceBadgeSize;
     const boosts = badgeBoosts(
-      spots,
-      numeralUnits(badges[0]?.el),
-      plateSize[0] > 0 ? width / plateSize[0] : 0,
-      window.innerWidth,
+      faceBadges,
+      fontUnits,
+      pxPerUnit,
+      viewportWidth,
       undefined,
       camK,
+      camK >= TIER_2_ZOOM ? badgeObstacles?.all : badgeObstacles?.primary,
     );
-    badges.forEach((w, i) => (w.boost = boosts[i]));
+    faceBadges.forEach((w, i) => (w.boost = boosts[i]));
+  }
+
+  // Client rects tell us which obstacles the filters show. Local boxes give
+  // their bounds in sheet units, regardless of the current camera transform.
+  function faceObstacles() {
+    const primary: BadgeObstacle[] = [];
+    const tier2: BadgeObstacle[] = [];
+    const shown = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 || r.height > 0;
+    };
+    for (const w of labelWrappers) {
+      if (w.badge) continue;
+      const text = w.el.firstElementChild as SVGGraphicsElement;
+      if (typeof text.getBBox !== 'function' || !shown(text)) continue;
+      const b = text.getBBox();
+      if (b.width <= 0 || b.height <= 0) continue;
+      if (!text.hasAttribute('x') || !text.hasAttribute('y')) {
+        w.x = b.x + b.width / 2;
+        w.y = b.y + b.height / 2;
+      }
+      const strokeWidth = parseFloat(text.getAttribute('stroke-width') ?? '');
+      const halo = (Number.isFinite(strokeWidth) ? strokeWidth : RELIEF_HALO_WIDTH) / 2;
+      const obstacles = text.classList.contains('plate-label-tier2') ? tier2 : primary;
+      obstacles.push({ box: [b.x - halo, b.y - halo, b.x + b.width + halo, b.y + b.height + halo], pivot: [w.x, w.y] });
+    }
+    cameraG?.querySelectorAll<SVGGElement>('g.plate-zone-letter').forEach((g) => {
+      if (typeof g.getBBox !== 'function' || !shown(g)) return;
+      const b = g.getBBox();
+      const stroke = 0.35; // half the disc's stroke width
+      if (b.width > 0 && b.height > 0) {
+        primary.push({ box: [b.x - stroke, b.y - stroke, b.x + b.width + stroke, b.y + b.height + stroke] });
+      }
+    });
+    return { primary, all: [...primary, ...tier2] };
   }
 
   // Inset badges sit outside the camera and never counter-scale: scale each
@@ -671,18 +746,18 @@
   function applyCamera() {
     if (!cameraG) return;
     cameraG.setAttribute('transform', `translate(${camTx} ${camTy}) scale(${camK})`);
-    // Zooming in spreads crowded badges apart on screen: give them the room.
-    // Only a zoom changes the caps; a pan at the same zoom does not.
-    if (camK !== boostK) updateBadgeScale();
-    updateLabelDescale();
-    updateScaleBar();
     // Tier-2 labels hidden below a zoom threshold (stage 5a, 2026-09-02):
     // minor names (Plate/PlatePlace.labelTier 2) are clutter at this
     // panel's default view — shown only once the reader is actually
     // zoomed in close. `.plate-zoomed` on the SVG ROOT (not cameraG) gates
     // a CSS rule below; 2.5 matches Reader.svelte's Chart Room postcard
     // threshold, so the two surfaces read as one behaviour.
-    svgEl?.classList.toggle('plate-zoomed', camK >= 2.5);
+    svgEl?.classList.toggle('plate-zoomed', camK >= TIER_2_ZOOM);
+    // Zooming in spreads crowded badges apart on screen: give them the room.
+    // Only a zoom changes the caps; a pan at the same zoom does not.
+    if (camK !== boostK) updateBadgeScale();
+    updateLabelDescale();
+    updateScaleBar();
   }
 
   function clampCamera(k: number, tx: number, ty: number): { k: number; tx: number; ty: number } {
@@ -1480,7 +1555,7 @@
   $: load(plateId, places, focusIds);
 </script>
 
-<svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} />
+<svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} on:resize={resizeBadges} />
 
 <div class="pp-root">
   {#if status === 'ready' && isDraft}

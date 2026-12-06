@@ -520,22 +520,23 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
 
 /* A sideways scroller fades the edge that has more beyond it
    (lib/scroll-hint.ts sets data-more as the reader scrolls). */
-[data-more] { --more-fade: 2.5rem; }
+[data-more] { --more-fade: 1.5rem; }
 /* The widths a row's current item leaves free (lib/scroll-hint.ts sets
-   --fade-start / --fade-end), so a fade never dims it; full width otherwise. */
+   --fade-start / --fade-end): only the part of an item the edge cuts off, so
+   an item that is wholly in view is never dimmed. */
 [data-more="end"] {
-  --fe: var(--fade-end, var(--more-fade));
+  --fe: var(--fade-end, 0px);
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fe)), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - var(--fe)), transparent);
 }
 [data-more="start"] {
-  --fs: var(--fade-start, var(--more-fade));
+  --fs: var(--fade-start, 0px);
   -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--fs)), transparent);
   mask-image: linear-gradient(to left, #000 calc(100% - var(--fs)), transparent);
 }
 [data-more="both"] {
-  --fs: var(--fade-start, var(--more-fade));
-  --fe: var(--fade-end, var(--more-fade));
+  --fs: var(--fade-start, 0px);
+  --fe: var(--fade-end, 0px);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
 }

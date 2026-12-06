@@ -85,7 +85,7 @@ describe('rows below the fold', () => {
 
 // The active tab or sub-nav item opens fully visible, and the row rests on an
 // item's edge, never partway through a word.
-import { settleLeft, keepSettled, scrollClearOfFade, fadeWidths, rowInView, settleRow } from '../lib/scroll-hint';
+import { settleLeft, keepSettled, scrollClearOfFade, fadeWidths, rowInView, settleRow, applyFades } from '../lib/scroll-hint';
 import { vi } from 'vitest';
 
 describe('settling a sideways row on load', () => {
@@ -233,12 +233,46 @@ describe('a focused list row stays out of the bottom fade', () => {
 });
 
 describe('fades give way to the active item', () => {
-  it('fadeWidths: each fade is the room between the item and that edge, 0..40', () => {
-    expect(fadeWidths([100, 200], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 40, end: 40 });
-    expect(fadeWidths([10, 290], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 10, end: 10 });
-    expect(fadeWidths([0, 300], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 0, end: 0 });
-    // an item wider than the row: no negative widths
-    expect(fadeWidths([-20, 330], { scrollLeft: 0, clientWidth: 300 }, 40)).toEqual({ start: 0, end: 0 });
+  // Replaces the old 40px "room beside the active item" test: fades now come
+  // from the items the edges cut, at most 24px, so a whole item is never dimmed.
+  const L: [number, number][] = [[0, 87], [89, 162], [164, 251], [253, 319]];
+  it('fadeWidths: a fully visible edge item gets no fade', () => {
+    expect(fadeWidths(L, 0, 226)).toEqual({ start: 0, end: 24 }); // 164-251 cut at 226: visible 62, capped 24
+    expect(fadeWidths(L, 89, 226)).toEqual({ start: 0, end: 24 });
+    expect(fadeWidths([[0, 87], [89, 162]], 0, 226)).toEqual({ start: 0, end: 0 });
+  });
+  it('fadeWidths: no overflow, no fade', () => {
+    expect(fadeWidths([[0, 100], [102, 200]], 0, 300)).toEqual({ start: 0, end: 0 });
+  });
+  it('fadeWidths: a partly hidden item fades by its visible width, at most 24', () => {
+    expect(fadeWidths(L, 80, 226)).toEqual({ start: 7, end: 24 }); // item 0 shows 80..87
+    expect(fadeWidths(L, 0, 170)).toEqual({ start: 0, end: 6 }); // item 2 shows 164..170
+    expect(fadeWidths(L, 20, 226)).toEqual({ start: 24, end: 24 });
+  });
+
+  it('leaves the Timeline edge unfaded in the gap after a whole day link', () => {
+    const row = scroller(170, 88);
+    row.className = 'day-strip-scroll';
+    row.innerHTML = `
+      <div class="day-strip">
+        <div class="day-col"><div class="book-marker">Bk 1</div><a class="day-cell" href="#day">Day 1</a></div>
+        <div class="day-col"><a class="span-cell" href="#span">3 days</a></div>
+      </div>`;
+    row.getBoundingClientRect = () => new DOMRect(0, 0, 88, 40);
+    const measure = (selector: string, left: number, width: number) => {
+      row.querySelector(selector)!.getBoundingClientRect = () => new DOMRect(left - row.scrollLeft, 0, width, 40);
+    };
+    measure('.day-strip', 0, 170);
+    measure('.book-marker', 0, 170);
+    measure('.day-cell', 0, 87);
+    measure('.span-cell', 90, 80);
+
+    applyFades(row);
+    expect(row.style.getPropertyValue('--fade-end')).toBe('0px');
+    row.scrollLeft = 10;
+    applyFades(row);
+    expect(row.style.getPropertyValue('--fade-end')).toBe('8px');
+    row.remove();
   });
 
   it('settleRow sets --fade-start / --fade-end so the active item is never under a fade', () => {
@@ -258,8 +292,13 @@ describe('fades give way to the active item', () => {
     settleRow(row, spans[2]); // item 164-251, row settles at 89: item sits 75..162 of 226
     const start = parseFloat(row.style.getPropertyValue('--fade-start'));
     const end = parseFloat(row.style.getPropertyValue('--fade-end'));
-    expect(start).toBeLessThanOrEqual(75);
-    expect(end).toBeLessThanOrEqual(226 - 162);
+    // Rests on item 1's left edge: nothing is cut at the start; item 3 is cut at the end.
+    expect(start).toBe(0);
+    expect(end).toBe(24);
+    // Back at the start, the first item is whole: no start fade.
+    left = 0;
+    applyFades(row);
+    expect(row.style.getPropertyValue('--fade-start')).toBe('0px');
     row.remove();
   });
 });

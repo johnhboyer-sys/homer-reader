@@ -18,7 +18,7 @@
   import { workPath } from '@shared/lib/works';
   import { formatLocValue } from '@shared/lib/citation';
   import { onMount } from 'svelte';
-  import { rowsBelow, rowInView, scrollClearOfFade } from '../../lib/scroll-hint';
+  import { rowsBelow, rowInView, scrollClearOfFade, fadeWidths } from '../../lib/scroll-hint';
 
   export let base: string;
   export let contingents: Contingent[];
@@ -48,7 +48,14 @@
   // On desktop the list is as tall as the map and scrolls; say how many rows
   // lie below the fold (none on a phone, where the list shows every row).
   let below = 0;
-  function measure() { below = listEl ? rowsBelow(listEl) : 0; }
+  // The bottom fade covers only a row the fold cuts off, as wide as its visible part.
+  let fadeEnd = 0;
+  function measure() {
+    below = listEl ? rowsBelow(listEl) : 0;
+    fadeEnd = listEl
+      ? fadeWidths(Array.from(listEl.children as HTMLCollectionOf<HTMLElement>, (c) => [c.offsetTop, c.offsetTop + c.offsetHeight] as [number, number]), listEl.scrollTop, listEl.clientHeight).end
+      : 0;
+  }
   // The list is as tall as the map, which changes with a pick; the focused row
   // must stay out of the fade band when it does. A focused row the reader has
   // scrolled out of view stays where it is. Whether it was in view is read
@@ -67,14 +74,14 @@
     return () => { ro?.disconnect(); window.removeEventListener('resize', measure); };
   });
   $: if (listEl && sorted) void Promise.resolve().then(measure);
-  // The bottom fade masks the last 2.5rem of the list, so a focused row (Tab or
-  // arrow keys) is scrolled up out of that band. At the end of the list the
-  // fade is off and rows there stay where they are.
+  // The bottom fade covers the row the fold cuts off, so a focused row (Tab or
+  // arrow keys) is scrolled up out of it. At the end of the list the fade is
+  // off and rows there stay where they are.
   function clearFocused() {
     const row = document.activeElement;
     if (!listEl || !(row instanceof HTMLElement) || row.parentElement !== listEl) return;
-    const fade = 2.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-    const to = scrollClearOfFade(listEl, row, fade);
+    measure();
+    const to = scrollClearOfFade(listEl, row, fadeEnd);
     if (Math.abs(to - listEl.scrollTop) > 0.5) listEl.scrollTop = to;
   }
   function moveFocus(delta: number) {
@@ -109,6 +116,7 @@
     aria-label="Contingents"
     bind:this={listEl}
     data-more={below > 0 ? 'end' : ''}
+    style:--fade-end="{fadeEnd}px"
     on:scroll={() => { measure(); noteFocus(); }}
     on:keydown={onListKeydown}
     on:focusin={() => { clearFocused(); noteFocus(); }}
@@ -198,8 +206,8 @@
   }
   /* The same fade as the sideways rows, turned downward. */
   .cp-list[data-more="end"] {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-end, 0px)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-end, 0px)), transparent);
   }
   /* While a row has keyboard focus the fade is off, so the row and its focus
      ring are never dimmed; the "N more below" cue stays. */
@@ -207,7 +215,8 @@
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .cp-more { margin-top: -0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--text-mid); text-align: center; visibility: hidden; }
+  /* The cue sits in its own solid strip below the list, outside the mask. */
+  .cp-more { margin-top: 0.25rem; font-size: 0.78rem; font-weight: 600; color: var(--text-mid); text-align: center; visibility: hidden; }
   .cp-more[data-show="true"] { visibility: visible; }
   .cp-row {
     display: flex;

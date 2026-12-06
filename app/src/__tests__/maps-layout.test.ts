@@ -86,6 +86,9 @@ describe('MapsPage layout', () => {
     expect(panel).toContain('rowsBelow(listEl)');
     expect(panel).toMatch(/class="cp-more"[^>]*aria-hidden="true"/);
     expect(panel).toMatch(/\.cp-list\[data-more="end"\][^{]*\{[^}]*mask-image: linear-gradient\(to bottom/);
+    // The fade covers only the cut row (var width), and the cue sits in a strip below the list, not over it.
+    expect(panel).toContain('--fade-end, 0px');
+    expect(panel).not.toMatch(/\.cp-more \{[^}]*margin-top: -/);
     // A keyboard-focused row is never dimmed by the fade.
     expect(panel).toMatch(/\.cp-list:has\(:focus-visible\) \{[^}]*mask-image: none/);
     expect(panel.indexOf('.cp-list:has(:focus-visible)')).toBeGreaterThan(panel.indexOf('.cp-list[data-more="end"]'));

@@ -1954,6 +1954,27 @@
     border-color: var(--border) !important;
     border-radius: 0 !important;
   }
+  /* Dark theme: Leaflet's own `.leaflet-container .leaflet-control-attribution`
+     and `.leaflet-bar a` rules out-rank the ones above, so the boxes stayed pale. */
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-control-attribution) {
+    background: var(--col-bg);
+    color: var(--text-mid);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-control-attribution a) { color: var(--accent); }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a) {
+    background-color: var(--col-bg);
+    color: var(--text);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a:hover) {
+    color: var(--accent);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a.leaflet-disabled) {
+    color: color-mix(in srgb, var(--text) 45%, var(--col-bg));
+  }
   .lm-map :global(.leaflet-bar) { border-radius: var(--radius-1); box-shadow: none; border: 1px solid var(--edge-ui); }
   :global(.leaflet-control-zoom a:hover) { background: var(--col-bg); color: var(--accent); }
 

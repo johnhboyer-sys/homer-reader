@@ -34,7 +34,7 @@ export function rowsBelow(el: { scrollTop: number; clientHeight: number; childre
  * (a) the active item shows whole whenever it fits the row (one wider than the
  * row starts at the row's left edge); (b) the row rests on an item's left edge,
  * not partway through a word; (c) clear of the edge fades if room allows,
- * otherwise the fades shrink: they cover item edges, never cut the item off.
+ * otherwise the fades shrink.
  * Keeps the current position when it already meets all of this.
  */
 export function settleLeft(
@@ -53,33 +53,48 @@ export function settleLeft(
   return order.find(clear) ?? order.find(whole) ?? Math.min(max, al);
 }
 
-/** Widest edge fade, in px (the stylesheet's --more-fade is 2.5rem). */
-export const FADE_MAX = 40;
+/** Widest edge fade, in px. */
+export const FADE_MAX = 24;
 
 /**
- * Width of each edge fade so the active item is never under one: the room
- * between the item and that edge of the row, clamped to 0..max.
+ * Fade widths for a scroller along one axis. `items` are [start, end] in the
+ * scroller's content coordinates. A fade exists only on an edge that cuts an
+ * item off, and is as wide as the part of that item still in view (at most
+ * `max`). An item wholly inside the scrollport, or wholly outside it, is
+ * never under a fade; a scroller with nothing hidden has none.
  */
 export function fadeWidths(
-  item: [number, number],
-  row: { scrollLeft: number; clientWidth: number },
+  items: [number, number][],
+  scroll: number,
+  size: number,
   max: number = FADE_MAX,
 ): { start: number; end: number } {
-  const clamp = (v: number) => Math.max(0, Math.min(max, v));
-  return { start: clamp(item[0] - row.scrollLeft), end: clamp(row.scrollLeft + row.clientWidth - item[1]) };
+  const lo = scroll, hi = scroll + size;
+  let start = 0, end = 0;
+  for (const [a, b] of items) {
+    if (b <= a) continue;
+    if (a < lo - 0.5 && b > lo + 0.5) start = Math.max(start, b - lo);
+    if (b > hi + 0.5 && a < hi - 0.5) end = Math.max(end, hi - a);
+  }
+  return { start: Math.min(max, start), end: Math.min(max, end) };
 }
 
-/** Where `item` sits in the row's content coordinates. */
-function contentBox(row: HTMLElement, item: HTMLElement): [number, number] {
-  const r = row.getBoundingClientRect();
-  const b = item.getBoundingClientRect();
-  return [b.left - r.left + row.scrollLeft, b.right - r.left + row.scrollLeft];
+/** Item bounds in the row's content coordinates. */
+function contentBoxes(row: HTMLElement, items: ArrayLike<Element>): [number, number][] {
+  const offset = row.scrollLeft - row.getBoundingClientRect().left;
+  return Array.from(items, (item) => {
+    const { left, right } = item.getBoundingClientRect();
+    return [left + offset, right + offset];
+  });
 }
 
-/** Set the row's fade widths (--fade-start, --fade-end) from where `active` sits. */
-export function applyFades(row: HTMLElement, active: HTMLElement | null): void {
-  if (!active) { row.style.removeProperty('--fade-start'); row.style.removeProperty('--fade-end'); return; }
-  const f = fadeWidths(contentBox(row, active), row);
+/** Set the row's fade widths (--fade-start, --fade-end) from the items its edges cut. */
+export function applyFades(row: HTMLElement): void {
+  const items = row.matches('.day-strip-scroll')
+    ? row.querySelectorAll('a.day-cell[href], a.span-cell[href]')
+    : row.children;
+  const boxes = contentBoxes(row, items);
+  const f = fadeWidths(boxes, row.scrollLeft, row.clientWidth);
   row.style.setProperty('--fade-start', `${f.start}px`);
   row.style.setProperty('--fade-end', `${f.end}px`);
 }
@@ -98,7 +113,7 @@ function isOwnScroll(row: HTMLElement): boolean {
 /** Settle a row so `active` shows whole; see settleLeft. Tells the hint to re-read the edges. */
 export function settleRow(row: HTMLElement, active: HTMLElement): void {
   const items = Array.from(row.children) as HTMLElement[];
-  const box = items.map((e) => contentBox(row, e));
+  const box = contentBoxes(row, items);
   const idx = items.findIndex((e) => e === active || e.contains(active));
   if (idx < 0) return;
   const fade = parseFloat(getComputedStyle(row).getPropertyValue('--more-fade')) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) || FADE_MAX;
@@ -107,8 +122,7 @@ export function settleRow(row: HTMLElement, active: HTMLElement): void {
     own.set(row, { from: row.scrollLeft, to, at: Date.now() });
     row.scrollLeft = to;
   }
-  // Even a row that did not move needs its fades fitted to the item.
-  applyFades(row, items[idx]);
+  applyFades(row);
   row.dispatchEvent(new Event('scroll'));
 }
 
@@ -187,9 +201,7 @@ export function initScrollHints(els: Iterable<HTMLElement>): () => void {
   const update = (el: HTMLElement) => {
     const more = scrollEdges(el);
     if (el.dataset.more !== more) el.dataset.more = more;
-    // A row with a current item keeps its fades off that item as it scrolls.
-    const cur = el.querySelector<HTMLElement>('.is-current, [aria-selected="true"]');
-    if (cur) applyFades(el, cur);
+    applyFades(el);
   };
   const all = () => list.forEach(update);
   for (const el of list) {

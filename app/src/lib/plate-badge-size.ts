@@ -20,6 +20,18 @@ export interface BadgeSpot {
   r: number;
 }
 
+/**
+ * Something on the face a badge may grow up to but never into: a place name or
+ * a scene letter. `box` is [x0, y0, x1, y1] in sheet units as drawn. A name
+ * keeps its screen size under zoom (PlatePanel counter-scales it about its
+ * anchor): give that anchor as `pivot`. A scene letter zooms with the map:
+ * leave `pivot` out.
+ */
+export interface BadgeObstacle {
+  box: [number, number, number, number];
+  pivot?: [number, number];
+}
+
 /** Smallest gap (sheet units) left between an enlarged disc and the next badge's centre. */
 export const BADGE_GAP = 1;
 /**
@@ -41,6 +53,10 @@ export const BADGE_STROKE = 1.6;
  * zooms (each is drawn at k / zoom on the sheet), so zooming in by z spreads
  * them z times further apart on screen and the cap grows z-fold: a cluster
  * too crowded to enlarge at the starting view reaches full size once zoomed.
+ *
+ * `obstacles` (names, scene letters) cap a badge too: its painted disc plus
+ * `gap` stops at the nearest edge of each box. One already under the drawn
+ * disc leaves the badge at its drawn size.
  */
 export function badgeBoosts(
   spots: BadgeSpot[],
@@ -49,6 +65,7 @@ export function badgeBoosts(
   viewportWidth: number,
   gap: number = BADGE_GAP,
   zoom: number = 1,
+  obstacles: BadgeObstacle[] = [],
 ): number[] {
   const want = badgeBoost(fontUnits, pxPerUnit, viewportWidth);
   // In zoomed terms a badge at factor k paints p·k/zoom on the sheet, so a pair
@@ -63,6 +80,17 @@ export function badgeBoosts(
       const room = zoom * (Math.hypot(o.x - s.x, o.y - s.y) - gap) - paint[i] - paint[j];
       cap = Math.min(cap, 1 + Math.max(0, room) / 2 / paint[i]);
     });
+    // In zoomed terms the badge centre sits at zoom·(x, y); a name's box keeps
+    // its drawn size about zoom·pivot; a scene letter's box scales by zoom.
+    const cx = zoom * s.x;
+    const cy = zoom * s.y;
+    for (const { box, pivot } of obstacles) {
+      const [x0, y0, x1, y1] = pivot
+        ? box.map((v, n) => v + (zoom - 1) * pivot[n % 2])
+        : box.map((v) => v * zoom);
+      const d = Math.hypot(Math.max(x0 - cx, 0, cx - x1), Math.max(y0 - cy, 0, cy - y1));
+      cap = Math.min(cap, Math.max(1, (d - zoom * gap) / paint[i]));
+    }
     return cap;
   });
 }
