@@ -126,20 +126,25 @@ const groupCurrent = (g: { items: Item[] }) => g.items.some(isCurrent);
     closeSheetOnGoto(sheet, triggers);
     initGoto({ triggers, work: h.dataset.gotoWork || null });
   });
-  // On a phone a long "you are here" row scrolls sideways: bring the page the
-  // reader is on into view (edition-pages.css).
-  // It runs again when the window narrows into the phone width, where the row
-  // starts to overflow.
-  const crumbRows = Array.from(document.querySelectorAll<HTMLElement>('.pg-crumbs ul'));
-  const showCurrentCrumb = () => crumbRows.forEach((ul) => {
-    const cur = ul.querySelector<HTMLElement>('a.is-current');
-    if (!cur || ul.scrollWidth <= ul.clientWidth) return;
-    const left = cur.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft;
-    ul.scrollLeft = Math.max(0, left - 16);
-  });
-  showCurrentCrumb();
-  window.matchMedia('(max-width: 680px)').addEventListener('change', showCurrentCrumb);
   initScrollHints(document.querySelectorAll<HTMLElement>(SCROLLERS));
+  // On a phone a long "you are here" row scrolls sideways: bring the page the
+  // reader is on into view (edition-pages.css). A ResizeObserver on each row
+  // runs this when the row newly overflows, whatever width the page opened at,
+  // and leaves a row the reader has scrolled alone once it already overflowed.
+  document.querySelectorAll<HTMLElement>('.pg-crumbs ul').forEach((ul) => {
+    let overflowed = false;
+    const showCurrentCrumb = () => {
+      const over = ul.scrollWidth > ul.clientWidth;
+      const cur = ul.querySelector<HTMLElement>('a.is-current');
+      if (over && !overflowed && cur) {
+        const left = cur.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft;
+        ul.scrollLeft = Math.max(0, left - 16);
+      }
+      overflowed = over;
+    };
+    showCurrentCrumb();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(showCurrentCrumb).observe(ul);
+  });
 </script>
 
 <style>

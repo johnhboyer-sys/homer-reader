@@ -409,10 +409,15 @@ const jsonLd = {
     }
     /* While the sheet has one column (1000px and under) the 1000px drawing
        keeps its size, so no name shrinks, inside a frame that scrolls sideways. */
-    @media (max-width: 1000px) {
+    @media screen and (max-width: 1000px) {
       .chars-figure { overflow-x: auto; overscroll-behavior-x: contain; }
       .chars-figure:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
       .chars-figure :global(.cn-svg) { width: 1000px; max-width: none; }
+    }
+    /* Print: the drawing fits the page width. */
+    @media print {
+      .chars-figure { overflow: visible; }
+      .chars-figure :global(.cn-svg) { width: 100%; max-width: 100%; height: auto; }
     }
     .chars-caption { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); font: 400 0.875rem/1.55 var(--font-ui); color: var(--text-mid); }
 
@@ -505,23 +510,26 @@ const jsonLd = {
     </section>
     </details>
     <script is:inline>
-      // Phone: the roster leads and the network is closed until asked for;
-      // wider screens show it. Once the reader toggles it, their choice stands.
+      // Phone: the roster leads and the network is closed until asked for; once
+      // the reader toggles it, their choice stands at phone width. Wider screens
+      // always show it (the summary is hidden there), and so does print.
       // Without script the details stay open and the frame keeps its tabindex.
       (function () {
         var d = document.querySelector('.chars-net'), f = document.getElementById('chars-figure');
         var phone = window.matchMedia('(max-width: 680px)');
         var scrolls = window.matchMedia('(max-width: 1000px)');
-        var chosen = false;
-        d.querySelector('summary').addEventListener('click', function () { chosen = true; });
+        var chosen = false, wanted = false;
+        d.querySelector('summary').addEventListener('click', function () { chosen = true; wanted = !d.open; });
         function sync() {
-          if (!chosen) d.open = !phone.matches;
+          d.open = phone.matches ? (chosen && wanted) : true;
           if (scrolls.matches) { f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Character network, scrolls sideways'); }
           else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
         }
         sync();
         phone.addEventListener('change', sync);
         scrolls.addEventListener('change', sync);
+        window.addEventListener('beforeprint', function () { d.open = true; });
+        window.addEventListener('afterprint', sync);
       })();
     </script>
 

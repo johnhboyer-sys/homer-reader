@@ -18,7 +18,7 @@ describe('characters page on a phone', () => {
 
   it('closes the disclosure at the 680px phone breakpoint and leaves it open without script', () => {
     expect(page).toMatch(/matchMedia\('\(max-width: 680px\)'\)/);
-    expect(page).toMatch(/if \(!chosen\) d\.open = !phone\.matches/);
+    expect(page).toMatch(/d\.open = phone\.matches \? \(chosen && wanted\) : true;/);
     expect(page).toMatch(/<details class="chars-net" open>/);
   });
 
@@ -37,7 +37,7 @@ describe('characters page on a phone', () => {
 
   it('keeps the full-size frame for every one-column width, not only phones', () => {
     const rule = page.indexOf(".chars-figure :global(.cn-svg) { width: 1000px");
-    expect(page.lastIndexOf('@media', rule)).toBe(page.lastIndexOf('@media (max-width: 1000px)', rule));
+    expect(page.lastIndexOf('@media', rule)).toBe(page.lastIndexOf('@media screen and (max-width: 1000px)', rule));
   });
 
   it('gives the frame its keyboard stop in the markup, so it works without script', () => {
@@ -45,7 +45,19 @@ describe('characters page on a phone', () => {
   });
 
   it('stops forcing the disclosure once the reader toggles it', () => {
-    expect(page).toMatch(/summary'\)\.addEventListener\('click', function \(\) \{ chosen = true; \}\)/);
+    expect(page).toMatch(/summary'\)\.addEventListener\('click', function \(\) \{ chosen = true; wanted = !d\.open; \}\)/);
+  });
+
+  it('always shows the network above 680px, whatever the reader chose at phone width', () => {
+    expect(page).toMatch(/phone\.matches \? \(chosen && wanted\) : true/);
+  });
+
+  it('fits the drawing to the page in print, with the disclosure open', () => {
+    const print = page.slice(page.indexOf('@media print'));
+    expect(print).toMatch(/\.cn-svg\) \{ width: 100%; max-width: 100%; height: auto; \}/);
+    expect(print).toMatch(/\.chars-figure \{ overflow: visible; \}/);
+    expect(page).toMatch(/addEventListener\('beforeprint', function \(\) \{ d\.open = true; \}\)/);
+    expect(page).not.toMatch(/@media \(max-width: 1000px\) \{\s*\.chars-figure \{ overflow-x/);
   });
 
   it('opens the flyout left of the pointer when it would pass the frame edge', () => {

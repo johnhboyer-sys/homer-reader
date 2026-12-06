@@ -19,7 +19,13 @@ describe('crumbs row on a phone', () => {
     expect(css).toMatch(/padding: 3px;/);
   });
 
-  it('scrolls the current page into view again when the window narrows to a phone', () => {
-    expect(header).toMatch(/matchMedia\('\(max-width: 680px\)'\)\.addEventListener\('change', showCurrentCrumb\)/);
+  it('scrolls the current page into view when its row newly overflows, at any starting width', () => {
+    expect(header).toMatch(/new ResizeObserver\(showCurrentCrumb\)\.observe\(ul\)/);
+    expect(header).toMatch(/over && !overflowed && cur/);
+  });
+
+  it('uses no media-query listener, and starts the scroll hints before the crumb code', () => {
+    expect(header).not.toMatch(/matchMedia/);
+    expect(header.indexOf('initScrollHints(document')).toBeLessThan(header.indexOf('new ResizeObserver'));
   });
 });
