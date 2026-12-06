@@ -3368,7 +3368,8 @@
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
     const range = sel.getRangeAt(0);
     const own = oneLanguageText(sel, range);
-    const cite = citeCopy ? greekCiteForRange(range) : null;
+    // A selection of several ranges (Firefox) would be cited by its first only.
+    const cite = citeCopy && sel.rangeCount === 1 ? greekCiteForRange(range) : null;
     if (own === null && !cite) return; // the browser's own copy is right
     const text = (own ?? sel.toString()).trim();
     if (!text) return;
@@ -3381,7 +3382,8 @@
 
   function checkCopyBtn() {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) { copyBtnPos = null; return; }
+    // Several ranges (Firefox) cannot be cited as one: no "Copy with citation".
+    if (!sel || sel.isCollapsed || sel.rangeCount !== 1) { copyBtnPos = null; return; }
     const range = sel.getRangeAt(0);
     if (!nearestGreekLine(range.startContainer) && !nearestGreekLine(range.endContainer)) {
       copyBtnPos = null; return;
@@ -3401,7 +3403,7 @@
     if (!sel || sel.rangeCount === 0) { copyBtnPos = null; return; }
     const range = sel.getRangeAt(0);
     const text = (oneLanguageText(sel, range) ?? sel.toString()).trim();
-    const cite = greekCiteForRange(range);
+    const cite = sel.rangeCount === 1 ? greekCiteForRange(range) : null;
     const full = cite ? text + '\n' + cite : text;
     navigator.clipboard.writeText(full).catch(() => {});
     copyBtnPos = null;

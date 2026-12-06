@@ -526,8 +526,10 @@ const jsonLd = {
           else { f.removeAttribute('tabindex'); f.removeAttribute('role'); f.removeAttribute('aria-label'); }
         }
         sync();
-        phone.addEventListener('change', sync);
-        scrolls.addEventListener('change', sync);
+        // Safari before 14 has only addListener.
+        function on(m, f) { m.addEventListener ? m.addEventListener('change', f) : m.addListener(f); }
+        on(phone, sync);
+        on(scrolls, sync);
         window.addEventListener('beforeprint', function () { d.open = true; });
         window.addEventListener('afterprint', sync);
       })();

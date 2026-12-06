@@ -342,9 +342,11 @@ describe('Both view rows: review fixes', () => {
       const { text } = copy(c.querySelector('#L1-5')!);
       expect(remove).not.toHaveBeenCalled();
       expect(add).not.toHaveBeenCalled();
-      // The existing path: the browser's own text (English between included), with the citation.
-      expect(text).toBe(`${raw.trim()}\n(Il. 1.4–1.5)`);
-      expect(text).toContain('Chunk1');
+      // The handler steps aside: the browser copies all its ranges itself, with
+      // no citation, which could name only the first range (Sol, confirmation
+      // of db0f11d3d). Nothing is written to the clipboard here.
+      expect(text).toBeUndefined();
+      expect(raw).toContain('Chunk1');
     } finally {
       remove.mockRestore();
       add.mockRestore();

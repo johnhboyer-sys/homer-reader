@@ -70,3 +70,16 @@ describe('characters page on a phone', () => {
     expect(net).not.toMatch(/\.cn-wide \{ display: none; \}/);
   });
 });
+
+// Sol, confirmation of 69c9aae0d: Safari 13.1 has no MediaQueryList.addEventListener.
+import { describe as d2, it as i2, expect as e2 } from 'vitest';
+import { readFileSync as rf2 } from 'node:fs';
+import path2 from 'node:path';
+d2('characters: media-query listeners on old Safari', () => {
+  const src = rf2(path2.resolve(process.cwd(), 'src/pages/characters/index.astro'), 'utf8');
+  i2('falls back to addListener where addEventListener is missing', () => {
+    e2(src).toMatch(/m\.addEventListener \? m\.addEventListener\('change', f\) : m\.addListener\(f\)/);
+    e2(src).not.toMatch(/phone\.addEventListener\('change'/);
+    e2(src).not.toMatch(/scrolls\.addEventListener\('change'/);
+  });
+});

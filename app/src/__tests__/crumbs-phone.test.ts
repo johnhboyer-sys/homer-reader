@@ -21,7 +21,11 @@ describe('crumbs row on a phone', () => {
 
   it('scrolls the current page into view when its row newly overflows, at any starting width', () => {
     expect(header).toMatch(/new ResizeObserver\(showCurrentCrumb\)\.observe\(ul\)/);
-    expect(header).toMatch(/over && !overflowed && cur/);
+    // Scrolls whenever the current page is cut off, until the reader scrolls
+    // the row themselves (Sol: a row already a few px over was missed).
+    expect(header).toMatch(/if \(touched \|\| !cur \|\| ul\.contains\(document\.activeElement\)\) return;/);
+    expect(header).toMatch(/cr\.left < ur\.left \|\| cr\.right > ur\.right/);
+    expect(header).not.toMatch(/overflowed/);
   });
 
   it('uses no media-query listener, and starts the scroll hints before the crumb code', () => {
