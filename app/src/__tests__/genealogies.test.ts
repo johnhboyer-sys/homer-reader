@@ -99,4 +99,26 @@ describe('genealogies desktop trees', () => {
     expect(page).toMatch(/chartRoots\.map\(\(root\) => <GenNode node=\{root\} variant="chart"/);
     expect(page).toMatch(/gen-list-fallback[^>]*>\s*\{t\.roots\.map\(\(root\) => <GenNode node=\{root\} \/>\)\}/);
   });
+  it('prints every tree: the sized-to-screen chart is hidden, the full indented chart shown', () => {
+    const print = page.match(/@media print \{([\s\S]*?)\n    \}/)![1];
+    expect(print).toMatch(/\.gen-scroll \{ display: none; \}/);
+    expect(print).toMatch(/\.mtree \{\s*display: block;/);
+    // Dark ink on white paper whatever the screen theme.
+    expect(print).toMatch(/--text: #111;/);
+    expect(print).toMatch(/--col-bg: #fff;/);
+    // Set at the root, outranking :root[data-theme="dark"], so the title,
+    // headings and legend print dark too, not only the chart.
+    expect(print).toMatch(/:global\(html:root\[data-theme\]\) \{\s*--text: #111;/);
+    expect(print).toMatch(/:global\(body\) \{ background: #fff;/);
+    // .mtree is the element that holds the GenNode chart roots.
+    expect(page).toMatch(/<div class="mtree" aria-hidden="true">\s*<ul class="mtree-roots">/);
+  });
+});
+
+describe('genealogies: compact cards fit their longest names', () => {
+  it('sets the compact name at 13px or less, and breaks a word that still overflows', () => {
+    const rule = page.match(/\.gen-chart\.is-compact \.gen-name \{([^}]*)\}/)![1];
+    expect(parseFloat(rule.match(/font-size:\s*([\d.]+)rem/)![1])).toBeLessThanOrEqual(0.8125);
+    expect(rule).toContain('overflow-wrap: anywhere');
+  });
 });
