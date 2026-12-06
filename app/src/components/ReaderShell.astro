@@ -330,22 +330,28 @@ const intro =
         // override order (see its onMount: localStorage first, `?mode=`
         // last) — a `?mode=` overrides a stored posture, matching `?view=`.
         var p2 = new URLSearchParams(location.search);
+        // A #book.line hash of this book counts as a line (same test as
+        // above), but, as in Reader.svelte, only when there is no ?loc=.
+        var q2 = p2.get('loc') || '';
+        var h2 = /^#(\d+)[.:](\d+)$/.exec(location.hash), b2 = /\/book\/(\d+)/.exec(location.pathname);
+        var hashLine = !q2 && !!(h2 && b2 && h2[1] === String(+b2[1]) && Number.isSafeInteger(+h2[2]) && +h2[2] >= 1);
+        // A ?loc= counts only when it names a line: a bare book (?loc=9)
+        // does not. For the view any line counts, 0 included, as in
+        // Reader.svelte; for the scene card, only a line from 1.
+        var l2 = /^\d+[.:](\d+)$/.exec(q2.replace(/\s/g, ''));
+        var locLine = !!(l2 && +l2[1] >= 1);
         var qm = p2.get('mode'), reading;
         if (qm === 'reading' || qm === 'scholar') reading = qm === 'reading';
+        // A line link opens in Scholar view (John, 2026-12-05), as in
+        // Reader.svelte; the saved posture stays.
+        else if (l2 || hashLine) reading = false;
         else reading = localStorage.getItem('reader-posture') === 'reading';
         if (reading) {
           document.documentElement.setAttribute('data-rposture', 'reading');
           // The card held open before hydration is the first scene's: a link
-          // to another scene or line keeps its space but not its words. A
-          // #book.line hash of this book counts as a line (same test as above).
+          // to another scene or line keeps its space but not its words.
           // As in Reader.svelte, a numeric ?scene= decides alone.
           var sc = parseInt(p2.get('scene') || '', 10);
-          var h2 = /^#(\d+)[.:](\d+)$/.exec(location.hash), b2 = /\/book\/(\d+)/.exec(location.pathname);
-          var hashLine = !!(h2 && b2 && h2[1] === String(+b2[1]) && Number.isSafeInteger(+h2[2]) && +h2[2] >= 1);
-          // A ?loc= counts only when it names a line: a bare book (?loc=9)
-          // opens on scene 1.
-          var l2 = /^\d+[.:](\d+)$/.exec((p2.get('loc') || '').replace(/\s/g, ''));
-          var locLine = !!(l2 && +l2[1] >= 1);
           if (isFinite(sc) ? sc > 1 : (locLine || hashLine)) document.documentElement.setAttribute('data-rscene', '');
         }
       } catch (e) { /* no bridge: static Scholar markup stands until hydration */ }

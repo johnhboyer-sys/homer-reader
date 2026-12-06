@@ -801,9 +801,10 @@ describe('Reader.svelte — Reading Mode scene paging (John, 2026-07-18)', () =>
 
   // Codex check of 04e485c32: a #book.line hash with Reading Mode saved
   // opened scene 1, since the scene came from ?loc= only.
-  it('a #book.line hash with Reading Mode saved lands on the scene CONTAINING that line, as ?loc= does', async () => {
-    localStorage.setItem('reader-posture', 'reading');
-    window.history.replaceState(null, '', '/iliad/book/1#1.9');
+  // John, 2026-12-05: a line link opens in Scholar view, so these use
+  // ?mode=reading, the one way left to open a line in Reading Mode.
+  it('a #book.line hash with ?mode=reading lands on the scene CONTAINING that line, as ?loc= does', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?mode=reading#1.9');
     render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
     await screen.findByText(/Scene 2 of 3/);
   });
@@ -811,12 +812,37 @@ describe('Reader.svelte — Reading Mode scene paging (John, 2026-07-18)', () =>
   // Codex check of 3f4e2186d: the hash picked scene 2, but the Scenes list
   // still marked scene 1 as current, and opening it focused scene 1.
   it('the Scenes list marks the scene a #book.line hash opened as current', async () => {
-    localStorage.setItem('reader-posture', 'reading');
-    window.history.replaceState(null, '', '/iliad/book/1#1.9');
+    window.history.replaceState(null, '', '/iliad/book/1?mode=reading#1.9');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
     await screen.findByText(/Scene 2 of 3/);
     const items = Array.from(container.querySelectorAll('.scene-item'));
     expect(items.map((b) => b.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+  });
+
+  // John, 2026-12-05: "line link should open in scholar view". A line opens
+  // Scholar over a saved Reading Mode, and the saved choice stays.
+  it.each(['/iliad/book/1#1.9', '/iliad/book/1?loc=1.9', '/iliad/book/1?loc=1.0', '/iliad/book/1?mode=scholar#1.9'])('%s opens in Scholar view over a saved Reading Mode, keeping it saved', async (url) => {
+    localStorage.setItem('reader-posture', 'reading');
+    window.history.replaceState(null, '', url);
+    const states: boolean[] = [];
+    const onState = (e: Event) => states.push((e as CustomEvent<{ reading: boolean }>).detail.reading);
+    window.addEventListener('reading-state', onState);
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+    await waitFor(() => expect(states.length).toBeGreaterThan(0));
+    window.removeEventListener('reading-state', onState);
+    expect(states.at(-1)).toBe(false);
+    expect(container.querySelector('.reader-body')).not.toHaveClass('reading-mode');
+    expect(localStorage.getItem('reader-posture')).toBe('reading');
+  });
+
+  it('keeps a saved Reading Mode for a bare book link, a line 0, or another book', async () => {
+    for (const url of ['/iliad/book/1', '/iliad/book/1#1.0', '/iliad/book/1#3.10', '/iliad/book/1?loc=1', '/iliad/book/1?loc=1#1.9']) {
+      localStorage.setItem('reader-posture', 'reading');
+      window.history.replaceState(null, '', url);
+      const { container, unmount } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+      await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('reading-mode'));
+      unmount();
+    }
   });
 
   it('degrades silently to the whole-book flow when the book carries no scene apparatus', async () => {

@@ -2969,6 +2969,9 @@
     const qMode = params.get('mode');
     if (qMode === 'reading') reading = true;
     else if (qMode === 'scholar') reading = false;
+    // A line link (?loc= or #book.line) opens in Scholar view, where the
+    // line is shown and marked (John, 2026-12-05). The saved posture stays.
+    else if (initialLoc) reading = false;
 
     // ── Pre-hydration intent choke point (required restructure, 2026-07-25,
     //    after three rounds each found a fresh snap-back from a guard

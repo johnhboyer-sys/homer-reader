@@ -118,10 +118,13 @@ describe('pre-paint view for a #book.line citation', () => {
 // Codex check of 3f4e2186d: with Reading Mode saved, a #book.line link left
 // scene 1's words showing until hydration picked the cited scene. The card
 // now hides its words for a hash, as it does for ?loc= and ?scene=.
+// John, 2026-12-05: a line now opens in Scholar view unless ?mode=reading
+// says otherwise, so the card's cases carry ?mode=reading.
 describe('pre-paint Reading Mode card for a #book.line citation', () => {
   const paint = (url: string) => {
     localStorage.setItem('reader-posture', 'reading');
-    window.history.replaceState(null, '', url);
+    const [path, hash = ''] = url.split('#');
+    window.history.replaceState(null, '', `${path}${path.includes('?') ? '&' : '?'}mode=reading${hash ? '#' + hash : ''}`);
     document.documentElement.removeAttribute('data-rscene');
     run(inlineScript("setAttribute('data-rscene', '')"));
     return document.documentElement.hasAttribute('data-rscene');
@@ -149,5 +152,39 @@ describe('pre-paint Reading Mode card for a #book.line citation', () => {
   it('hides for a ?loc= line, not for a ?loc= book', () => {
     expect(paint('/odyssey/book/9?loc=9.458')).toBe(true);
     expect(paint('/odyssey/book/9?loc=9')).toBe(false);
+    // Sol review: a ?loc= book hides the hash from the reader, so scene 1 opens.
+    expect(paint('/odyssey/book/9?loc=9#9.458')).toBe(false);
+  });
+});
+
+// John, 2026-12-05: "line link should open in scholar view". Before
+// hydration, a line paints Scholar over a saved Reading Mode.
+describe('pre-paint posture for a line link', () => {
+  const posture = (url: string) => {
+    localStorage.setItem('reader-posture', 'reading');
+    window.history.replaceState(null, '', url);
+    document.documentElement.removeAttribute('data-rposture');
+    run(inlineScript("setAttribute('data-rposture', 'reading')"));
+    const r = document.documentElement.getAttribute('data-rposture');
+    document.documentElement.removeAttribute('data-rposture');
+    return r;
+  };
+  it('paints Scholar for a line of this book', () => {
+    expect(posture('/odyssey/book/9#9.458')).toBeNull();
+    expect(posture('/odyssey/book/9?loc=9.458')).toBeNull();
+    // Sol review: the reader counts a ?loc= line 0 as a line.
+    expect(posture('/odyssey/book/9?loc=9.0')).toBeNull();
+  });
+  // Sol review: the reader ignores the hash whenever ?loc= is given.
+  it('ignores a line hash when ?loc= is given', () => {
+    expect(posture('/odyssey/book/9?loc=9#9.458')).toBe('reading');
+  });
+  it('keeps Reading Mode for ?mode=reading, a bare book, a line 0, or another book', () => {
+    expect(posture('/odyssey/book/9?mode=reading#9.458')).toBe('reading');
+    expect(posture('/odyssey/book/9?mode=reading&loc=9.458')).toBe('reading');
+    expect(posture('/odyssey/book/9')).toBe('reading');
+    expect(posture('/odyssey/book/9?loc=9')).toBe('reading');
+    expect(posture('/odyssey/book/9#9.0')).toBe('reading');
+    expect(posture('/odyssey/book/9#3.10')).toBe('reading');
   });
 });
