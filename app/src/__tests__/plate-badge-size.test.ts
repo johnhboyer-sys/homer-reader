@@ -66,6 +66,33 @@ describe('badgeBoosts: an enlarged disc never covers a neighbour centre', () => 
   it('a lone badge takes the full boost', () => {
     expect(badgeBoosts([{ x: 0, y: 0, r: 6 }], FONT, 0.3, 1440)[0]).toBeCloseTo(badgeBoost(FONT, 0.3, 1440));
   });
+  it('zooming in gives a crowded pair room to grow, still without touching', () => {
+    // The camp badges: crowded at the starting view, apart once zoomed. The
+    // camera scales the sheet by `zoom`; a badge's on-sheet scale is k / zoom.
+    const pair = [{ x: 0, y: 0, r: 6 }, { x: 9, y: 0, r: 6 }];
+    expect(badgeBoosts(pair, FONT, 0.3, 1440, BADGE_GAP, 1)).toEqual([1, 1]);
+    for (const zoom of [2, 4, 8]) {
+      const k = badgeBoosts(pair, FONT, 0.3, 1440, BADGE_GAP, zoom);
+      const paint = (n: number) => ((pair[n].r + BADGE_STROKE / 2) * k[n]) / zoom;
+      expect(paint(0) + paint(1) + BADGE_GAP).toBeLessThanOrEqual(9 + 1e-9);
+      expect(k[0]).toBeGreaterThanOrEqual(1);
+    }
+    const at = (zoom: number) => badgeBoosts(pair, FONT, 0.3, 1440, BADGE_GAP, zoom)[0];
+    expect(at(8)).toBeGreaterThan(at(4));
+    expect(at(8)).toBeCloseTo(badgeBoost(FONT, 0.3, 1440)); // room enough for the full size
+  });
+  it('badges of different sizes never touch, at any zoom', () => {
+    // Sol, pass 5: radii 6 and 9 at distance 16 and zoom 1.08 summed to 16.16.
+    const pair = [{ x: 0, y: 0, r: 6 }, { x: 16, y: 0, r: 9 }];
+    for (const zoom of [1, 1.08, 1.25, 2, 3, 8]) {
+      const k = badgeBoosts(pair, FONT, 0.3, 1440, BADGE_GAP, zoom);
+      const paint = (n: number) => ((pair[n].r + BADGE_STROKE / 2) * k[n]) / zoom;
+      // A pair the sheet drew touching at this zoom stays as drawn; otherwise it stays apart.
+      const drawn = (pair[0].r + pair[1].r + BADGE_STROKE) / zoom + BADGE_GAP;
+      expect(paint(0) + paint(1) + BADGE_GAP).toBeLessThanOrEqual(Math.max(16, drawn) + 1e-9);
+      k.forEach((v) => expect(v).toBeGreaterThanOrEqual(1));
+    }
+  });
   it('an inset at its own scale gets its own boost', () => {
     const face = badgeBoosts([{ x: 0, y: 0, r: 6 }], FONT, 0.65, 1440)[0];
     const inset = badgeBoosts([{ x: 0, y: 0, r: 6 }], FONT, 0.3, 1440)[0];

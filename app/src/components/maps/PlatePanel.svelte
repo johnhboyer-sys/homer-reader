@@ -37,7 +37,7 @@
     type PlateSceneKey,
   } from '@shared/lib/plate';
   import { renderShield, type ShieldPlate } from '@shared/lib/shield';
-  import { badgeBoosts, type BadgeSpot } from '../../lib/plate-badge-size';
+  import { badgeBoosts, BADGE_STROKE, type BadgeSpot } from '../../lib/plate-badge-size';
 
   // Which apparatus/plates/<id>.json to fetch.
   export let plateId: string;
@@ -300,6 +300,8 @@
   // Each badge carries its own boost (see badgeBoosts) so its numeral stays
   // legible at the sheet's size on screen; 1 = as drawn.
   let badgeObserver: ResizeObserver | undefined;
+  // The zoom the badge boosts were last worked out for.
+  let boostK = NaN;
   let camK = 1;
   let camTx = 0;
   let camTy = 0;
@@ -597,6 +599,7 @@
   }
 
   function updateBadgeScale() {
+    boostK = camK;
     const badges = labelWrappers.filter((w) => w.badge);
     const width = svgEl?.getBoundingClientRect().width ?? 0;
     const spots: BadgeSpot[] = badges.map((w) => ({ x: w.x, y: w.y, r: w.r }));
@@ -605,6 +608,8 @@
       numeralUnits(badges[0]?.el),
       plateSize[0] > 0 ? width / plateSize[0] : 0,
       window.innerWidth,
+      undefined,
+      camK,
     );
     badges.forEach((w, i) => (w.boost = boosts[i]));
   }
@@ -666,6 +671,9 @@
   function applyCamera() {
     if (!cameraG) return;
     cameraG.setAttribute('transform', `translate(${camTx} ${camTy}) scale(${camK})`);
+    // Zooming in spreads crowded badges apart on screen: give them the room.
+    // Only a zoom changes the caps; a pan at the same zoom does not.
+    if (camK !== boostK) updateBadgeScale();
     updateLabelDescale();
     updateScaleBar();
     // Tier-2 labels hidden below a zoom threshold (stage 5a, 2026-09-02):
@@ -1281,7 +1289,10 @@
     const circle = badge.querySelector('circle');
     const [cx, cy, r] = ['cx', 'cy', 'r'].map((a) => parseFloat(circle?.getAttribute(a) ?? ''));
     if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
-    const pad = Number.isFinite(r) ? r : 0; // badges keep their size under zoom
+    // Badges keep their screen size under zoom, enlarged by their boost; pad by
+    // the painted disc (radius plus the widest stroke, as plate-badge-size counts it).
+    const boost = labelWrappers.find((w) => w.badge && w.el.contains(badge))?.boost ?? 1;
+    const pad = Number.isFinite(r) ? (r + BADGE_STROKE / 2) * boost : 0;
     const [w, h] = plateSize;
     const [x, y] = [camTx + camK * cx, camTy + camK * cy];
     if (x - pad >= 0 && x + pad <= w && y - pad >= 0 && y + pad <= h) return;
@@ -2013,12 +2024,14 @@
   /* A place's mark is a circle, an open square (speculative, conjectural),
      or a teardrop pin (a path); light whichever shape it is. A layer keeps
      the circle-only rule, so a wall or road is never stroked whole. */
-  .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path)),
-  .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path)),
-  .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle),
-  .pp-inset-map :global([data-place-id].pp-focus-hit :is(circle, rect, path)),
-  .pp-inset-map :global([data-layer-id].pp-focus-hit circle) {
+  /* Never a numbered badge's disc: it keeps the 1.6 highlight stroke that
+     plate-badge-size's overlap cap allows for (BADGE_STROKE). */
+  .pp-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path):not(.plate-key-badge *)),
+  .pp-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle:not(.plate-key-badge *)),
+  .pp-inset-map :global([data-place-id].plate-key-active:not(.plate-key-badge) :is(circle, rect, path):not(.plate-key-badge *)),
+  .pp-inset-map :global([data-layer-id].plate-key-active:not(.plate-key-badge) circle:not(.plate-key-badge *)),
+  .pp-inset-map :global([data-place-id].pp-focus-hit :is(circle, rect, path):not(.plate-key-badge *)),
+  .pp-inset-map :global([data-layer-id].pp-focus-hit circle:not(.plate-key-badge *)) {
     stroke: var(--accent);
     stroke-width: 2;
   }
