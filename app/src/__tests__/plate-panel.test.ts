@@ -353,14 +353,14 @@ describe('PlatePanel', () => {
     // Off-canvas: its own list, worded as "look elsewhere," not "unknown."
     const offCanvasSection = container.querySelector('.pp-offcanvas');
     expect(offCanvasSection).toBeTruthy();
-    expect(offCanvasSection?.querySelector('h3')?.textContent).toMatch(/Off this sheet \(1\)/);
+    expect(offCanvasSection?.querySelector('h2')?.textContent).toMatch(/Off this sheet \(1\)/);
     expect(getByText('Off-Canvas Place')).toBeTruthy();
     expect(offCanvasSection?.textContent).not.toMatch(/no defensible position/i);
 
     // Unlocated: the pre-existing "named, not drawn" list, captioned as
     // genuinely unknown -- and it must NOT contain the off-canvas place.
     const unlocatedSections = container.querySelectorAll('.pp-unlocated');
-    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h3')?.textContent ?? ''));
+    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h2')?.textContent ?? ''));
     expect(namedNotDrawn).toBeTruthy();
     expect(namedNotDrawn?.textContent).toMatch(/no defensible position/i);
     expect(getByText('No Position Place')).toBeTruthy();
@@ -404,12 +404,12 @@ describe('PlatePanel', () => {
     // Its own list, distinct from "named, not drawn."
     const drawnByLayerSection = container.querySelector('.pp-drawn-by-layer');
     expect(drawnByLayerSection).toBeTruthy();
-    expect(drawnByLayerSection?.querySelector('h3')?.textContent).toMatch(/Drawn as part of the map \(1\)/);
+    expect(drawnByLayerSection?.querySelector('h2')?.textContent).toMatch(/Drawn as part of the map \(1\)/);
     expect(getByText('The wall of Troy')).toBeTruthy();
 
     // "Named, not drawn" keeps only the genuinely unlocated place.
     const unlocatedSections = container.querySelectorAll('.pp-unlocated');
-    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h3')?.textContent ?? ''));
+    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h2')?.textContent ?? ''));
     expect(namedNotDrawn).toBeTruthy();
     expect(getByText('No Position Place')).toBeTruthy();
     expect(namedNotDrawn?.textContent).not.toMatch(/wall of Troy/);

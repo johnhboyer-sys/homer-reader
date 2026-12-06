@@ -126,7 +126,7 @@ describe('PlatePanel: a sheet with a margin band (the schematic plain)', () => {
   it('draws Pergamos and Ilios as two separate maps, each holding its own numerals, with its title and Enlarge button', async () => {
     const { container, raw, getByRole } = await renderPlain();
     const insets = Array.from(container.querySelectorAll('.pp-inset'));
-    expect(insets.map((f) => f.querySelector('h3')?.textContent)).toEqual(['Pergamos', 'Ilios']);
+    expect(insets.map((f) => f.querySelector('h2')?.textContent)).toEqual(['Pergamos', 'Ilios']);
     const groups = raw.featureKey as KeyGroup[];
     let n = 0;
     const numbersIn = new Map<string, string[]>();
@@ -272,7 +272,7 @@ describe('PlatePanel: ?focus on a place drawn only in a citadel inset', () => {
     try {
       const { container } = await renderPlain(['scaean-gate']);
       const badge = scaeanBadge(container);
-      expect(badge.closest('.pp-inset')?.querySelector('h3')?.textContent).toBe('Pergamos');
+      expect(badge.closest('.pp-inset')?.querySelector('h2')?.textContent).toBe('Pergamos');
       await waitFor(() => expect(badge).toHaveClass('pp-focus-hit'));
       expect(container.querySelector('.pp-camera')?.getAttribute('transform')).toBe(IDENTITY);
       expect(scrolled).toEqual([badge.closest('figure')]);

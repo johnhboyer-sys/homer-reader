@@ -76,7 +76,7 @@ describe('MapsPage: the Trojan Plain tab', () => {
     toggle.click();
     await waitFor(() => expect(panel.querySelector('[data-place-id="kum-tepe"]')).toBeTruthy(), { timeout: 20000 });
     const section = Array.from(panel.querySelectorAll('.pp-unlocated')).find((el) =>
-      /Named, not drawn/.test(el.querySelector('h3')?.textContent ?? ''),
+      /Named, not drawn/.test(el.querySelector('h2')?.textContent ?? ''),
     );
     expect(section?.textContent).toContain('Kesik basin');
 

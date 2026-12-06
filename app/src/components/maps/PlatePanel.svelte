@@ -1504,9 +1504,9 @@
 
       {#if splitSheet && keyGroups.length}
         <details class="pp-placekey" open bind:this={placeKeyEl}>
-          <summary><h3>Place key</h3></summary>
+          <summary><h2>Place key</h2></summary>
           {#each keyGroups as group, gi (gi)}
-            <h4 class="pp-key-heading">{group.title}</h4>
+            <h3 class="pp-key-heading">{group.title}</h3>
             <ol class="pp-key-list">
               {#each group.rows as row (row.n)}
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -- a
@@ -1544,7 +1544,7 @@
             <figure class="pp-inset" style="flex: {vb[2] / vb[3]} 1 0;">
               <figcaption class="pp-inset-head">
                 <div class="pp-inset-titles">
-                  <h3 class="pp-inset-title">{panel.lines[0]}</h3>
+                  <h2 class="pp-inset-title">{panel.lines[0]}</h2>
                   {#each panel.lines.slice(1) as line, li (li)}
                     <p class="pp-inset-line">{line}</p>
                   {/each}
@@ -1572,7 +1572,7 @@
         <div class="pp-keys">
           {#if legendRows.length}
             <section class="pp-symbols">
-              <h3>Symbols</h3>
+              <h2>Symbols</h2>
               <ul class="pp-symbol-list">
                 {#each legendRows as row, ri (ri)}
                   <li>
@@ -1588,7 +1588,7 @@
           {/if}
           {#if sceneRows.length}
             <section class="pp-scenes">
-              <h3>Scenes</h3>
+              <h2>Scenes</h2>
               <ul class="pp-scene-list">
                 {#each sceneRows as row (row.letter)}
                   <li><b class="pp-scene-letter">{row.letter}</b> — {row.title} — <span class="pp-scene-ref">{row.ref}</span></li>
@@ -1603,7 +1603,7 @@
         <div class="pp-honesty-lists">
           {#if offCanvas.length}
             <div class="pp-unlocated pp-offcanvas">
-              <h3>Off this sheet ({offCanvas.length})</h3>
+              <h2>Off this sheet ({offCanvas.length})</h2>
               <p class="pp-unlocated-caption">
                 A known place — just outside this sheet's frame. See another map for it.
               </p>
@@ -1617,7 +1617,7 @@
 
           {#if drawnByLayer.length}
             <div class="pp-unlocated pp-drawn-by-layer">
-              <h3>Drawn as part of the map ({drawnByLayer.length})</h3>
+              <h2>Drawn as part of the map ({drawnByLayer.length})</h2>
               <p class="pp-unlocated-caption">
                 Carried by the map's own linework — a wall, a region — rather than by its own pin.
               </p>
@@ -1631,7 +1631,7 @@
 
           {#if unlocated.length}
             <div class="pp-unlocated">
-              <h3>Named, not drawn ({unlocated.length})</h3>
+              <h2>Named, not drawn ({unlocated.length})</h2>
               <p class="pp-unlocated-caption">
                 Named in the poem, but with no defensible position for this plate to draw.
               </p>
@@ -1708,8 +1708,8 @@
   .pp-placekey, .pp-keys { font-family: var(--font-ui); font-size: 0.875rem; line-height: 1.4; color: var(--text); min-width: 0; }
   .pp-placekey summary { cursor: pointer; }
   .pp-placekey summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .pp-placekey summary h3 { display: inline; }
-  .pp-placekey h3, .pp-keys h3 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); }
+  .pp-placekey summary h2 { display: inline; }
+  .pp-placekey h2, .pp-keys h2 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); }
   .pp-key-heading {
     margin: 0.85rem 0 0.2rem;
     font-size: 0.875rem;
@@ -1956,7 +1956,7 @@
   .pp-honesty-lists { display: flex; flex-direction: column; gap: 0.9rem; }
 
   .pp-unlocated { font-family: var(--font-ui); font-size: 0.82rem; color: var(--text-mid); }
-  .pp-unlocated h3 { margin: 0 0 0.2rem; font-size: 0.86rem; font-family: var(--font-display); font-weight: 600; color: var(--text); }
+  .pp-unlocated h2 { margin: 0 0 0.2rem; font-size: 0.86rem; font-family: var(--font-display); font-weight: 600; color: var(--text); }
   .pp-unlocated-caption { margin: 0 0 0.5rem; font-style: italic; }
   .pp-unlocated ul { margin: 0; padding-left: 1.2rem; }
   .pp-unlocated li { margin-bottom: 0.15rem; }
