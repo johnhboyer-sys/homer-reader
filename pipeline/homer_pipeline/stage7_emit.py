@@ -34,7 +34,7 @@ from .parse_filter import (
     filter_parses,
     rank_parses,
 )
-from .refs import column_key
+from .refs import column_key, line_runs
 from .stage6_search import emit_translation_indexes
 
 
@@ -966,17 +966,20 @@ def run(manifest: Manifest) -> Path:
     # Bekker column -> owning book(s), with each book's line span in that column.
     # Boundary columns (a book starting mid-column) list more than one book, so a
     # citation like 1103a5 can be resolved to the right book by its line number.
-    col_ranges: dict[str, dict[int, list]] = defaultdict(dict)
+    # A book's lines in a column can have gaps (vulgate lineation: Il. 9 runs
+    # ...457, 462...), so each (column, book) lists one range per run of
+    # consecutive lines, never one min-max span over the gap.
+    col_lines: dict[str, dict[int, set[int]]] = defaultdict(lambda: defaultdict(set))
     for seg in spine["segments"]:
-        ns = [line["n"] for line in seg["lines"]]
-        if ns:
-            col_ranges[seg["column"]][seg["book"]] = [min(ns), max(ns)]
+        col_lines[seg["column"]][seg["book"]].update(line["n"] for line in seg["lines"])
     columns_out = {
         col: [
-            {"book": b, "lo": rng[0], "hi": rng[1]}
-            for b, rng in sorted(books.items())
+            {"book": b, "lo": lo, "hi": hi}
+            for b, ns in sorted(books.items())
+            for lo, hi in line_runs(ns)
         ]
-        for col, books in col_ranges.items()
+        for col, books in col_lines.items()
+        if any(books.values())
     }
     (out_dir / "columns.json").write_text(
         json.dumps(columns_out, ensure_ascii=False, indent=1), encoding="utf-8"

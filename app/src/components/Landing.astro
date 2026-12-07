@@ -6,9 +6,9 @@
 // host. The reader itself lives at /<work>/book/<n> for every work.
 import { readFileSync } from 'node:fs';
 import ThemeInit from './ThemeInit.astro';
-import ThemeToggle from './ThemeToggle.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
 import Pwa from './Pwa.astro';
-import CommandPalette from '@shared/components/CommandPalette.svelte';
 import {
   AUTHENTICITY_LABEL, getWork, bookLabel, isBookless, workPath, visibleTranslations,
   furtherReading, inPrintHref, workLanding, resourcesFor,
@@ -19,6 +19,7 @@ import { sanitizeHtml } from '../lib/html';
 import { jsonLdSafe } from '../lib/jsonld';
 import { bookArguments } from '../lib/book-apparatus';
 import '@shared/styles/global.css';
+import '../styles/edition-pages.css';
 
 interface Props { workId: string; }
 const { workId } = Astro.props as Props;
@@ -35,7 +36,7 @@ const hasDraftArgument = bookApparatus.some(({ argument, draft }) => Boolean(arg
 // (a per-page outline) instead (see manifests/Euthyphro.yaml). Mirrors
 // ReaderShell.astro's `stephanus`/`pagesOf` handling.
 const stephanus = work.citation?.scheme === 'stephanus';
-const citeWord = stephanus ? 'Stephanus' : (work.citation?.scheme === 'busse' ? 'page' : 'Bekker');
+const citeWord = stephanus ? 'Stephanus' : work.citation?.scheme === 'busse' ? 'page' : work.citation?.scheme === 'verse-line' ? 'book-and-line' : 'Bekker';
 
 interface ChapterRef { chapter: string; column: string; line: string; bekker: string; }
 interface SectionRef { column: string; page: number; letter: string; id: string; }
@@ -140,6 +141,8 @@ const bookSpan = (b: BookOutline) => {
 };
 
 const editions = visibleTranslations(work);
+// "Allen 1931" set as name + year, like the translations beside it.
+const greekSrc = work.greekSource.short.match(/^(.*?)\s+(\d{4}\S*)$/);
 const primary = editions.find((t) => t.id === work.defaultTranslation)
   ?? editions.find((t) => t.slot === 'english') ?? editions[0];
 const translatorNames = editions.map((t) => t.name.split(' (')[0]);
@@ -153,6 +156,22 @@ const readingComm = reading.filter((r) => r.kind === 'commentary');
 const readingColl = reading.filter((r) => r.kind === 'collection');
 
 const readHref = (q = '') => `${base}${workPath(workId, 1)}${q}`;
+
+// Flaxman's plate for each book, beside its entry in the contents (the same
+// art apparatus and thumbnails the reader's book head uses). A book with no
+// plate simply shows none.
+interface ArtPlate { work: string; book: number; file: string; caption?: string; }
+let artPlates: ArtPlate[] = [];
+try {
+  artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
+} catch { /* no art apparatus in this build */ }
+const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
+// public/art/flaxman-xs: 272px thumbs of the flaxman-sm plates, for the book
+// list only (cwebp -resize 272 0 -q 40 -alpha_q 40; about 6.5 KB each).
+const plateSrc = (pl: ArtPlate) => `${base}/art/flaxman-xs/${pl.file.replace(/\.png$/, '.webp')}`;
+const heroArt = workId === 'iliad' || workId === 'odyssey' ? `${base}/art/hero/${workId}-sm.webp` : null;
+// The site header's Greek capitals for the two poems, as on the home page.
+const heroGreek = work.greekTitle ? work.greekTitle.normalize('NFD').replace(/\p{Mn}/gu, '').replace(/[ʼ'᾽’]/g, '').toUpperCase() : null;
 
 // ── SEO ─────────────────────────────────────────────────────────────────────
 const pageTitle = `${work.title} — ${work.author}, in Greek & English`;
@@ -222,19 +241,63 @@ const breadcrumbLd = Astro.site
   <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
   <style>
-    .lp-body { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 5rem; font-family: var(--font-english); color: var(--text); }
-    .lp-eyebrow { font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-mid); margin: 0 0 0.3rem; }
-    .lp-title { font-family: var(--font-english); font-size: 2rem; font-weight: 600; margin: 0 0 0.2rem; line-height: 1.15; }
-    .lp-greek { font-family: var(--font-greek); font-size: 1.15rem; color: var(--text-mid); margin: 0 0 1rem; }
-    .lp-period { font-family: var(--font-ui); font-size: 0.82rem; color: var(--text-light); margin: -0.4rem 0 0.9rem; }
-    .lp-lede { font-size: 1.1rem; line-height: 1.6; margin: 0 0 0.8rem; }
-    .lp-desc { font-size: 0.98rem; line-height: 1.7; color: var(--text-mid); margin: 0 0 1.5rem; }
-    .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 2.5rem; }
+    /* The poem's own title panel: the home page's panel for this poem, at the
+       head of its contents page. Dark in both themes, like the home hero; the
+       gradient values are the home hero's (local until they are tokens). */
+    .lp-hero {
+      --hero-accent: var(--hero-iliad-accent);
+      position: relative;
+      color: var(--hero-ink);
+      background:
+        radial-gradient(90% 80% at 22% 125%, color-mix(in srgb, var(--hero-iliad-glow) 62%, transparent) 0%, color-mix(in srgb, var(--hero-iliad-ember) 28%, transparent) 38%, transparent 68%),
+        var(--hero-iliad-night);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    body[data-work="odyssey"] .lp-hero {
+      --hero-accent: var(--hero-odyssey-accent);
+      background:
+        radial-gradient(80% 90% at 82% -25%, color-mix(in srgb, var(--hero-odyssey-glow) 55%, transparent) 0%, color-mix(in srgb, var(--hero-odyssey-deep) 25%, transparent) 40%, transparent 70%),
+        var(--hero-odyssey-night);
+    }
+    .lp-hero-inner {
+      position: relative;
+      max-width: 82rem;
+      margin: 0 auto;
+      padding: clamp(2.25rem, 4.5vw, 4rem) var(--space-5) clamp(2.25rem, 4vw, 3.5rem);
+    }
+    .lp-hero-text { max-width: 40rem; }
+    .lp-eyebrow { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--hero-accent); margin: 0 0 1rem; }
+    .lp-eyebrow .lp-eyebrow-gk { margin-left: 0.75rem; font-family: var(--font-greek); font-weight: 400; font-size: 0.875rem; letter-spacing: 0.34em; }
+    .lp-title { font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 400; letter-spacing: -0.025em; margin: 0 0 0 -0.04em; line-height: 0.95; color: var(--hero-ink); }
+    .lp-greek { font-family: var(--font-greek); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; color: var(--hero-ink-soft); margin: 0.75rem 0 0; }
+    .lp-status, .lp-period { font: 500 var(--step--1)/1.4 var(--font-ui); color: var(--hero-ink-soft); margin: 0.75rem 0 0; }
+    .lp-lede { max-width: 34rem; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--hero-ink); margin: 1.5rem 0 0; text-wrap: balance; }
+    .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.625rem; margin: 2rem 0 0; }
     .lp-btn[hidden] { display: none; }
-    .lp-btn { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.9rem; font-weight: 600; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid var(--border); color: var(--text); transition: transform .08s ease; }
+    .lp-btn { display: inline-flex; align-items: center; gap: 0.5rem; font: 600 0.8125rem/1 var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; min-height: 2.875rem; padding: 0 1.25rem; border-radius: var(--radius-1); text-decoration: none; border: 1px solid color-mix(in srgb, var(--hero-ink) 42%, transparent); color: var(--hero-ink); transition: transform .08s ease, color .15s ease, border-color .15s ease; }
+    .lp-btn:hover { border-color: var(--hero-accent); color: var(--hero-accent); }
     .lp-btn:active { transform: scale(0.97); }
-    .lp-btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-    h2.lp-h { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 700; letter-spacing: .03em; color: var(--accent); margin: 2.2rem 0 0.7rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+    .lp-btn.primary { border-color: var(--hero-ink); }
+    .lp-btn:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 3px; }
+    .lp-hero-art {
+      position: absolute;
+      right: var(--space-5);
+      bottom: 0;
+      width: min(44%, 36rem);
+      height: 78%;
+      background: var(--hero-accent);
+      opacity: 0.5;
+      -webkit-mask: var(--art) right bottom / contain no-repeat;
+      mask: var(--art) right bottom / contain no-repeat;
+      z-index: -1;
+    }
+    @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
+
+    .lp-body { padding-top: var(--space-6); }
+    h2.lp-h { font-family: var(--font-display); font-size: var(--step-3); font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; color: var(--text); margin: var(--space-7) 0 var(--space-5); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+    h2.lp-h .draft-badge { font-size: var(--step--2); letter-spacing: 0.12em; margin-left: 0.75rem; vertical-align: 0.3em; }
+    h2.lp-h.is-first { margin-top: var(--space-6); }
     /* Dramatis personae — each speaker in the hue the reader gives their name.
        data-spk resolves to one of the shared --spk-* palette vars (global.css). */
     .cast-list { list-style: none; margin: 0.2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem 1.1rem; }
@@ -252,113 +315,120 @@ const breadcrumbLd = Astro.site
     .cast-item[data-spk="7"] { --c: var(--spk-7); }
 
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
-    .ed-list li { margin: 0 0 0.5rem; }
-    .ed-list a { display: flex; justify-content: space-between; gap: 0.8rem; align-items: baseline; text-decoration: none; color: var(--text); padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; }
-    .ed-list a:hover { border-color: var(--accent); }
-    .ed-name { font-family: var(--font-ui); font-weight: 600; font-size: 0.92rem; }
-    .ed-kind { font-size: 0.82rem; color: var(--text-mid); text-align: right; }
+    .lp-read { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: var(--space-6); row-gap: 0.625rem; align-items: baseline; margin: 0; }
+    .lp-read-row { display: contents; }
+    .lp-read dt { font: 600 0.75rem/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mid); }
+    .lp-read dd { margin: 0; }
+    .lp-read-items { font-family: var(--font-english); font-size: var(--step-1); color: var(--text); }
+    .lp-read-items a { display: inline-block; padding-block: 0.25rem; white-space: nowrap; color: var(--text); text-decoration: none; }
+    .lp-read-items a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+    .lp-read-items .sep { color: var(--text-mid); margin: 0 0.5rem; }
+    .lp-read-year { font-family: var(--font-ui); font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-mid); }
+    .lp-read-act a { display: inline-block; padding-block: 0.375rem; font: 600 0.8125rem/1 var(--font-ui); letter-spacing: 0.06em; color: var(--accent); text-decoration: none; white-space: nowrap; }
+    .lp-read-act a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    .lp-read a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 560px) {
+      .lp-read { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
+      .lp-read-act { grid-column: 2; margin-top: -0.25rem; }
+    }
+    /* The commentary as a door, like the home page's three ways in: a rule,
+       a name, a line of credit set flush left so nothing strands on a wrap. */
+    .ed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5) var(--space-6); }
+    .ed-list a { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-3); border-top: 2px solid var(--text); transition: border-color .15s ease; }
+    .ed-list a:hover { border-top-color: var(--accent); }
     /* Commentary card: same full width / border as an edition row, but a richer
        column layout (title, blurb, call-to-action). */
-    .comm-card { flex-direction: column; align-items: flex-start; gap: 0.45rem; padding: 0.9rem 1rem; }
+    .comm-card { gap: 0.45rem; }
     .comm-title { font-family: var(--font-ui); font-weight: 700; font-size: 1rem; color: var(--text); }
     .comm-greek { font-weight: 500; color: var(--text-mid); }
-    .comm-blurb { font-size: 0.86rem; line-height: 1.5; color: var(--text-mid); }
-    .comm-cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; font-family: var(--font-ui); font-weight: 600; font-size: 0.86rem; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 0.45rem 0.9rem; transition: transform .08s ease; }
-    .comm-card:hover .comm-cta { transform: translateX(2px); }
-    .book-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.5rem; }
-    .book-list a { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline; text-decoration: none; color: var(--text); padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; }
-    .book-list a.has-argument { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.14rem 0.6rem; }
-    .book-list a:hover { border-color: var(--accent); }
-    .bl-label { font-family: var(--font-ui); font-weight: 600; font-size: 0.92rem; }
-    .bl-meta { font-size: 0.78rem; color: var(--text-mid); font-variant-numeric: tabular-nums; text-align: right; }
-    .bl-argument { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text-mid); font-size: 0.76rem; font-weight: 400; line-height: 1.3; }
-    @media (max-width: 680px) { .bl-argument { -webkit-line-clamp: 1; } }
-    .credits { font-size: 0.9rem; line-height: 1.7; color: var(--text-mid); }
+    .comm-blurb { font-size: 1rem; line-height: 1.5; color: var(--text-mid); }
+    .comm-cta { display: inline-flex; align-items: center; align-self: flex-start; gap: 0.4rem; margin-top: 0.2rem; font-family: var(--font-ui); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.35em; padding: 0.5rem 0; }
+
+    /* Contents: two columns of books, each with its line count, its argument
+       in full and Flaxman's plate. */
+    .book-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-7); }
+    .book-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem var(--space-5); align-content: start; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
+    .book-list a:hover { border-top-color: var(--accent); }
+    .book-list a:hover .bl-label { color: var(--accent); }
+    .bl-head { grid-column: 1; display: flex; align-items: baseline; gap: 0.75rem; }
+    .bl-label { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
+    .bl-meta { font: 500 var(--step--1)/1 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+    .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 9.5rem; height: 5.75rem; object-fit: contain; object-position: right top; opacity: 0.78; }
+    /* Some plates carry a white ground; blending drops it into the page in
+       both themes. */
+    .bl-art { mix-blend-mode: multiply; }
+    /* Not yet in view (its src waits in data-src): an empty box, not an
+       empty image's frame. */
+    .bl-art[data-src] { visibility: hidden; }
+    :global(html[data-theme="dark"]) .bl-art { filter: invert(1); opacity: 0.7; mix-blend-mode: screen; }
+    .credits { max-width: 52rem; font-size: 1.0625rem; line-height: 1.65; color: var(--text-mid); }
+    .credits strong { color: var(--text); }
     .credits a { color: var(--accent); }
-    .read-list li { margin: 0 0 0.7rem; font-size: 0.9rem; line-height: 1.55; color: var(--text-mid); }
-    .read-list .rk { font-family: var(--font-ui); font-size: 0.68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-mid); background: var(--border); border-radius: 3px; padding: 0.08em 0.45em; margin-right: 0.45em; vertical-align: 0.08em; }
+    .read-list li { margin: 0 0 0.7rem; font-size: 1rem; line-height: 1.55; color: var(--text-mid); }
+    .read-list .rk { font-family: var(--font-ui); font-size: 0.6875rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-mid); margin-right: 0.45em; vertical-align: 0.08em; }
     .read-list a.buy { color: var(--accent); white-space: nowrap; }
     .read-list a.res-link { font-family: var(--font-ui); font-size: 0.98rem; font-weight: 700; color: var(--accent); }
-    .lp-note { font-size: 0.82rem; color: var(--text-mid); margin-top: 0.8rem; }
-    .lp-support { margin-top: 2.75rem; }
+    .lp-note { font-size: 0.875rem; color: var(--text-mid); margin-top: 0.8rem; }
+    /* The shared support card, set a size up to sit with this page's type. */
+    .lp-support { margin-top: var(--space-7); max-width: 46rem; padding: var(--space-5) 0; border-radius: 0; }
+    .lp-support.support-card .eyebrow { font-size: 0.75rem; color: var(--text-mid); }
+    .lp-support.support-card .eyebrow .gk { font-size: 1.0625rem; }
+    .lp-support.support-card h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); letter-spacing: -0.01em; margin: 0.5rem 0; }
+    .lp-support.support-card p { font-size: 1.0625rem; line-height: 1.55; margin: 0 0 var(--space-4); }
+    .lp-support .btn-donate { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: var(--radius-1); }
+    @media (max-width: 900px) {
+      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
+      .lp-hero-art { width: 52%; height: 46%; opacity: 0.28; right: 0; }
+      .book-list { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .lp-hero-art { display: none; }
+      .lp-title { font-size: clamp(3.25rem, 17vw, 4.25rem); }
+      .lp-cta-row { gap: 0.5rem; }
+      .lp-btn { padding: 0 1.125rem; }
+      .bl-art { width: 6.25rem; height: 4rem; }
+      .book-list a { gap: 0.25rem var(--space-4); }
+      h2.lp-h { font-size: 1.75rem; margin-top: var(--space-6); padding-top: var(--space-5); margin-bottom: var(--space-4); }
+    }
   </style>
   <Pwa />
 </head>
-<body>
-  <CommandPalette work={workId} client:load />
-  <header class="simple-header">
-    <div class="header-title">
-      <a class="home-link home-wordmark" href={`${base}/`} aria-label="The Homer Reader — all works">
-        <span class="wordmark-name">The Homer Reader</span>
-        <span class="wordmark-eyebrow">The Iliad &amp; Odyssey · Greek and English</span>
-      </a>
-      <span class="title-sep">›</span>
-      <span class="header-static">{work.title}</span>
-    </div>
-    <nav class="header-actions" aria-label="Navigation">
-      <a href={`${base}/`} class="search-link">The Poems</a>
-      <a href={`${base}/lemma/`} class="search-link">Lexicon</a>
-      <a href={`${base}/search`} class="search-link">Search</a>
-      <ThemeToggle />
-    </nav>
-  </header>
+<body data-work={workId}>
+  <SiteHeader work={workId} />
 
-  <div class="contour-band" aria-hidden="true">
-    <svg viewBox="0 0 1200 46" preserveAspectRatio="none">
-      <path class="n1" d="M0 30 C 100 10, 180 42, 280 26 S 460 6, 560 24 S 740 40, 860 22 S 1040 8, 1200 26" />
-      <path class="n2" d="M0 38 C 120 22, 220 44, 340 32 S 520 16, 640 34 S 820 44, 940 30 S 1120 18, 1200 34" />
-      <path class="n3" d="M0 12 C 140 26, 260 4, 400 16 S 600 30, 760 12 S 980 2, 1200 14" />
-    </svg>
-  </div>
+  <main>
+    <section class="lp-hero">
+      <div class="lp-hero-inner">
+        <div class="lp-hero-text">
+          <p class="lp-eyebrow">{work.author} · {work.abbr}{heroGreek && <span class="lp-eyebrow-gk" lang="grc" aria-hidden="true">{heroGreek}</span>}</p>
+          <h1 class="lp-title">{work.title}</h1>
+          {work.authenticity && work.authenticity !== 'genuine' && (
+            <p class="lp-status">
+              <span class="status-tag">{AUTHENTICITY_LABEL[work.authenticity]}</span>
+              <span class="lp-status-note">Authorship traditionally doubted — transmitted with {work.author}’s works but widely judged not to be by {work.author}.</span>
+            </p>
+          )}
+          {work.greekTitle && <p class="lp-greek" lang="grc">{work.greekTitle}</p>}
+          {work.period && (
+            <p class="lp-period">Traditionally dated to {work.author}’s {work.period} period.</p>
+          )}
+          <p class="lp-lede">{work.blurb}</p>
 
-  <main class="lp-body">
-    <p class="lp-eyebrow">{work.author} · {work.abbr}</p>
-    <h1 class="lp-title">{work.title}</h1>
-    {work.authenticity && work.authenticity !== 'genuine' && (
-      <p class="lp-status">
-        <span class="status-tag">{AUTHENTICITY_LABEL[work.authenticity]}</span>
-        <span class="lp-status-note">Authorship traditionally doubted — transmitted with {work.author}’s works but widely judged not to be by {work.author}.</span>
-      </p>
-    )}
-    {work.greekTitle && <p class="lp-greek" lang="grc">{work.greekTitle}</p>}
-    {work.period && (
-      <p class="lp-period">Traditionally dated to {work.author}’s {work.period} period.</p>
-    )}
-    <p class="lp-lede">{work.blurb}</p>
-    <p class="lp-desc">
-      This edition presents the original Greek ({work.greekSource.short}) side by
-      side with {translatorNames.length > 1 ? 'English translations' : 'an English translation'}
-      {translatorNames.length ? ` (${translatorNames.join(', ')})` : ''} —
-      with click-to-parse morphology, dictionary entries, and exact
-      {' ' + citeWord} citation.
-      {bookless
-        ? ` ${totalChapters} ${stephanus ? 'page' : 'chapter'}${totalChapters === 1 ? '' : 's'}.`
-        : ` ${work.books} books, ${totalChapters} ${stephanus ? 'page' : 'chapter'}${totalChapters === 1 ? '' : 's'}.`}
-    </p>
+          <div class="lp-cta-row">
+            <a class="lp-btn primary" href={primary ? readHref(`?trans=${primary.id}`) : readHref()}>
+              Start reading →
+            </a>
+            <a class="lp-btn resume-btn" id="lp-resume" href="#" hidden
+               data-work={workId} data-books={work.books}>Resume</a>
+          </div>
 
-    <div class="lp-cta-row">
-      <a class="lp-btn primary" href={primary ? readHref(`?trans=${primary.id}`) : readHref()}>
-        Start reading →
-      </a>
-      <a class="lp-btn resume-btn" id="lp-resume" href="#" hidden
-         data-work={workId} data-books={work.books}>Resume</a>
-      <a class="lp-btn" href={readHref('?view=greek')}>Greek only</a>
-      {editions.length > 1 && <a class="lp-btn" href={readHref('?trans=compare')}>Compare translations</a>}
-    </div>
+        </div>
+        {heroArt && <span class="lp-hero-art" aria-hidden="true" style={`--art:url('${heroArt}')`}></span>}
+      </div>
+    </section>
 
-    {work.related && work.related.length > 0 && (
-      <p class="lp-related">
-        See also: {work.related.map((r, i) => {
-          const rw = getWork(r.id);
-          return rw ? (
-            <>
-              {i > 0 && <span> · </span>}
-              <a href={`${base}${workLanding(r.id)}`}>{r.label}</a>
-            </>
-          ) : null;
-        })}
-      </p>
-    )}
+    <div class="pg lp-body">
 
     {cast.length > 1 && (
       <section class="lp-cast" aria-label="Speakers in this dialogue">
@@ -375,37 +445,75 @@ const breadcrumbLd = Astro.site
       </section>
     )}
 
-    <h2 class="lp-h">Read this work</h2>
-    <ul class="ed-list">
-      {editions.map((t) => (
-        <li>
-          <a href={readHref(`?trans=${t.id}`)}>
-            <span class="ed-name">{t.short}</span>
-            <span class="ed-kind">Greek &amp; English · {t.name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    {/* What the edition is made of, in one line, as on a title page's verso:
+        the Greek text and the translations to read it with. No sales paragraph
+        and no card per translation (John, 2026-11-30: "too much"). */}
+    <dl class="lp-read">
+      <div class="lp-read-row">
+        <dt>Greek</dt>
+        <dd class="lp-read-items">{greekSrc ? <span>{greekSrc[1]}<span class="lp-read-year"> {greekSrc[2]}</span></span> : <span>{work.greekSource.short}</span>}</dd>
+        <dd class="lp-read-act"><a href={readHref('?view=greek')}>Greek alone →</a></dd>
+      </div>
+      <div class="lp-read-row">
+        <dt>English</dt>
+        <dd class="lp-read-items">
+          {editions.map((t, i) => (
+            <>
+              <a href={readHref(`?trans=${t.id}`)} title={`Greek & English · ${t.name}`}>{t.short}{t.year && <span class="lp-read-year"> {t.year}</span>}</a>
+              {i < editions.length - 1 && <span class="sep" aria-hidden="true"> · </span>}
+            </>
+          ))}
+        </dd>
+        {editions.length > 1 && (
+          <dd class="lp-read-act">
+            <a href={readHref('?trans=compare')}>
+              {editions.length === 2 ? 'Compare both' : 'Compare translations'} →
+            </a>
+          </dd>
+        )}
+      </div>
+    </dl>
 
     {!bookless && (
       <>
-        <h2 class="lp-h">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
+        <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
         <ul class="book-list">
-          {outline.map((b) => (
+          {outline.map((b) => {
+            const plate = verseLine ? plateFor(b.book) : undefined;
+            return (
             <li>
               <a
                 href={`${base}${workPath(workId, b.book)}`}
                 class={verseLine && bookApparatus[b.book - 1]?.argument ? 'has-argument' : undefined}
               >
-                <span class="bl-label">Book {b.label}</span>
-                <span class="bl-meta">{bookSpan(b)}</span>
+                <span class="bl-head">
+                  <span class="bl-label">Book {b.label}</span>
+                  <span class="bl-meta">{bookSpan(b)}</span>
+                </span>
                 {verseLine && bookApparatus[b.book - 1]?.argument && (
                   <span class="bl-argument">{bookApparatus[b.book - 1].argument}</span>
                 )}
+                {plate && <img class="bl-art" data-src={plateSrc(plate)} alt="" title={plate.caption} decoding="async" />}
               </a>
             </li>
-          ))}
+            );
+          })}
         </ul>
+        {/* The drawings sit below the first screen, in boxes the CSS sizes, and
+            loading="lazy" still fetched all 24 at once (Chrome's margin is
+            larger than the page above them). Each one now loads as its row
+            comes within 300px of the window. */}
+        <script is:inline>
+          (function () {
+            var imgs = document.querySelectorAll('img.bl-art[data-src]');
+            var show = function (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); };
+            if (!('IntersectionObserver' in window)) { imgs.forEach(show); return; }
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } });
+            }, { rootMargin: '300px 0px' });
+            imgs.forEach(function (img) { io.observe(img); });
+          })();
+        </script>
       </>
     )}
 
@@ -503,15 +611,10 @@ const breadcrumbLd = Astro.site
       <p>The reader is free and open. A contribution helps defray development costs and keeps it that way.</p>
       <a class="btn-donate" href={SUPPORT_URL} target="_blank" rel="noopener">Make a gift</a>
     </section>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <span>Greek text: {work.greekSource.short} ({work.greekSource.licence})</span>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <span>Translations: public domain (Murray, Butler, Pope)</span>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href={`${base}/attribution`}>Texts &amp; Licences</a>
-  </footer>
+  <SiteFooter greek={`Greek text: ${work.greekSource.short} (${work.greekSource.licence})`} />
 <script>
   // "Resume" CTA: appears when the reader has a saved position for this work
   // (localStorage — see shared/lib/resume.ts), linking to the remembered

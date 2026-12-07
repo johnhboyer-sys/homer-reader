@@ -9,10 +9,13 @@
 import { readFileSync } from 'node:fs';
 import ThemeInit from './ThemeInit.astro';
 import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import Crumbs from './Crumbs.astro';
 import Pwa from './Pwa.astro';
 import { getWork, workPath, workLanding, bookLabel, isBookless } from '@shared/lib/works';
 import { jsonLdSafe } from '../lib/jsonld';
 import '@shared/styles/global.css';
+import '../styles/edition-pages.css';
 
 interface Props { slug: string; }
 const { slug } = Astro.props as Props;
@@ -57,6 +60,9 @@ const worksView = data.instancesByWork.map((w) => {
   return {
     ...w,
     bookless,
+    // A poem is cited book.line and has no chapters: its occurrences read
+    // "1.75", under the book alone.
+    verse: ww?.citation?.scheme === 'verse-line',
     flat: w.shown <= 30,             // small entries render fully expanded
     capped: w.shown < w.count,       // per-lemma INSTANCE_CAP truncated this work
     barPct: Math.max(2, (w.count / maxWork) * 100),
@@ -128,82 +134,111 @@ const breadcrumb = Astro.site ? {
   <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
   <style>
-    .lx-body { max-width: 820px; margin: 0 auto; padding: 2rem 1rem 5rem; font-family: var(--font-english); color: var(--text); }
-    .lx-head-gk { font-family: var(--font-greek); font-size: 2.6rem; font-weight: 600; line-height: 1.1; margin: 0; }
-    .lx-translit { font-family: var(--font-ui); font-size: 0.85rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-mid); margin: 0.3rem 0 0; }
-    .lx-gloss { font-size: 1.15rem; color: var(--text); margin: 0.7rem 0 0; }
-    .lx-freq { font-family: var(--font-ui); font-size: 0.95rem; color: var(--text-mid); margin: 1rem 0 0; }
-    .lx-freq b { color: var(--accent); font-size: 1.1rem; }
-    h2.lx-h { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 700; letter-spacing: .03em; color: var(--accent); margin: 2.4rem 0 0.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+    /* Page frame and section heads are the shared reference-page pattern
+       (styles/edition-pages.css). Nothing here reaches inside the grammata
+       dictionary container, which styles itself. */
+    .lx-top { padding-bottom: var(--space-5); }
+    .lx-head-gk { font-family: var(--font-greek); font-weight: 400; font-size: clamp(3.25rem, 8vw, 5.5rem); line-height: 1.05; color: var(--text); margin: 0 0 0 -0.03em; }
+    .lx-translit { margin-top: 0.75rem; font: 500 var(--step--1)/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mid); }
+    .lx-gloss { max-width: 44rem; margin-top: var(--space-4); font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--text); text-wrap: pretty; }
+    .lx-freq { margin-top: var(--space-4); font: 500 0.9375rem/1.4 var(--font-ui); color: var(--text-mid); }
+    .lx-freq b { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1; letter-spacing: -0.01em; color: var(--accent); font-variant-numeric: lining-nums; margin: 0 0.125rem; }
+    .lx-cols { max-width: 58rem; }
+    /* A wide screen sets the occurrences and the dictionary entry side by
+       side, each at a reading measure, and the page's right third is used. */
+    @media (min-width: 1100px) {
+      .lx-cols.has-dict { max-width: none; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 4rem; align-items: start; }
+    }
+    h2.lx-h { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; color: var(--text); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--border); }
     /* Frequency-by-work: a ranked list with proportional bars so relative
        counts are readable at a glance (pills hid the comparison). */
-    .lx-freqbars { list-style: none; padding: 0; margin: 0; }
-    .lx-freqbars > li { margin: 0; }
+    .lx-freqbars { list-style: none; padding: 0; margin: var(--space-4) 0 0; }
+    .lx-freqbars > li { margin: 0; border-bottom: 1px solid var(--border); }
     .fb-item > summary {
-      display: grid; grid-template-columns: minmax(6rem, 12rem) 1fr 3.2rem 1rem;
-      align-items: center; gap: 0.7rem; cursor: pointer; list-style: none;
-      padding: 0.28rem 0.4rem; border-radius: 5px;
+      display: grid; grid-template-columns: minmax(6rem, 11rem) 1fr 4rem 1.25rem;
+      align-items: center; gap: var(--space-4); cursor: pointer; list-style: none;
+      min-height: 3.25rem; padding: 0.5rem 0;
     }
     .fb-item > summary::-webkit-details-marker { display: none; }
-    .fb-item > summary:hover { background: var(--surface-2, rgba(128,128,128,.08)); }
-    .fb-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fb-name { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fb-item > summary:hover .fb-name { color: var(--accent); }
-    .fb-track { height: 0.7rem; background: var(--border); border-radius: 4px; overflow: hidden; }
-    .fb-fill { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
-    .fb-n { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--text-mid); text-align: right; }
-    .fb-caret { font-size: 0.7rem; color: var(--text-mid); transition: transform .12s ease; justify-self: center; }
+    /* The empty part of the bar is the scale the fill is read against, so its
+       edge is drawn at 3:1 in both themes. */
+    .fb-track { height: 0.625rem; background: var(--surface-sunk); border-radius: var(--radius-pill); overflow: hidden; box-shadow: inset 0 0 0 1px var(--edge-ui); }
+    .fb-fill { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
+    .fb-item[data-work="iliad"] .fb-fill { background: var(--iliad); }
+    .fb-item[data-work="odyssey"] .fb-fill { background: var(--odyssey); }
+    .fb-n { font: 600 0.9375rem/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+    .fb-caret { font-size: 0.8125rem; color: var(--text-mid); transition: transform .12s ease; justify-self: center; }
     .fb-item[open] > summary .fb-caret { transform: rotate(90deg); }
-    .fb-cites { padding: 0.5rem 0.4rem 1rem 0.4rem; }
-    .fb-open { display: inline-block; font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; color: var(--accent); text-decoration: none; margin: 0 0 0.6rem; }
-    .fb-open:hover { text-decoration: underline; }
-    .fb-citelist { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .fb-cites { padding: 0.25rem 0 var(--space-4); }
+    .fb-open { display: inline-block; font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); text-decoration: none; margin: 0 0 var(--space-3); }
+    .fb-open:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    /* A run of line references, as an index prints them. */
+    .fb-citelist { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 1.125rem; }
     .fb-citelist a {
-      display: inline-block; font-family: var(--font-ui); font-variant-numeric: tabular-nums;
-      font-size: 0.78rem; color: var(--text); text-decoration: none;
-      border: 1px solid var(--border); border-radius: 4px; padding: 0.15rem 0.45rem;
+      display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0;
+      font: 600 var(--step--1)/1 var(--font-ui); font-variant-numeric: tabular-nums;
+      color: var(--accent); text-decoration: none;
     }
-    .fb-citelist a:hover { border-color: var(--accent); color: var(--accent); }
+    .fb-citelist a:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; }
     /* Grouped citation list inside an expanded work: book + chapter headings. */
     .fb-book-group { margin: 0 0 0.9rem; }
     /* Collapsible book (multi-book works): a compact summary row you drill into. */
     .fb-book-d { border-top: 1px solid var(--border); }
     .fb-book-d > summary {
       display: flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none;
-      padding: 0.4rem 0.2rem;
+      min-height: 2.5rem; padding: 0.25rem 0;
     }
     .fb-book-d > summary::-webkit-details-marker { display: none; }
     .fb-book-d > summary:hover .fb-book { color: var(--accent); }
-    .fb-book { font-family: var(--font-ui); font-size: 0.88rem; font-weight: 700; color: var(--text); }
-    .fb-book-n { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--text-mid); margin-left: auto; }
-    .fb-book-caret { font-size: 0.65rem; }
+    .fb-book { font: 600 0.9375rem/1.2 var(--font-ui); color: var(--text); }
+    .fb-book-n { font: 500 var(--step--1)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-mid); margin-left: auto; }
+    .fb-book-caret { font-size: 0.75rem; }
     .fb-book-d[open] > summary .fb-book-caret { transform: rotate(90deg); }
-    .fb-book-body { padding: 0.2rem 0 0.6rem 0.5rem; }
-    .fb-chapter { margin: 0 0 0.7rem 0.2rem; }
-    .fb-ch-head { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.35rem; }
-    .fb-ch-label { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
-    .fb-ch-bekker { font-family: var(--font-ui); font-size: 0.72rem; color: var(--text-mid); font-variant-numeric: tabular-nums; opacity: .8; }
+    .fb-book-body { padding: 0.125rem 0 0.75rem; }
+    .fb-chapter { margin: 0 0 0.75rem; }
+    .fb-ch-head { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.375rem; }
+    .fb-ch-label { font: 600 var(--step--1)/1.2 var(--font-ui); color: var(--text-mid); }
+    .fb-ch-bekker { font: 500 var(--step--1)/1.2 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; }
     .lsj { font-size: 0.95rem; line-height: 1.6; color: var(--text); }
     .lsj :global(.lsj-head) { font-family: var(--font-greek); }
-    .lx-note { font-size: 0.82rem; color: var(--text-mid); margin: 0.4rem 0 0; }
-    .lx-back { display: inline-block; margin: 2.5rem 0 0; font-family: var(--font-ui); font-size: 0.9rem; color: var(--accent); text-decoration: none; }
+    .lx-note { font: 400 0.9375rem/1.5 var(--font-ui); color: var(--text-mid); margin: 0.375rem 0 0; }
+    .lx-back { display: inline-block; margin: var(--space-7) 0 0; font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); text-decoration: none; }
+    .lx-back:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    @media (max-width: 760px) {
+      .fb-item > summary { grid-template-columns: minmax(0, 6.5rem) 1fr 3.25rem 1rem; gap: var(--space-3); }
+      h2.lx-h { font-size: 1.75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .fb-caret { transition: none; } }
   </style>
   <Pwa />
 </head>
 <body>
   <SiteHeader section={data.head} />
 
-  <main class="lx-body">
+  <main class="pg lx-body">
+    <header class="pg-head lx-top">
+    <Crumbs />
     <h1 class="lx-head-gk" lang="grc">{data.head}</h1>
     <p class="lx-translit">{data.slug}</p>
     {gloss && <p class="lx-gloss">{data.glosses.join('; ')}</p>}
     <p class="lx-freq">Appears <b>{data.count.toLocaleString()}</b> times across Homer's epics.</p>
+    <p class="lx-onward">
+      <a href="#lx-uses">Every occurrence, by book and line</a>
+      <a href={`${base}/search?g=${encodeURIComponent(data.head)}`}>Read them in context <span aria-hidden="true">→</span></a>
+    </p>
+    </header>
 
-    <h2 class="lx-h">Frequency by work</h2>
+    <div class:list={['lx-cols', { 'has-dict': data.key }]}>
+
+    <section class="lx-col">
+    <h2 class="lx-h" id="lx-uses">Frequency by work</h2>
     <p class="lx-note">Click a work to list every occurrence by book &amp; line — each links into the reader.</p>
     <ul class="lx-freqbars">
       {worksView.map((w) => (
         <li>
-          <details class="fb-item">
+          <details class="fb-item" data-work={w.work} open={w.flat}>
             <summary>
               <span class="fb-name">{w.title}</span>
               <span class="fb-track"><span class="fb-fill" style={`width:${w.barPct}%`}></span></span>
@@ -239,13 +274,15 @@ const breadcrumb = Astro.site ? {
                     <div class="fb-book-body">
                       {bk.chapters.map((ch) => (
                         <div class="fb-chapter">
-                          <div class="fb-ch-head">
-                            <span class="fb-ch-label">Chapter {ch.chapter}</span>
-                            {ch.bekker && <span class="fb-ch-bekker">{ch.bekker}</span>}
-                          </div>
+                          {!w.verse && (
+                            <div class="fb-ch-head">
+                              <span class="fb-ch-label">Chapter {ch.chapter}</span>
+                              {ch.bekker && <span class="fb-ch-bekker">{ch.bekker}</span>}
+                            </div>
+                          )}
                           <ul class="fb-citelist">
                             {ch.instances.map((inst) => (
-                              <li><a href={instHref(w.work, bk.book, inst)}>{inst[0]}{inst[1]}</a></li>
+                              <li><a href={instHref(w.work, bk.book, inst)}>{w.verse ? `${inst[0]}.${inst[1]}` : `${inst[0]}${inst[1]}`}</a></li>
                             ))}
                           </ul>
                         </div>
@@ -262,16 +299,27 @@ const breadcrumb = Astro.site ? {
         </li>
       ))}
     </ul>
+    {/* A phone gets the book headings and their counts, not every line of
+        every book: run here, before the list is painted, so nothing moves. */}
+    <script is:inline>
+      if (matchMedia('(max-width: 760px)').matches) {
+        for (const d of document.querySelectorAll('.fb-book-d[open]')) d.open = false;
+      }
+    </script>
+    </section>
 
     {data.key && (
-      <>
+      <section class="lx-col">
         <h2 class="lx-h">Dictionary (LSJ)</h2>
         <div class="grammata-mount" data-key={data.key} lang="grc">Loading the dictionary entry…</div>
-      </>
+      </section>
     )}
+
+    </div>
 
     <a class="lx-back" href={`${base}/lemma/`}>‹ All lexicon entries</a>
   </main>
+  <SiteFooter />
 </body>
 </html>
 

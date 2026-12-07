@@ -5,7 +5,8 @@
   // badge/source note. Mounted client:only="svelte" by app/src/pages/maps/
   // index.astro — Leaflet needs `window`, so this island never runs during
   // SSR (see LandmarkMap.svelte).
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
+  import { initScrollHints, keepSettled } from '../lib/scroll-hint';
   import {
     placesForMap,
     splitByCoords,
@@ -13,6 +14,7 @@
     shipCircleRadius,
     principalPlace,
     contingentPlaces,
+    contingentNaming,
     placesById as buildPlacesById,
     wanderingsRoute,
     wanderingsStory,
@@ -124,15 +126,31 @@
       .slice(0, MAX_FOCUS_IDS);
   }
   const focusIds: string[] = readFocusParam();
+  // One place asked for by name ("On the map" from its gazetteer entry): the
+  // Leaflet sheets move to its pin and open it, and a list of places with no
+  // site marks it. The Catalogue sheet first chooses the contingent that
+  // names it (below, once the contingents are read).
+  const focusId: string | null = focusIds[0] ?? null;
 
   // Persist the active tab to `?map=` on every switch — same replaceState
   // idiom as setStoryMode below — so the URL a reader copies/reloads always
   // reflects what's on screen.
+  // A plate scrolls to a focused inset on the page's first view only; a tab
+  // shown again after a switch keeps the highlight and stays put.
+  let tabSwitched = false;
   function setActiveTab(id: TabId) {
+    const switched = id !== activeTab;
+    if (switched) tabSwitched = true;
     activeTab = id;
     const url = new URL(window.location.href);
     url.searchParams.set('map', id);
     window.history.replaceState(window.history.state, '', url);
+    if (switched && url.hash.startsWith('#mp-unlocated-')) void tick().then(() => {
+      const current = new URL(window.location.href);
+      if (!tabsEl || current.hash !== url.hash || document.getElementById(current.hash.slice(1))) return;
+      current.hash = '';
+      window.history.replaceState(window.history.state, '', current);
+    });
   }
 
   const SHIP_SUBTABS = [
@@ -156,8 +174,41 @@
   // The existing panel buttons and their matching map circles share one
   // selection state. Activating the selected contingent again restores the
   // complete Catalogue view.
+  const focusContingent = activeTab === 'ships' ? contingentNaming(focusId, achaean, trojan) : null;
+  if (focusContingent?.side === 'achaean') selectedAchaean = focusContingent.id;
+  else if (focusContingent?.side === 'trojan') { shipSubtab = 'trojan'; selectedTrojan = focusContingent.id; }
   function toggleAchaean(id: string) { selectedAchaean = selectedAchaean === id ? null : id; }
   function toggleTrojan(id: string) { selectedTrojan = selectedTrojan === id ? null : id; }
+
+  // On a phone the list runs full length, so the details sit more than a
+  // screen below the first rows. After a pick from the list, bring them in
+  // (nearest: no move if already visible).
+  async function showDetailOnPhone() {
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 860px)').matches) return;
+    await tick();
+    const d = tabsEl?.closest('.mp-root')?.querySelector('.cp-detail .cp-detail-name')?.closest('.cp-detail');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!d) return;
+    d.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    // Focus follows the scroll: the row that was activated is now off screen.
+    if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1');
+    (d as HTMLElement).focus({ preventScroll: true });
+  }
+  function pickAchaean(id: string) { toggleAchaean(id); void showDetailOnPhone(); }
+  function pickTrojan(id: string) { toggleTrojan(id); void showDetailOnPhone(); }
+
+  // Scroll the selected tab into view inside the tab row only (scrollLeft,
+  // so the page itself never moves).
+  function revealActiveTab() {
+    // Whole tab in view, row resting on a tab's edge (lib/scroll-hint.ts).
+    // The row settles again when its width changes, unless the reader has
+    // scrolled it since the last selection.
+    if (!tabsEl) return;
+    keeper ??= keepSettled(tabsEl, () => tabsEl.querySelector<HTMLElement>('[role=tab][aria-selected=true]'));
+    keeper.reset();
+  }
+  let keeper: ReturnType<typeof keepSettled> | undefined;
+  $: if (tabsEl && activeTab) void tick().then(revealActiveTab);
 
   // ContingentPanel owns roving focus for its list. Listen to its bubbling
   // navigation keys here so moving focus is also a direct section change:
@@ -451,11 +502,25 @@
     }
   }
 
+  // The tab row is one line that scrolls sideways on a phone; data-more drives
+  // the edge fade already styled in edition-pages.css.
+  let tabsEl: HTMLElement;
+  let stopHints: (() => void) | undefined;
   onMount(() => {
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('keydown', onWindowKeydown);
+    if (tabsEl) stopHints = initScrollHints([tabsEl]);
+    if (focusId) void tick().then(() => {
+      if (tabSwitched) return;
+      const row = tabsEl?.closest('.mp-root')?.querySelector<HTMLElement>(`#mp-unlocated-${focusId}`);
+      if (!row) return;
+      row.scrollIntoView({ block: 'center' });
+      row.focus({ preventScroll: true });
+    });
   });
   onDestroy(() => {
+    stopHints?.();
+    keeper?.stop();
     clearPlayTimer();
     if (typeof window !== 'undefined') {
       window.removeEventListener('blur', onWindowBlur);
@@ -484,47 +549,47 @@
   // toponym list that itself has no coords (not just the 29+16 principal
   // pins) — the full honesty accounting for the Catalogue's ~230 named towns.
   const shipsUnlocated = unlocatedFor('ships');
+  // "On the map" from a gazetteer entry with no coordinates lands here: the
+  // list opens and the entry is marked and scrolled to (onMount).
+  const shipsUnlocatedFocus = activeTab === 'ships' && shipsUnlocated.some((p) => p.id === focusId);
 
   const isDraft = placesDraft || catalogueDraft || journeysDraft || voyageDraft;
 </script>
 
 <div class="mp-root">
-  {#if isDraft}
-    <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
-  {/if}
-
-  <p class="mp-source-note">
-    Identifications follow the recorded traditions (Strabo, Barrington Atlas,
-    Simpson &amp; Lazenby's Catalogue survey); certainty is marked per pin, not
-    asserted for the map as a whole.
-  </p>
-
-  <div class="mp-legend" aria-label="Certainty legend">
-    <span class="mp-legend-item"><span class="mp-mark certain" aria-hidden="true"></span>certain</span>
-    <span class="mp-legend-item"><span class="mp-mark traditional" aria-hidden="true"></span>traditional</span>
-    <span class="mp-legend-item"><span class="mp-mark speculative" aria-hidden="true"></span>speculative</span>
-    <span class="mp-legend-item"><span class="mp-mark mythical" aria-hidden="true"></span>mythical</span>
-  </div>
-
-  <div
-    class="mp-tabs"
-    role="tablist"
-    aria-label="Maps"
-    on:keydown={(e) => onTabKeydown(e, TABS.map((t) => t.id), () => activeTab, setActiveTab)}
-  >
-    {#each TABS as t}
-      <button
-        type="button"
-        role="tab"
-        data-tabid={t.id}
-        id="mp-tab-{t.id}"
-        aria-selected={activeTab === t.id}
-        aria-controls="mp-panel-{t.id}"
-        tabindex={activeTab === t.id ? 0 : -1}
-        class="mp-tab"
-        on:click={() => setActiveTab(t.id)}
-      >{t.label}</button>
-    {/each}
+  <div class="mp-tabbar">
+    <div class="mp-tabhead">
+    {#if isDraft}
+      <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
+    {/if}
+    <div
+      bind:this={tabsEl}
+      class="mp-tabs"
+      role="tablist"
+      aria-label="Maps"
+      on:keydown={(e) => onTabKeydown(e, TABS.map((t) => t.id), () => activeTab, setActiveTab)}
+    >
+      {#each TABS as t}
+        <button
+          type="button"
+          role="tab"
+          data-tabid={t.id}
+          id="mp-tab-{t.id}"
+          aria-selected={activeTab === t.id}
+          aria-controls="mp-panel-{t.id}"
+          tabindex={activeTab === t.id ? 0 : -1}
+          class="mp-tab"
+          on:click={() => setActiveTab(t.id)}
+        >{t.label}</button>
+      {/each}
+    </div>
+    </div>
+    <div class="mp-legend" aria-label="Certainty legend">
+      <span class="mp-legend-item"><span class="mp-mark certain" aria-hidden="true"></span>certain</span>
+      <span class="mp-legend-item"><span class="mp-mark traditional" aria-hidden="true"></span>traditional</span>
+      <span class="mp-legend-item"><span class="mp-mark speculative" aria-hidden="true"></span>speculative</span>
+      <span class="mp-legend-item"><span class="mp-mark mythical" aria-hidden="true"></span>mythical</span>
+    </div>
   </div>
 
   {#if activeTab === 'ships'}
@@ -562,6 +627,7 @@
           <div class="mp-map-column">
             <LandmarkMap
               {base}
+              {focusId}
               ariaLabel="Map of the Achaean Catalogue of Ships: one circle per contingent, sized by ship count"
               items={achaeanItems}
               selectedId={selectedAchaean}
@@ -589,7 +655,7 @@
             showShips={true}
             readerWork="iliad"
             readerBook={2}
-            onSelect={toggleAchaean}
+            onSelect={pickAchaean}
             onSortChange={(m) => (sort = m)}
           />
         </div>
@@ -605,6 +671,7 @@
           <div class="mp-map-column">
             <LandmarkMap
               {base}
+              {focusId}
               ariaLabel="Map of the Trojan Catalogue: regions of Troy's allies (Homer gives no ship count for them)"
               items={trojanItems}
               selectedId={selectedTrojan}
@@ -632,17 +699,17 @@
             showShips={false}
             readerWork="iliad"
             readerBook={2}
-            onSelect={toggleTrojan}
+            onSelect={pickTrojan}
             onSortChange={(m) => (sort = m)}
           />
         </div>
       {/if}
 
-      <details class="mp-unlocated">
+      <details class="mp-unlocated" open={shipsUnlocatedFocus}>
         <summary>Not locatable ({shipsUnlocated.length} named places with no fixed site)</summary>
         <ul>
           {#each shipsUnlocated as p}
-            <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -664,10 +731,11 @@
       </div>
 
       {#if troadView === 'drawn'}
-        <PlatePanel plateId="troad" places={troadRegionalPlatePlaces} title="The Troad" {focusIds} />
+        <PlatePanel plateId="troad" places={troadRegionalPlatePlaces} title="The Troad" {focusIds} showDraftBadge={!isDraft} />
       {:else}
         <LandmarkMap
           {base}
+          {focusId}
           ariaLabel="Map of the Troad: places near Troy"
           items={troadPlaces.located.map((p) => ({ id: p.id, place: p }))}
         />
@@ -675,7 +743,7 @@
           <summary>Not locatable ({troadPlaces.unlocated.length})</summary>
           <ul>
             {#each troadPlaces.unlocated as p}
-              <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+              <li class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
             {/each}
           </ul>
         </details>
@@ -692,7 +760,7 @@
            sheet is retired; its tradition sites are this sheet's optional
            "Later tradition and survey" layer. The Chart Room postcard links
            here with `?map=plain&focus=<ids>`. -->
-      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} />
+      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} scrollToFocusInset={!tabSwitched} showDraftBadge={!isDraft} />
     </div>
   {:else if activeTab === 'wanderings'}
     <div id="mp-panel-wanderings" role="tabpanel" aria-labelledby="mp-tab-wanderings" tabindex="0" class="mp-panel">
@@ -731,6 +799,7 @@
 
       <LandmarkMap
         {base}
+        {focusId}
         ariaLabel={storyMode
           ? "Map of Odysseus's wanderings in Story mode: the 17 numbered stations of his voyage, Troy to Ithaca, in telling order, with the sea-voyage route (Ismarus to Thrinacia) drawn as the hero route"
           : "Map of Odysseus's wanderings: stations of the Apologoi (Od. 9-12) connected by a dashed route, plus other travel/homecoming places named in the poem"}
@@ -809,7 +878,7 @@
         <summary>Not locatable ({wanderingsPlaces.unlocated.length})</summary>
         <ul>
           {#each wanderingsPlaces.unlocated as p}
-            <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -823,6 +892,7 @@
       </p>
       <LandmarkMap
         {base}
+        {focusId}
         ariaLabel="Map of Greece: homes and homecomings named in the poems"
         items={greecePlaces.located.map((p) => ({ id: p.id, place: p }))}
       />
@@ -830,7 +900,7 @@
         <summary>Not locatable ({greecePlaces.unlocated.length})</summary>
         <ul>
           {#each greecePlaces.unlocated as p}
-            <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -872,6 +942,7 @@
 
       <LandmarkMap
         {base}
+        {focusId}
         ariaLabel="Map of the four nostoi: the homecomings of Odysseus, Menelaus, Nestor, and Telemachus, each a distinct colored and patterned route"
         items={journeysItems}
         journeyRoutes={visibleJourneyRoutes}
@@ -901,12 +972,23 @@
         <summary>Not locatable ({journeysSplit.unlocated.length})</summary>
         <ul>
           {#each journeysSplit.unlocated as p}
-            <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
     </div>
   {/if}
+
+  <div class="mp-about">
+    <details class="mp-source-details">
+      <summary>About these maps</summary>
+      <p class="mp-source-note">
+        Identifications follow the recorded traditions (Strabo, Barrington Atlas,
+        Simpson &amp; Lazenby's Catalogue survey); certainty is marked per pin, not
+        asserted for the map as a whole.
+      </p>
+    </details>
+  </div>
 </div>
 
 <style>
@@ -939,23 +1021,42 @@
      bordered bar instead of the compact chip every other surface uses
      (Wave A #9, 2026-07-17). Opt this one item out of stretch; markup and
      the shared .draft-badge rule are unchanged. */
-  .mp-root > .draft-badge { align-self: flex-start; }
 
-  .mp-source-note { margin: 0; font-size: 0.82rem; color: var(--text-mid); font-style: italic; max-width: 62ch; }
+  .mp-about { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .mp-source-details { flex: 1 1 100%; font-family: var(--font-ui); font-size: 0.9375rem; color: var(--text-mid); }
+  .mp-source-details summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  .mp-source-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mp-source-note { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.55; color: var(--text-mid); font-style: italic; max-width: 46rem; text-wrap: pretty; }
 
-  .mp-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-family: var(--font-ui); font-size: 0.78rem; color: var(--text-mid); }
-  .mp-legend-item { display: flex; align-items: center; gap: 0.35rem; }
+  .mp-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font: 600 var(--step--1)/1.2 var(--font-ui); color: var(--text); }
+  .mp-legend-item { display: flex; align-items: center; gap: 0.5rem; }
   .mp-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
   .mp-mark.certain { border-radius: 50%; background: var(--accent); }
   .mp-mark.traditional { border-radius: 50%; border: 1.4px solid var(--accent); background: transparent; }
   .mp-mark.speculative { border-radius: 50%; border: 1.4px dashed var(--text-mid); background: transparent; }
   .mp-mark.mythical { border: 1.4px solid var(--text-mid); transform: rotate(45deg); width: 8px; height: 8px; }
 
-  .mp-tabs, .mp-subtabs { display: flex; gap: 0.3rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  /* One scrolling line of tabs, never a wrap (page chrome; the plates are untouched). */
+  .mp-tabs, .mp-subtabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .mp-tabs::-webkit-scrollbar, .mp-subtabs::-webkit-scrollbar { display: none; }
+  .mp-tabs { margin-top: 0; flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+  .mp-tabhead { display: flex; align-items: center; gap: 0.5rem; min-width: 0; border-bottom: 1px solid var(--border); }
+  .mp-tabhead > .draft-badge { flex: none; align-self: center; }
+  /* Sheet tabs and the certainty key share one band on a wide screen. */
+  .mp-tabbar { display: flex; flex-direction: column; gap: 0.5rem; }
+  @media (min-width: 1100px) {
+    .mp-tabbar { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--border); }
+    .mp-tabhead { border-bottom: 0; min-width: 0; }
+    .mp-tabbar .mp-legend { padding-bottom: 0.85rem; flex: none; }
+  }
+  @media (max-width: 680px) { .mp-legend { gap: 0.25rem 0.75rem; font-size: 0.8125rem; } .mp-legend-item { gap: 0.35rem; } }
   .mp-tab, .mp-subtab {
-    padding: 0.45rem 0.9rem;
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    white-space: nowrap;
     font-family: var(--font-ui);
-    font-size: 0.86rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     background: none;
     border: none;
@@ -963,57 +1064,81 @@
     color: var(--text-mid);
     cursor: pointer;
   }
-  .mp-tab[aria-selected="true"], .mp-subtab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .mp-tab[aria-selected="true"], .mp-subtab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
   .mp-tab:hover, .mp-subtab:hover { color: var(--accent); }
   .mp-tab:focus-visible, .mp-subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* Achaeans / Trojans & allies: a small two-way switch, a sub-choice under the
+     sheet tabs, not a second row of tabs. */
+  .mp-subtabs { display: inline-flex; align-self: flex-start; overflow: visible; gap: 0; border: 1px solid var(--edge-ui); border-radius: var(--radius-1); }
+  .mp-subtab { min-height: 2.25rem; padding: 0 0.75rem; font-size: 0.8125rem; border-bottom: 0; border-radius: calc(var(--radius-1) - 1px); }
+  .mp-subtab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+  .mp-subtab[aria-selected="true"]:hover { color: var(--on-accent); }
+  .mp-subtab:focus-visible { outline-offset: 0; }
+
   .mp-panel { display: flex; flex-direction: column; gap: 0.8rem; }
   .mp-explorer { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
-  @media (max-width: 860px) { .mp-explorer { grid-template-columns: 1fr; } }
+  /* The contingent list runs the height of the map (the panel takes the row's
+     height without adding to it); on a narrow screen it stacks and shows every row. */
+  @media (min-width: 861px) {
+    .mp-explorer { align-items: stretch; }
+    .mp-explorer :global(.cp-panel) { height: 0; min-height: 100%; }
+    .mp-explorer :global(.cp-panel .cp-list) { flex: 1 1 0; min-height: 10rem; max-height: none; }
+  }
+  @media (max-width: 860px) {
+    .mp-explorer { grid-template-columns: 1fr; }
+    .mp-explorer :global(.cp-panel .cp-list) { max-height: none; overflow-y: visible; }
+  }
   .mp-map-column { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
-  .mp-selection-note { margin: 0; font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-mid); }
+  .mp-selection-note { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; color: var(--text-mid); }
   .mp-clear-selection { margin-left: 0.35rem; padding: 0; color: var(--accent); background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .mp-clear-selection:hover { text-decoration: underline; }
   .mp-clear-selection:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .mp-route-note { margin: 0; font-size: 0.8rem; color: var(--text-mid); max-width: 68ch; }
+  .mp-route-note { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--text-mid); max-width: 46rem; text-wrap: pretty; }
 
   .mp-story-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
 
-  .mp-story-toggle { display: inline-flex; gap: 0.3rem; border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem; width: fit-content; }
+  /* Map / Story: words between a thin rule; the chosen one in ink over garnet. */
+  .mp-story-toggle { display: inline-flex; align-items: center; gap: 0; border: 0; border-radius: 0; padding: 0; width: fit-content; }
   .mp-story-btn {
-    padding: 0.3rem 0.85rem;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
     font-family: var(--font-ui);
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: 500;
     background: none;
     color: var(--text-mid);
     border: none;
-    border-radius: 999px;
+    border-radius: 0;
     cursor: pointer;
   }
-  .mp-story-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-  .mp-story-btn:hover:not([aria-pressed="true"]) { color: var(--accent); }
+  .mp-story-btn + .mp-story-btn { background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat; }
+  .mp-story-btn[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+  .mp-story-btn:hover:not([aria-pressed="true"]) { color: var(--text); }
   .mp-story-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Play control (John's directive, 2026-07-18): full step controls beside
      the Map/Story toggle. */
   .mp-player { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); }
   .mp-player-btn {
-    padding: 0.3rem 0.7rem;
+    min-height: 2rem;
+    padding: 0 0.75rem;
     font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-size: 0.6875rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     background: none;
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
     cursor: pointer;
   }
   .mp-player-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .mp-player-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .mp-player-btn:disabled { opacity: 0.4; cursor: default; }
-  .mp-player-indicator { font-size: 0.78rem; color: var(--text-mid); font-variant-numeric: tabular-nums; }
+  .mp-player-indicator { font-size: 0.8125rem; color: var(--text-mid); font-variant-numeric: tabular-nums; }
 
   /* Mobile fallback for story-mode captions (LandmarkMap hides its
      always-visible caption cards below 480px — see that component's own
@@ -1023,7 +1148,7 @@
   @media (max-width: 480px) {
     .mp-story-mobile-list { display: flex; flex-direction: column; gap: 0.4rem; }
   }
-  .mp-story-mobile-list li { border: 1px solid var(--border); border-radius: 6px; }
+  .mp-story-mobile-list li { border-bottom: 1px solid var(--border); }
   .mp-story-mobile-list a {
     display: flex;
     align-items: center;
@@ -1036,8 +1161,8 @@
   .mp-story-mobile-list a:focus-visible { background: var(--greek-hover); }
   .mp-story-mobile-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .mp-story-item-body { flex: 1; min-width: 0; }
-  .mp-story-item-name { display: block; font-weight: 700; font-size: 0.85rem; }
-  .mp-story-item-note { display: block; font-size: 0.76rem; color: var(--text-mid); }
+  .mp-story-item-name { display: block; font-weight: 700; font-size: 0.9375rem; }
+  .mp-story-item-note { display: block; font-size: 0.8125rem; line-height: 1.4; color: var(--text-mid); }
 
   .mp-story-num {
     flex: none;
@@ -1054,10 +1179,10 @@
   }
 
   .mp-beyond-edge { border-top: 1px dashed var(--border); padding-top: 0.7rem; font-family: var(--font-ui); }
-  .mp-beyond-edge h2 { margin: 0 0 0.2rem; font-size: 0.86rem; font-family: var(--font-display); font-weight: 600; color: var(--text); }
-  .mp-beyond-edge-note { margin: 0 0 0.5rem; font-size: 0.78rem; color: var(--text-mid); font-style: italic; max-width: 60ch; }
+  .mp-beyond-edge h2 { margin: 0 0 0.25rem; font-size: var(--step-1); font-family: var(--font-display); font-weight: 400; line-height: 1.2; color: var(--text); }
+  .mp-beyond-edge-note { margin: 0 0 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--text-mid); font-style: italic; max-width: 46rem; }
   .mp-beyond-edge ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-  .mp-beyond-edge li { border: 1px solid var(--border); border-radius: 6px; }
+  .mp-beyond-edge li { border-bottom: 1px solid var(--border); }
   .mp-beyond-edge a {
     display: flex;
     align-items: flex-start;
@@ -1065,14 +1190,14 @@
     padding: 0.45rem 0.6rem;
     text-decoration: none;
     color: var(--text);
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
   }
   .mp-beyond-edge a:hover,
   .mp-beyond-edge a:focus-visible { background: var(--greek-hover); }
   .mp-beyond-edge a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .mp-beyond-edge-item { color: var(--text-mid); }
 
-  .mp-journey-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--font-ui); font-size: 0.84rem; color: var(--text); }
+  .mp-journey-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; color: var(--text); }
   .mp-journey-legend-item { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
   .mp-journey-legend-item input { cursor: pointer; }
   .mp-journey-swatch { width: 32px; height: 6px; flex: none; }
@@ -1080,17 +1205,20 @@
 
   /* Verified traveler-timing notes (John, 2026-07-18) — text-parity
      companion to the map's own note markers; see the Journeys tab markup. */
-  .mp-journey-timing { font-family: var(--font-ui); font-size: 0.82rem; color: var(--text-mid); }
-  .mp-journey-timing h2 { margin: 0 0 0.3rem; font-size: 0.86rem; font-family: var(--font-display); font-weight: 600; color: var(--text); }
+  .mp-journey-timing { font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.5; color: var(--text-mid); }
+  .mp-journey-timing h2 { margin: 0 0 0.5rem; font-size: var(--step-1); font-family: var(--font-display); font-weight: 400; line-height: 1.2; color: var(--text); }
   .mp-journey-timing ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
   .mp-journey-timing strong { color: var(--text); }
   .mp-timing-greek { font-family: var(--font-greek); margin: 0 0.3rem; }
-  .mp-timing-cite { color: var(--text-light); }
+  .mp-timing-cite { color: var(--text-mid); }
 
-  .mp-unlocated { font-family: var(--font-ui); font-size: 0.82rem; color: var(--text-mid); }
+  .mp-unlocated { font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.5; color: var(--text-mid); }
   .mp-unlocated summary { cursor: pointer; font-weight: 600; color: var(--text); }
   .mp-unlocated ul { margin: 0.5rem 0 0; padding-left: 1.2rem; columns: 2; column-gap: 1.5rem; }
   @media (max-width: 640px) { .mp-unlocated ul { columns: 1; } }
   .mp-unlocated li { margin-bottom: 0.15rem; break-inside: avoid; }
-  .mp-tier-word { color: var(--text-light); }
+  /* The place a link opened the sheet for, when it has no site to draw. */
+  .mp-unlocated li.mp-focus { margin-left: -0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-1); background: var(--accent-bg, color-mix(in srgb, var(--accent) 12%, transparent)); color: var(--text); font-weight: 600; }
+  .mp-unlocated li:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mp-tier-word { color: var(--text-mid); }
 </style>

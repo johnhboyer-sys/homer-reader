@@ -398,9 +398,7 @@
       loadedShards = [];
       loadedShardSignature = '';
       const letters = forPlan.byLetter.map((b) => b.letter.toUpperCase()).join(', ');
-      shardError = forPlan.byLetter.length > 1
-        ? `The ${letters} phrase shards could not be loaded.`
-        : `The ${letters} phrase shard could not be loaded.`;
+      shardError = `Phrases starting with ${letters} could not be loaded. Try again.`;
     } finally {
       if (request === shardRequest) shardLoading = false;
     }
@@ -489,7 +487,7 @@
       page = 0;
     } catch {
       if (request !== workRequest) return;
-      workFilterError = 'The extra occurrence data needed for this work filter could not be loaded.';
+      workFilterError = 'The poem filter could not be loaded. Try again.';
     } finally {
       if (request === workRequest) workFilterLoading = false;
     }
@@ -711,9 +709,8 @@
           Count only occurrences inside a single verse
         </span>
         <small>
-          Homeric formula is largely a within-verse thing, so this is the view
-          worth having first. The index keeps every occurrence either way: clear
-          this to see the ones that run over a verse end.
+          Homeric formulas almost always fall within one verse. Clear this to
+          include phrases that run across a line end.
         </small>
       </label>
     {/if}
@@ -733,13 +730,13 @@
       />
       <small>
         {#if isEnglish}
-          Type the English words as they stand in the translation. An English
-          phrase is located to the book, not to the verse: the translations are
-          aligned a block to a book, so there is no line to name.
+          Type the English words as they appear in the translation. English
+          results give the book, not the line.
         {:else if isLemma}
-          Type Greek or plain letters, as the words stand in the verse: this list
-          stores <span lang="grc">τὸν δ' ἀπαμειβόμενος</span> as
-          <span lang="grc">ὁ δέ ἀπαμείβομαι</span>, and either finds it.
+          Type Greek or plain letters. Once you type more than one letter,
+          each word matches all its forms:
+          <span lang="grc">τὸν δ' ἀπαμειβόμενος</span> also finds
+          <span lang="grc">τὴν δ' ἀπαμειβομένη</span>.
         {:else}
           Type Greek or plain letters — <span lang="grc">ἔπεα πτερόεντα</span>
           and <code>epea pteroenta</code> both work. Accents are ignored.
@@ -790,9 +787,8 @@
             Hide phrases of common words only
           </span>
           <small>
-            English builds its grammar from small words in fixed order, so
-            <em>of the</em> and <em>in the</em> outrank anything Homer says. This
-            hides them; it changes no count and no score.
+            Hides common English pairs such as <em>of the</em> and
+            <em>in the</em>. Counts are unchanged.
           </small>
         </label>
       {/if}
@@ -803,11 +799,7 @@
           Only phrases that occur in both poems
         </span>
         <small>
-          A phrase found in both poems is evidence of shared formulaic diction;
-          a phrase in one poem alone is the ordinary case. This reads a work
-          count the index already carries, so it costs no extra fetch. With a
-          poem also ticked below, a row is here because it stands in both
-          poems, listed because one of them is the poem ticked.
+          Show only phrases that appear in both the Iliad and the Odyssey.
         </small>
       </label>
     </div>
@@ -835,10 +827,7 @@
       </fieldset>
       <div class="work-meta">
         <p id="work-filter-note">
-          No selection includes both poems. Tick one or more to keep phrases
-          found in any of them. This filter needs an extra occurrence fetch for
-          each selected phrase length, and one more for each shard the words are
-          read in.
+          Leave both unticked to search both poems.
         </p>
         {#if selectedWorks.length}
           <button type="button" class="quiet-button" on:click={clearWorks}>
@@ -878,9 +867,8 @@
     </div>
 
     <p class="score-note">
-      Distinctiveness measures how much more often the phrase occurs than its
-      words appearing independently would predict. It only orders the list; it
-      never removes anything.
+      Distinctiveness puts first the phrases whose words occur together more
+      often than chance would predict. It changes the order, not the list.
     </p>
 
     {#if !normalizedPrefix}
@@ -889,9 +877,9 @@
           Every run of two to five words that Homer uses more than once, counted.
           Start with one of these, or type a phrase above.
           {#if isEnglish}
-            These are the translations, so a phrase standing in one poem alone
-            may be the translator's habit; one standing in both is Homer
-            recurring. The <em>Works</em> column tells them apart.
+            These phrases come from the translations. One found in a single poem
+            may be the translator's habit; one found in both more likely repeats
+            Homer. The <em>Works</em> column shows which.
           {/if}
         </p>
         <ul class="phrase-examples">

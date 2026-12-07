@@ -588,6 +588,8 @@ export interface PlateOptions {
    * double-wrap if this were also on.
    */
   cameraGroup?: boolean;
+  /** Draw the scale, north arrow and elevation key. Their layout reservations always apply. */
+  furniture?: boolean;
   /**
    * Ids of `Plate.layerGroups` to draw. Omitted, each group follows its own
    * `default`; given (even empty), exactly these groups draw.
@@ -598,6 +600,7 @@ export interface PlateOptions {
 const DEFAULT_PLATE_OPTIONS: Required<Omit<PlateOptions, 'showLayerGroups'>> = {
   idPrefix: 'plate',
   cameraGroup: false,
+  furniture: true,
 };
 
 // A drawn layer or pin, in already-projected plate-pixel space — lets a
@@ -2366,14 +2369,15 @@ function pinBBox(x: number, y: number, r = 5.5): [number, number, number, number
 //
 // Certainty keeps the colour split the teardrop pins used (--accent for a
 // tier the gazetteer stands behind, --text-mid for one it does not) and adds
-// shape: solid disc / open disc / open square, plus a dashed open disc for
-// `mythical` (the audit's own note: "same visual family as traditional").
+// shape: solid disc / open disc / dashed open disc / open diamond — the same
+// four glyphs as the site-wide certainty key on the Maps page (John,
+// 2026-12-06: the site key is the standard).
 // "Open" fills with --scene-map-label-halo rather than `none` — the same
 // non-transparency argument certaintyPinStyle's own comment makes: a hollow
 // marker over hachured relief must still read as ground covered by a symbol,
 // not as the terrain simply continuing through it.
 interface DotStyle {
-  shape: 'circle' | 'square';
+  shape: 'circle' | 'diamond';
   fill: string;
   stroke: string;
   dasharray?: string;
@@ -2384,9 +2388,9 @@ function certaintyDotStyle(certainty: Certainty | undefined): DotStyle {
     case 'traditional':
       return { shape: 'circle', fill: 'var(--scene-map-label-halo)', stroke: 'var(--accent)' };
     case 'speculative':
-      return { shape: 'square', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)' };
-    case 'mythical':
       return { shape: 'circle', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)', dasharray: '2 2' };
+    case 'mythical':
+      return { shape: 'diamond', fill: 'var(--scene-map-label-halo)', stroke: 'var(--text-mid)' };
     case 'certain':
     default:
       return { shape: 'circle', fill: 'var(--accent)', stroke: 'var(--accent)' };
@@ -2397,10 +2401,13 @@ const DOT_STROKE_WIDTH = 1;
 
 function dotSymbol(x: number, y: number, style: DotStyle, r: number): string {
   const dash = style.dasharray ? ` stroke-dasharray="${style.dasharray}"` : '';
-  if (style.shape === 'square') {
-    const half = round1(r * 0.9); // a square at the dot's own radius reads oversized next to a circle of the same r
+  if (style.shape === 'diamond') {
+    // A square turned 45 degrees about its own centre, so its tips reach about
+    // the dot's own radius. It stays a <rect>: its centre is its anchor.
+    const half = round1(r * 0.75);
     return (
       `<rect x="${round1(x - half)}" y="${round1(y - half)}" width="${round1(half * 2)}" height="${round1(half * 2)}" ` +
+      `transform="rotate(45 ${round1(x)} ${round1(y)})" ` +
       `fill="${style.fill}" stroke="${style.stroke}" stroke-width="${DOT_STROKE_WIDTH}"${dash}/>`
     );
   }
@@ -4986,6 +4993,7 @@ function scalePanelTop(height: number): number {
 
 const NICE_KM = [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
 const NICE_STADES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
+const NICE_METRES = [5, 10, 20, 25, 50, 100, 200, 500];
 
 // Picks the largest value from `steps` whose bar fits `maxPx`, or the
 // smallest step if even that overruns (a sheet too small for any honest bar).
@@ -4995,6 +5003,43 @@ function niceLength(steps: number[], pxPerUnit: number, maxPx: number): number {
     if (s * pxPerUnit <= maxPx) chosen = s;
   }
   return chosen;
+}
+
+type ScaleKind = 'geo' | 'metres';
+
+export interface ScaleBarLength {
+  unit: 'km' | 'stades' | 'm';
+  length: number;
+  px: number;
+}
+
+/** Pick the engraved distances and their drawn lengths at the supplied scale. */
+export function scaleBarLengths(
+  pxPerUnit: number,
+  maxPx: number,
+  kind: ScaleKind = 'geo',
+  { fit = false }: { fit?: boolean } = {},
+): ScaleBarLength[] {
+  if (!Number.isFinite(pxPerUnit) || pxPerUnit <= 0) return [];
+  if (fit && !(maxPx > 0)) return [];
+  const bar = (unit: ScaleBarLength['unit'], steps: number[], units = 1): ScaleBarLength => {
+    let length = niceLength(steps, pxPerUnit * units, maxPx);
+    let px = length * units * pxPerUnit;
+    if (fit && px > maxPx) {
+      // Continue the 1, 2, 5 progression below the sheet's smallest step.
+      const step = 10 ** Math.floor(Math.log10(maxPx / (pxPerUnit * units)));
+      length = niceLength([step / 2, step, 2 * step, 5 * step], pxPerUnit * units, maxPx);
+      px = length * units * pxPerUnit;
+    }
+    return { unit, length, px };
+  };
+  return kind === 'metres'
+    ? [bar('m', NICE_METRES)]
+    : [bar('km', NICE_KM), bar('stades', NICE_STADES, KM_PER_STADE)];
+}
+
+function geographicPxPerKm(viewport: Viewport): number {
+  return 1 / (KM_PER_DEG_LAT / viewport.scale);
 }
 
 function barSegments(x0: number, y: number, len: number, height: number, segments: number): string {
@@ -5008,21 +5053,6 @@ function barSegments(x0: number, y: number, len: number, height: number, segment
   }
   return parts.join(' ');
 }
-
-// A bar scale computed from the plate's OWN viewport, so it is honest by
-// construction rather than a drawn decoration: stades over kilometres with
-// coincident zeros, alternating filled and open segments (dossier §5).
-// Geographic plates only — a schematic plate has no scale, and drawing one
-// would be a fabricated claim.
-//
-// Exported (2026-07-30, plate UX) so an interactive viewer can keep the bar
-// honest under its own camera zoom: pass `{ ...viewport, scale: viewport.
-// scale * zoomFactor }` to recompute the same bar for the current zoom
-// level, and splice the returned `<g class="plate-scale">` markup in place
-// of the one this module emitted at zoom 1. This keeps the renderer itself
-// pure — it always draws for zoom 1, unaware any camera exists — while the
-// component owns the zoom-dependent re-render.
-const NICE_METRES = [5, 10, 20, 25, 50, 100, 200, 500];
 
 function scaleLabel(x: number, y: number, s: string, anchor: LabelAnchor): string {
   return (
@@ -5048,11 +5078,10 @@ function scalePanelRect(x0: number, top: number, w: number, h: number): string {
 // alternating filled/open engraving as the geographic bar, so the two read as
 // one family of furniture.
 function metreBarMarkup(pxPerMetre: number, width: number, height: number): string {
-  if (!Number.isFinite(pxPerMetre) || pxPerMetre <= 0) return '';
   const maxPx = Math.min(width * 0.34, 240);
-  const metres = niceLength(NICE_METRES, pxPerMetre, maxPx);
-  const barPx = metres * pxPerMetre;
-  if (!(barPx > 2)) return '';
+  const [bar] = scaleBarLengths(pxPerMetre, maxPx, 'metres');
+  if (!bar || !(bar.px > 2)) return '';
+  const { length: metres, px: barPx } = bar;
 
   const x0 = SCALE_X0;
   const baseY = height - LABEL_MARGIN - 16;
@@ -5107,17 +5136,11 @@ export function scaleBarMarkup(
   opts: ScaleBarOptions = {},
 ): string {
   if (opts.pxPerMetre !== undefined) return metreBarMarkup(opts.pxPerMetre, width, height);
-  if (!Number.isFinite(viewport.scale) || viewport.scale <= 0) return '';
-  const kmPerPx = KM_PER_DEG_LAT / viewport.scale;
-  if (!Number.isFinite(kmPerPx) || kmPerPx <= 0) return '';
-  const pxPerKm = 1 / kmPerPx;
   const maxPx = Math.min(width * 0.34, 240);
-
-  const km = niceLength(NICE_KM, pxPerKm, maxPx);
-  const stades = niceLength(NICE_STADES, pxPerKm * KM_PER_STADE, maxPx);
-  const kmPx = km * pxPerKm;
-  const stadePx = stades * KM_PER_STADE * pxPerKm;
-  if (!(kmPx > 2) || !(stadePx > 2)) return '';
+  const [kmLength, stadeLength] = scaleBarLengths(geographicPxPerKm(viewport), maxPx);
+  if (!kmLength || !stadeLength || !(kmLength.px > 2) || !(stadeLength.px > 2)) return '';
+  const { length: km, px: kmPx } = kmLength;
+  const { length: stades, px: stadePx } = stadeLength;
 
   const barW = Math.max(kmPx, stadePx);
   const x0 = SCALE_X0;
@@ -5185,9 +5208,13 @@ function northArrowCx(caption: string): number {
   return LABEL_MARGIN + 6 + northCaptionHalf(caption);
 }
 
-/** SVG `rotate(-deg cx cy)` — y-down, so positive deg is clockwise. */
+/** The sheet bearing has the opposite sign to an SVG rotation. */
+function northRotation(rotationDeg: number): number {
+  return -rotationDeg;
+}
+
 function rotateAbout(x: number, y: number, cx: number, cy: number, deg: number): [number, number] {
-  const a = (-deg * Math.PI) / 180;
+  const a = (northRotation(deg) * Math.PI) / 180;
   const c = Math.cos(a);
   const s = Math.sin(a);
   const dx = x - cx;
@@ -5274,7 +5301,7 @@ function northArrowMarkup(caption: string, rotationDeg = 0): string {
     `fill="none" stroke="var(--flaxman-ink)" stroke-width="0.7" stroke-linejoin="round"/>`;
   const cy = top + NORTH_NEEDLE_H / 2;
   const needleGroup = rotationDeg
-    ? `<g transform="rotate(${-rotationDeg} ${round1(cx)} ${round1(cy)})">${needles}</g>`
+    ? `<g transform="rotate(${northRotation(rotationDeg)} ${round1(cx)} ${round1(cy)})">${needles}</g>`
     : needles;
   const layout = northArrowLayout(caption, rotationDeg);
   const [nX, nY] = [layout.nX, layout.nY];
@@ -5312,6 +5339,36 @@ const HYPS_CELL_H = 7;
 const HYPS_FONT = 8;
 /** At most this many numerals under the bar, always including the summit. */
 const HYPS_MAX_TICKS = 5;
+
+function hypsometricKey(plate: Plate) {
+  const levels = hypsometricLevels(plate);
+  if (levels.length < 2) return undefined;
+  // Leave room before the last tick for a four-digit elevation.
+  const stride = Math.max(1, Math.ceil(levels.length / (HYPS_MAX_TICKS - 1)));
+  const last = levels.length - 1;
+  const ticks = [0];
+  for (let i = stride; i < last - 1; i += stride) ticks.push(i);
+  ticks.push(last);
+  const fills = ['var(--scene-map-land)', ...levels.map((level) => reliefRampToken(hypsometricStep(levels, level)))];
+  return { title: 'Elevation, meters', levels, ticks, fills };
+}
+
+export interface PlateFurniture {
+  scale?: { kind: 'geo'; pxPerKm: number } | { kind: 'metres'; pxPerMetre: number };
+  north?: { caption: string; rotationDeg: number };
+  elevation?: ReturnType<typeof hypsometricKey>;
+}
+
+/** Furniture for a viewer outside the sheet. Scale factors are in sheet units. */
+export function plateFurniture(plate: Plate, viewport: Viewport, rotationDeg = plate.rotationDeg ?? 0): PlateFurniture {
+  const scale: PlateFurniture['scale'] = usesLatLon(plate)
+    ? { kind: 'geo', pxPerKm: geographicPxPerKm(viewport) }
+    : plate.pxPerMetre !== undefined
+      ? { kind: 'metres', pxPerMetre: plate.pxPerMetre }
+      : undefined;
+  const north = plate.north?.trim() ? { caption: plate.north, rotationDeg: northRotation(rotationDeg) } : undefined;
+  return { scale, north, elevation: hypsometricKey(plate) };
+}
 
 /**
  * Just the panel geometry `hypsometricKeyMarkup` below draws — extracted
@@ -5354,7 +5411,9 @@ function hypsometricKeyBox(plate: Plate, width: number, height: number): Box | n
 function hypsometricKeyMarkup(plate: Plate, width: number, height: number): string {
   const box = hypsometricKeyBox(plate, width, height);
   if (!box) return '';
-  const levels = hypsometricLevels(plate);
+  const key = hypsometricKey(plate);
+  if (!key) return '';
+  const { title, levels, ticks, fills } = key;
   const padX = 6;
   const padY = 5;
   const titleH = HYPS_FONT + 3;
@@ -5366,32 +5425,10 @@ function hypsometricKeyMarkup(plate: Plate, width: number, height: number): stri
   const barX = x0 + padX;
   const barY = y0 + padY + titleH;
 
-  const cells: string[] = [];
-  // Cell 0 is the ground below the lowest contour — on both Troy sheets the
-  // parchment the coast fills, so the ramp visibly starts from the sheet's
-  // own lowland rather than from an unrelated colour.
-  cells.push(
-    `<rect x="${round1(barX)}" y="${round1(barY)}" width="${HYPS_CELL_W}" height="${HYPS_CELL_H}" ` +
-      `fill="var(--scene-map-land)"/>`,
+  const cells = fills.map((fill, i) =>
+    `<rect x="${round1(barX + i * HYPS_CELL_W)}" y="${round1(barY)}" width="${HYPS_CELL_W}" ` +
+      `height="${HYPS_CELL_H}" fill="${fill}"/>`,
   );
-  levels.forEach((lv, i) => {
-    cells.push(
-      `<rect x="${round1(barX + (i + 1) * HYPS_CELL_W)}" y="${round1(barY)}" width="${HYPS_CELL_W}" ` +
-        `height="${HYPS_CELL_H}" fill="${reliefRampToken(hypsometricStep(levels, lv))}"/>`,
-    );
-  });
-
-  // Numerals: the first level, the last, and an evenly strided few between —
-  // dropping any that would land within two cells of the summit numeral,
-  // since a four-digit metre figure is wider than one cell and "200" printed
-  // over "320" reads as neither.
-  const stride = Math.max(1, Math.ceil(levels.length / (HYPS_MAX_TICKS - 1)));
-  const last = levels.length - 1;
-  const ticks = [0];
-  for (let i = stride; i < last; i += stride) {
-    if (last - i >= 2) ticks.push(i);
-  }
-  ticks.push(last);
 
   const label = (x: number, y: number, s: string, anchor: LabelAnchor) =>
     `<text x="${round1(x)}" y="${round1(y)}" text-anchor="${anchor}" font-family="var(--font-ui)" ` +
@@ -5406,7 +5443,7 @@ function hypsometricKeyMarkup(plate: Plate, width: number, height: number): stri
     `<g class="plate-hypsometric-key">` +
     `<rect class="plate-hypsometric-panel" x="${round1(x0)}" y="${round1(y0)}" width="${round1(panelW)}" ` +
     `height="${round1(panelH)}" rx="2" fill="var(--scene-map-label-halo)" fill-opacity="0.72" stroke="none"/>` +
-    label(barX, y0 + padY + HYPS_FONT, 'Elevation, meters', 'start') +
+    label(barX, y0 + padY + HYPS_FONT, title, 'start') +
     cells.join('') +
     `<rect x="${round1(barX)}" y="${round1(barY)}" width="${round1(barW)}" height="${HYPS_CELL_H}" ` +
     `fill="none" stroke="var(--plate-contour)" stroke-width="0.5" stroke-opacity="0.55"/>` +
@@ -7927,7 +7964,7 @@ export function renderPlate(plate: Plate, places: PlatePlace[], options: PlateOp
     // fewer thing for a reader to learn.
     //
     // The certainty tier survives intact, which is the point: solid disc,
-    // open disc, open square, dashed open disc — four tiers, four shapes, each
+    // open disc, dashed open disc, open diamond — four tiers, four shapes, each
     // an opaque closed body so no terrain reads through it.
     //
     // What DOES go is the per-mark conjectural dash and the dashed leader that
@@ -8545,20 +8582,17 @@ export function renderPlate(plate: Plate, places: PlatePlace[], options: PlateOp
     sceneKey.markup +
     featureKeyBlock.markup +
     `</g>` +
-    // Frame, bar scale and north arrow sit OUTSIDE the clip: their strokes run
-    // along the sheet edge and would be shaved in half by it. The bar is drawn
-    // from this plate's own geometry, so it is honest by construction: from the
-    // viewport for a sheet with a geographic bbox (it has a metre), and from a
-    // declared `pxPerMetre` for a schematic one that IS a rectified survey
-    // (see Plate.pxPerMetre). A schematic plate that declares neither gets no
-    // bar, because it has no scale and drawing one would be a fabricated claim.
-    (usesLatLon(plate)
-      ? scaleBarMarkup(viewport, frameWidth, height)
-      : plate.pxPerMetre !== undefined
-        ? scaleBarMarkup(viewport, frameWidth, height, { pxPerMetre: plate.pxPerMetre })
-        : '') +
-    (plate.north ? northArrowMarkup(plate.north, rotationDeg) : '') +
-    hypsometricKeyMarkup(plate, width, height) +
+    // Furniture and frame sit outside the clip and camera. The switch only
+    // affects paint. The label and legend passes always use the same boxes.
+    (opts.furniture === false
+      ? ''
+      : (usesLatLon(plate)
+          ? scaleBarMarkup(viewport, frameWidth, height)
+          : plate.pxPerMetre !== undefined
+            ? scaleBarMarkup(viewport, frameWidth, height, { pxPerMetre: plate.pxPerMetre })
+            : '') +
+        (plate.north ? northArrowMarkup(plate.north, rotationDeg) : '') +
+        hypsometricKeyMarkup(plate, width, height)) +
     neatlineMarkup(width, height, frameWidth) +
     `</svg>`;
 

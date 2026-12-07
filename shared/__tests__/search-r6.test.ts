@@ -42,7 +42,7 @@ afterEach(() => {
 async function filledEditor() {
   const page = render(Search);
   await fireEvent.input(page.container.querySelector('#grk-input')!, { target: { value: 'ἀρετή' } });
-  await fireEvent.click(screen.getByRole('radio', { name: 'Only as I typed it' }));
+  await fireEvent.click(page.container.querySelector('input[name="matchmode"][value="form"]')!);
   await fireEvent.input(page.container.querySelector('#grk-input')!, { target: { value: 'ἀρετή' } });
   await fireEvent.click(screen.getByRole('button', { name: 'Proximity search' }));
   await fireEvent.change(screen.getByRole('combobox', { name: 'Kind for term 2' }), { target: { value: 'form' } });
@@ -109,7 +109,7 @@ it('describes the all-forms search for a picked lemma despite Form being as type
   const said = [...container.querySelectorAll('.d6 summary, .d6 [role="radiogroup"]')].map(e => e.textContent ?? '');
   expect(said.some(t => /Greek match/.test(t))).toBe(true);
   expect(said.filter(t => /exact form/.test(t))).toEqual([]);
-  expect(container.querySelector('.d6 [aria-label="Greek form"]')).toBeNull();
+  expect(container.querySelector('.d6 [aria-labelledby="grk-forms-label"]')).toBeNull();
 });
 
 it.each(['Greek match', 'Greek form', 'English match', 'English form', 'Hits match'])(

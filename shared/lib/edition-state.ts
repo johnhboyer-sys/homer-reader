@@ -7,8 +7,10 @@
 //   2. The Greek-only view takes any edition.
 //   3. `?ed=` is left out at the default for the state (the translation's own
 //      edition; the reference in compare), except in the Greek view, which
-//      always names it. A linked edition the translation cannot stand beside
-//      brings that edition's first paired translation.
+//      always names it, and except when the reader arrived by a link that
+//      named the edition, in which case it stays (John, 2026-12-05). A
+//      linked edition the translation cannot stand beside brings that
+//      edition's first paired translation.
 //   4. A reader's pick (Reader.svelte, localStorage reader-ed-<work>) holds
 //      wherever it fits the state (fitsState); John, 2026-12-05: Murray's
 //      English with Murray's Greek by default, with Allen's when chosen.

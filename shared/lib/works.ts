@@ -20,6 +20,11 @@ export interface TranslationRef {
   id: string;
   name: string;     // full citation, for the picker + attribution
   short: string;    // chip label
+  // Year(s) of the translation, shown beside its name on the work page.
+  // Left unset where no date is on record. The Kosmos years are John's
+  // (2026-11-30): the date the Kosmos Society prints at the foot of the
+  // poem's last book (Iliad 24: 2024-02-23; Odyssey 24: 2018-12-12).
+  year?: string;
   slot: 'english' | 'ross' | 'third' | 'overlay';
   // Carries inline `[^N]` footnote markers + a footnotes.json popup map.
   // Independent of slot — the reader renders the markers for whichever
@@ -222,10 +227,10 @@ export const WORKS: Work[] = [
     greekSource: TLG_ALLEN_GREEK_SOURCE,
     ...(EDITIONS ? { greekEditions: ILIAD_EDITIONS } : {}),
     translations: [
-      { id: 'murray', name: 'A. T. Murray (Loeb, 1924–25)', short: 'Murray', slot: 'english', footnotes: true },
-      { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', slot: 'ross' },
-      { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1715–20', short: 'Pope', slot: 'third', curatedTicks: true },
-      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, CC BY-NC-ND 3.0)', short: 'Kosmos', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, source: 'https://kosmossociety.org/homeric-iliad/' } },
+      { id: 'murray', name: 'A. T. Murray (Loeb, 1924–25)', short: 'Murray', year: '1924–25', slot: 'english', footnotes: true },
+      { id: 'butler', name: 'Samuel Butler (1898)', short: 'Butler', year: '1898', slot: 'ross' },
+      { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1715–20', short: 'Pope', year: '1715–20', slot: 'third', curatedTicks: true },
+      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, 2024; CC BY-NC-ND 3.0)', short: 'Kosmos', year: '2024', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, credit: `${KOSMOS_LICENCE.credit}, 2024`, source: 'https://kosmossociety.org/homeric-iliad/' } },
     ],
     blurb: 'The wrath of Achilles and the war at Troy.',
     citation: { scheme: 'verse-line' },
@@ -243,10 +248,10 @@ export const WORKS: Work[] = [
     greekEdition: 'Greek text of the Loeb edition (1919)',
     greekSource: PERSEUS_GREEK_SOURCE,
     translations: [
-      { id: 'murray', name: 'A. T. Murray (Loeb, 1919)', short: 'Murray', slot: 'english', footnotes: true },
-      { id: 'butler', name: 'Samuel Butler (1900)', short: 'Butler', slot: 'ross', footnotes: true },
-      { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1725–26', short: 'Pope', slot: 'third', curatedTicks: true },
-      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, CC BY-NC-ND 3.0)', short: 'Kosmos', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, source: 'https://kosmossociety.org/homeric-odyssey/' } },
+      { id: 'murray', name: 'A. T. Murray (Loeb, 1919)', short: 'Murray', year: '1919', slot: 'english', footnotes: true },
+      { id: 'butler', name: 'Samuel Butler (1900)', short: 'Butler', year: '1900', slot: 'ross', footnotes: true },
+      { id: 'pope', name: 'Alexander Pope (literary translation, scene-aligned), 1725–26', short: 'Pope', year: '1725–26', slot: 'third', curatedTicks: true },
+      { id: 'kosmos', name: 'Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society, 2018; CC BY-NC-ND 3.0)', short: 'Kosmos', year: '2018', slot: 'overlay', footnotes: true, verseGroups: true, licence: { ...KOSMOS_LICENCE, credit: `${KOSMOS_LICENCE.credit}, 2018`, source: 'https://kosmossociety.org/homeric-odyssey/' } },
     ],
     blurb: 'The long homecoming of Odysseus from Troy to Ithaca.',
     citation: { scheme: 'verse-line' },

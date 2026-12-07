@@ -17,6 +17,8 @@
   } from '@shared/lib/maps';
   import { workPath } from '@shared/lib/works';
   import { formatLocValue } from '@shared/lib/citation';
+  import { onMount } from 'svelte';
+  import { rowsBelow, rowInView, scrollClearOfFade, fadeWidths } from '../../lib/scroll-hint';
 
   export let base: string;
   export let contingents: Contingent[];
@@ -43,6 +45,65 @@
     : null;
 
   let listEl: HTMLDivElement;
+  // On desktop the list is as tall as the map and scrolls; say how many rows
+  // lie below the fold (none on a phone, where the list shows every row).
+  let below = 0;
+  // The bottom fade covers only a row the fold cuts off, as wide as its visible part.
+  let fadeEnd = 0;
+  // Row bounds and the list's height are read when layout changes (measure);
+  // a scroll moves only scrollTop, so it repaints from this cache (paint).
+  let rowBoxes: { offsetTop: number; offsetHeight: number }[] = [];
+  let listHeight = 0;
+  function paint() {
+    if (!listEl) { below = 0; fadeEnd = 0; return; }
+    below = rowsBelow({ scrollTop: listEl.scrollTop, clientHeight: listHeight, children: rowBoxes });
+    fadeEnd = fadeWidths(rowBoxes.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight] as [number, number]), listEl.scrollTop, listHeight).end;
+  }
+  function measure() {
+    rowBoxes = listEl ? Array.from(listEl.children as HTMLCollectionOf<HTMLElement>, (c) => ({ offsetTop: c.offsetTop, offsetHeight: c.offsetHeight })) : [];
+    listHeight = listEl ? listEl.clientHeight : 0;
+    paint();
+  }
+  // At most one repaint per animation frame, however many scroll events arrive.
+  let framePending = false;
+  function onScroll() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(() => { framePending = false; paint(); noteFocus(); });
+  }
+  // The list is as tall as the map, which changes with a pick; the focused row
+  // must stay out of the fade band when it does. A focused row the reader has
+  // scrolled out of view stays where it is. Whether it was in view is read
+  // before the resize (on scroll and focus), since a shrink can clip it.
+  let focusShown = false;
+  function noteFocus() {
+    const row = document.activeElement;
+    focusShown = !!listEl && row instanceof HTMLElement && row.parentElement === listEl && rowInView(listEl, row);
+  }
+  function resized() { measure(); if (focusShown) clearFocused(); noteFocus(); }
+  let resizeObserver: ResizeObserver | undefined;
+  function observeSize(el: HTMLElement) {
+    if (typeof ResizeObserver !== 'function') return;
+    resizeObserver ??= new ResizeObserver(resized);
+    resizeObserver.observe(el);
+    return { destroy: () => resizeObserver?.unobserve(el) };
+  }
+  onMount(() => {
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => { window.removeEventListener('resize', measure); };
+  });
+  $: if (listEl && sorted) void Promise.resolve().then(measure);
+  // The bottom fade covers the row the fold cuts off, so a focused row (Tab or
+  // arrow keys) is scrolled up out of it. At the end of the list the fade is
+  // off and rows there stay where they are.
+  function clearFocused() {
+    const row = document.activeElement;
+    if (!listEl || !(row instanceof HTMLElement) || row.parentElement !== listEl) return;
+    measure();
+    const to = scrollClearOfFade(listEl, row, fadeEnd);
+    if (Math.abs(to - listEl.scrollTop) > 0.5) listEl.scrollTop = to;
+  }
   function moveFocus(delta: number) {
     const buttons = Array.from(listEl.querySelectorAll<HTMLButtonElement>('button[role="option"]'));
     const i = buttons.findIndex((b) => b === document.activeElement);
@@ -74,7 +135,13 @@
     role="listbox"
     aria-label="Contingents"
     bind:this={listEl}
+    use:observeSize
+    data-more={below > 0 ? 'end' : ''}
+    style:--fade-end="{fadeEnd}px"
+    on:scroll={onScroll}
     on:keydown={onListKeydown}
+    on:focusin={() => { clearFocused(); noteFocus(); }}
+    on:focusout={() => (focusShown = false)}
   >
     {#each sorted as c (c.id)}
       <button
@@ -83,6 +150,7 @@
         aria-selected={c.id === selectedId}
         class="cp-row"
         class:selected={c.id === selectedId}
+        use:observeSize
         on:click={() => onSelect(c.id)}
       >
         <span class="cp-row-name">{c.name}</span>
@@ -90,6 +158,8 @@
       </button>
     {/each}
   </div>
+
+  <div class="cp-more" aria-hidden="true" data-show={below > 0}>{below} more below &darr;</div>
 
   <div class="cp-detail" aria-live="polite">
     {#if selected}
@@ -129,35 +199,54 @@
     color: var(--text);
   }
 
-  .cp-sort { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  /* Sort: words between thin rules; the chosen one in ink over garnet. */
+  .cp-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
   .cp-sort-btn {
-    padding: 0.3rem 0.6rem;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
     font-family: var(--font-ui);
-    font-size: 0.76rem;
-    font-weight: 600;
-    background: var(--col-bg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: none;
     color: var(--text-mid);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    border: 0;
+    border-radius: 0;
     cursor: pointer;
   }
-  .cp-sort-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .cp-sort-btn:hover:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
+  .cp-sort-btn:first-child { padding-left: 0; }
+  .cp-sort-btn + .cp-sort-btn { background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat; }
+  .cp-sort-btn[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+  .cp-sort-btn:hover:not([aria-pressed="true"]) { color: var(--text); }
   .cp-sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .cp-list {
+    position: relative; /* rows' offsetTop is read from the list (rowsBelow) */
     max-height: 260px;
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
   }
+  /* The same fade as the sideways rows, turned downward. */
+  .cp-list[data-more="end"] {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-end, 0px)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-end, 0px)), transparent);
+  }
+  /* While a row has keyboard focus the fade is off, so the row and its focus
+     ring are never dimmed; the "N more below" cue stays. */
+  .cp-list:has(:focus-visible) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  /* The cue sits in its own solid strip below the list, outside the mask. */
+  .cp-more { margin-top: 0.25rem; font-size: 0.78rem; font-weight: 600; color: var(--text-mid); text-align: center; visibility: hidden; }
+  .cp-more[data-show="true"] { visibility: visible; }
   .cp-row {
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
     padding: 0.4rem 0.6rem;
-    background: var(--col-bg);
+    background: transparent;
     color: var(--text);
     border: none;
     border-bottom: 1px solid var(--border);
@@ -168,16 +257,14 @@
   }
   .cp-list .cp-row:last-child { border-bottom: none; }
   .cp-row:hover { background: var(--greek-hover); }
-  .cp-row.selected { background: var(--accent); color: var(--on-accent); }
+  .cp-row.selected { background: transparent; color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
   .cp-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .cp-row-ships { color: var(--text-mid); white-space: nowrap; }
-  .cp-row.selected .cp-row-ships { color: var(--on-accent); opacity: 0.85; }
+  .cp-row.selected .cp-row-ships { color: var(--text); }
 
   .cp-detail {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.7rem 0.8rem;
-    background: var(--col-bg);
+    border-top: 1px solid var(--text);
+    padding: 0.7rem 0 0;
     min-height: 4rem;
   }
   .cp-detail-name { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.05rem; }

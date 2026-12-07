@@ -1,0 +1,184 @@
+---
+interface Props {
+  greek?: string;
+}
+
+const { greek = 'Greek text: Iliad, Allen (1931, TLG); Odyssey, Perseus (CC BY-SA)' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const attributionHref = `${base}/attribution`;
+const startHref = `${base}/start/`;
+const aboutHref = `${base}/about`;
+const supportHref = `${base}/support`;
+// A licence in brackets, "(CC BY-NC-ND 3.0)", never breaks across lines
+// (not at its spaces, not at its hyphens): each bracket is its own nowrap span.
+const bracketParts = (t: string) => t.split(/(\([^)]*\))/).filter(Boolean);
+---
+
+<footer class="site-footer">
+  <span>{bracketParts(greek).map((part) => (part.startsWith('(') ? <span class="nb">{part}</span> : part))}</span>
+  <span class="footer-sep" aria-hidden="true">&middot;</span>
+  <span>{bracketParts('Translations: Murray, Butler, Pope (public domain); Kosmos Society (CC BY-NC-ND 3.0)').map((part) => (part.startsWith('(') ? <span class="nb">{part}</span> : part))}</span>
+  <span class="footer-sep" aria-hidden="true">&middot;</span>
+  <a href={attributionHref}>Texts &amp; Licences</a>
+  <br />
+  <a href="https://plato.johnhboyer.com/" target="_blank" rel="noopener">The Plato Reader ↗</a>
+  <span class="footer-sep" aria-hidden="true">&middot;</span>
+  <a href="https://aristotle.johnhboyer.com/" target="_blank" rel="noopener">The Aristotle Reader ↗</a>
+  <span class="footer-sep" aria-hidden="true">&middot;</span>
+  <a href="https://greekdrama.johnhboyer.com/" target="_blank" rel="noopener">The Greek Drama Reader ↗</a>
+  <span class="footer-sep" aria-hidden="true">&middot;</span>
+  <a href="https://johnhboyer.com/" target="_blank" rel="noopener">Site by John H. Boyer</a>
+</footer>
+<nav class="home-foot">
+  <a href={startHref}>Start Here</a>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
+  <a href={aboutHref}>About</a>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
+  <a href={supportHref}>Support</a>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
+  <button id="feedback-btn">Request a Feature / Report an Error</button>
+</nav>
+
+<!-- Feedback modal -->
+<div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="fb-title" tabindex="-1">
+  <div class="fb-box">
+    <h2 id="fb-title">Request a Feature / Report an Error</h2>
+    <div class="fb-type">
+      <label><input type="radio" name="fb-type" value="feature" checked /> Feature request</label>
+      <label><input type="radio" name="fb-type" value="bug" /> Bug / error report</label>
+    </div>
+    <textarea id="fb-message" placeholder="Describe the feature or error…"></textarea>
+    <div class="fb-actions">
+      <button class="fb-cancel" id="fb-cancel">Cancel</button>
+      <button class="fb-submit" id="fb-submit">Send</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ================= FOOTER ================= */
+  .home-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0 0 var(--space-7);
+    font: 500 0.875rem/1.4 var(--font-ui);
+    color: var(--text-light);
+  }
+  .home-foot a { color: var(--text-mid); text-decoration: none; padding: 0.5rem 0.25rem; }
+  /* No link name breaks across lines. On a phone the footer is one item per
+     line and the dots between items go: a dot left at a line's end is noise. */
+  .site-footer a, .site-footer .nb, .home-foot a, .home-foot button { white-space: nowrap; }
+  @media (max-width: 600px) {
+    .site-footer .footer-sep, .site-footer br, .home-foot .foot-dot { display: none; }
+    .site-footer > span, .site-footer > a { display: block; margin: 0.25rem 0; }
+    .home-foot { gap: 0 1rem; }
+  }
+  .home-foot a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  .home-foot button {
+    background: none; border: none; padding: 0.5rem 0.25rem; cursor: pointer;
+    font: inherit; color: var(--text-mid);
+  }
+  .home-foot button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  /* Feedback modal */
+  #feedback-modal {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,.45); align-items: center; justify-content: center;
+  }
+  #feedback-modal.open { display: flex; }
+  .fb-box {
+    background: var(--page-bg); border: 1px solid var(--border);
+    border-radius: var(--radius-1); padding: 1.75rem 2rem; width: min(440px, 90vw);
+    font-family: var(--font-ui); box-shadow: var(--popup-shadow);
+  }
+  .fb-box h2 {
+    margin: 0 0 1.1rem; font-size: 1rem; font-weight: 600; color: var(--text);
+  }
+  .fb-type { display: flex; gap: 1.25rem; margin-bottom: 1rem; }
+  .fb-type label { display: flex; align-items: center; gap: .4rem; cursor: pointer;
+    font-size: .875rem; color: var(--text); }
+  .fb-box textarea {
+    width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical;
+    border: 1px solid var(--edge-ui); border-radius: var(--radius-1); padding: .6rem .75rem;
+    font-family: var(--font-ui); font-size: .875rem;
+    background: transparent; color: var(--text);
+  }
+  .fb-box textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .fb-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .9rem; }
+  .fb-cancel, .fb-submit {
+    min-height: 2.25rem; padding: .4rem 1rem; cursor: pointer;
+    font: inherit; font-size: .75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    border-radius: var(--radius-1);
+  }
+  .fb-cancel { background: none; border: 1px solid var(--edge-ui); color: var(--text); }
+  .fb-cancel:hover { border-color: var(--accent); color: var(--accent); }
+  /* The dialog's one action keeps its fill. */
+  .fb-submit { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+  .fb-submit:hover { opacity: .88; }
+  .fb-submit:disabled { opacity: .45; cursor: default; }
+</style>
+
+<script>
+  const modal = document.getElementById('feedback-modal')!;
+  const openBtn = document.getElementById('feedback-btn')!;
+  const cancelBtn = document.getElementById('fb-cancel')!;
+  const submitBtn = document.getElementById('fb-submit')!;
+  const textarea = document.getElementById('fb-message') as HTMLTextAreaElement;
+  let feedbackTrigger: HTMLElement | null = null;
+
+  const open = (e?: Event) => {
+    feedbackTrigger = e?.currentTarget instanceof HTMLElement ? e.currentTarget : null;
+    modal.classList.add('open');
+    textarea.value = '';
+    textarea.focus();
+  };
+  const close = () => {
+    modal.classList.remove('open');
+    feedbackTrigger?.focus();
+    feedbackTrigger = null;
+  };
+
+  openBtn.addEventListener('click', open);
+  cancelBtn.addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      close();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(modal.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter((el) => !el.hasAttribute('disabled') && el.tabIndex !== -1);
+    if (els.length === 0) {
+      e.preventDefault();
+      modal.focus();
+      return;
+    }
+    const first = els[0];
+    const last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  submitBtn.addEventListener('click', () => {
+    const msg = textarea.value.trim();
+    if (!msg) return;
+    const type = (document.querySelector('input[name="fb-type"]:checked') as HTMLInputElement).value;
+    const subject = type === 'feature'
+      ? 'Homer Reader: Feature Request'
+      : 'Homer Reader: Bug Report';
+    window.location.href =
+      `mailto:jhboyer@loyno.edu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+    close();
+  });
+</script>

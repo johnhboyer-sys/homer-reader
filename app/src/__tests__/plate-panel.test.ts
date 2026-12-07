@@ -8,6 +8,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import PlatePanel from '../components/maps/PlatePanel.svelte';
+import { parsePlate, renderPlate, type PlatePlace } from '@shared/lib/plate';
 
 const mockFetchPlate = vi.fn();
 vi.mock('@shared/lib/data', () => ({
@@ -352,14 +353,14 @@ describe('PlatePanel', () => {
     // Off-canvas: its own list, worded as "look elsewhere," not "unknown."
     const offCanvasSection = container.querySelector('.pp-offcanvas');
     expect(offCanvasSection).toBeTruthy();
-    expect(offCanvasSection?.querySelector('h3')?.textContent).toMatch(/Off this sheet \(1\)/);
+    expect(offCanvasSection?.querySelector('h2')?.textContent).toMatch(/Off this sheet \(1\)/);
     expect(getByText('Off-Canvas Place')).toBeTruthy();
     expect(offCanvasSection?.textContent).not.toMatch(/no defensible position/i);
 
     // Unlocated: the pre-existing "named, not drawn" list, captioned as
     // genuinely unknown -- and it must NOT contain the off-canvas place.
     const unlocatedSections = container.querySelectorAll('.pp-unlocated');
-    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h3')?.textContent ?? ''));
+    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h2')?.textContent ?? ''));
     expect(namedNotDrawn).toBeTruthy();
     expect(namedNotDrawn?.textContent).toMatch(/no defensible position/i);
     expect(getByText('No Position Place')).toBeTruthy();
@@ -403,12 +404,12 @@ describe('PlatePanel', () => {
     // Its own list, distinct from "named, not drawn."
     const drawnByLayerSection = container.querySelector('.pp-drawn-by-layer');
     expect(drawnByLayerSection).toBeTruthy();
-    expect(drawnByLayerSection?.querySelector('h3')?.textContent).toMatch(/Drawn as part of the map \(1\)/);
+    expect(drawnByLayerSection?.querySelector('h2')?.textContent).toMatch(/Drawn as part of the map \(1\)/);
     expect(getByText('The wall of Troy')).toBeTruthy();
 
     // "Named, not drawn" keeps only the genuinely unlocated place.
     const unlocatedSections = container.querySelectorAll('.pp-unlocated');
-    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h3')?.textContent ?? ''));
+    const namedNotDrawn = Array.from(unlocatedSections).find((el) => /Named, not drawn/.test(el.querySelector('h2')?.textContent ?? ''));
     expect(namedNotDrawn).toBeTruthy();
     expect(getByText('No Position Place')).toBeTruthy();
     expect(namedNotDrawn?.textContent).not.toMatch(/wall of Troy/);
@@ -962,9 +963,10 @@ describe('PlatePanel', () => {
       const { container } = render(PlatePanel, {
         props: { plateId: 'feature-key-plate', places, title: 'Feature Key Plate' },
       });
-      await waitFor(() => expect(container.querySelector('svg')).toBeTruthy());
+      // A plate with a margin band sets its key as HTML beside the map.
+      await waitFor(() => expect(container.querySelector('.pp-placekey .plate-key-row')).toBeTruthy());
 
-      const row = container.querySelector<SVGElement>('.plate-key-row[data-key-n="1"]');
+      const row = container.querySelector<HTMLElement>('.pp-placekey .plate-key-row[data-key-n="1"]');
       const badge1 = container.querySelector<SVGGElement>('.plate-key-badge[data-key-n="1"]');
       expect(row).toBeTruthy();
       expect(badge1).toBeTruthy();
@@ -985,9 +987,9 @@ describe('PlatePanel', () => {
       const { container } = render(PlatePanel, {
         props: { plateId: 'feature-key-plate', places, title: 'Feature Key Plate' },
       });
-      await waitFor(() => expect(container.querySelector('svg')).toBeTruthy());
+      await waitFor(() => expect(container.querySelector('.pp-placekey .plate-key-row')).toBeTruthy());
 
-      const row = container.querySelector<SVGElement>('.plate-key-row[data-key-n="1"]');
+      const row = container.querySelector<HTMLElement>('.pp-placekey .plate-key-row[data-key-n="1"]');
       const badge1 = container.querySelector<SVGGElement>('.plate-key-badge[data-key-n="1"]');
       expect(row).toBeTruthy();
       expect(badge1).toBeTruthy();
@@ -1008,8 +1010,9 @@ describe('PlatePanel', () => {
       });
       await waitFor(() => expect(container.querySelector('svg')).toBeTruthy());
 
-      const betaRows = () => Array.from(container.querySelectorAll<SVGElement>('.plate-key-row[data-key-n="2"]'));
-      const alphaRows = () => Array.from(container.querySelectorAll<SVGElement>('.plate-key-row[data-key-n="1"]'));
+      await waitFor(() => expect(container.querySelector('.pp-placekey .plate-key-row')).toBeTruthy());
+      const betaRows = () => Array.from(container.querySelectorAll<HTMLElement | SVGElement>('.plate-key-row[data-key-n="2"]'));
+      const alphaRows = () => Array.from(container.querySelectorAll<HTMLElement | SVGElement>('.plate-key-row[data-key-n="1"]'));
       expect(betaRows().length).toBeGreaterThan(0);
       betaRows().forEach((r) => expect(r.style.display).not.toBe('none'));
 
@@ -1119,29 +1122,27 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
       props: { plateId: 'trojan-plain-schematic', places, title: 'The Trojan Plain' },
     });
     await waitFor(() => expect(view.container.querySelector('svg')).toBeTruthy());
-    if (waitForEnlarge) await waitFor(() => expect(view.container.querySelector('.pp-panel-enlarge')).toBeTruthy());
-    return { ...view, raw };
+    // The inset maps are filled once the sheet is split.
+    if (waitForEnlarge) await waitFor(() => expect(view.container.querySelectorAll('.pp-inset-svg').length).toBe(2));
+    return { ...view, raw, places };
   }
 
   afterEach(() => {
     document.body.innerHTML = '';
   });
 
-  it('the zoom controls are anchored over the map face, not the right-margin panels', async () => {
-    const { container, raw } = await renderPlain(false);
+  // John, 2026-12-03: the margin band came off the map. The map shows the
+  // face alone, so the zoom controls sit at the map's own corner.
+  it('the map shows the map face alone, and the zoom controls sit over it', async () => {
+    const { container, raw } = await renderPlain();
     const controls = container.querySelector('.pp-cam-controls') as HTMLElement;
     expect(controls).toBeTruthy();
     // HTML, outside the sheet's SVG and so outside every panel group.
     expect(controls.closest('svg')).toBeNull();
     expect(controls.closest('[data-layer-id]')).toBeNull();
-    // jsdom/happy-dom have no layout, so assert the mechanism: the controls'
-    // right edge is held back from the sheet's right edge by exactly the
-    // margin band's share of the sheet, so they end where the map face ends.
-    const vbWidth = Number((container.querySelector('.pp-map > svg') as SVGSVGElement).getAttribute('viewBox')!.split(/\s+/)[2]);
-    const inset = controls.style.getPropertyValue('--pp-face-inset');
-    expect(inset).toMatch(/%$/);
-    expect(parseFloat(inset)).toBeCloseTo((raw.marginRight / vbWidth) * 100, 1);
-    expect(parseFloat(inset)).toBeGreaterThan(30);
+    const vb = (container.querySelector('.pp-map > svg') as SVGSVGElement).getAttribute('viewBox')!.split(/\s+/).map(Number);
+    expect(vb).toEqual([0, 0, raw.size[0] - raw.marginRight, raw.size[1]]);
+    expect(parseFloat(controls.style.getPropertyValue('--pp-face-inset'))).toBe(0);
     // Keeps its accessible names.
     for (const name of ['Zoom out', 'Reset map view', 'Zoom in']) {
       expect(controls.querySelector(`button[aria-label="${name}"]`)).toBeTruthy();
@@ -1216,8 +1217,12 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
   // so a speculative pin (an open square, a <rect>) was left out of the dialog
   // while its numeral badge stayed. Expected marks are read off the SHEET, by
   // where each sits relative to the panel frame, independent of the component.
-  function sheetMarksIn(container: HTMLElement, layerId: string) {
-    const svg = container.querySelector('.pp-map > svg') as SVGSVGElement;
+  // The component moves each panel's pieces into its own inset map, so the
+  // sheet is rendered here independently with the same renderer and options.
+  function sheetMarksIn(raw: unknown, places: PlatePlace[], layerId: string) {
+    const scratch = document.createElement('div');
+    scratch.innerHTML = renderPlate(parsePlate(raw), places, { showLayerGroups: [], cameraGroup: true }).svg;
+    const svg = scratch.querySelector('svg') as SVGSVGElement;
     const frame = svg.querySelector(`g[data-layer-id="${layerId}"] > rect.plate-layer-inset-panel`)!;
     const [fx, fy, fw, fh] = ['x', 'y', 'width', 'height'].map((a) => Number(frame.getAttribute(a)));
     const centre = (el: Element): [number, number] | null => {
@@ -1243,10 +1248,18 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
     return { pins, badges };
   }
 
+  // Mythical pins the sheet draws inside a panel's frame (diamonds, <rect>).
+  function sheetDiamonds(raw: unknown, places: PlatePlace[], layerId: string): number {
+    const { pins } = sheetMarksIn(raw, places, layerId);
+    const scratch = document.createElement('div');
+    scratch.innerHTML = renderPlate(parsePlate(raw), places, { showLayerGroups: [], cameraGroup: true }).svg;
+    return pins.filter((id) => scratch.querySelector(`g[data-place-id="${id}"]:not(.plate-key-badge) > rect[transform^="rotate(45"]`)).length;
+  }
+
   for (const p of PANELS) {
-    it(`Enlarge ${p.name} keeps every pin and badge the sheet draws inside the panel, speculative square pins too`, async () => {
-      const { getByRole, container } = await renderPlain();
-      const expected = sheetMarksIn(container, p.layerId);
+    it(`Enlarge ${p.name} keeps every pin and badge the sheet draws inside the panel, speculative and mythical pins too`, async () => {
+      const { getByRole, container, raw, places } = await renderPlain();
+      const expected = sheetMarksIn(raw, places, p.layerId);
       expect(expected.pins).toContain(p.speculativePin);
       expect(expected.badges.length).toBeGreaterThan(0);
 
@@ -1257,16 +1270,18 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
         return d;
       })) as HTMLDialogElement;
 
-      // The named speculative pin is a square (<rect>), not a circle.
+      // The named speculative pin is a dashed disc (<circle>).
       const named = dialog.querySelector(`g[data-place-id="${p.speculativePin}"]:not(.plate-key-badge)`);
-      expect(named?.querySelector('rect')).toBeTruthy();
-      expect(named?.querySelector('circle')).toBeNull();
+      expect(named?.querySelector('circle')?.getAttribute('stroke-dasharray')).toBeTruthy();
+      // A mythical pin is a diamond (<rect>), which the clone must keep too.
+      const diamonds = dialog.querySelectorAll('g[data-place-id]:not(.plate-key-badge) > rect[transform^="rotate(45"]');
+      expect(diamonds.length).toBe(sheetDiamonds(raw, places, p.layerId));
       for (const id of expected.pins) {
         expect(dialog.querySelector(`g[data-place-id="${id}"]:not(.plate-key-badge)`)).toBeTruthy();
       }
       const cloneBadges = Array.from(dialog.querySelectorAll('.plate-key-badge')).map((b) => b.getAttribute('data-place-id') ?? b.textContent ?? '');
       expect(cloneBadges.sort()).toEqual(expected.badges.sort());
-    });
+    }, 20_000); // renders the plain and its enlarged clone: ~6 s on a CI runner
   }
 
   it('the dialog has its accessible name by the time it is open', async () => {

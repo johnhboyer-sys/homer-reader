@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { fetchColumns, resolveBekker, type ColumnRef } from '../lib/data';
+  import { fetchColumns, hasVerseLine, resolveBekker, type ColumnRef } from '../lib/data';
   import { schemeFor, formatLocValue, parseVerseCitation } from '../lib/citation';
   import { getWork, workPath } from '../lib/works';
 
@@ -77,7 +77,10 @@
         ? columns
         : await fetchColumns(vc.work).catch(() => null);
       if (!targetCols) { error = 'Could not load the index — try again'; return; }
-      const book = resolveBekker(targetCols, String(vc.book), vc.line);
+      const column = String(vc.book);
+      const book = vc.line == null
+        ? resolveBekker(targetCols, column, null)
+        : hasVerseLine(targetCols, vc.book, vc.line) ? vc.book : null;
       if (book == null) {
         const cite = vc.line != null ? `${vc.book}.${vc.line}` : String(vc.book);
         error = `${cite} is not in the ${getWork(vc.work)?.title ?? 'text'}`;
@@ -85,12 +88,12 @@
       }
       if (onJump) {
         closeBox();
-        onJump(book, String(vc.book), vc.line);
+        onJump(book, column, vc.line);
         return;
       }
       // Same-tab navigation — possibly to a DIFFERENT work than the one this
       // box was mounted for (a cross-work jump).
-      window.location.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${workPath(vc.work, book)}?loc=${formatLocValue(vc.work, String(vc.book), vc.line)}`;
+      window.location.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${workPath(vc.work, book)}?loc=${formatLocValue(vc.work, column, vc.line)}`;
       return;
     }
 

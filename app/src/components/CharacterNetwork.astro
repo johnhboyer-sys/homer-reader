@@ -24,6 +24,12 @@ interface NodeDatum {
   y: number;
   r: number;
   showLabel: boolean;
+  /** Which poem the figure speaks in: sets the node's colour (see the page's legend). */
+  poem?: 'iliad' | 'odyssey' | 'both' | 'none';
+  /** Where the page's label pass put the name (collision-free); absent = below the disc. */
+  labelX?: number;
+  labelY?: number;
+  labelAnchor?: 'middle' | 'start' | 'end';
 }
 interface KinshipEdgeDatum {
   x1: number; y1: number; x2: number; y2: number;
@@ -36,35 +42,48 @@ interface SpeechEdgeDatum {
   a: string; b: string;
 }
 
-interface Props {
+interface Sheet {
+  /** "wide" is the landscape sheet; "tall" the portrait one a phone shows. */
+  variant: 'wide' | 'tall';
   width: number;
   height: number;
+  /** Label size in viewBox units. */
+  labelSize: number;
+  /** Scale of discs, gaps and lines against the wide sheet's (1). */
+  unit: number;
   nodes: NodeDatum[];
   kinshipEdges: KinshipEdgeDatum[];
   speechEdges: SpeechEdgeDatum[];
 }
-const { width, height, nodes, kinshipEdges, speechEdges } = Astro.props;
+interface Props { sheets: Sheet[]; }
+const { sheets } = Astro.props;
+// A figure who speaks in both poems is drawn as a split disc: left half the
+// Iliad's colour, right half the Odyssey's.
+const half = (n: NodeDatum, side: 1 | -1) =>
+  `M${n.x},${n.y - n.r}A${n.r},${n.r} 0 0 ${side === 1 ? 1 : 0} ${n.x},${Math.round((n.y + n.r) * 10) / 10}Z`;
 ---
 <figure class="cn-figure">
+  {sheets.map((s) => (
   <svg
-    class="cn-svg"
-    viewBox={`0 0 ${width} ${height}`}
+    class={`cn-svg cn-${s.variant}`}
+    viewBox={`0 0 ${s.width} ${s.height}`}
     preserveAspectRatio="xMidYMid meet"
     role="img"
     aria-hidden="true"
     focusable="false"
+    style={`--cn-label:${s.labelSize}px;--cn-unit:${s.unit}`}
   >
     <g class="cn-edges">
-      {speechEdges.map((e) => (
+      {s.speechEdges.map((e) => (
         <line
           class="cn-edge cn-edge-speech"
           data-a={e.a}
           data-b={e.b}
           x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
-          style={`stroke-width:${e.width}`}
+          style={`stroke-width:${e.width};stroke-dasharray:0 ${(+e.width * 2.4).toFixed(2)}`}
         />
       ))}
-      {kinshipEdges.map((e) => (
+      {s.kinshipEdges.map((e) => (
         <line
           class:list={['cn-edge', 'cn-edge-kin', { 'cn-edge-kin-nonhomeric': e.nonHomeric }]}
           data-a={e.source}
@@ -74,71 +93,107 @@ const { width, height, nodes, kinshipEdges, speechEdges } = Astro.props;
       ))}
     </g>
     <g class="cn-nodes">
-      {nodes.map((n) => (
+      {s.nodes.map((n) => s.variant === 'wide' ? (
         <g
           class="cn-node"
           data-id={n.id}
           data-name={n.name}
           data-greek={n.greek ?? ''}
           data-role={n.role}
+          data-poem={n.poem ?? 'none'}
         >
-          <circle cx={n.x} cy={n.y} r={n.r} />
+          <circle class="cn-disc" cx={n.x} cy={n.y} r={n.r} />
+          {n.poem === 'both' && <path class="cn-half" d={half(n, 1)} />}
           <title>{n.greek ? `${n.name} — ${n.greek}` : n.name}</title>
-          {n.showLabel && (
-            <text class="cn-label" x={n.x} y={n.y + n.r + 10}>{n.name}</text>
-          )}
+        </g>
+      ) : (
+        <g class="cn-node" data-id={n.id} data-poem={n.poem ?? 'none'}>
+          <circle class="cn-disc" cx={n.x} cy={n.y} r={n.r} />
+          {n.poem === 'both' && <path class="cn-half" d={half(n, 1)} />}
         </g>
       ))}
     </g>
+    {/* Names sit above every disc and line, so none is ever drawn over. */}
+    <g class="cn-labels">
+      {s.nodes.filter((n) => n.showLabel).map((n) => (
+        <text
+          class="cn-label"
+          data-for={n.id}
+          x={n.labelX ?? n.x}
+          y={n.labelY ?? n.y + n.r + 10}
+          text-anchor={n.labelAnchor ?? 'middle'}
+        >{n.name}</text>
+      ))}
+    </g>
   </svg>
+  ))}
   <div class="cn-flyout" id="cn-flyout" role="status" hidden></div>
 </figure>
 <style>
   .cn-figure { margin: 0; position: relative; }
-  .cn-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cn-svg { display: block; width: 100%; height: auto; }
+  /* Two sheets from the same links: the landscape one, and a portrait one
+     laid out for a phone's width, so no figure or name is off the screen. */
+  .cn-tall { display: none; }
   .cn-edge { pointer-events: none; }
-  .cn-edge-speech { stroke: var(--text-mid); opacity: 0.4; }
-  .cn-edge-kin { stroke: var(--rule-strong); stroke-width: 1.4; opacity: 0.85; }
+  /* Dialogue draws as a row of dots (zero-length dashes with round caps, spaced
+     to the line's own width), kinship as a solid rule: told apart by shape,
+     not by two dark tones that merge when a node is highlighted. */
+  /* --edge-ui: the 3:1 graphics token, ~3.9:1 on the page in both themes. */
+  .cn-edge-speech { stroke: var(--edge-ui); stroke-linecap: round; }
+  .cn-edge-kin { stroke: var(--rule-strong); stroke-width: calc(1.5px * var(--cn-unit, 1)); opacity: 0.9; }
   .cn-edge-kin-nonhomeric { stroke: var(--accent); stroke-dasharray: 5 3.5; }
-  .cn-node circle { fill: var(--accent); opacity: 0.82; cursor: pointer; pointer-events: all; transition: opacity .12s ease; }
-  .cn-node:hover circle, .cn-node.is-active circle { opacity: 1; }
+  .cn-tall .cn-edge-kin-nonhomeric { stroke-dasharray: 7.5 5.25; }
+  .cn-disc { cursor: pointer; pointer-events: all; stroke: var(--page-bg); stroke-width: calc(1.5px * var(--cn-unit, 1)); transition: opacity .12s ease; }
+  .cn-half { pointer-events: none; fill: var(--odyssey); transition: opacity .12s ease; }
+  .cn-node[data-poem="iliad"] .cn-disc, .cn-node[data-poem="both"] .cn-disc { fill: var(--iliad); }
+  .cn-node[data-poem="odyssey"] .cn-disc { fill: var(--odyssey); }
+  .cn-node[data-poem="none"] .cn-disc { fill: var(--page-bg); stroke: var(--text-mid); }
   .cn-label {
     font-family: var(--font-ui);
-    font-size: 8.5px;
-    fill: var(--text-mid);
-    text-anchor: middle;
+    font-size: var(--cn-label, 13px);
+    font-weight: 600;
+    fill: var(--text);
     pointer-events: none;
     paint-order: stroke;
     stroke: var(--page-bg);
-    stroke-width: 2.5px;
+    stroke-width: calc(3.5px * var(--cn-unit, 1));
+    stroke-linejoin: round;
   }
-  .cn-node.is-active .cn-label { fill: var(--text); font-weight: 600; }
-  .cn-svg.is-highlighting .cn-node:not(.is-active) circle { opacity: 0.28; }
-  .cn-svg.is-highlighting .cn-edge:not(.is-active) { opacity: 0.08; }
-  .cn-svg.is-highlighting .cn-edge.is-active { opacity: 0.95; }
+  /* Hover / focus: one figure and the lines that touch it. */
+  .cn-svg.is-highlighting .cn-node:not(.is-active) :is(.cn-disc, .cn-half) { opacity: 0.22; }
+  /* Labels never fade (0.25 opacity was 1.7:1): the figures and lines around
+     the active one fall back, its name goes bold, the others turn --text-mid
+     (7:1 or better on the page in both themes). */
+  .cn-svg.is-highlighting .cn-label:not(.is-active) { fill: var(--text-mid); font-weight: 400; }
+  .cn-svg.is-highlighting .cn-label.is-active { font-weight: 700; }
+  .cn-svg.is-highlighting .cn-edge:not(.is-active) { opacity: 0.05; }
+  .cn-svg.is-highlighting .cn-edge-kin.is-active { opacity: 1; }
+  /* The page's roster filter: what is filtered out falls back. */
+  .cn-svg.is-filtered:not(.is-highlighting) .cn-node:not(.is-match) :is(.cn-disc, .cn-half) { opacity: 0.16; }
+  .cn-svg.is-filtered:not(.is-highlighting) .cn-label:not(.is-match) { fill: var(--text-mid); font-weight: 400; }
+  .cn-svg.is-filtered:not(.is-highlighting) .cn-edge:not(.is-match) { opacity: 0.05; }
 
   .cn-flyout {
     position: absolute;
     z-index: 5;
-    max-width: 15rem;
-    padding: 0.5rem 0.65rem;
+    max-width: 17rem;
+    padding: 0.625rem 0.75rem;
     background: var(--popup-bg);
     box-shadow: var(--popup-shadow);
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-1);
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--text);
     pointer-events: none;
   }
-  .cn-flyout .cn-flyout-name { font-weight: 600; }
-  .cn-flyout .cn-flyout-greek { font-family: var(--font-greek); color: var(--text-mid); margin-left: 0.35em; }
-  .cn-flyout .cn-flyout-role { display: block; margin-top: 0.2rem; color: var(--text-mid); }
+  .cn-flyout :global(.cn-flyout-name) { font-weight: 600; font-size: 0.9375rem; }
+  .cn-flyout :global(.cn-flyout-greek) { font-family: var(--font-greek); font-size: 0.9375rem; color: var(--text-mid); margin-left: 0.4em; }
+  .cn-flyout :global(.cn-flyout-role) { display: block; margin-top: 0.25rem; color: var(--text-mid); }
 
-  @media (max-width: 620px) {
-    .cn-label { display: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .cn-disc, .cn-half { transition: none; } }
 </style>
 <script>
   // Progressive enhancement only (see component docstring): the graph is
@@ -148,12 +203,18 @@ const { width, height, nodes, kinshipEdges, speechEdges } = Astro.props;
   // index.astro) — focusing a roster row's name highlights its node here,
   // via the shared `data-char-id` / `#roster-<id>` contract, without adding
   // any new focusable element inside this component's aria-hidden SVG.
-  const svg = document.querySelector<SVGSVGElement>('.cn-svg');
+  const svgs = Array.from(document.querySelectorAll<SVGSVGElement>('.cn-svg'));
   const flyout = document.getElementById('cn-flyout');
-  if (svg && flyout) {
-    const nodeEls = Array.from(svg.querySelectorAll<SVGGElement>('.cn-node'));
-    const edgeEls = Array.from(svg.querySelectorAll<SVGLineElement>('.cn-edge'));
-    const nodeById = new Map(nodeEls.map((el) => [el.dataset.id!, el]));
+  if (svgs.length && flyout) {
+    // Both sheets (landscape, and the phone's portrait one) answer together:
+    // only one is on screen, and a class on the hidden one costs nothing.
+    const nodeEls = svgs.flatMap((svg) => Array.from(svg.querySelectorAll<SVGGElement>('.cn-node')));
+    const edgeEls = svgs.flatMap((svg) => Array.from(svg.querySelectorAll<SVGLineElement>('.cn-edge')));
+    const labelEls = svgs.flatMap((svg) => Array.from(svg.querySelectorAll<SVGTextElement>('.cn-label')));
+    // The portrait sheet's nodes carry an id only; a figure's name, Greek and
+    // role are read from its node on the landscape sheet.
+    const nodeById = new Map<string, SVGGElement>();
+    for (const el of nodeEls) if (!nodeById.has(el.dataset.id!)) nodeById.set(el.dataset.id!, el);
 
     // id -> edges + neighbor node ids touching it, built once from the
     // data-a/data-b attributes every edge already carries.
@@ -172,15 +233,16 @@ const { width, height, nodes, kinshipEdges, speechEdges } = Astro.props;
     let active: string | null = null;
     function clear() {
       active = null;
-      svg?.classList.remove('is-highlighting');
+      for (const svg of svgs) svg.classList.remove('is-highlighting');
       for (const el of nodeEls) el.classList.remove('is-active');
       for (const el of edgeEls) el.classList.remove('is-active');
+      for (const el of labelEls) el.classList.remove('is-active');
       if (flyout) { flyout.hidden = true; }
     }
     function highlight(id: string) {
       if (!nodeById.has(id)) return;
       active = id;
-      svg?.classList.add('is-highlighting');
+      for (const svg of svgs) svg.classList.add('is-highlighting');
       for (const el of nodeEls) el.classList.toggle('is-active', el.dataset.id === id);
       const entry = neighborsOf.get(id);
       const connected = entry?.nodes ?? new Set<string>();
@@ -190,21 +252,32 @@ const { width, height, nodes, kinshipEdges, speechEdges } = Astro.props;
       for (const el of edgeEls) {
         el.classList.toggle('is-active', el.dataset.a === id || el.dataset.b === id);
       }
+      for (const el of labelEls) {
+        const who = el.dataset.for!;
+        el.classList.toggle('is-active', who === id || connected.has(who));
+      }
     }
     function showFlyout(el: SVGGElement, clientX: number, clientY: number) {
       if (!flyout) return;
-      const name = el.dataset.name ?? '';
-      const greek = el.dataset.greek ?? '';
-      const role = el.dataset.role ?? '';
+      const info = nodeById.get(el.dataset.id!) ?? el;
+      const name = info.dataset.name ?? '';
+      const greek = info.dataset.greek ?? '';
+      const role = info.dataset.role ?? '';
       flyout.innerHTML =
         `<span class="cn-flyout-name">${name}</span>` +
         (greek ? `<span class="cn-flyout-greek" lang="grc">${greek}</span>` : '') +
         (role ? `<span class="cn-flyout-role">${role}</span>` : '');
-      const host = svg!.closest('.cn-figure') as HTMLElement;
+      const host = el.closest('.cn-figure') as HTMLElement;
       const hostRect = host.getBoundingClientRect();
-      flyout.style.left = `${Math.max(4, clientX - hostRect.left + 12)}px`;
-      flyout.style.top = `${Math.max(4, clientY - hostRect.top + 12)}px`;
       flyout.hidden = false;
+      // Inside a sideways-scrolling frame the flyout is clipped at the frame's
+      // edge: open it left of the pointer when it would run past that edge.
+      const frame = (el.closest('.chars-figure') as HTMLElement | null)?.getBoundingClientRect();
+      const right = frame ? Math.min(frame.right, window.innerWidth) : window.innerWidth;
+      const left = clientX + 12 + flyout.offsetWidth > right - 4 ? clientX - 12 - flyout.offsetWidth : clientX + 12;
+      const minLeft = frame ? Math.max(frame.left, 0) + 4 : 4;
+      flyout.style.left = `${Math.max(minLeft, left) - hostRect.left}px`;
+      flyout.style.top = `${Math.max(4, clientY - hostRect.top + 12)}px`;
     }
 
     for (const el of nodeEls) {

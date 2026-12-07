@@ -50,6 +50,10 @@
   // Wanderings map only). Empty elsewhere.
   export let polyline: Place[] = [];
   export let selectedId: string | null = null;
+  /** A link's place (?focus= on /maps/): once, when its pin or its town pin
+   * is on this map, the map moves to it and opens its popup. It is kept out
+   * of the cluster badges, so the pin the link promised is always there. */
+  export let focusId: string | null = null;
   export let onSelect: ((id: string) => void) | null = null;
   // Ships/Catalogue only: located towns named by the selected contingent.
   // They stay distinct from the larger contingent anchor circles.
@@ -120,6 +124,8 @@
   let tailLayers: any[] = [];
   let journeyLayers: any[] = [];
   let selectedCityLayers: any[] = [];
+  const cityLayerById = new Map<string, any>();
+  let focusShown = false;
   let resizeObserver: ResizeObserver | null = null;
 
   // ── Story-mode Play control (John's directive, 2026-07-18) ────────────────
@@ -214,7 +220,7 @@
     for (const item of items) {
       const p = item.place;
       const layer = p.coords ? layers.get(item.id) : null;
-      if (!layer) continue;
+      if (!layer || item.id === focusId) continue;
       entries.push({ id: item.id, pt: map.latLngToContainerPoint(p.coords as [number, number]), coords: p.coords as [number, number] });
     }
     const n = entries.length;
@@ -1137,6 +1143,7 @@
     layers.clear();
     for (const l of selectedCityLayers) map.removeLayer(l);
     selectedCityLayers = [];
+    cityLayerById.clear();
     if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
 
     const storyNumberById = new Map(storyStations.map((s) => [s.place.id, s.number]));
@@ -1212,6 +1219,7 @@
       cityLayer.bindPopup(popupNode({ id: `city:${p.id}`, place: p }));
       cityLayer.addTo(map);
       selectedCityLayers.push(cityLayer);
+      cityLayerById.set(p.id, cityLayer);
     }
 
     // Render one station-owned badge per coordless Story station, separate
@@ -1403,6 +1411,20 @@
     }
   }
 
+  // The place a link opened this sheet for. After render()'s own fit to the
+  // whole sheet has run (the layer is looked up then, not now: a re-render
+  // in between replaces every layer), so the two camera moves do not fight.
+  $: if (map && focusId && !focusShown && (cityLayerById.has(focusId) || layers.has(focusId))) {
+    focusShown = true;
+    const id = focusId;
+    setTimeout(() => {
+      const layer = cityLayerById.get(id) ?? layers.get(id);
+      if (!map || !layer?.getLatLng) return;
+      map.panTo(layer.getLatLng(), { animate: !prefersReducedMotion });
+      layer.openPopup?.();
+    }, prefersReducedMotion ? 0 : 600);
+  }
+
   // ── Story-mode Play control: engage / step / disengage ────────────────────
   // Deliberately its OWN reactive block, not folded into the render() one
   // above — see the "Story-mode Play control" comment further up. Only
@@ -1534,7 +1556,7 @@
     height: min(60vh, 560px);
     min-height: 320px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     /* Fallback "ground" shown through any gap in the CAWM tile mosaic (a
        failed/slow tile fetch, or a residual gap the bounds clamp above
        doesn't fully reach) — tinted to sit inside the duotone treatment
@@ -1794,7 +1816,7 @@
     pointer-events: auto;
     background: var(--popup-bg);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     text-decoration: none;
@@ -1860,12 +1882,12 @@
   .lm-caption-chip {
     display: inline-block;
     margin-top: 0.15rem;
-    padding: 0.04rem 0.3rem;
-    border-radius: 999px;
-    border: 1px solid var(--accent);
+    padding: 0;
     color: var(--accent);
     font-size: 0.6rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     line-height: 1.3;
     white-space: nowrap;
   }
@@ -1889,7 +1911,7 @@
     background: var(--popup-bg);
     color: var(--text);
     border: 1px solid var(--accent);
-    border-radius: 6px;
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
     font-family: var(--font-ui);
     text-decoration: none;
@@ -1914,7 +1936,8 @@
   :global(.leaflet-popup-content-wrapper) {
     background: var(--popup-bg);
     color: var(--text);
-    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-1);
     box-shadow: var(--popup-shadow);
   }
   :global(.leaflet-popup-tip) { background: var(--popup-bg); }
@@ -1929,8 +1952,31 @@
     background: var(--col-bg);
     color: var(--text);
     border-color: var(--border) !important;
+    border-radius: 0 !important;
   }
-  :global(.leaflet-control-zoom a:hover) { background: var(--accent); color: var(--on-accent); }
+  /* Dark theme: Leaflet's own `.leaflet-container .leaflet-control-attribution`
+     and `.leaflet-bar a` rules out-rank the ones above, so the boxes stayed pale. */
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-control-attribution) {
+    background: var(--col-bg);
+    color: var(--text-mid);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-control-attribution a) { color: var(--accent); }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a) {
+    background-color: var(--col-bg);
+    color: var(--text);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a:hover) {
+    color: var(--accent);
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(:root[data-theme="dark"] .leaflet-container .leaflet-bar a.leaflet-disabled) {
+    color: color-mix(in srgb, var(--text) 45%, var(--col-bg));
+  }
+  .lm-map :global(.leaflet-bar) { border-radius: var(--radius-1); box-shadow: none; border: 1px solid var(--edge-ui); }
+  :global(.leaflet-control-zoom a:hover) { background: var(--col-bg); color: var(--accent); }
 
   :global(.lm-popup) { font-family: var(--font-ui); max-width: 240px; }
   :global(.lm-popup-name) { font-weight: 700; font-size: 0.92rem; }

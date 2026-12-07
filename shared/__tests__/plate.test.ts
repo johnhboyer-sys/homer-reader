@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { project, viewportFromBBox } from '../lib/geo';
@@ -19,6 +19,7 @@ import {
   hypsometricLevels,
   insetCopyId,
   hypsometricStep,
+  scaleBarLengths,
   scaleBarMarkup,
   lineworkExtent,
   columnDots,
@@ -2306,6 +2307,68 @@ describe('renderPlate: frame, scale and legend', () => {
   });
 });
 
+describe('renderPlate: optional sheet furniture', () => {
+  const platesDir = path.resolve(process.cwd(), '../apparatus/plates');
+  const places: PlatePlace[] = JSON.parse(readFileSync(path.resolve(platesDir, '../places.json'), 'utf8')).places;
+  const plates = readdirSync(platesDir)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(path.join(platesDir, file), 'utf8')))
+    .filter((raw) => !Array.isArray(raw.bands))
+    .map(parsePlate);
+  const furniture = /<g class="plate-(?:scale|north|hypsometric-key)">/;
+  const stripFurniture = (svg: string) =>
+    svg
+      .replace(/<g class="plate-(?:scale|hypsometric-key)">.*?<\/g>/gs, '')
+      .replace(/<g class="plate-north">.*?<text class="plate-north-caption".*?<\/text><\/g>/s, '');
+  const labelPositions = (svg: string) => {
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    return Array.from(doc.querySelectorAll('text[data-label-for]'), (label) => [
+      label.getAttribute('data-label-for'), label.getAttribute('x'), label.getAttribute('y'),
+    ]);
+  };
+
+  it.each(plates)('$id: omits only the three furniture groups', (plate) => {
+    const original = renderPlate(plate, places).svg;
+    const without = renderPlate(plate, places, { furniture: false }).svg;
+    expect(original).toMatch(furniture);
+    expect(without).not.toMatch(furniture);
+    expect(without === stripFurniture(original)).toBe(true);
+  });
+
+  it.each(plates)('$id: keeps the same label ids and positions without furniture', (plate) => {
+    const original = renderPlate(plate, places);
+    const without = renderPlate(plate, places, { furniture: false });
+    const labels = labelPositions(original.svg);
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labelPositions(without.svg)).toEqual(labels);
+    expect(without.labelBoxes).toEqual(original.labelBoxes);
+    expect(without.svg).not.toMatch(furniture);
+  });
+
+  it('picks the same lengths as the geographic and metre sheet bars', () => {
+    const { viewport } = renderPlate(testPlate, []);
+    for (const width of [400, 960]) {
+      const maxPx = Math.min(width * 0.34, 240);
+      for (const scale of [viewport.scale, viewport.scale * 3]) {
+        const markup = scaleBarMarkup({ ...viewport, scale }, width, SIZE[1]);
+        const bars = scaleBarLengths(1 / (110.574 / scale), maxPx);
+        expect(bars.map(({ length, unit }) => `${length} ${unit}`).sort()).toEqual(
+          Array.from(markup.matchAll(/>([\d.]+ (?:km|stades))<\/text>/g), (m) => m[1]).sort(),
+        );
+        for (const { length, unit, px } of bars) {
+          expect(px).toBeCloseTo((length * (unit === 'km' ? 1 : 0.185) * scale) / 110.574);
+        }
+      }
+      const pxPerMetre = 4.404;
+      const markup = scaleBarMarkup(viewport, width, SIZE[1], { pxPerMetre });
+      const bars = scaleBarLengths(pxPerMetre, maxPx, 'metres');
+      expect(bars).toHaveLength(1);
+      expect(`${bars[0].length} ${bars[0].unit}`).toBe(markup.match(/>([\d.]+ m)<\/text>/)?.[1]);
+      expect(bars[0].px).toBe(bars[0].length * pxPerMetre);
+    }
+  });
+});
+
 // ── 2026-07-29, the hypsometric lane ──────────────────────────────────────
 // "It's better but still too crude. Not pretty enough." — five flat relief
 // polygons on the plain and eleven on the Troad, every one the same tan under
@@ -3054,12 +3117,32 @@ describe('renderPlate: a marker is never transparent to its own basemap', () => 
     // dashed outline. All four tiers land on a distinct combination.
     const signature = (t: (typeof TIERS)[number]) => {
       const dot = dotFor(t);
-      const isSquare = dot.includes('<rect');
+      const isDiamond = dot.includes('<rect');
       const isSolid = /fill="var\(--accent\)"/.test(dot);
       const isDashed = dot.includes('stroke-dasharray');
-      return [isSquare, isSolid, isDashed].join('|');
+      return [isDiamond, isSolid, isDashed].join('|');
     };
     expect(new Set(TIERS.map(signature)).size).toBe(4);
+  });
+
+  it('draws the site-wide key glyphs: filled disc, open disc, dashed disc, open diamond', () => {
+    const attrs = (t: (typeof TIERS)[number]) => dotFor(t);
+    const certain = attrs('certain');
+    expect(certain).toContain('<circle');
+    expect(certain).toContain('fill="var(--accent)"');
+    expect(certain).not.toContain('stroke-dasharray');
+    const traditional = attrs('traditional');
+    expect(traditional).toContain('<circle');
+    expect(traditional).toContain('fill="var(--scene-map-label-halo)"');
+    expect(traditional).toContain('stroke="var(--accent)"');
+    expect(traditional).not.toContain('stroke-dasharray');
+    const speculative = attrs('speculative');
+    expect(speculative).toContain('<circle');
+    expect(speculative).toContain('stroke-dasharray');
+    const mythical = attrs('mythical');
+    expect(mythical).toContain('<rect');
+    expect(mythical).toMatch(/transform="rotate\(45 /);
+    expect(mythical).not.toContain('stroke-dasharray');
   });
 
   it('draws a schematic mark with the same opaque dot symbology as a geographic one', () => {
@@ -3083,15 +3166,15 @@ describe('renderPlate: a marker is never transparent to its own basemap', () => 
     }));
     const svg = renderPlate(testPlate, places).svg;
     const legend = svg.match(/<g class="plate-legend">[\s\S]*?$/)![0];
-    // Three circular tiers (certain, traditional, mythical) at the legend's
-    // own dot radius, plus one open square (speculative) — no other legend
-    // row on this fixture draws a circle or a 7.2px-square swatch.
+    // Three circular tiers (certain, traditional, speculative) at the legend's
+    // own dot radius, plus one open diamond (mythical) — no other legend
+    // row on this fixture draws a circle or a 6px-square swatch.
     expect(legend.match(/<circle[^>]*r="4"/g)).toHaveLength(3);
-    expect(legend.match(/<rect[^>]*width="7.2"/g)).toHaveLength(1);
+    expect(legend.match(/<rect[^>]*width="6"[^>]*transform="rotate\(45/g)).toHaveLength(1);
     for (const text of ['Location secure', 'Traditional identification', 'Identification speculative', 'Mythical — no known site']) {
       expect(legend).toContain(text);
     }
-    // The dashed (mythical) register reaches the key too.
+    // The dashed (speculative) register reaches the key too.
     expect(legend).toContain('stroke-dasharray="2 2"');
   });
 

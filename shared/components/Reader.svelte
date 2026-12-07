@@ -1,10 +1,13 @@
 <script lang="ts">
   import { onMount, onDestroy, afterUpdate, tick } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { fetchBook, parseBekker, parseLocation, fetchSidenotes, fetchFigures, fetchSpeeches, fetchCharacters, fetchScansion, fetchAudioManifest, fetchPlaces, fetchJourneys, fetchCoastline, fetchPlate, activeSceneIndex, type Segment, type GreekLine, type Token, type BookData, type RawBookData, type RossPiece, type Scene, type Speech, type CharacterEntry, type ScansionEntry } from '../lib/data';
+  import { fetchBook, parseLocation, fetchSidenotes, fetchFigures, fetchSpeeches, fetchCharacters, fetchScansion, fetchAudioManifest, fetchPlaces, fetchJourneys, fetchCoastline, fetchPlate, activeSceneIndex, type Segment, type GreekLine, type Token, type BookData, type RawBookData, type RossPiece, type Scene, type Speech, type CharacterEntry, type ScansionEntry } from '../lib/data';
   import { joinScenesToPlaces, SCHEMATIC_PLATE_ID, type PlacesFile, type JourneysFile } from '../lib/scene-place';
   import { renderSceneMap, type Coastline } from '../lib/scenemap';
-  import { parsePlate, renderPlate, computeCamera, type Plate, type PlateLayer, type PlatePlace, type Camera, type LabelBox } from '../lib/plate';
+  // The plate renderer (plate.ts, ~27 KB br) draws only the Chart Room's
+  // schematic postcard, so it is imported with the plate JSON, on demand
+  // (ensureSchematicPlate), never in the reader's first load.
+  import type { Plate, PlateLayer, PlatePlace, Camera, LabelBox } from '../lib/plate';
   import { takeSsrBook } from '../lib/ssr-book';
   import { schemeFor, formatCite } from '../lib/citation';
   import { lineRenderParts, bareTokenText, buildFlowRows, buildEnglishTurnBlocks, labelSuppression, type SpeakerEvent, type LineRenderPart, type FlowRow, type EnglishTurnBlock } from '../lib/speakers';
@@ -14,7 +17,7 @@
   import { decoratePiece, dropMarkSentinels, sentinelsToHtml, showsGroupNumber } from '../lib/kosmos';
   import { bookAudio, hasAudio, effectiveChunks, licenseLabel, chunkAriaLabel, itemPageUrl, type AudioManifest, type AudioChunk, type AudioBookEntry } from '../lib/audio';
   import { scansionDisplay, scansionKey } from '../lib/scansion';
-  import { greekFold } from '../lib/search';
+  import { greekFold } from '../lib/greek-fold';
   import { highlightPrefixMatches } from '../lib/text';
   import { getWork, visibleTranslations, bookLabel as workBookLabel, HOUSE_AUTHOR, type TranslationRef } from '../lib/works';
   import { changeEdition, defaultEdition, editionParam, fitsState, loadEdition, referenceEdition } from '../lib/edition-state';
@@ -381,10 +384,10 @@
   const LH_KEY = `reader-lh-${work}`;
   const COLW_KEY = `reader-colw-${work}`;
   // Base CSS values from global.css; scale as multipliers (1.0 = default).
-  const FS_GREEK_BASE = 1.05;
-  const FS_ENG_BASE   = 1.08;
-  const LH_GREEK_BASE = 1.7;
-  const LH_ENG_BASE   = 1.72;
+  const FS_GREEK_BASE = 1.25;
+  const FS_ENG_BASE   = 1.1875;
+  const LH_GREEK_BASE = 1.62;
+  const LH_ENG_BASE   = 1.62;
   let fsScale = 1.0;
   let lhScale = 1.0;
   // Column-width scale: multiplies the layout's width caps (reader measure,
@@ -531,17 +534,20 @@
     ed = next;
   }
   // ?ed= names the edition when it is not the default for the state, so a
-  // copied link shows it to anyone; and also when the reader's remembered
-  // pick would show another, so a reload shows it here. `trans`
-  // rewrites ?trans= when a link's edition brought another translation, so a
-  // reload opens on what the link showed.
+  // copied link shows it to anyone; when the reader's remembered pick would
+  // show another, so a reload shows it here; and when the page was opened
+  // with an ?ed= it honoured, so a copied link does not depend on the
+  // reader's saved translation. `trans` rewrites ?trans= when a link's
+  // edition brought another translation, so a reload opens on what the link
+  // showed.
+  let edLinked = false;
   function writeEdParam(trans?: string) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
       const s = storedEd();
       const stored = s && fitsState(workMeta, { trans: edTrans, view: edView }, s) ? s : null;
-      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (stored && stored !== ed ? ed : null);
+      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (edLinked || (stored && stored !== ed) ? ed : null);
       if (p) url.searchParams.set('ed', p);
       else url.searchParams.delete('ed');
       if (trans) url.searchParams.set('trans', trans);
@@ -622,7 +628,7 @@
     if (on && chartRoomOpen) { chartRoomOpen = false; saveChartRoom(); }
     postureMsg = on ? 'Reading mode' : 'Scholar view';
     savePosture();
-    saveSceneParam();
+    writeReadingUrl();
     tick().then(() => {
       if (reading) scrollReadingToTop();
       else if (scenes.length) jumpToScene(readingSceneIndex);
@@ -646,6 +652,8 @@
   $: if (mounted) window.dispatchEvent(new CustomEvent('view-state', { detail: { view } }));
   $: if (mounted) window.dispatchEvent(new CustomEvent('reading-state', { detail: { reading } }));
   $: if (mounted) window.dispatchEvent(new CustomEvent('chart-room-state', { detail: { open: chartRoomOpen } }));
+  // The Greek on screen, for the page footer's credit (ReaderShell.astro).
+  $: if (mounted && greekEditions.length) window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: bookEd } }));
 
   // `r` toggles posture; ←/→ page Reading Mode's current scene. Neither fires
   // while focus is in a text field (a reader typing in the Bekker jump /
@@ -777,9 +785,19 @@
   // reactive `clampedSceneIndex` — a `$:` recompute is batched, so a caller
   // that just assigned `readingSceneIndex` and calls this synchronously
   // (gotoScene, setReading) would otherwise write the URL one step stale.
-  function saveSceneParam() {
+  function writeReadingUrl() {
     try {
       const url = new URL(window.location.href);
+      if (reading) {
+        url.searchParams.set('mode', 'reading');
+        url.searchParams.delete('loc');
+        if (parseLocation(work, url.hash.slice(1))?.line != null) {
+          url.hash = '';
+          lastCite = '';
+        }
+      } else if (url.searchParams.get('mode') === 'reading') {
+        url.searchParams.delete('mode');
+      }
       if (reading && scenes.length) {
         const idx = Math.max(0, Math.min(readingSceneIndex, scenes.length - 1));
         url.searchParams.set('scene', String(idx + 1));
@@ -803,7 +821,7 @@
     if (!scenes.length) return;
     readingSceneIndex = Math.max(0, Math.min(i, scenes.length - 1));
     currentSceneIndex = readingSceneIndex; // keeps the scene-rail highlight in sync
-    saveSceneParam();
+    writeReadingUrl();
     tick().then(scrollReadingToTop);
   }
   function prevScene() { gotoScene(clampedSceneIndex - 1); }
@@ -1005,13 +1023,17 @@
   // at build time (this component ships on every built page).
   let schematicPlateLoadState: 'idle' | 'loading' | 'ready' | 'unavailable' = 'idle';
   let schematicPlate: Plate | null = null;
+  // Set with schematicPlate (never after it), so every reactive use below that
+  // is gated on schematicPlate can call the renderer.
+  let plateLib: typeof import('../lib/plate') | null = null;
   async function ensureSchematicPlate(): Promise<void> {
     if (schematicPlateLoadState !== 'idle') return;
     schematicPlateLoadState = 'loading';
     try {
-      const raw = await fetchPlate(SCHEMATIC_PLATE_ID);
+      const [raw, lib] = await Promise.all([fetchPlate(SCHEMATIC_PLATE_ID), import('../lib/plate')]);
       if (!raw) { schematicPlateLoadState = 'unavailable'; return; }
-      schematicPlate = parsePlate(raw);
+      plateLib = lib;
+      schematicPlate = lib.parsePlate(raw);
       schematicPlateLoadState = 'ready';
     } catch {
       schematicPlateLoadState = 'unavailable';
@@ -1049,8 +1071,8 @@
     (p) => (p.plateAnchors?.[SCHEMATIC_PLATE_ID] !== undefined && p.positionBasis === 'conjectural')
       || p.id === 'scamandrian-plain',
   ) as PlatePlace[];
-  $: schematicPlateRender = schematicPlate
-    ? renderPlate(schematicPlate, schematicPlatePlaces, { idPrefix: `chart-plate-schematic-${work}-${bookNum}`, cameraGroup: true })
+  $: schematicPlateRender = schematicPlate && plateLib
+    ? plateLib.renderPlate(schematicPlate, schematicPlatePlaces, { idPrefix: `chart-plate-schematic-${work}-${bookNum}`, cameraGroup: true })
     : null;
   $: schematicPlateHtml = schematicPlateRender?.svg ?? '';
   // scamandrian-plain forces the unzoomed full sheet — empty focusIds makes
@@ -1076,8 +1098,8 @@
   // passed here rather than changed in plate.ts's own default.
   // `labelBoxes` (plate.ts, 2026-09-02) sizes the camera on the focus
   // place's LABEL too, not just its pin.
-  $: schematicPlateCamera = schematicPlate && schematicPlateRender
-    ? computeCamera(schematicPlate, schematicPlateRender.viewport, schematicFocusIds, {
+  $: schematicPlateCamera = schematicPlate && schematicPlateRender && plateLib
+    ? plateLib.computeCamera(schematicPlate, schematicPlateRender.viewport, schematicFocusIds, {
         places: schematicPlatePlaces,
         labelBoxes: schematicPlateRender.labelBoxes,
         maxScale: 4,
@@ -1136,8 +1158,8 @@
     };
   }
 
-  $: schematicLocatorRender = schematicPlate
-    ? renderPlate(
+  $: schematicLocatorRender = schematicPlate && plateLib
+    ? plateLib.renderPlate(
         { ...schematicPlate, layers: schematicPlate.layers.filter(isLocatorLayer) },
         [],
         { idPrefix: `chart-locator-schematic-${work}-${bookNum}` },
@@ -1713,14 +1735,12 @@
   // Fetch on first toggle-on, and again whenever a book switch (bookNum
   // prop change) happens while already on and the data hasn't loaded yet.
   $: if (mounted && speechesOn && (!speechesLoaded || !charactersLoaded)) ensureSpeeches();
-  // Only the phone-stacked Both path and prose Reading Mode call alignGroups.
-  // Do not fetch on desktop/single-column Scholar renders that never need a
-  // snapped boundary; when either grouping path becomes active, starts arrive
-  // through the same cached fetch as the optional rail data.
-  $: speechAlignmentNeeded = mounted && (
-    (reading && !flowRows) ||
-    (phoneWidth && view === 'both' && trans !== 'compare' && epicVerse)
-  );
+  // Only prose Reading Mode snaps alignGroups to speech starts (the Both
+  // view, wide or phone, cuts at the ticks' own lines). Do not fetch on
+  // renders that never need a snapped boundary; when Reading Mode becomes
+  // active, starts arrive through the same cached fetch as the optional rail
+  // data.
+  $: speechAlignmentNeeded = mounted && reading && !flowRows;
   $: if (speechAlignmentNeeded && !speechesLoaded) ensureSpeechStarts();
 
   // This book's speeches (any level — classifySpeech needs the whole set to
@@ -1730,9 +1750,9 @@
   $: bookRealLines = speechesOn ? realLinesFromSegments(segments) : new Set<number>();
   // Every speech's OPENING line in this book, any nesting level (FIX 1,
   // John's phone report 2026-07-18 — see shared/lib/speech-snap.ts): fed to
-  // alignGroups below so the mobile "Both" view snaps a tick 1-2 lines ahead
-  // of a speech's own start forward to that start, instead of splitting the
-  // speech's opening Greek line into the wrong alignment group. This compact
+  // alignGroups in Reading Mode's chunker (readingChunks), which snaps a tick
+  // 1-2 lines ahead of a speech's own start forward to that start. The phone
+  // "Both" view no longer snaps (John, 2026-12-06). This compact
   // alignment input deliberately remains available when the rail is hidden.
   $: bookSpeechStarts = allSpeeches.filter((s) => s.book === bookNum).map((s) => s.lines[0]);
   $: speechRenders = bookSpeeches.map((s) => ({ speech: s, cls: classifySpeech(s, bookSpeeches, bookRealLines) }));
@@ -1904,9 +1924,17 @@
   // Detection line just below the sticky chrome (header + controls strip): the
   // reading position is the last anchor at or above it. Same idiom as
   // updateChapterContext.
-  function sceneBoundary(): number {
+  // The bottom edge of the sticky chrome. The citation strip is no longer
+  // pinned under the header, so once it has scrolled away the header's own
+  // bottom edge is the boundary; while it is still on screen it is the lower
+  // of the two, as before.
+  function chromeBottom(): number {
     const ctrl = document.querySelector('.reader-controls')?.getBoundingClientRect().bottom ?? 0;
-    return ctrl + 12;
+    const head = document.querySelector('.page-header')?.getBoundingClientRect().bottom ?? 0;
+    return Math.max(ctrl, head);
+  }
+  function sceneBoundary(): number {
+    return chromeBottom() + 12;
   }
   // Recompute the current scene from the reading position: the lowest on-screen
   // Greek line still above the detection line gives the vulgate line we're
@@ -2199,7 +2227,7 @@
   }
 
   function updateHash(cite: string | null) {
-    if (!cite || cite === lastCite) return;
+    if (reading || !cite || cite === lastCite) return;
     lastCite = cite;
     try { history.replaceState(history.state, '', `#${cite}`); } catch {}
     // Remember the last position per work so the work-switcher can resume here.
@@ -2239,9 +2267,13 @@
       greekVisible ? '.greek-line[id]' : '.segment[id], [data-etick]'));
     if (!els.length) return;
     const headerH = Math.round(document.querySelector('.page-header')?.getBoundingClientRect().height ?? 60);
-    // The reading area starts below the sticky header AND the sticky controls
-    // strip pinned beneath it, so the detection band begins at the strip's bottom.
-    const ctrlBottom = document.querySelector('.reader-controls')?.getBoundingClientRect().bottom ?? 0;
+    // The reading area starts below the sticky header AND the controls strip
+    // when it is pinned beneath it, so the detection band begins at the
+    // strip's bottom. A strip that scrolls with the page (reader pages make it
+    // static) is not chrome: measured here, near the top, it would push the
+    // band down past the first line on screen.
+    const ctrl = document.querySelector('.reader-controls');
+    const ctrlBottom = ctrl && getComputedStyle(ctrl).position === 'sticky' ? ctrl.getBoundingClientRect().bottom : 0;
     const topInset = Math.max(headerH, Math.round(ctrlBottom));
     // Detection band: a strip just below the sticky chrome. The intersecting
     // anchor highest on screen is the line currently at the top of the reading area.
@@ -2304,29 +2336,6 @@
     targetId = el.id;
     suppressArmUntil = Date.now() + 1500;
     el.scrollIntoView({ behavior: 'auto', block: 'center' });
-  }
-
-  // Open at a Bekker citation from the URL hash: the exact Greek line if it's
-  // present and visible, otherwise the owning column. Instant (no animation) so
-  // it doesn't stream scroll-events, and suppressed so it doesn't self-arm.
-  function scrollToCitation(column: string, line: number | null) {
-    suppressArmUntil = Date.now() + 800;
-    // A null line (a lineless-scheme citation like "17a", or any column-only
-    // reference) targets the whole segment; otherwise the exact Greek line if
-    // it's present and visible, else its owning column.
-    const lineEl = line != null ? document.getElementById(`L${column}-${line}`) : null;
-    if (lineEl && (lineEl as HTMLElement).offsetParent !== null) {
-      lineEl.scrollIntoView({ behavior: 'auto', block: 'center' });
-    } else {
-      // col-{column} is the section segment (segment layout) or the section's
-      // Greek gutter tick (turn flow). A hidden tick (English-only view hides
-      // the Greek cells) falls back to the row-level English tick.
-      const colEl = document.getElementById(`col-${column}`);
-      const target = colEl && (colEl as HTMLElement).offsetParent !== null
-        ? colEl
-        : document.querySelector(`[data-etick="${column}"]`) ?? colEl;
-      target?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    }
   }
 
   let _onToggleSettings: () => void;
@@ -2898,6 +2907,18 @@
         if (locLine != null) initialLoc = { col: locCol, line: locLine };
       }
     }
+    // A #book.line hash (a shared link, a reload) jumps like ?loc=: to the
+    // line, or the nearest one this text has, re-jumped if another edition's
+    // book is on its way. Only a line of this book: "#9.0", "#3.10" on Book 9,
+    // a line too long to be a whole number, and the like do nothing.
+    if (!loc) {
+      const h = parseLocation(work, window.location.hash.slice(1));
+      if (h && h.line != null && Number.isSafeInteger(h.line) && h.line >= 1 && (!epicVerse || h.column === String(bookNum))) {
+        targetId = `L${h.column}-${h.line}`;
+        initialLoc = { col: h.column, line: h.line };
+        lastCite = formatCite(work, h.column, h.line);
+      }
+    }
     // Restore saved view, but a jump-in (loc/highlight) forces bilingual so the
     // target Greek line is on screen. UNTOUCHED by the navPrehydrated fix
     // below (2026-07-25 restructure) — a pre-hydration click is applied at a
@@ -2907,10 +2928,9 @@
     } else {
       const saved = (() => { try { return localStorage.getItem('reader-view'); } catch { return null; } })();
       if (saved === 'greek' || saved === 'english' || saved === 'both') view = saved;
-      // No saved choice: a phone defaults to English only (the bilingual columns
-      // are cramped on a narrow screen); desktop stays bilingual. The toggle —
-      // and any saved choice — overrides this on either.
-      else if (window.matchMedia('(max-width: 680px)').matches) view = 'english';
+      // No saved choice: bilingual everywhere. A phone gets the stacked
+      // alignment groups (Greek lines, then their English), so the Greek is
+      // on the first screen; the toggle and any saved choice override this.
     }
     const validTrans = new Set([...translations.map(t => t.id), ...(canCompare ? ['compare'] : [])]);
     const savedTrans = (() => { try { return localStorage.getItem(TRANS_KEY); } catch { return null; } })();
@@ -2932,6 +2952,9 @@
     // did before nav-bar clicks existed.
     const qView = params.get('view');
     if (qView === 'greek' || qView === 'both' || qView === 'english') view = qView;
+    // A valid line citation needs Greek on screen even with ?view=english.
+    if (view === 'english' && initialLoc && Number.isSafeInteger(initialLoc.line) && initialLoc.line >= 1
+        && (!epicVerse || initialLoc.col === String(bookNum))) view = 'both';
     const qTrans = params.get('trans');
     if (qTrans && validTrans.has(qTrans)) {
       if (!fullLoaded && qTrans !== engSlot?.id) {
@@ -2969,6 +2992,7 @@
         }
       }
       ed = loaded.ed;
+      edLinked = !!loaded.ed && loaded.ed === params.get('ed');
       edTrans = loaded.trans;
       edView = view;
       edReady = true;
@@ -2978,27 +3002,15 @@
     // reactive so a restored NON-default translation pulls the full book in (the
     // default English view keeps rendering from the token-stripped prop).
     mounted = true;
-    // The pre-paint view bridge (ReaderShell's data-rview) has served its purpose
-    // now that Svelte's `view` state (and its view-* class) is authoritative;
-    // drop it so a later manual toggle back to Both isn't overridden by the
-    // bridge's single-language CSS. The class Svelte will render matches what the
-    // bridge painted, so removing it here causes no layout shift.
-    document.documentElement.removeAttribute('data-rview');
-    // Same for the posture half of the bridge (P2 fix, adversarial review,
-    // 2026-07-25): ReaderShell's head script and its posture-sync script
-    // painted the correct Scholar/Reading state — Chart Room and the view
-    // toggle included — from data-rposture before this component ever ran;
-    // now that `reading`'s own reactive broadcast (further down) is
-    // authoritative, drop the attribute so a later manual posture toggle
-    // isn't shadowed by the bridge's CSS (`:root[data-rposture="reading"]
-    // .nav-chart-room`/`.nav-view-toggle`, global.css).
-    document.documentElement.removeAttribute('data-rposture');
     // A shareable ?mode=reading|scholar overrides the saved posture (matches the
     // read-on-load convention of ?view / ?trans; posture is not written back).
     // UNTOUCHED by the navPrehydrated fix — see the choke point right below.
     const qMode = params.get('mode');
     if (qMode === 'reading') reading = true;
     else if (qMode === 'scholar') reading = false;
+    // A line link (?loc= or #book.line) opens in Scholar view, where the
+    // line is shown and marked (John, 2026-12-05). The saved posture stays.
+    else if (initialLoc) reading = false;
 
     // ── Pre-hydration intent choke point (required restructure, 2026-07-25,
     //    after three rounds each found a fresh snap-back from a guard
@@ -3030,19 +3042,20 @@
     if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
-    // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
-    // ?loc= deep link lands on the scene CONTAINING that line (activeSceneIndex);
+    // writeReadingUrl) wins; otherwise, opening directly in Reading Mode via a
+    // ?loc= deep link or a #book.line hash (initialLoc) lands on the scene
+    // CONTAINING that line (activeSceneIndex);
     // otherwise scene 0. Idempotent and re-run once scenes load in the
     // fetch-fallback path below, so a client-only mount (no SSR bookData) still
     // resolves correctly once its fetch completes.
     const qScene = params.get('scene');
     const resolveSceneIndex = () => {
       if (!scenes.length) return;
-      if (qScene) {
-        const n = parseInt(qScene, 10);
-        if (Number.isFinite(n)) { readingSceneIndex = Math.max(0, Math.min(n - 1, scenes.length - 1)); return; }
-      }
-      if (reading && locLine != null) readingSceneIndex = activeSceneIndex(scenes, locLine);
+      const n = qScene ? parseInt(qScene, 10) : NaN;
+      if (Number.isFinite(n)) readingSceneIndex = Math.max(0, Math.min(n - 1, scenes.length - 1));
+      else if (reading && initialLoc) readingSceneIndex = activeSceneIndex(scenes, initialLoc.line);
+      // The Scenes list marks, and focuses, the scene on screen (as gotoScene does).
+      if (reading) currentSceneIndex = readingSceneIndex;
     };
     resolveSceneIndex();
     try {
@@ -3061,7 +3074,15 @@
     } catch (e) {
       error = String(e);
     } finally {
+      if (navPrehydrated.reading !== undefined) writeReadingUrl();
       loading = false;
+      // Keep the first-paint styles until Svelte has rendered the chosen scene.
+      void tick().then(() => {
+        const root = document.documentElement;
+        root.removeAttribute('data-rview');
+        root.removeAttribute('data-rposture');
+        root.removeAttribute('data-rscene');
+      });
       // After Svelte renders, scroll to the jumped-to line (loc), a Bekker
       // citation in the hash, or a plain element-id hash.
       const hash = window.location.hash.slice(1);
@@ -3070,39 +3091,30 @@
           let el = document.getElementById(targetId);
           // Snap to the nearest existing line in the column if the exact
           // citation line isn't a Greek line break (e.g. mid-line citations).
-          if (!el && locCol && locLine != null) {
-            const best = nearestLineEl(locCol, locLine);
+          if (!el && initialLoc) {
+            const best = nearestLineEl(initialLoc.col, initialLoc.line);
             if (best) { el = best; targetId = best.id; }
           }
-          // Instant, like the hash-citation path below: a smooth animation
+          // Instant: a smooth animation
           // started during client:idle hydration can be delayed/interrupted by
           // layout churn (viewport resize, reactive re-renders settling) and
           // strand the reader before it reaches the target. Reduced-motion
           // users need instant regardless, so there's no behavior split here.
           if (el) { suppressArmUntil = Date.now() + 1500; el.scrollIntoView({ behavior: 'auto', block: 'center' }); }
-        } else if (hash) {
-          const ref = parseBekker(hash);
-          if (ref) {
-            scrollToCitation(ref.column, ref.line);
-            lastCite = `${ref.column}${ref.line}`;
-            // Tint the cited line so a shared link makes the passage obvious.
-            targetId = `L${ref.column}-${ref.line}`;
-          } else {
-            // Column-level citations (the scroll-spy writes bare "#1107a" when
-            // the Greek column is hidden) target the segment element col-<col>.
-            // Instant, like scrollToCitation: a smooth animation started during
-            // hydration gets canceled by layout churn and strands the reader at
-            // the top.
-            let el = document.getElementById(hash) ?? document.getElementById(`col-${hash}`);
-            // A hidden target (the turn flow's Greek gutter tick in
-            // English-only view) falls back to the row-level English tick.
-            if (el && (el as HTMLElement).offsetParent === null) {
-              el = (document.querySelector(`[data-etick="${CSS.escape(hash)}"]`) as HTMLElement) ?? el;
-            }
-            if (el) {
-              suppressArmUntil = Date.now() + 1500;
-              el.scrollIntoView({ behavior: 'auto', block: 'start' });
-            }
+        } else if (hash && parseLocation(work, hash)?.line == null) {
+          // A line citation of this book went through targetId above; any
+          // other line citation is not followed. Column-level citations (the
+          // scroll-spy writes bare "#1107a" when the Greek column is hidden)
+          // target the segment element col-<col>. Instant, as above.
+          let el = document.getElementById(hash) ?? document.getElementById(`col-${hash}`);
+          // A hidden target (the turn flow's Greek gutter tick in
+          // English-only view) falls back to the row-level English tick.
+          if (el && (el as HTMLElement).offsetParent === null) {
+            el = (document.querySelector(`[data-etick="${CSS.escape(hash)}"]`) as HTMLElement) ?? el;
+          }
+          if (el) {
+            suppressArmUntil = Date.now() + 1500;
+            el.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
         }
         // Begin live URL tracking once the reader actually scrolls (programmatic
@@ -3148,8 +3160,7 @@
   // The line currently at the top of the reading area — the fallback anchor to
   // keep fixed when the sidebar closes after the clicked word has scrolled away.
   function topAnchor(): HTMLElement | null {
-    const ctrlBottom = document.querySelector('.reader-controls')?.getBoundingClientRect().bottom ?? 0;
-    const inset = ctrlBottom + 8;
+    const inset = chromeBottom() + 8;
     const greekVisible = view === 'greek' || view === 'both';
     const els = document.querySelectorAll<HTMLElement>(
       greekVisible ? '.greek-line[id]' : '.segment[id], .turn-flow .seg-row');
@@ -3294,9 +3305,11 @@
   // Show line number only for line 1 and multiples of 5 — the same rule
   // (showsGroupNumber) the English verse-group numbers use. Suppressed entirely
   // for non-Bekker works whose synthetic line numbers aren't meaningful.
-  function showLineNum(n: number): string {
+  // `first`: the line opens a stacked alignment group, which is numbered
+  // whatever its number (a speech-snapped group can start at 17 or 26).
+  function showLineNum(n: number, first = false): string {
     if (hideLineNums) return '';
-    if (showsGroupNumber(n)) return String(n);
+    if (first || showsGroupNumber(n)) return String(n);
     return '';
   }
 
@@ -3333,16 +3346,81 @@
     return (s && f && s !== f) ? `(${abbr} ${s}–${f}${edCite})` : `(${abbr} ${s ?? f}${edCite})`;
   }
 
+  // The Both view's rows (.aligned-groups) put each row's Greek and English
+  // next to each other in the DOM, so a selection from Greek line 4 into
+  // line 5 also spans the English between them. When a selection starts and
+  // ends in columns of one language, return that language's text alone: each
+  // column's part read through the browser's own selection text (line breaks,
+  // unselectable numerals), then the user's selection put back. null: the
+  // selection is in one column, mixes languages, or is outside the rows, so
+  // the browser's text is already right. null too for a selection of several
+  // ranges (Firefox, Ctrl-drag): this reads and restores one range only, so
+  // the browser keeps that copy.
+  function oneLanguageText(sel: Selection, range: Range): string | null {
+    if (sel.rangeCount !== 1) return null;
+    const colOf = (n: Node) => (n instanceof Element ? n : n.parentElement)
+      ?.closest('.aligned-groups > .align-group > :is(.greek-col, .english-col)') ?? null;
+    const a = colOf(range.startContainer);
+    const b = colOf(range.endContainer);
+    if (!a || !b || a === b) return null;
+    const cls = a.classList.contains('greek-col') ? 'greek-col' : 'english-col';
+    if (!b.classList.contains(cls)) return null;
+    const root = range.commonAncestorContainer instanceof Element
+      ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    if (!root) return null;
+    const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
+    // The line breaks (<br class="para-br">) that open or close a column's
+    // English: a verse translation's line end, or a paragraph.
+    const edgeBreaks = (col: Element, first: boolean) => {
+      const prose = col.querySelector(':scope > .ross-prose');
+      let n = 0;
+      for (let el = first ? prose?.firstElementChild : prose?.lastElementChild;
+        el?.classList.contains('para-br');
+        el = first ? el.nextElementSibling : el.previousElementSibling) n++;
+      return n;
+    };
+    let out = '';
+    let tail = 0; // line breaks that close the last chunk taken
+    for (const col of root.querySelectorAll(`.aligned-groups > .align-group > .${cls}`)) {
+      if (!range.intersectsNode(col)) continue;
+      const piece = document.createRange();
+      piece.selectNodeContents(col);
+      if (col.contains(range.startContainer)) piece.setStart(range.startContainer, range.startOffset);
+      if (col.contains(range.endContainer)) piece.setEnd(range.endContainer, range.endOffset);
+      sel.removeAllRanges();
+      sel.addRange(piece);
+      const raw = sel.toString();
+      const text = raw.trim();
+      if (!text) continue;
+      // Greek: one line after another. English: the chunks run on with a
+      // space, except where a line or paragraph break closes one chunk or
+      // opens the next (a verse translation's line end, Pope's blank line):
+      // those breaks are kept, counted from the markup or the browser's text,
+      // whichever shows more.
+      if (out) {
+        const seen = (raw.match(/^\s*/)![0].match(/\n/g) ?? []).length;
+        const n = cls === 'greek-col' ? 1 : Math.max(tail + edgeBreaks(col, true), seen);
+        out += n ? '\n'.repeat(n) : ' ';
+      }
+      out += text;
+      tail = Math.max(edgeBreaks(col, false), (raw.match(/\s*$/)![0].match(/\n/g) ?? []).length);
+    }
+    if (anchorNode && focusNode) sel.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    else { sel.removeAllRanges(); sel.addRange(range); }
+    return out;
+  }
+
   function handleCopy(e: ClipboardEvent) {
-    if (!citeCopy) return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
-    const text = sel.toString().trim();
-    if (!text) return;
     const range = sel.getRangeAt(0);
-    const cite = greekCiteForRange(range);
-    if (!cite) return; // English-only selection; wait for alignment
-    e.clipboardData?.setData('text/plain', text + '\n' + cite);
+    const own = oneLanguageText(sel, range);
+    // A selection of several ranges (Firefox) would be cited by its first only.
+    const cite = citeCopy && sel.rangeCount === 1 ? greekCiteForRange(range) : null;
+    if (own === null && !cite) return; // the browser's own copy is right
+    const text = (own ?? sel.toString()).trim();
+    if (!text) return;
+    e.clipboardData?.setData('text/plain', cite ? text + '\n' + cite : text);
     e.preventDefault();
   }
 
@@ -3351,7 +3429,8 @@
 
   function checkCopyBtn() {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) { copyBtnPos = null; return; }
+    // Several ranges (Firefox) cannot be cited as one: no "Copy with citation".
+    if (!sel || sel.isCollapsed || sel.rangeCount !== 1) { copyBtnPos = null; return; }
     const range = sel.getRangeAt(0);
     if (!nearestGreekLine(range.startContainer) && !nearestGreekLine(range.endContainer)) {
       copyBtnPos = null; return;
@@ -3369,8 +3448,9 @@
   function clickCopyBtn() {
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) { copyBtnPos = null; return; }
-    const text = sel.toString().trim();
-    const cite = greekCiteForRange(sel.getRangeAt(0));
+    const range = sel.getRangeAt(0);
+    const text = (oneLanguageText(sel, range) ?? sel.toString()).trim();
+    const cite = sel.rangeCount === 1 ? greekCiteForRange(range) : null;
     const full = cite ? text + '\n' + cite : text;
     navigator.clipboard.writeText(full).catch(() => {});
     copyBtnPos = null;
@@ -3547,10 +3627,11 @@
        loop so the Both-view phone stacking (alignGroups, above) can render
        the SAME per-line markup (tokens, speech rail, audio, meter, brackets)
        for a group's sliced lines, byte-identical to what the full block
-       renders. `lines` is `block.lines` on desktop; a group's slice on the
-       phone-stacked layout. -->
-  {#snippet greekLinesRender(seg: Segment, lines: RLine[])}
-    {#each greekItems(lines) as item}
+       renders. `lines` is `block.lines` in a single column; a group's slice
+       in the Both view's alignment groups. `numberFirst` numbers the slice's
+       first line whatever its number (every Both-view group, at any width). -->
+  {#snippet greekLinesRender(seg: Segment, lines: RLine[], numberFirst = false)}
+    {#each greekItems(lines) as item, ii}
       {#if item.table}
         <!-- Greek inline table (the TLG ⎪ column square, e.g. De Int 22a). -->
         <table class="greek-table"><tbody>
@@ -3594,7 +3675,7 @@
                  just this, at its opening line. -->
             <button type="button" class="spk-flag" title={speechDegradedStarts.get(item.line.n)} aria-label={`Speech flagged: ${speechDegradedStarts.get(item.line.n)}`}>†</button>
           {/if}
-          <span class="line-num">{item.line.cont ? '' : showLineNum(item.line.n)}</span>
+          <span class="line-num">{item.line.cont ? '' : showLineNum(item.line.n, numberFirst && ii === 0)}</span>
           {#if edMark}
             <!-- Difference mark: outside .line-text, which rebuildTokensFromDom
                  and lineRenderParts read. -->
@@ -3918,10 +3999,10 @@
        once resolution confirms no mappable place (never an empty box in the
        settled state) — see the ensurePlateData block above for the tradeoff
        this accepts on a session's very first scene view. -->
-  {#snippet readingSceneHead(s: Scene, idx: number, total: number)}
+  {#snippet readingSceneHead(s: Scene, idx: number, total: number, bare: boolean)}
     <header class="reading-scene-head">
-      <div class="reading-plate" class:reading-plate-nomap={plateDataLoaded && !hasChartMap && !schematicPending}>
-        {#if !plateDataLoaded || hasChartMap || schematicPending}
+      <div class="reading-plate" class:reading-plate-nomap={bare || (plateDataLoaded && !hasChartMap && !schematicPending)}>
+        {#if !bare && (!plateDataLoaded || hasChartMap || schematicPending)}
           <div class="reading-plate-map" style={chartMapAspectRatio ? `aspect-ratio: ${chartMapAspectRatio};` : undefined}>
             {@render chartPlateBody()}
           </div>
@@ -3961,7 +4042,7 @@
         {/each}
       {:else if scenes.length && readingHasSceneAnchors}
         {@const s = scenes[clampedSceneIndex]}
-        {@render readingSceneHead(s, clampedSceneIndex, scenes.length)}
+        {@render readingSceneHead(s, clampedSceneIndex, scenes.length, false)}
         {#if readingTransCuratedTicks}
           <!-- T3 lane (2026-07-21): Pope's pages ARE scene-anchored (curated
                ticks, exact at the boundary) but the prose BETWEEN those
@@ -4004,6 +4085,7 @@
     class:word-open={!!popup}
     class:speeches-on={speechesOn}
     class:audio-on={audioOn}
+    class:ed-choice={greekEditions.length > 1}
     class:hide-translit={!translitOn}
     style="--fs-greek:{fsGreek}rem;--fs-english:{fsEng}rem;--lh-greek:{lhGreek};--lh-english:{lhEng};--colw-scale:{colScale};--fs-scale:{fsScale}"
     on:copy={handleCopy}>
@@ -4062,10 +4144,10 @@
       <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
     {/if}
     {#if scenes.length && !reading && chartRoomOpen}
-      <aside class="scene-context-rail" id="scene-context-rail" aria-label="Chart Room scene context">
+      <aside class="scene-context-rail" id="scene-context-rail" aria-label="Atlas: maps for this scene">
         <div class="scene-context-rail-head">
-          <span>Chart Room</span>
-          <button type="button" on:click={toggleChartRoom} aria-label="Close Chart Room">×</button>
+          <span>Atlas</span>
+          <button type="button" on:click={toggleChartRoom} aria-label="Close Atlas">×</button>
         </div>
         <p class="scene-context-title">{scenePanelScene?.summary ?? 'Scene context'}</p>
         {#if typeof scenePanelScene?.day === 'number'}
@@ -4145,6 +4227,20 @@
       <!-- Reading Mode: single column, one translation, minimal chrome. -->
       {@render readingView()}
     {:else}
+    {#if !mounted && !flowRows && scenes.length}
+      <!-- Reader mode pending: the server's page is the Scholar markup, and a
+           reader who chose Reader mode gets the first scene's card with
+           hydration. This is that card's words (no map: whether the scene has
+           one is known only once the gazetteer loads), in the place it will
+           take, shown by CSS only while <html data-rposture="reading"> is set
+           before paint, so the text under it does not jump down when the
+           island wakes. Gone on mount in either posture. (Whether the
+           translation pages by scene is worked out only in Reader mode; one
+           that does not swaps this card for its notice on mount.) -->
+      <div class="reading-col reading-pending" aria-hidden="true">
+        {@render readingSceneHead(scenes[0], 0, scenes.length, true)}
+      </div>
+    {/if}
     {#if flowRows}
       <!-- Dialogue book: the continuous turn flow replaces the per-section
            segment blocks; Stephanus tokens float as gutter ticks. -->
@@ -4181,6 +4277,7 @@
             {@render chapterHead(block)}
           {/if}
           {@const groupFlow = view === 'both' && verseGroupIds.has(trans) ? (block.oflows[trans] ?? []) : []}
+          {@const stackFlow = trans === engSlot?.id ? block.flow : (block.oflows[trans] ?? [])}
           {#if groupFlow.length}
             <!-- Both view, a verse-group translation (the Kosmos revision of
                  Butler): one row per group — the Greek lines from this
@@ -4203,29 +4300,34 @@
                 </div>
               {/each}
             </div>
-          {:else if phoneWidth && view === 'both' && trans !== 'compare' && epicVerse}
-            <!-- Both view, phone width (John's ruling, 2026-07-18): interleaved
-                 ALIGNMENT GROUPS instead of squeezed parallel columns — Greek
-                 wrapped to 1–2 words/line otherwise. Each group is a run of
-                 Greek verse lines followed by the English chunk aligned to
-                 that same ~5-line milestone tick (see alignGroups above) —
-                 never a fabricated per-verse pairing (Murray aligns per tick,
-                 not per verse). Reuses greekLinesRender/flowProse, the exact
-                 snippets the desktop columns below use, so tokens, brackets,
-                 speech rail, audio, meter and footnotes behave identically.
-                 Compare mode keeps its existing (pre-existing, out of scope)
-                 phone stacking; busse/sidenotes/figs don't apply to epicVerse
-                 works. Groups are cut from the CHOSEN translation's own flow
-                 (2026-10-26: block.flow here showed Murray under a Butler or
-                 Pope label), with the same speech-snap rule Reading Mode
-                 applies — trans is never 'compare' in this branch, so
-                 readingTransCuratedTicks describes it. -->
-            {@const stackFlow = trans === engSlot?.id ? block.flow : (block.oflows[trans] ?? [])}
-            <div class="seg-row stacked-both" data-chapter={block.currentChapter}>
-              {#each alignGroups(block.lines, stackFlow, readingTransCuratedTicks ? [] : bookSpeechStarts) as group, gi (gi)}
+          {:else if view === 'both' && trans !== 'compare' && epicVerse && stackFlow.length}
+            <!-- Both view, a verse translation cut into ALIGNMENT GROUPS: each
+                 group is a run of Greek verse lines and the English chunk
+                 aligned to that same ~5-line milestone tick (see alignGroups)
+                 -- never a fabricated per-verse pairing (Murray aligns per
+                 tick, not per verse). Reuses greekLinesRender/flowProse, so
+                 tokens, brackets, speech rail, audio, meter and footnotes
+                 behave as in the single-language views. Groups are cut from
+                 the CHOSEN translation's own flow (2026-10-26: block.flow here
+                 showed Murray under a Butler or Pope label). Compare mode keeps
+                 its own layout; busse/sidenotes/figs don't apply to epicVerse.
+                 Wide screen (2026-12-05): the groups are side-by-side rows, so
+                 Greek and English start level again at every tick -- one
+                 column of each let the English run ahead (some 7 lines by Il.
+                 1.120 in the wider type). No speech snap there: the rows start
+                 at the ticks' own lines, so the server markup and the hydrated
+                 page agree and nothing waits on a speeches fetch.
+                 Phone width (John's ruling, 2026-07-18): the groups stack
+                 (.stacked-both) instead of squeezing two columns; each group's
+                 first Greek line shows its number. No speech snap here either
+                 (John, 2026-12-06): snapping moved the Greek start (Il. 1.17)
+                 but not the English (1.15), so the pairs fell out of step.
+                 Phone groups break at the ticks, as on desktop. -->
+            <div class="seg-row aligned-groups" class:stacked-both={phoneWidth} data-chapter={block.currentChapter}>
+              {#each alignGroups(block.lines, stackFlow) as group, gi (gi)}
                 <div class="align-group">
                   <div class="greek-col" lang="grc">
-                    {@render greekLinesRender(seg, group.lines)}
+                    {@render greekLinesRender(seg, group.lines, true)}
                   </div>
                   <div class="english-col" data-trans={trans}>
                     {@render flowProse(group.flowParts, trans, block.otables)}
@@ -4322,7 +4424,7 @@
       <span class="scene-context-sheet-chevron" aria-hidden="true">⌃</span>
     </button>
     <div class="scene-context-sheet-details" id="scene-context-sheet-details" aria-hidden={!sceneSheetOpen} inert={!sceneSheetOpen}>
-      <div class="scene-context-sheet-label">Chart Room</div>
+      <div class="scene-context-sheet-label">Atlas</div>
       {#if !plateDataLoaded || hasChartMap || schematicPending}
         <div class="scene-context-map" class:pending={!hasChartMap} style={chartMapAspectRatio ? `aspect-ratio: ${chartMapAspectRatio};` : undefined}>
           {@render chartPlateBody()}
@@ -4495,7 +4597,7 @@
           <span class="settings-slider-name">Size</span>
           <span class="settings-slider-val">{Math.round(fsScale * 100)}%</span>
         </div>
-        <input type="range" min="0.75" max="1.4" step="0.05" bind:value={fsScale} on:change={saveFs} aria-label="Text size" />
+        <input type="range" min="0.75" max="1.4" step="0.05" bind:value={fsScale} style="--fill:{Math.round(((fsScale - 0.75) / 0.65) * 100)}%" on:change={saveFs} aria-label="Text size" />
       </label>
     </div>
 
@@ -4506,7 +4608,7 @@
           <span class="settings-slider-name">Spacing</span>
           <span class="settings-slider-val">{Math.round(lhScale * 100)}%</span>
         </div>
-        <input type="range" min="0.8" max="1.4" step="0.05" bind:value={lhScale} on:change={saveLh} aria-label="Line spacing" />
+        <input type="range" min="0.8" max="1.4" step="0.05" bind:value={lhScale} style="--fill:{Math.round(((lhScale - 0.8) / 0.60) * 100)}%" on:change={saveLh} aria-label="Line spacing" />
       </label>
     </div>
 
@@ -4517,7 +4619,7 @@
           <span class="settings-slider-name">Width</span>
           <span class="settings-slider-val">{Math.round(colScale * 100)}%</span>
         </div>
-        <input type="range" min="0.75" max="1.3" step="0.05" bind:value={colScale} on:change={saveColw} aria-label="Column width" />
+        <input type="range" min="0.75" max="1.3" step="0.05" bind:value={colScale} style="--fill:{Math.round(((colScale - 0.75) / 0.55) * 100)}%" on:change={saveColw} aria-label="Column width" />
       </label>
     </div>
 
@@ -4692,7 +4794,7 @@
     font-size: 0.78rem;
     color: inherit;
     background: transparent;
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge-ui);
     border-radius: 0.2rem;
     margin-right: 0.5rem;
   }
@@ -4752,8 +4854,8 @@
   .translation-load-error { color: var(--text-mid); }
   .translation-load-state button {
     margin-left: 0.35rem;
-    border: 1px solid var(--border);
-    border-radius: 0.2rem;
+    border: 1px solid var(--edge-ui);
+    border-radius: var(--radius-1);
     background: transparent;
     color: var(--accent);
     cursor: pointer;
@@ -4875,11 +4977,13 @@
     z-index: 4;
     width: min(20rem, 32%);
     margin: 0 0 1.25rem 1.5rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--col-bg);
-    box-shadow: 0 1px 2px var(--border);
+    padding: 0.75rem 0 1rem;
+    border: 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    /* Opaque: the rail is sticky, so it can pass over the text column. */
+    background: var(--page-bg);
   }
   .scene-context-rail-head {
     display: flex;
@@ -4912,13 +5016,12 @@
   .scene-context-day {
     display: inline-block;
     margin-top: 0.75rem;
-    padding: 0.16rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
-    border-radius: 999px;
     color: var(--accent);
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: 0.6875rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
   .scene-context-place {
     display: flex;
@@ -4935,9 +5038,6 @@
     line-height: 1.2;
   }
   .scene-context-certainty {
-    padding: 0.05rem 0.35rem;
-    border: 1px solid color-mix(in srgb, var(--text-mid) 45%, transparent);
-    border-radius: 999px;
     color: var(--text-mid);
     font-family: var(--font-ui);
     font-size: 0.58rem;
@@ -4950,7 +5050,7 @@
     margin-top: 0.85rem;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--radius-1);
     background: var(--page-bg);
   }
   .scene-context-map.pending { min-height: 7rem; }
@@ -5011,9 +5111,8 @@
     width: 28%;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-1);
     background: var(--page-bg);
-    box-shadow: 0 1px 4px color-mix(in srgb, var(--text) 25%, transparent);
   }
   .chart-locator :global(svg) { display: block; width: 100%; height: 100%; }
   /* Furniture leak (2026-09-02, caught in the browser smoke pass for this
@@ -5052,9 +5151,9 @@
       z-index: 40;
       display: block;
       border-top: 1px solid var(--accent);
-      border-radius: 14px 14px 0 0;
+      border-radius: var(--radius-3) var(--radius-3) 0 0;
       background: var(--col-bg);
-      box-shadow: 0 -4px 18px var(--border);
+      box-shadow: var(--shadow-2);
     }
     .scene-context-sheet-toggle {
       display: grid;

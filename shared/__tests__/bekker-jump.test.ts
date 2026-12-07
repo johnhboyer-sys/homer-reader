@@ -26,7 +26,10 @@ vi.mock('../lib/data', async (importOriginal) => {
       if (work === 'StephWork') return { '34b': [{ book: 1, lo: 1, hi: 20 }] };
       // Real verse-line registry works (iliad/odyssey) — one column per book,
       // matching the real columns.json shape (see shared/lib/citation.ts).
-      if (work === 'iliad') return { '1': [{ book: 1, lo: 1, hi: 611 }] };
+      if (work === 'iliad') return {
+        '1': [{ book: 1, lo: 1, hi: 611 }],
+        '9': [{ book: 9, lo: 1, hi: 457 }, { book: 9, lo: 462, hi: 713 }],
+      };
       if (work === 'odyssey') return { '9': [{ book: 9, lo: 1, hi: 566 }] };
       return { '1097a': [{ book: 1, lo: 1, hi: 20 }] };
     }),
@@ -77,6 +80,16 @@ describe('BekkerJump — scheme-aware citation entry', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Go' }));
 
     expect(onJump).toHaveBeenCalledWith(1, '1097a', 15);
+  });
+
+  it('still routes a Bekker line outside the indexed range to its owning book', async () => {
+    const onJump = vi.fn();
+    render(BekkerJump, { props: { work: 'EN', inputId: 'bk-en-nearest', onJump } });
+    await fireEvent.click(screen.getByRole('button', { name: /Go to Bekker citation/ }));
+    const input = screen.getByLabelText('Jump to a Bekker citation');
+    await fireEvent.input(input, { target: { value: '1097a22' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+    expect(onJump).toHaveBeenCalledWith(1, '1097a', 22);
   });
 });
 
@@ -137,5 +150,20 @@ describe('BekkerJump — verse-line (Homer) cross-work citation entry', () => {
 
     expect(onJump).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent('verse citation');
+  });
+
+  it('shows an error and stays put for a verse gap; jumps to an indexed verse', async () => {
+    const onJump = vi.fn();
+    render(BekkerJump, { props: { work: 'iliad', inputId: 'bk-il-gap', onJump } });
+    await fireEvent.click(screen.getByRole('button', { name: /Go to verse citation/ }));
+    const input = screen.getByLabelText('Jump to a verse citation');
+    await fireEvent.input(input, { target: { value: 'Il. 9.459' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+    expect(onJump).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('9.459 is not in the Iliad');
+
+    await fireEvent.input(input, { target: { value: 'Il. 9.462' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+    expect(onJump).toHaveBeenCalledWith(9, '9', 462);
   });
 });

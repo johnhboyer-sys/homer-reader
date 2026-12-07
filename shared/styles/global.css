@@ -61,16 +61,16 @@
    change, so these are system-only stacks (font-display swap is moot with
    no network request, but harmless to note: no blocking font fetch remains). */
 :root {
-  --font-greek:   Palatino, "Palatino Linotype", "Times New Roman", Georgia, serif;
-  --font-english: "Iowan Old Style", Charter, Georgia, serif;
-  --font-ui:      Optima, Seravek, "Gill Sans", "Gill Sans MT", sans-serif;
+  --font-greek:   "Gentium Book Plus", "Gentium Plus", Palatino, "Palatino Linotype", "Times New Roman", serif;
+  --font-english: "Gentium Book Plus", "Iowan Old Style", Charter, Georgia, serif;
+  --font-ui:      Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Display face: cartouche titles, masthead wordmark, section headings that
      want a bit more presence than the UI face. Not used pre-Aegean, so no
      prior value to record above. */
-  --font-display: "Big Caslon", "Hoefler Text", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-display: "Newsreader Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 
-  --col-bg:       #DBD8DC;  /* Wine-dark --ground-panel: cool bone, raised surfaces */
-  --page-bg:      #E7E7E9;  /* Wine-dark --ground: cool bone, page background */
+  --col-bg:       #FDFAFA;  /* raised surfaces: "wine-washed" white (John, 2026-12-04; was bone #FCF9F3) */
+  --page-bg:      #F7F2F1;  /* page: white with a trace of the wine (John, 2026-12-04; was bone #F5F0E6) */
   --text:         #241827;  /* Wine-dark --ink */
   --text-mid:     #5B4C58;  /* Wine-dark --ink-soft */
   --text-light:   #5B4C58;  /* collapsed onto --ink-soft: the palette defines only two
@@ -101,7 +101,11 @@
                                 (John, 2026-07-21: "too much pink" — tempered the palette,
                                 same wine identity) — see docs/DESIGN.md and the dark-theme
                                 block below for the matching shift. */
-  --border:       #CFC7CC;  /* Wine-dark --rule: soft decorative hairline */
+  --border:       #E2D7D6;  /* Wine-dark --rule: soft decorative hairline */
+  /* The edge of a control or a meter's track: the line that says "this is a
+     field", so it holds 3:1 on every surface here (3.4-4.1:1), where the
+     decorative hairline above need not (WCAG 1.4.11). */
+  --edge-ui:      #837580;
   /* Land/sea fills (2026-07-28, contrast fix): land↔sea used to differ by
      only 1.086:1 here and, worse, INVERT in dark theme (land lighter here,
      darker there) — a reader who learns "pale is land" learned the opposite
@@ -131,8 +135,8 @@
   --scene-map-coast:      #565060; /* coast boundary; darkened so it clears 3:1 over
                                      the blue sea (3.99:1) as well as the land (6.68:1) */
   --scene-map-label-halo: #F8F7F3; /* preserves labels across coastlines */
-  --popup-bg:     #DBD8DC;  /* same raised surface as --col-bg */
-  --popup-shadow: 0 4px 24px rgba(0,0,0,.18);
+  --popup-bg:     #FDFAFA;  /* same raised surface as --col-bg */
+  --popup-shadow: 0 1px 2px rgba(60,40,20,.08), 0 3px 10px rgba(60,40,20,.08);
   --greek-hover:        color-mix(in srgb, var(--accent) 10%, transparent);
   --greek-hover-border: color-mix(in srgb, var(--accent) 20%, transparent);
   --greek-active:       color-mix(in srgb, var(--accent) 24%, var(--page-bg));
@@ -295,23 +299,40 @@
 
   /* Semantic colours used in a few hardcoded spots; aliased here so the dark
      theme can remap them. */
-  --on-accent:    #f5f9f8;   /* text/icon sitting on an --accent fill */
-  --input-bg:     #ffffff;   /* text inputs, modals */
+  --on-accent:    #FDFAFA;   /* text/icon sitting on an --accent fill */
+  --input-bg:     #FFFDF9;   /* text inputs, modals */
   --hit-bg:       #ffe29b;   /* search-hit token highlight */
   --target-bg:    #fff3d6;   /* jumped-to line tint */
   --mark-bg:      #ffe29b;   /* <mark> in English/search results */
   --error:        #b22323;
+
+  /* Night heroes: the two poems' doors (home, /start/, the poem indexes, the
+     landing pages, the poem cards on reference pages). They are night in both
+     themes, so both theme blocks carry the same values; swap them here and
+     every hero follows. Translucent tints are mixed from these in place. */
+  --hero-ground:        #14101A;   /* behind the pair on the home page */
+  --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
+  --hero-ink-soft:      #DDD3C5;   /* meta lines */
+  --hero-iliad-accent:  #F0B28A;
+  --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
+  --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
+  --hero-iliad-night:   linear-gradient(180deg, #1B1218 0%, #261419 52%, #32171A 100%);
+  --hero-odyssey-accent: #A9D6E8;
+  --hero-odyssey-glow:  #4A8EB0;   /* sea light, inner */
+  --hero-odyssey-deep:  #286082;   /* sea light, outer */
+  --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
+  --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
      dominates: equal-ish optical size, and Greek verse leading compressed
      toward the English so the two columns sit at roughly the same height. */
-  --lh-greek:     1.7;
-  --lh-english:   1.72;
-  --fs-greek:     1.05rem;
-  --fs-english:   1.08rem;  /* nudged up to balance the two typefaces' x-heights */
-  --fs-ref:       0.78rem;
-  --fs-linenum:   0.72rem;
+  --lh-greek:     1.62;
+  --lh-english:   1.62;
+  --fs-greek:     1.25rem;
+  --fs-english:   1.1875rem;  /* nudged up to balance the two typefaces' x-heights */
+  --fs-ref:       0.75rem;
+  --fs-linenum:   0.6875rem;
 
   /* ── Spacing scale (Design punch-list #8, 2026-07-18) ──────────────────
      A single modular step-scale so gaps/padding across the shell draw from
@@ -327,7 +348,33 @@
   /* One canonical off-canvas side-panel width, replacing the four drifted
      values (368/352/320/319px ≈ 23/22/20rem) the TOC, scene rail, settings and
      word/lexicon rails had each grown independently (#8). */
-  --panel-w: 22rem;
+  --panel-w: 23rem;
+
+  /* ── Edition skin (redesign round 1) ─────────────────────────────────
+     Tokens the older skins did not need. Each is a role, so a later skin can
+     swap the value and nothing else. */
+  --surface-sunk: #EEE6E5;   /* wells: inputs at rest, segmented-control tracks */
+  --ink-inverse:  #F5F0E6;   /* text on the dark hero panels (both themes) */
+  --iliad:        #9A4A1F;   /* the Iliad's own colour: ember / bronze */
+  --odyssey:      #1D5A70;   /* the Odyssey's own colour: the sea at dusk */
+  --work-accent:  var(--accent); /* set per work on <body data-work> */
+  --radius-1: 2px;
+  --radius-2: 3px;
+  --radius-3: 4px;
+  --radius-pill: 2px;
+  --shadow-1: 0 1px 2px rgba(60,40,20,.07);
+  --shadow-2: 0 1px 2px rgba(60,40,20,.08), 0 3px 10px rgba(60,40,20,.08);
+  --bar-h: 3.5rem;           /* the one header height, site and reader */
+  --measure: 34rem;          /* a comfortable prose line */
+  /* Type scale: a 1.2 minor third off the 1rem UI size. */
+  --step--2: 0.6875rem;
+  --step--1: 0.8125rem;
+  --step-0:  1rem;
+  --step-1:  1.1875rem;
+  --step-2:  1.5rem;
+  --step-3:  2rem;
+  --step-4:  2.75rem;
+  --step-5:  3.75rem;
 }
 
 /* ── Night mode ───────────────────────────────────────────────────────
@@ -338,8 +385,8 @@
   --col-bg:       #211828;  /* Wine-dark --ground-panel dark */
   --page-bg:      #181120;  /* Wine-dark --ground dark */
   --text:         #EDE6E8;  /* Wine-dark --ink dark (bone) */
-  --text-mid:     #B7A9B4;  /* Wine-dark --ink-soft dark */
-  --text-light:   #B7A9B4;  /* same collapse as light mode, see note above */
+  --text-mid:     #B7A9B4;  /* the old wine-dark value, restored (John, 2026-11-30) */
+  --text-light:   #B7A9B4;  /* the old wine-dark value, restored (John, 2026-11-30) */
   /* See the :root block's comment. Dark needed a real lift off --text-mid
      (not a hairline nudge, unlike light) — the washed ramp's top step sits
      at a MID luminance in dark theme (the ramp lightens with height, see
@@ -351,15 +398,20 @@
                                 not re-paletted; contrast re-verified, see scratchpad
                                 contrast-check run). Was #D98BA3. */
   --accent-light: #E4B3AA;  /* Wine-dark --gold-deco dark. Was #E8A6BA. */
-  --border:       #3A2C38;  /* Wine-dark --rule dark */
-  --scene-map-sea:        #0A1C2A; /* deep Aegean water, deepened so warm land reads
-                                       lighter than sea in BOTH themes */
+  --border:       #3A2C38;  /* the old wine-dark value, restored (John, 2026-11-30) */
+  --edge-ui:      #7A7285;  /* 3.5-4.2:1 on the dark surfaces */
+  --scene-map-sea:        #031C46; /* deep Aegean water: a navy that reads as sea, not
+                                       charcoal (John: sea is blue), yet still darker than
+                                       warm land in BOTH themes (1.59:1). Was #0A1C2A. */
   --flaxman-ink:          rgba(237,230,232,0.67); /* ink A (John): bone, subtle, not inverted */
   --flaxman-hachure:      #D1CACC; /* hachure-only ink, see the @media dark block's comment */
   --scene-map-land:       #473E35; /* warm dark ground, see @media dark block's comment */
   --scene-map-coast:      #8FA3AE; /* coast boundary, 3.99:1 over land / 6.61:1 over sea */
   --scene-map-label-halo: #17131C; /* preserves labels across coastlines */
-  --plate-lagoon:         #0A2430; /* plate terrain, dark — see the @media dark block's comment */
+  --plate-lagoon:         #0A339C; /* shallow water, dark: a clear blue, lighter than the navy sea
+                                       (John, 2026-12-06: "just make it bluer"). Near the land fill in
+                                       lightness, so hue (blue on brown) and the coast stroke
+                                       (4.08:1) set it off; still a touch darker than land. */
   --plate-marsh:          #46503A;
   --plate-plain:          #52483A;
   --plate-upland:         #584A3B;
@@ -392,7 +444,7 @@
   --plate-contour:        #C2B189; /* band hairline, dark: lighter than every ramp step,
                                      see the :root block's comment */
   --popup-bg:     #211828;
-  --popup-shadow: 0 6px 28px rgba(0,0,0,.55);
+  --popup-shadow: 0 1px 2px rgba(0,0,0,.4), 0 3px 12px rgba(0,0,0,.3);
   --greek-hover:        color-mix(in srgb, var(--accent) 14%, transparent);
   --greek-hover-border: color-mix(in srgb, var(--accent) 24%, transparent);
   --greek-active:       color-mix(in srgb, var(--accent) 26%, var(--page-bg));
@@ -404,12 +456,35 @@
   --draft:        #8FB0C9;  /* slate-blue, see the light-theme --draft comment above */
 
   --on-accent:    #0d1415;   /* dark text reads on the lighter dark-mode accent */
-  --input-bg:     #1d2426;
+  --input-bg:     #231F2C;
   --hit-bg:       rgba(255, 196, 110, 0.28);   /* translucent so light text stays readable */
   --target-bg:    rgba(255, 196, 110, 0.14);
   --mark-bg:      rgba(255, 196, 110, 0.30);
   --error:        #f08a82;
+
+  /* Night heroes: the two poems' doors (home, /start/, the poem indexes, the
+     landing pages, the poem cards on reference pages). They are night in both
+     themes, so both theme blocks carry the same values; swap them here and
+     every hero follows. Translucent tints are mixed from these in place. */
+  --hero-ground:        #14101A;   /* behind the pair on the home page */
+  --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
+  --hero-ink-soft:      #DDD3C5;   /* meta lines */
+  --hero-iliad-accent:  #F0B28A;
+  --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
+  --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
+  --hero-iliad-night:   linear-gradient(180deg, #1B1218 0%, #261419 52%, #32171A 100%);
+  --hero-odyssey-accent: #A9D6E8;
+  --hero-odyssey-glow:  #4A8EB0;   /* sea light, inner */
+  --hero-odyssey-deep:  #286082;   /* sea light, outer */
+  --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
+  --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
   color-scheme:   dark;
+
+  --surface-sunk: #120C18;
+  --iliad:        #E0A070;
+  --odyssey:      #7FC0D8;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 1px 2px rgba(0,0,0,.4), 0 3px 12px rgba(0,0,0,.3);
 }
 
 :root[data-theme="light"] {
@@ -475,7 +550,7 @@
      swap, so the row still reads as a deliberate band rather than the page
      continuing under the header — a plain-grey copy of --page-bg tried
      first read as barely separated. */
-  --nav-panel-bg: color-mix(in srgb, var(--accent) 16%, var(--page-bg));
+  --nav-panel-bg: var(--col-bg);
 }
 
 /* Dark-mode select chevron (lighter stroke to match the dark accent). */
@@ -533,21 +608,19 @@ select {
   font-size: 0.85rem;
   color: var(--text);
   background: var(--col-bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--edge-ui);
+  border-radius: var(--radius-1);
   padding: 0.25rem 0.5rem;
 }
 
+/* A status is a word in letterspaced capitals, not a box. */
 .status-tag {
   font-family: var(--font-ui);
   font-size: .66rem;
   text-transform: uppercase;
   letter-spacing: .1em;
+  font-weight: 600;
   color: var(--error);
-  border: 1px solid var(--error);
-  border-radius: 999px;
-  padding: .12rem .5rem;
-  background: color-mix(in srgb, var(--error) 7%, transparent);
   white-space: nowrap;
 }
 
@@ -618,7 +691,7 @@ select {
   color: var(--text);
   background-color: var(--col-bg);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-1);
   padding: 0.22rem 1.85rem 0.22rem 0.6rem;
   cursor: pointer;
   -webkit-appearance: none;
@@ -867,46 +940,8 @@ select {
 }
 .theme-icon { display: inline-flex; }
 .theme-icon svg { display: block; }
-/* Book stepper (John's nav-bar merge brief, 2026-07-24): replaces the old
-   Books 1–24 link-map row. A plain text button pair either side of the
-   current book's label; the arrow is simply absent at either end of the
-   work (book 1 has no ‹, the last book has no ›) rather than shown
-   disabled. */
-.nav-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  color: var(--text-mid);
-}
-.nav-stepper-label {
-  font-weight: 600;
-  white-space: nowrap;
-}
-.nav-stepper-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  padding: 0.15rem 0.3rem;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  color: var(--text-mid);
-  text-decoration: none;
-  line-height: 1;
-}
-.nav-stepper-arrow:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--border);
-}
-
-/* The dedicated .header-compact-stepper row (John's call, 2026-07-25,
-   removed the same day) is gone: the control row (.nav-panel) now shows its
-   own .nav-stepper continuously from 681px up, so a second, duplicate
-   stepper row was redundant the moment the control row stopped being
-   hidden behind the ☰ drawer at that width. */
+/* The book stepper in the control row went on 2026-12-03 (John): the end of
+   every book and the Contents drawer already step between books. */
 
 /* Nav-bar translation/view/posture/Chart Room controls (John's nav-bar merge
    brief, 2026-07-24) — server-rendered in ReaderShell.astro's .nav-panel,
@@ -970,8 +1005,7 @@ select {
 }
 .nav-chart-room:focus-visible,
 .nav-posture-seg button:focus-visible,
-.nav-posture-action:focus-visible,
-.nav-stepper-arrow:focus-visible {
+.nav-posture-action:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -1030,18 +1064,15 @@ select {
   font-weight: 600;
   cursor: pointer;
   padding: 0.22rem 0.7rem;
-  border: 1px solid var(--border);
-  background: var(--col-bg);
+  border: 0;
+  background: transparent;
   color: var(--text-mid);
 }
-.nav-posture-seg button + button { border-left: none; }
-.nav-posture-seg button:first-child { border-radius: 4px 0 0 4px; }
-.nav-posture-seg button:last-child { border-radius: 0 4px 4px 0; }
-.nav-posture-seg button:hover { background: var(--border); }
+.nav-posture-seg button:hover { color: var(--text); }
 .nav-posture-seg button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
 }
 .nav-posture-action {
   font-family: var(--font-ui);
@@ -1393,9 +1424,9 @@ select {
   color: var(--text-mid);
   background: var(--col-bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   padding: 0.7rem 0.9rem;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--popup-shadow);
   text-wrap: pretty;
 }
 .bekker-info-pop .bk-fixed { color: var(--text-mid); font-weight: 600; }
@@ -1472,18 +1503,15 @@ select {
   font-size: 0.78rem;
   cursor: pointer;
   padding: 0.22rem 0.7rem;
-  border: 1px solid var(--border);
-  background: var(--col-bg);
+  border: 0;
+  background: transparent;
   color: var(--text-mid);
 }
-.view-toggle button + button { border-left: none; }
-.view-toggle button:first-child { border-radius: 4px 0 0 4px; }
-.view-toggle button:last-child { border-radius: 0 4px 4px 0; }
-.view-toggle button:hover { background: var(--border); }
+.view-toggle button:hover { color: var(--text); }
 .view-toggle button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
 }
 
 /* Print / Save-as-PDF button and chapter-selector dropdown. */
@@ -1512,8 +1540,8 @@ select {
   min-width: 170px;
   background: var(--col-bg);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+  border-radius: var(--radius-1);
+  box-shadow: var(--popup-shadow);
   z-index: 200;
   overflow: hidden;
 }
@@ -2234,7 +2262,6 @@ select {
   z-index: 101;
   display: flex;
   flex-direction: column;
-  box-shadow: -2px 0 18px rgba(0, 0, 0, 0.12);
   overflow: hidden;
 }
 
@@ -2299,8 +2326,8 @@ select {
     max-height: 80dvh;
     border-left: none;
     border-top: 1px solid var(--border);
-    border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.14);
+    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    box-shadow: var(--shadow-2);
   }
   .word-sidebar.as-sheet .word-sidebar-body {
     padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
@@ -2320,8 +2347,8 @@ select {
     max-height: 80dvh;
     border-left: none;
     border-top: 1px solid var(--border);
-    border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.14);
+    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    box-shadow: var(--shadow-2);
   }
   .word-sidebar-body {
     padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
@@ -2338,8 +2365,8 @@ select {
   z-index: 60;
   background: var(--col-bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius-2);
+  box-shadow: var(--popup-shadow);
   max-height: 60vh;
   overflow: hidden;
   display: flex;
@@ -2477,7 +2504,7 @@ select {
 }
 
 .lex-tab.active {
-  color: var(--accent);
+  color: var(--text);
   border-bottom-color: var(--accent);
 }
 
@@ -2996,10 +3023,12 @@ select {
    render identically (was previously scoped to the home page only). */
 .support-card {
   margin-top: 0.9rem;
-  background: var(--col-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1.15rem 1.3rem 1.3rem;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 1.15rem 0 1.3rem;
 }
 .support-card .eyebrow {
   font-family: var(--font-ui);
@@ -3035,16 +3064,18 @@ select {
   color: var(--text-mid);
   margin: 0 0 1.05rem;
 }
+/* The one filled button the site keeps: a gift is the page's single action. */
 .btn-donate {
   display: inline-block;
   font-family: var(--font-ui);
-  font-size: .85rem;
+  font-size: .75rem;
   font-weight: 600;
-  letter-spacing: .03em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   text-decoration: none;
   padding: .5rem 1.05rem;
   border: 1px solid var(--accent);
-  border-radius: 4px;
+  border-radius: var(--radius-1);
   background: var(--accent);
   color: var(--on-accent);
   transition: filter .12s ease;
@@ -3381,7 +3412,7 @@ select {
      `.stacked-both`) so Greek/English get the full comfortable single-column
      type here, not the narrowed two-up sizing — real width is available now
      that the columns aren't parallel. */
-  .reader-body.view-both .stacked-both {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) {
     display: block;
   }
   .align-group + .align-group {
@@ -3389,14 +3420,14 @@ select {
     padding-top: 1rem;
     border-top: 1px solid var(--border);
   }
-  .reader-body.view-both .stacked-both .greek-col {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-col {
     font-size: var(--fs-greek);
     line-height: var(--lh-greek);
     margin-bottom: 0.5rem;
   }
-  .reader-body.view-both .stacked-both .greek-line { gap: 0.35rem; }
-  .reader-body.view-both .stacked-both .line-num { min-width: 1.8rem; font-size: var(--fs-linenum); }
-  .reader-body.view-both .stacked-both .english-col {
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-line { gap: 0.35rem; }
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .line-num { min-width: 1.8rem; font-size: var(--fs-linenum); }
+  .reader-body.view-both :is(.stacked-both, .aligned-groups) .english-col {
     font-size: var(--fs-english);
     line-height: var(--lh-english);
   }
@@ -3470,7 +3501,7 @@ body.toc-open .toc-backdrop { opacity: 1; }
   transition: transform 0.2s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 2px 0 18px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
 }
 body.toc-open .toc-sidebar { transform: translateX(0); }
 
@@ -3848,7 +3879,6 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   transition: transform 0.2s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 2px 0 18px rgba(0, 0, 0, 0.14);
 }
 .scene-rail.open { transform: translateX(0); }
 
@@ -3937,7 +3967,6 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   transition: transform 0.2s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: -2px 0 18px rgba(0, 0, 0, 0.12);
   overflow: hidden;
 }
 .settings-sidebar.open { transform: translateX(0); }
@@ -3950,8 +3979,8 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
     max-height: 70vh;
     border-left: none;
     border-top: 1px solid var(--border);
-    border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.14);
+    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    box-shadow: var(--shadow-2);
     transform: translateY(100%);
   }
   .settings-sidebar.open { transform: translateY(0); }
@@ -4100,35 +4129,63 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   min-width: 2.5rem;
   text-align: right;
 }
+/* The track is drawn here, not left to the browser, whose unfilled track
+   is about 1.3:1 on these surfaces: the part still to go is --edge-ui (3:1),
+   the part covered the accent. --fill is the value as a percentage, set on
+   the input by Reader.svelte (WebKit has no ::-moz-range-progress). */
 .settings-slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  accent-color: var(--accent);
+  height: 1.25rem;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
-  height: 4px;
 }
+.settings-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--edge-ui) var(--fill, 50%));
+}
+.settings-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(2px - 0.5rem);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.settings-slider input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--edge-ui); }
+.settings-slider input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.settings-slider input[type="range"]::-moz-range-thumb { width: 1rem; height: 1rem; border: 0; border-radius: 50%; background: var(--accent); }
+.settings-slider input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
 .copy-cite-btn {
   position: fixed;
   z-index: 300;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: 5px;
-  padding: 0.28rem 0.55rem;
+  background: var(--popup-bg);
+  color: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 0;
+  min-height: 1.75rem;
+  padding: 0.28rem 0.6rem;
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   display: flex;
   align-items: center;
   gap: 0.3rem;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  box-shadow: var(--shadow-1);
   transform: translateX(-50%) translateY(calc(-100% - 6px));
   white-space: nowrap;
   transition: opacity 0.1s ease;
   pointer-events: auto;
 }
-.copy-cite-btn:hover { opacity: 0.88; }
+.copy-cite-btn:hover { color: var(--accent); border-color: var(--accent); }
 
 .settings-check-row {
   display: flex;
@@ -4148,47 +4205,56 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   color: var(--text-light);
   margin-top: 0.15rem;
 }
+/* A setting that is on or off is a square box, ticked with a square of ink
+   when on. The whole row is the label, so the target is the row. */
 .settings-pill {
   position: relative;
   display: inline-block;
-  width: 2.2rem;
-  height: 1.25rem;
+  width: 1.125rem;
+  height: 1.125rem;
   flex-shrink: 0;
 }
 .settings-pill input { opacity: 0; width: 0; height: 0; position: absolute; }
 .settings-pill-track {
   position: absolute;
   inset: 0;
-  background: var(--border);
-  border-radius: 1rem;
-  transition: background 0.18s ease;
+  /* Off is a state the track alone shows: 3:1, not the hairline colour. */
+  border: 1px solid var(--edge-ui);
+  border-radius: 0;
+  background: transparent;
 }
-.settings-pill input:checked ~ .settings-pill-track { background: var(--accent); }
+.settings-pill input:checked ~ .settings-pill-track { border-color: var(--text); }
+/* The input itself is a 0x0 box: the ring goes on the track a reader sees. */
+.settings-pill input:focus-visible ~ .settings-pill-track { outline: 2px solid var(--accent); outline-offset: 2px; }
 .settings-pill-thumb {
   position: absolute;
-  top: 0.175rem;
-  left: 0.175rem;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.18s ease;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0;
+  background: var(--text);
+  opacity: 0;
   pointer-events: none;
 }
-.settings-pill input:checked ~ .settings-pill-thumb { transform: translateX(0.975rem); }
+.settings-pill input:checked ~ .settings-pill-thumb { opacity: 1; }
 
 .settings-reset {
   margin-top: 1rem;
   padding: 0.35rem 0.8rem;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
-  color: var(--text-mid);
+  min-height: 2.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
   background: none;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--edge-ui);
+  border-radius: var(--radius-1);
   cursor: pointer;
 }
-.settings-reset:hover { color: var(--text); background: var(--border); }
+.settings-reset:hover { color: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .settings-sidebar { transition: none; }
@@ -4556,18 +4622,18 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   font-weight: 600;
   cursor: pointer;
   padding: 0.22rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--col-bg);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text-mid);
   white-space: nowrap;
 }
-.posture-btn:hover { border-color: var(--accent); color: var(--accent); }
+.posture-btn:hover { color: var(--text); }
 .posture-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .posture-btn[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
 }
 /* At/above 691px the nav bar's own posture control (ReaderShell.astro's
    .nav-posture-seg / .nav-posture-action) takes over — hide this strip copy
@@ -4711,9 +4777,7 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.35;
-  padding: 0.02em 0.4em;
-  border: 1px solid var(--draft);
-  border-radius: 3px;
+  padding: 0;
   color: var(--draft);
   white-space: nowrap;
 }
@@ -4860,7 +4924,6 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
   padding: 0.5rem 1rem;
   background: var(--col-bg);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
   transform: translateY(100%);
   transition: transform 0.15s ease;
 }
@@ -4926,6 +4989,74 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
 @media (max-width: 680px) {
   .reader-body.view-both .verse-groups.stacked-both .align-group { display: block; }
 }
+
+/* ── Both view alignment groups (Reader.svelte's .aligned-groups, 2026-12-05)
+   An epic's Both view is cut into the groups alignGroups makes: the Greek
+   lines from one English tick to the next and the English between those
+   ticks. On a wide screen each group is a row, Greek beside English, so the
+   two columns start level at every tick; one column of each let the English
+   run ahead of the Greek. Each row is a subgrid of the .seg-row, so every row
+   shares its column tracks and gutter (print's `auto` Greek track included:
+   one width for the whole book, not one per row). At phone width the groups
+   stack (the :is(.stacked-both, .aligned-groups) rules), the server markup
+   included. `not all and (max-width: 680px)` is the exact complement of the
+   phone's `max-width: 680px`: no fractional width (680.5px) falls between
+   them. (Range syntax, `width > 680px`, says the same, but Safari before
+   16.4 ignores it and would lose the rows.) */
+@media not all and (max-width: 680px) {
+  .reader-body.view-both .aligned-groups .align-group {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  /* No subgrid (Chrome before 117, some print engines): each row takes the
+     .seg-row's own two columns and gutter, as the Kosmos rows above do, so
+     Greek and English still sit side by side. */
+  @supports not (grid-template-columns: subgrid) {
+    .reader-body.view-both .aligned-groups .align-group {
+      grid-template-columns: inherit;
+      column-gap: inherit;
+    }
+  }
+}
+/* A tick on a paragraph break (Murray, Il. 1.205) opens its row's English
+   with the break's <br>, which set the English a line below its Greek. Hide
+   it: the paragraph indent stays, as `.para-br + .bk-seg::before` still
+   matches a hidden <br>. Not while a pending view joins the chunks into one
+   prose (data-rview / data-rposture, below): there the break is real. */
+:root:not([data-rview]):not([data-rposture]) .reader-body.view-both .aligned-groups .align-group .ross-prose > .para-br:first-child { display: none; }
+/* While a saved single-language view or Reader mode is pending (data-rview /
+   data-rposture, removed on mount), the server's groups paint as the one
+   column the island will render: the group boxes drop out so the Greek lines
+   run on, and the English chunks join into one block of prose on the row
+   itself, which carries .ross-prose's gutter and positioning for the
+   .bk-num ticks. */
+:root[data-rview] .reader-body.view-both .aligned-groups .align-group,
+:root[data-rview="english"] .reader-body.view-both .aligned-groups :is(.english-col, .ross-prose),
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .aligned-groups :is(.align-group, .english-col, .ross-prose) { display: contents; }
+/* Greek-only: one centred track as wide as the book's widest line, so every
+   group's Greek shares the left edge the single column will have. */
+:root[data-rview="greek"] .reader-body.view-both .seg-row.aligned-groups {
+  grid-template-columns: fit-content(calc(42rem * var(--colw-scale, 1)));
+  justify-content: center;
+}
+:root[data-rview="greek"] .reader-body.view-both .aligned-groups .greek-col { margin: 0; }
+:root[data-rview="english"] .reader-body.view-both .seg-row.aligned-groups {
+  display: block;
+  position: relative;
+  max-width: calc(42rem * var(--colw-scale, 1));
+  margin: 0 auto;
+  padding-left: 2.6rem;
+}
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .aligned-groups .greek-col { display: none; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row.aligned-groups {
+  display: block;
+  max-width: 36rem;
+  margin: 0 auto;
+  /* Reader mode has no tick gutter (its .bk-num are hidden): no English-only
+     bridge padding either, or the prose shifts and rewraps on mount. */
+  padding-left: 0;
+}
 /* The "Show bracketed Greek" setting: hides the transliteration brackets
    (lib/kosmos.ts `tr` spans) and nothing else. */
 .reader-body.hide-translit .k-tr { display: none; }
@@ -4938,3 +5069,1132 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
 }
 .trans-licence a { color: inherit; text-decoration: underline; }
 .settings-trans .trans-licence { display: block; margin: 0.35rem 0 0; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Edition skin (redesign rounds 1-2). Everything above still supplies layout
+   and behaviour; this layer restyles the reader chrome on the new tokens.
+   Reader-header rules sit under `.page-header.rh` so they out-rank the
+   older breakpoint rules without editing them. Screen only: the poem prints
+   from the sheet above, and the book head from the print block at the end.
+   ═════════════════════════════════════════════════════════════════════════ */
+@media screen {
+
+body[data-work="iliad"] { --work-accent: var(--iliad); }
+body[data-work="odyssey"] { --work-accent: var(--odyssey); }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Links that no rule has claimed take the wine accent, not browser blue. */
+:where(a:not([class])) { color: var(--accent); text-underline-offset: 0.15em; }
+
+/* ── Reader header: one bar ───────────────────────────────────────────────
+   The grammar, left to right: where you are (wordmark, poem, book), the
+   book's panels (Contents, Scenes, Chart Room), how the text is shown
+   (translation, language, mode), then the tools. Reader tools are words;
+   only search, help, theme and support, which every reader knows, are
+   icons. One row from 1024px up, two rows on a tablet, a dock on a phone. */
+.page-header.rh {
+  --header-pad-x: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0 var(--header-pad-x);
+  background: var(--col-bg);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+.page-header.rh .header-bar {
+  min-height: var(--bar-h);
+  flex-wrap: nowrap;
+  gap: 0 0.75rem;
+}
+.page-header.rh .header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-right: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: visible;
+}
+.page-header.rh .header-title .home-link {
+  display: inline-flex;
+  flex-direction: row;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.page-header.rh .home-wordmark .wordmark-name { font: inherit; letter-spacing: inherit; color: inherit; }
+.page-header.rh .header-title .home-link:hover,
+.page-header.rh .home-wordmark:hover .wordmark-name { color: var(--accent); }
+.page-header.rh .header-title .title-sep {
+  display: block;
+  width: 1px;
+  height: 1.25rem;
+  background: var(--border);
+  font-size: 0;
+}
+.page-header.rh .work-switcher {
+  height: 2.25rem;
+  padding: 0 1.5rem 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
+  background-color: transparent;
+  background-position: right 0.5rem center;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--text);
+}
+.page-header.rh .work-switcher:hover { background-color: transparent; color: var(--accent); border-color: transparent; }
+/* Where the browser can, the poem menu is as wide as the poem's name. */
+@supports (field-sizing: content) {
+  .page-header.rh .work-switcher { field-sizing: content; }
+}
+/* The reader shows the poem's title as a link to the poem's page, not a
+   picker (John, 2026-12-03): the select's chevron and its room go. */
+.page-header.rh a.work-switcher { display: inline-flex; align-items: center; background-image: none; padding-right: 0.5rem; text-decoration: none; }
+.page-header.rh a.work-switcher:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* One look for every tool in the bar. */
+.page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action) {
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  min-width: 2.125rem;
+  width: auto;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action):hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+.page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .settings-toggle)[aria-expanded="true"] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
+}
+.page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .settings-toggle)[aria-expanded="true"] :is(svg, .nav-chart-room-icon) { color: var(--accent); }
+/* Chart Room shows an icon OR its label, never both: with only the icon
+   showing, the text underline above has nothing to draw under, so the open
+   state marks the icon itself (colour alone is not enough, Codex 2026-12-01). */
+.page-header.rh .nav-chart-room[aria-expanded="true"] .nav-chart-room-icon { box-shadow: 0 7px 0 -3px var(--accent); }
+.page-header.rh :is(.toc-toggle, .scenes-toggle, .nav-chart-room, .header-search, .settings-toggle, .help-trigger, .theme-toggle, .header-support, .nav-posture-action, .work-switcher, .nav-trans-select):focus-visible,
+.page-header.rh .view-toggle button:focus-visible,
+.page-header.rh .nav-posture-seg button:focus-visible,
+.page-header.rh .home-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.page-header.rh :is(.toc-toggle-icon, .scenes-toggle-icon, .nav-chart-room-icon, .hsup-heart) { display: inline-flex; font-size: inherit; line-height: 1; }
+.page-header.rh :is(.hs-icon, .theme-toggle svg, .nav-chart-room-icon) { color: var(--text-mid); }
+.page-header.rh .hsup-heart { color: var(--accent); }
+.page-header.rh .help-trigger { font-size: 0.9375rem; font-weight: 600; color: var(--text-mid); }
+.page-header.rh .bar-actions { gap: 0.125rem; flex: 0 0 auto; }
+.page-header.rh .bar-divider { display: none; }
+.page-header.rh .hs-kbd {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  padding: 0.1rem 0.3rem;
+  background: transparent;
+  color: var(--text-light);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+}
+/* "Go to" is a search field in outline. */
+.page-header.rh .command-palette-trigger {
+  border-color: var(--edge-ui);
+  background: transparent;
+  padding: 0 0.5rem 0 0.6rem;
+  margin-right: 0.25rem;
+}
+.page-header.rh .command-palette-trigger:hover { border-color: var(--text); background: transparent; color: var(--text); }
+
+/* Words, not pictures, for the panels and the settings. */
+.page-header.rh .nav-panel :is(.toc-toggle-icon, .scenes-toggle-icon) { display: none; }
+.page-header.rh :is(.nav-toc-label, .nav-scenes-label) { display: inline; }
+.page-header.rh .nav-chart-room-label { display: none; }
+.page-header.rh .settings-text { display: none; }
+.page-header.rh .settings-aa {
+  display: inline;
+  font-family: var(--font-english);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.page-header.rh .hsup-text { display: none; }
+.page-header.rh .header-lexicon .hs-icon { display: none; }
+/* The Jump form repeats what "Go to" does. */
+.page-header.rh .nav-jump-wrap { display: none; }
+@media (min-width: 760px) and (max-width: 1023px) {
+  .page-header.rh .nav-chart-room-label { display: inline; }
+  .page-header.rh .nav-chart-room-icon { display: none; }
+}
+/* Tablet (two rows): the top row has room, so its tools carry their words. */
+@media (min-width: 691px) and (max-width: 1023px) and (min-height: 501px) {
+  .page-header.rh .command-palette-trigger .hs-text,
+  .page-header.rh .settings-text { display: inline; }
+  .page-header.rh .settings-aa { display: none; }
+  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
+}
+
+/* Second row (tablet); folded into the bar from 1024px. */
+.page-header.rh .nav-panel {
+  margin: 0 calc(-1 * var(--header-pad-x));
+  width: calc(100% + 2 * var(--header-pad-x));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.page-header.rh .nav-panel-inner { flex-wrap: nowrap; min-height: 2.75rem; row-gap: 0; }
+.page-header.rh .nav-group-left { gap: 0.125rem; }
+.page-header.rh .nav-group-right { gap: 0.5rem; }
+
+
+/* Translation picker: a real select, wide enough for its short name. */
+.page-header.rh .nav-trans-select {
+  flex: 0 0 auto;
+  min-width: 4.5rem;
+  height: 2.125rem;
+  max-width: none;
+  padding: 0 1.6rem 0 0.625rem;
+  border: 1px solid var(--edge-ui);
+  border-radius: var(--radius-1);
+  background-color: var(--col-bg);
+  background-position: right 0.5rem center;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+.page-header.rh .nav-trans-select:hover { border-color: var(--text); }
+
+/* Language: three words between thin rules; the chosen one in ink over a
+   garnet underline, like Scholar / Reader beside it. The same control
+   wherever a view toggle appears on a reader page (the settings sheet has
+   one). */
+.reader-page .view-toggle {
+  align-items: center;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.reader-page .view-toggle button,
+.reader-page .view-toggle button:first-child,
+.reader-page .view-toggle button:last-child {
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+.reader-page .view-toggle button:not(:first-child) {
+  background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat;
+}
+.reader-page .view-toggle button:hover { color: var(--text); }
+.reader-page .view-toggle button.active {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
+}
+.reader-page .view-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page-header.rh .view-toggle { flex: 0 0 auto; }
+/* Mode: the same words-between-rules as the language switch. */
+.page-header.rh .nav-posture-seg { align-items: center; gap: 0; flex: 0 0 auto; }
+.page-header.rh .nav-posture-seg button {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+.page-header.rh .nav-posture-seg button + button {
+  background: linear-gradient(var(--edge-ui), var(--edge-ui)) left center / 1px 0.875rem no-repeat;
+}
+.page-header.rh .nav-posture-seg button:hover { color: var(--text); }
+.page-header.rh .nav-posture-seg button.active {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.45em;
+}
+/* The one-button form of the mode switch (narrow bars): an outlined action. */
+.page-header.rh .nav-posture-action { border-color: var(--edge-ui); padding: 0 0.625rem; }
+.page-header.rh .nav-posture-action:hover { border-color: var(--accent); }
+
+/* ≥1024: everything on one 56px row. The wrappers dissolve so each control
+   is an item of the bar and can be ordered into its group. */
+@media (min-width: 1024px) and (min-height: 501px) {
+  .page-header.rh { flex-wrap: nowrap; gap: 0 0.25rem; min-height: var(--bar-h); }
+  .page-header.rh :is(.header-bar, .nav-panel, .nav-panel-inner, .nav-group-left, .nav-group-right) { display: contents; }
+  .page-header.rh .header-title { order: 1; margin-right: 0; flex: 0 0 auto; }
+  .page-header.rh .nav-toc-toggle { order: 3; }
+  .page-header.rh .nav-panel .scenes-toggle { order: 4; }
+  .page-header.rh .nav-chart-room { order: 5; }
+  .page-header.rh :is(.nav-trans-select, .nav-trans-label) { order: 6; margin-left: auto; }
+  .page-header.rh .nav-view-toggle { order: 7; margin-left: 0.375rem; }
+  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { order: 8; margin-left: 0.375rem; margin-right: auto; }
+  .page-header.rh .bar-actions { order: 9; }
+  /* What gives way as the bar narrows, least-needed first. */
+  .page-header.rh .header-lexicon { display: none; }
+  .page-header.rh .hs-kbd { display: none; }
+  .page-header.rh .wordmark-the { display: none; }
+  .page-header.rh .header-support { display: none; }
+  .page-header.rh .command-palette-trigger .hs-text { display: none; }
+  .page-header.rh .command-palette-trigger { padding: 0; }
+  .page-header.rh .nav-posture-seg { display: none; }
+  .page-header.rh .nav-posture-action { display: inline-flex; }
+}
+@media (min-width: 1024px) and (max-width: 1159px) and (min-height: 501px) {
+  .page-header.rh .help-trigger { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1099px) and (min-height: 501px) {
+  .page-header.rh { --header-pad-x: 0.75rem; gap: 0; }
+  .page-header.rh .header-title { gap: 0.375rem; }
+  .page-header.rh .header-title .home-link { font-size: 1.125rem; }
+  .page-header.rh .work-switcher { padding-left: 0.25rem; }
+  .page-header.rh :is(.toc-toggle, .scenes-toggle) { padding: 0 0.375rem; }
+  .page-header.rh :is(.nav-chart-room, .settings-toggle, .theme-toggle) { min-width: 2rem; padding: 0 0.375rem; }
+  .page-header.rh .view-toggle button { padding: 0 0.4375rem; }
+  .page-header.rh .nav-posture-action { padding: 0 0.5rem; }
+  .page-header.rh .command-palette-trigger { margin-right: 0; }
+  .page-header.rh .nav-view-toggle,
+  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { margin-left: 0.25rem; }
+}
+@media (min-width: 1220px) and (min-height: 501px) {
+  .page-header.rh .nav-chart-room-label { display: inline; }
+  .page-header.rh .nav-chart-room-icon { display: none; }
+}
+@media (min-width: 1260px) and (min-height: 501px) {
+  .page-header.rh .command-palette-trigger .hs-text { display: inline; }
+  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
+}
+@media (min-width: 1300px) and (min-height: 501px) {
+  .page-header.rh .nav-posture-seg { display: flex; }
+  .page-header.rh .nav-posture-action { display: none; }
+}
+@media (min-width: 1380px) and (min-height: 501px) {
+  .page-header.rh .settings-text { display: inline; }
+  .page-header.rh .settings-aa { display: none; }
+  .page-header.rh .header-support { display: inline-flex; }
+  .page-header.rh { gap: 0 0.375rem; }
+}
+@media (min-width: 1440px) and (min-height: 501px) {
+  .page-header.rh .wordmark-the { display: inline; }
+  .page-header.rh .header-title .home-link { font-size: 1.375rem; }
+}
+@media (min-width: 1560px) and (min-height: 501px) {
+  .page-header.rh .hs-kbd { display: inline-block; }
+  .page-header.rh .command-palette-trigger { padding-right: 0.5rem; }
+  .page-header.rh .header-lexicon { display: inline-flex; }
+  .page-header.rh .nav-view-toggle,
+  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { margin-left: 0.625rem; }
+}
+/* A phone on its side (short and wide): one row, with words for the two
+   panels and for Settings, and the mode switch in the edition line. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 691px) {
+  .page-header.rh .header-mobile-toggles :is(.toc-toggle-icon, .scenes-toggle-icon),
+  .page-header.rh .settings-aa { display: none; }
+  .page-header.rh .header-mobile-toggles :is(.toc-toggle-text, .scenes-toggle-text),
+  .page-header.rh .settings-text,
+  .page-header.rh .command-palette-trigger .hs-text { display: inline; }
+  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
+  .reader-page .reader-controls { display: flex; align-items: center; gap: 0.75rem; }
+  .reader-page .reader-controls .posture-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-mid);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .reader-page .reader-controls .posture-btn[aria-pressed='true'] { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+}
+@media (max-width: 690px) {
+  .page-header.rh { --header-pad-x: 0.875rem; }
+  .page-header.rh .header-bar { min-height: 3.25rem; gap: 0 0.5rem; }
+  .page-header.rh .header-mobile-toggles,
+  .page-header.rh .command-palette-trigger,
+  .page-header.rh .header-lexicon,
+  .page-header.rh .settings-toggle,
+  .page-header.rh .bar-divider { display: none; }
+  .page-header.rh .header-title { gap: 0.4rem; flex: 1 1 auto; }
+  .page-header.rh .header-title .home-link { font-size: 1.125rem; }
+  .page-header.rh .work-switcher { flex: 0 0 auto; max-width: none; overflow: visible; padding: 0 1.4rem 0 0.35rem; background-position: right 0.4rem center; min-height: 2.75rem; }
+  .page-header.rh .bar-actions { gap: 0; }
+  .page-header.rh :is(.theme-toggle, .header-support) { min-width: 2.75rem; padding: 0; height: 2.75rem; min-height: 2.75rem; }
+}
+@media (max-width: 480px) {
+  .page-header.rh .wordmark-the { display: none; }
+}
+@media (max-width: 350px) {
+  .page-header.rh .header-support { display: none; }
+}
+
+/* ── Book head: one block, then the poem ────────────────────────────────── */
+.book-head {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0;
+}
+.bh-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "titles art" "argument art" "foot foot";
+  column-gap: 1.5rem;
+  align-items: start;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.bh-titles {
+  grid-area: titles;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+}
+.bh-greek {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.bh-en {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--work-accent);
+}
+.bh-argument {
+  grid-area: argument;
+  max-width: 62rem;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-english);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text);
+}
+.bh-art {
+  grid-area: art;
+  align-self: center;
+  width: 15rem;
+  height: 7rem;
+  background: var(--text-mid);
+  -webkit-mask: var(--art) right center / contain no-repeat;
+  mask: var(--art) right center / contain no-repeat;
+  opacity: 0.9;
+}
+.bh-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.5rem;
+  margin-top: 0.375rem;
+}
+.bh-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-mid);
+}
+/* Each item carries its own trailing dot, so a wrapped line never starts
+   with a separator. */
+.bh-meta .sep { display: none; }
+.bh-meta > span:not(.sep):not(:last-child)::after { content: '\00a0\00a0·'; color: var(--rule-strong); }
+/* ── Reader body ────────────────────────────────────────────────────────── */
+.reader-page .reader-body {
+  max-width: calc(1160px * var(--colw-scale, 1));
+  padding-top: 0.5rem;
+}
+.reader-page .greek-col,
+.reader-page .english-col,
+.reader-page .reading-col {
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+}
+.reader-page .english-col .ross-prose,
+.reader-page .reading-col .ross-prose { text-wrap: pretty; hanging-punctuation: first; }
+/* The edition line is a caption, not a second sticky toolbar. */
+.reader-page .reader-controls {
+  position: static;
+  float: left;
+  margin: 0 1.5rem 0.25rem 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 1.5rem;
+}
+.reader-page .reader-controls::before { display: none; }
+.reader-page .reader-body.trans-compare .reader-controls { float: none; margin-right: 0; }
+/* Reader mode: the edition line sits on the reading column's own measure. */
+.reader-page .reader-body.reading-mode .reader-controls { float: none; max-width: 36rem; margin: 0 auto 0.25rem; }
+.reader-page .rc-cite { font-size: var(--step--1); color: var(--text-mid); }
+.reader-page .verse-bracket-legend {
+  margin: 0 0 0.25rem;
+  min-height: 1.5rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.5rem;
+  color: var(--text-mid);
+  text-align: right;
+}
+.reader-page .segment { clear: left; border-top: 0; padding-top: 0; }
+.reader-page .reader-body.verse-line .seg-ref {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.reader-page .reader-body.verse-line .line-num,
+.reader-page .reader-body.verse-line .bk-num { font-weight: 500; }
+/* A gutter numeral in the UI face has a higher baseline than the Greek at the
+   same line height, which made every fifth line 3px taller. Its own box is
+   now one numeral high, so every verse keeps the same step. */
+.reader-page .reader-body.verse-line .greek-line .line-num { line-height: 1; }
+/* The English milestone number sits on its line's baseline, as the Greek one does. */
+.reader-page .reader-body.verse-line .bk-num { transform: translateY(0.34em); font-size: 0.62em; }
+.reader-page .popup { border-radius: var(--radius-2); background: var(--popup-bg); box-shadow: var(--popup-shadow); }
+/* Notes: the note itself at reading size. */
+.reader-page .footnote-num { font-size: var(--step--2); letter-spacing: 0.06em; color: var(--text-mid); }
+.reader-page .footnote-text { font-size: 1rem; line-height: 1.55; }
+
+/* Compare: three columns want the room, and a size down keeps most
+   hexameters on one line; the second translation is ink, not grey. */
+.reader-page .reader-body.trans-compare.view-both { max-width: calc(1400px * var(--colw-scale, 1)); }
+body:has(.reader-body.trans-compare.view-both) .book-head { max-width: 1400px; }
+.reader-page .reader-body.trans-compare .seg-row {
+  --fs-greek: calc(1.125rem * var(--fs-scale, 1));
+  --fs-english: calc(1.0625rem * var(--fs-scale, 1));
+  --seg-gap: 1.75rem;
+}
+.reader-page .reader-body.trans-compare.verse-line .line-text { padding-left: 1em; text-indent: -1em; }
+.reader-page .ross-col { color: var(--text); }
+/* With the Chart Room rail open the page widens, so the two columns keep
+   their measure beside it. */
+.reader-page .reader-body:has(.scene-context-rail) { max-width: calc(1440px * var(--colw-scale, 1)); }
+body:has(.scene-context-rail) .book-head { max-width: 1440px; }
+/* The word panel slides the poem left; the book head goes with it. */
+@media (min-width: 681px) and (max-width: 1800px) {
+  body:has(.reader-body.word-open) .book-head { margin-right: calc(min(var(--panel-w), 86vw) + 1rem); }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  body:has(.reader-body.trans-compare.word-open) .book-head { margin-right: auto; }
+}
+/* Two columns on a tablet: a size down, so a hexameter still holds its line. */
+@media (min-width: 681px) and (max-width: 980px) {
+  .reader-page .reader-body .seg-row {
+    --fs-greek: calc(1.0625rem * var(--fs-scale, 1));
+    --fs-english: calc(1.0625rem * var(--fs-scale, 1));
+  }
+  .reader-page .seg-row { --seg-gap: 1.25rem; }
+  .reader-page .reader-body.verse-line .line-num { min-width: 1.375rem; }
+  .reader-page .reader-body.verse-line .line-text { padding-left: 2em; text-indent: -2em; }
+}
+@media (min-width: 681px) and (max-width: 860px) {
+  .reader-page .reader-body .seg-row {
+    --fs-greek: calc(1rem * var(--fs-scale, 1));
+    --fs-english: calc(1rem * var(--fs-scale, 1));
+  }
+  .reader-page .seg-row { --seg-gap: 1rem; }
+}
+@media (max-width: 1099px) {
+  .bh-art { width: 12rem; height: 5.5rem; }
+}
+
+/* ── Reading Mode: one column, a scene card, quiet paging ───────────────── */
+.reader-page .reading-col { max-width: 36rem; }
+.reader-page .reading-scene-head { margin: 0.5rem 0 1.75rem; }
+.reader-page .reading-plate {
+  gap: 0 1.25rem;
+  padding: 0.875rem 0;
+  border: 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.reader-page .reading-plate::before { display: none; }
+.reader-page .reading-plate.reading-plate-nomap { padding: 0.875rem 0; }
+.reader-page .reading-plate-map { border-radius: var(--radius-1); overflow: hidden; }
+.reader-page .reading-plate-content { padding: 0.25rem 0.25rem 0.25rem 0; }
+.reader-page .reading-plate-nomap .reading-plate-content { padding: 0; }
+.reader-page .reading-scene-pos {
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-mid);
+}
+.reader-page .reading-scene-meta { gap: 0.25rem 0.625rem; margin-top: 0.375rem; }
+.reader-page .reading-scene-day,
+.reader-page .reading-scene-place {
+  font-size: var(--step--1);
+  font-weight: 600;
+  font-variant: normal;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+.reader-page .reading-scene-summary {
+  margin-top: 0.5rem;
+  font-family: var(--font-english);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+.reader-page .reading-scene-nav { gap: 0.75rem; margin-top: 2.5rem; padding-top: 1.25rem; }
+.reader-page .reading-scene-prev,
+.reader-page .reading-scene-next {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--edge-ui);
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.reader-page .reading-scene-prev,
+.reader-page .reading-scene-next { justify-content: center; text-align: center; }
+.reader-page .reading-scene-next { border-color: var(--text); }
+.reader-page :is(.reading-scene-prev, .reading-scene-next):hover:not(:disabled) { background: transparent; border-color: var(--accent); color: var(--accent); }
+.reader-page .reading-scene-prev:disabled,
+.reader-page .reading-scene-next:disabled { opacity: 1; background: transparent; border-color: var(--border); color: var(--text-light); }
+
+/* ── Drawers and sheets: Contents, Scenes, Settings, the word panel ─────── */
+.reader-page :is(.toc-head, .scene-rail-head, .settings-head, .word-sidebar-head) {
+  min-height: var(--bar-h);
+  padding: 0 0.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.reader-page :is(.scene-rail-title, .settings-title) {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text);
+}
+.reader-page :is(.toc-close, .scene-rail-close, .settings-close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: var(--radius-1);
+  color: var(--text-mid);
+}
+.reader-page :is(.toc-close, .scene-rail-close, .settings-close):hover { background: transparent; color: var(--accent); }
+.reader-page :is(.toc-close, .scene-rail-close, .settings-close):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Scenes: the current scene is marked, not painted over. */
+.reader-page .scene-item { padding: 0.75rem 1.25rem; }
+.reader-page .scene-item:hover { background: var(--surface-sunk); }
+.reader-page .scene-item-meta {
+  gap: 0.25rem 0.625rem;
+  margin-bottom: 0.25rem;
+  font-size: var(--step--2);
+  font-variant: normal;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-mid);
+}
+.reader-page .scene-item-lines { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.reader-page .scene-item-summary { font-size: 1rem; line-height: 1.4; }
+.reader-page .scene-item.current,
+.reader-page .scene-item[aria-current="true"] {
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--text);
+}
+.reader-page .scene-item[aria-current="true"] .scene-item-meta { color: var(--text-mid); }
+.reader-page .scene-item[aria-current="true"] .scene-item-lines { color: var(--accent); }
+
+/* Contents. */
+.reader-page .toc-home { font-size: var(--step--1); font-weight: 500; color: var(--text-mid); }
+.reader-page .toc-work-head { padding: 1rem 1.25rem 0.5rem; border-bottom: 0; }
+.reader-page .toc-work { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; }
+.reader-page .toc-book-link { padding: 0.625rem 1.25rem; }
+.reader-page .toc-book-link .toc-book-title { font-weight: 600; }
+.reader-page .toc-book-argument { font-size: var(--step--1); line-height: 1.35; color: var(--text-mid); }
+.reader-page .toc-book-link.current {
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.reader-page .toc-actions { padding-left: 0.25rem; }
+
+/* Settings. */
+.reader-page .settings-section { padding: 1rem 1.25rem 1.125rem; }
+.reader-page .settings-section-label {
+  margin-bottom: 0.625rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.reader-page .settings-compact-only .view-toggle { display: flex; justify-content: flex-start; }
+.reader-page .settings-compact-only .view-toggle button { flex: 0 0 auto; height: 2.25rem; padding: 0 0.875rem; }
+.reader-page .settings-compact-only .view-toggle button:first-child { padding-left: 0; }
+.reader-page .settings-select {
+  min-height: 2.5rem;
+  border-color: var(--edge-ui);
+  border-radius: var(--radius-1);
+  background-color: var(--col-bg);
+  font-size: 0.875rem;
+}
+.reader-page .settings-mode-row { font-size: 0.875rem; padding: 0.25rem 0; }
+.reader-page .settings-slider-name,
+.reader-page .settings-check-name { font-size: 0.875rem; }
+.reader-page .settings-slider-val { font-size: var(--step--1); font-variant-numeric: tabular-nums; color: var(--text-mid); }
+.reader-page .settings-check-hint { font-size: var(--step--1); line-height: 1.4; color: var(--text-mid); }
+.reader-page .settings-print .print-btn {
+  min-height: 2.5rem;
+  border-color: var(--edge-ui);
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.reader-page .settings-print .print-btn:hover { background: transparent; border-color: var(--accent); color: var(--accent); }
+
+/* The word panel. */
+.reader-page .word-sidebar-head .popup-surface { font-size: 1.5rem; line-height: 1.2; }
+.reader-page .word-sidebar-body { padding: 1rem 1.25rem 2rem; }
+.reader-page .analysis-card { padding: 0; background: transparent; font-size: 1rem; }
+.reader-page .analysis-card + .analysis-card { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.reader-page .analysis-card .lemma { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
+.reader-page .analysis-card .gloss { margin: 0.25rem 0 0.375rem; font-family: var(--font-english); font-size: 1.0625rem; line-height: 1.4; }
+.reader-page .analysis-card .parse { font-size: var(--step--1); line-height: 1.5; color: var(--text-mid); }
+.reader-page .lemma-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.reader-page .lemma-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.reader-page .lemma-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.reader-page .card-lex { gap: 0.25rem; margin-top: 0.875rem; padding-top: 0.25rem; }
+.reader-page .lex-tab { padding: 0.5rem 0.5rem; font-size: var(--step--1); letter-spacing: 0; color: var(--text-mid); }
+.reader-page .lex-tab.active { color: var(--text); }
+
+/* Closed drawers cast no shadow onto the page edge. */
+.scene-rail:not(.open),
+.settings-sidebar:not(.open),
+.audio-dock:not(.open) { box-shadow: none; }
+/* A closed settings sheet is out of the tab order and out of sight (on a
+   phone it parks below the screen edge). */
+.settings-sidebar { transition: transform 0.2s ease, visibility 0s; }
+.settings-sidebar:not(.open) { visibility: hidden; transition: transform 0.2s ease, visibility 0s 0.2s; }
+.audio-dock:not(.open) { visibility: hidden; transition: transform 0.15s ease, visibility 0s 0.15s; }
+@media (prefers-reduced-motion: reduce) {
+  .settings-sidebar, .settings-sidebar:not(.open), .audio-dock:not(.open) { transition: none; }
+}
+
+/* ── Phone: dock at the thumb, poem on the first screen ─────────────────── */
+.reader-dock { display: none; }
+@media (max-width: 690px) {
+  .reader-dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 39;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--border);
+    background: var(--col-bg);
+  }
+  .dock-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 3.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .dock-btn svg { display: block; color: var(--text-mid); }
+  .dock-btn:is([aria-expanded="true"], [aria-pressed="true"]),
+  .dock-btn:is([aria-expanded="true"], [aria-pressed="true"]) svg { color: var(--accent); }
+  .dock-btn[aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
+  .dock-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+  .book-head { padding: 0.75rem 0.875rem 0; }
+  .bh-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "titles" "argument" "foot"; padding-bottom: 0.625rem; }
+  .bh-art { display: none; }
+  .bh-greek { font-size: var(--step-2); }
+  .bh-argument { font-size: 1rem; line-height: 1.4; }
+  .bh-meta { font-size: 0.75rem; }
+
+  .reader-page .reader-body { padding: 0.5rem 0.875rem 10rem; }
+  /* The mode switch lives in the dock on a phone, so the strip that held it
+     is gone and the poem starts sooner. */
+  .reader-page .reader-controls { display: none; }
+  /* Except in Greek-only view of a work with two Greek texts: the strip's
+     edition picker is the only way to change the Greek, so the strip stays
+     for it alone (Reader.svelte sets .ed-choice). Not in Reading Mode, which
+     keeps view-greek while it shows an English translation. */
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .reader-controls { display: flex; }
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .rc-cite { display: block; flex: 0 1 auto; }
+  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) :is(.rc-context, .rc-controls, .rc-greek) { display: none; }
+  .reader-page .verse-bracket-legend { text-align: left; font-size: 0.75rem; line-height: 1.4; min-height: 0; margin-bottom: 0.625rem; }
+  .reader-page .segment { clear: both; }
+  .reader-page .site-footer { padding-bottom: 8.5rem; }
+
+  .reader-page .reading-scene-head { margin-top: 0.25rem; }
+  .reader-page .reading-scene-nav { flex-wrap: nowrap; }
+  .reader-page .reading-scene-prev,
+  .reader-page .reading-scene-next { flex: 1 1 0; padding: 0 0.75rem; }
+
+  /* The audio player, when one is open, also sits on the dock. */
+  .reader-page .audio-dock.open { bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+  /* Sheets rise from the dock's edge with the Edition corners. */
+  .reader-page .settings-sidebar { max-height: 78dvh; border-radius: var(--radius-3) var(--radius-3) 0 0; z-index: 60; }
+  .reader-page .settings-body { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  .reader-page .settings-compact-only .view-toggle button { height: 2.75rem; font-size: 0.875rem; }
+  .reader-page .settings-select { min-height: 2.75rem; font-size: 1rem; }
+  .reader-page .settings-mode-row { min-height: 2.5rem; font-size: 1rem; }
+  .reader-page .settings-slider-name,
+  .reader-page .settings-check-name { font-size: 1rem; }
+  .reader-page .scene-item-summary { font-size: 1.0625rem; }
+}
+
+/* The poem's stacked layout. 680px is Reader.svelte's phoneWidth, the one
+   width at which it swaps side-by-side rows for stacked groups; every rule
+   that depends on that swap lives at the same number
+   (shared/__tests__/edition-breakpoints.test.ts holds them together). */
+@media (max-width: 680px) {
+  /* Greek verse on a phone: sized, tracked a hair tighter and let 6px into
+     the right gutter, so a hexameter mostly holds one line; a line that
+     must turn over hangs two ems, as a printed edition sets a turnover.
+     The spaces between words keep their width. Measured at 375px: Iliad 1
+     turns 43 of 611 lines (was 141), Odyssey 9 16 of 566 (was 103); at
+     390px, 10 and 1 (were 51 and 19). */
+  .reader-page .reader-body .seg-row {
+    --fs-greek: calc(1.0625rem * var(--fs-scale, 1));
+    --fs-english: calc(1.0625rem * var(--fs-scale, 1));
+  }
+  /* Measured on Iliad 1 at 390px: at 17px one line in three turns over, at
+     16px one in twelve (Odyssey 9: one in thirty). The verse keeps its lines. */
+  @media (max-width: 400px) {
+    .reader-page .reader-body .seg-row { --fs-greek: calc(1rem * var(--fs-scale, 1)); }
+  }
+  /* Stacked: the English hangs from the same gutter as the Greek above it. */
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .ross-prose { padding-left: calc(1.375rem + 0.35rem); }
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .bk-num { width: 1.375rem; transform: translateY(0.62em); }
+  .reader-page .reader-body.verse-line .greek-col { letter-spacing: -0.02em; margin-right: -0.375rem; }
+  .reader-page .reader-body.verse-line :is(.stacked-both, .aligned-groups) .line-num,
+  .reader-page .reader-body.verse-line.view-greek .line-num { min-width: 1.375rem; }
+  .reader-page .reader-body.verse-line .line-text { padding-left: 2em; text-indent: -2em; }
+  .reader-page .align-group + .align-group { margin-top: 1.25rem; padding-top: 1.125rem; }
+  .reader-page .reader-body.view-both :is(.stacked-both, .aligned-groups) .greek-col { margin-bottom: 0.625rem; }
+
+  /* Before the island wakes, the server markup is two columns; show the
+     Greek at full width until the stacked groups replace it. (An epic's
+     Both view is served as alignment groups, .aligned-groups, which the
+     rules above already stack at this width.) Not when a
+     saved single-language view or Reader mode is pending (data-rview /
+     data-rposture): those bridges hide a column of their own, and the two
+     together would leave the poem blank until hydration. */
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) { grid-template-columns: 1fr; }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) > .english-col { display: none; }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) > .greek-col {
+    font-size: var(--fs-greek);
+    line-height: var(--lh-greek);
+  }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) .line-num { min-width: 1.375rem; font-size: var(--fs-linenum); }
+  :root:not([data-rview]):not([data-rposture]) .reader-page .reader-body.view-both:not(.trans-compare) .seg-row:not(.stacked-both):not(.verse-groups):not(.aligned-groups) .greek-line { gap: 0.35rem; }
+
+  /* The scene strip sits on the dock: the whole one-line summary, on up to
+     two lines, never cut to an ellipsis after a few words. */
+  body.reader-page .scene-context-sheet {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--col-bg);
+  }
+  body.reader-page .scene-context-sheet.open {
+    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    background: var(--col-bg);
+    box-shadow: var(--shadow-2);
+  }
+  body.reader-page .scene-context-sheet-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.375rem 0.875rem;
+  }
+  body.reader-page .scene-context-sheet-grab { display: none; }
+  body.reader-page .scene-context-sheet-copy { display: block; min-width: 0; }
+  body.reader-page .scene-context-sheet-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  body.reader-page .scene-context-sheet-day { display: none; }
+  body.reader-page .scene-context-sheet.open .scene-context-sheet-day { display: block; margin-top: 0.125rem; font-size: var(--step--2); }
+  body.reader-page .scene-context-sheet-chevron { color: var(--text-mid); }
+}
+
+/* ── Shared small things ────────────────────────────────────────────────── */
+.site-footer {
+  border-top: 1px solid var(--border);
+  font-size: var(--step--1);
+  letter-spacing: 0;
+}
+.site-footer .footer-sep { color: var(--rule-strong); }
+
+
+/* ── Round 3: wayfinding in the reader ──────────────────────────────────── */
+
+/* You are here: the poem's name in the book head leads to its book list. */
+.bh-en a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.2em; border-radius: 2px; }
+.bh-en a:hover { text-decoration-color: currentColor; }
+.bh-en a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Where / who / day: each item after the first carries a dot BEFORE it, and
+   the strip is clipped by that dot's width on the left, so a line that wraps
+   neither ends on a dot nor starts with one (round-2 finding M6). */
+.bh-meta { gap: 0; margin-left: -1rem; clip-path: inset(0 0 0 1rem); }
+.bh-meta > span:not(.sep) { position: relative; padding-left: 1rem; }
+.bh-meta > span:not(.sep):not(:last-child)::after { content: none; }
+.bh-meta > span:not(.sep)::before { content: '·'; position: absolute; left: 0; width: 1rem; text-align: center; color: var(--rule-strong); }
+.bh-meta .bh-day { white-space: nowrap; }
+
+/* The end of a book: the book before, the book after, every book. */
+.book-end {
+  box-sizing: border-box;
+  max-width: calc(1160px * var(--colw-scale, 1));
+  margin: 3rem auto 0;
+  padding: 0 1.5rem;
+  font-family: var(--font-ui);
+}
+.be-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2rem; border-top: 2px solid var(--text); }
+.be-link { display: block; padding: 1rem 0 1.25rem; color: var(--text); text-decoration: none; }
+.be-next { text-align: right; }
+.be-dir { display: block; font-size: var(--step--1); font-weight: 600; color: var(--accent); }
+.be-book { display: block; margin-top: 0.25rem; font-family: var(--font-display); font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
+.be-arg { display: block; margin-top: 0.375rem; font-family: var(--font-english); font-size: 1rem; font-style: italic; line-height: 1.4; color: var(--text-mid); text-wrap: pretty; }
+a.be-link:hover .be-book { color: var(--accent); }
+.be-all { display: flex; align-items: center; gap: 0.75rem 1.5rem; flex-wrap: wrap; padding: 0.875rem 0 0; border-top: 1px solid var(--border); }
+.be-all-link { font-size: var(--step--1); font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.be-all-link::after { content: '→'; margin-left: 0.3em; font-weight: 400; }
+.be-all-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.be-grid { flex: 1 1 28rem; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+.be-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-mid);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-decoration: none;
+}
+.be-grid a:hover { color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.35em; }
+.be-grid a[aria-current="page"] { color: var(--text); font-weight: 700; text-decoration: underline 2px var(--accent); text-underline-offset: 0.35em; }
+.book-end a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.reader-page .book-end + .site-footer { margin-top: 2rem; }
+@media (max-width: 900px) {
+  .be-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+@media (max-width: 690px) {
+  .book-end { padding: 0 0.875rem; margin-top: 2rem; }
+  .be-step { grid-template-columns: minmax(0, 1fr); }
+  .be-next { order: -1; text-align: left; border-bottom: 1px solid var(--border); }
+  .be-none { display: none; }
+  .be-link { padding: 0.875rem 0 1rem; }
+  .be-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); flex-basis: 100%; }
+  .be-grid a { height: 2.5rem; font-size: 0.9375rem; }
+  .be-all-link { min-height: 2.75rem; display: inline-flex; align-items: center; }
+}
+
+/* Contents: the way to the poem's own index, and to the rest of the edition. */
+.reader-page .toc-work-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.toc-work-all { font-family: var(--font-ui); font-size: var(--step--1); font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.toc-work-all:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.toc-site { flex: none; display: grid; gap: 0.25rem; padding: 0.875rem 1.25rem 0.75rem; border-top: 1px solid var(--border); font-family: var(--font-ui); }
+.toc-site-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.125rem; min-width: 0; }
+.toc-site-label { flex: 0 0 4.75rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mid); }
+.toc-site a { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 0.375rem; border-radius: 4px; font-size: var(--step--1); font-weight: 500; color: var(--text); text-decoration: none; }
+.toc-site a:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.toc-site a:focus-visible, .toc-work-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 690px) {
+  .toc-site a { min-height: 2.5rem; padding: 0 0.5rem; }
+  .toc-site-label { flex-basis: 100%; margin-top: 0.375rem; }
+  /* On a phone the drawer is the way to the whole site, so it scrolls as one
+     sheet: the book list no longer has to fit in what the rows above and
+     below leave it. */
+  .reader-page .toc-sidebar { overflow-y: auto; overscroll-behavior: contain; }
+  .reader-page .toc-sidebar .toc-outline { flex: none; overflow: visible; padding-bottom: 0.5rem; }
+  .reader-page .toc-sidebar .toc-head { position: sticky; top: 0; z-index: 1; background: var(--col-bg); }
+}
+
+/* Phone header: the theme switch and Support are the same square button the
+   site header uses for search, theme and menu (round-2 finding M5). */
+@media (max-width: 690px) {
+  .page-header.rh .bar-actions { gap: 0.375rem; }
+  .page-header.rh :is(.theme-toggle, .header-support) {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    justify-content: center;
+  }
+  .page-header.rh .header-support .hsup-heart { color: var(--accent); }
+  .page-header.rh :is(.theme-toggle, .header-support):hover { color: var(--accent); }
+}
+/* Support never leaves the page: where the bar has no room for it (1024 to
+   1379px, and under 350px) it is in Contents and in the footer, both of which
+   are there at every width (round-2 finding M1). */
+
+@media (max-width: 680px) {
+  /* A hexameter that runs over the phone's measure turns over at a word
+     boundary that leaves at least two words below, not one (M6). */
+  .reader-page .reader-body.verse-line .line-text { text-wrap: pretty; }
+}
+
+/* Reader mode pending (data-rposture, stamped before paint): the page that
+   hydrates is ONE translation in one column and no Greek, whatever the
+   saved view. Paint that from the server's two-column markup, so a phone
+   never shows two scholar columns first (round-2 finding M3), and a wide
+   screen does not either. The island drops the attribute on mount and its
+   own reading-mode markup takes over. */
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row {
+  grid-template-columns: 1fr;
+  /* Reader mode's own size (Reader.svelte FS_ENG_BASE), not the two-column one. */
+  --fs-english: calc(1.1875rem * var(--fs-scale, 1));
+}
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row > .greek-col { display: none; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row > .english-col {
+  display: block;
+  max-width: 36rem;
+  margin: 0 auto;
+  font-size: var(--fs-english);
+  line-height: var(--lh-english);
+}
+/* The Both view's rows (.aligned-groups) hold each English column in an
+   .align-group, which the rule above does not reach. Those columns paint as
+   one prose (display: contents, the aligned-groups rules); give them Reader
+   mode's size and leading, not the Both view's Greek-pitch strut. */
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .seg-row > .align-group > .english-col {
+  font-size: var(--fs-english);
+  line-height: var(--lh-english);
+}
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .english-col .bk-num { display: none; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .english-col .ross-prose { padding-left: 0; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .verse-bracket-legend { display: none; }
+/* The first scene's card, held in the server markup for this state alone
+   (Reader.svelte, .reading-pending), and the edition line on the reading
+   column's measure, as Reader mode sets them: the text below starts where it
+   will stay. The book-end links wait for the island, which cuts the page to
+   one scene and would otherwise pull them up into view. */
+.reading-pending { display: none; }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .reading-pending { display: block; }
+:root[data-rposture="reading"][data-rscene] .reader-page .reader-body:not(.reading-mode) .reading-pending { visibility: hidden; }
+/* On a later scene link, show the book prose after 3s if hydration stalls. */
+:root[data-rposture="reading"][data-rscene] .reader-page .reader-body:not(.reading-mode) .seg-row {
+  visibility: hidden;
+  animation: show-pending-prose 0s 3s forwards;
+}
+@keyframes show-pending-prose { to { visibility: visible; } }
+:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .reader-controls { float: none; max-width: 36rem; margin: 0 auto 0.25rem; }
+:root[data-rposture="reading"] .reader-page .book-end { visibility: hidden; }
+
+} /* end @media screen (Edition skin) */
+
+@media print {
+  .reader-dock, .bh-art, .book-end { display: none !important; }
+  /* The book head on paper (its screen rules above are screen-only): the
+     Greek title and English label on one line, the argument, the where /
+     who / day line, and a hairline before the poem. Ink colours match the
+     print sheet's. */
+  .book-head { margin: 0 0 0.75rem; padding: 0 0 0.5rem; border-bottom: 0.5pt solid #7a7264; break-inside: avoid; break-after: avoid; }
+  .bh-titles { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.6rem; }
+  .bh-greek { margin: 0; font-family: var(--font-display); font-size: 20pt; font-weight: 400; line-height: 1.15; letter-spacing: 0.04em; color: #1d1b16; }
+  .bh-en { font-family: var(--font-ui); font-size: 9pt; font-weight: 600; color: #1d1b16; }
+  .bh-argument { margin: 0.2rem 0 0; font-family: var(--font-english); font-size: 11pt; font-style: italic; line-height: 1.4; color: #1d1b16; }
+  .bh-meta { display: flex; flex-wrap: wrap; gap: 0 0.4rem; margin-top: 0.2rem; font-family: var(--font-ui); font-size: 8pt; line-height: 1.5; color: #4a463e; }
+}

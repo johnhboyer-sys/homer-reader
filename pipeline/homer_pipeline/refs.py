@@ -16,6 +16,7 @@ must not invoke it.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 
 _REF_RE = re.compile(r"^(\d+)([a-e])(\d+)?$")
 
@@ -38,6 +39,17 @@ def ref_key(ref: str) -> tuple[int, str, int]:
 def line_key(column: str, line: int) -> tuple[int, str, int]:
     page, side = column_key(column)
     return (page, side, line)
+
+
+def line_runs(ns: Iterable[int]) -> list[tuple[int, int]]:
+    """Ascending (lo, hi) runs of consecutive line numbers, split at every gap."""
+    runs: list[tuple[int, int]] = []
+    for n in sorted(set(ns)):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1] = (runs[-1][0], n)
+        else:
+            runs.append((n, n))
+    return runs
 
 
 _COL_PREFIX_RE = re.compile(r"^(\d+)([a-e])")

@@ -170,6 +170,34 @@ const MIN_COAST_CONTRAST = 3; // WCAG non-text (graphical object) minimum
 // understates the real separation here, since most of the work is done by hue —
 // so a value that clears 1.5 on luminance is emphatically water.
 const MIN_LAND_SEA_SEPARATION = 1.5;
+// The dark lagoon (John, 2026-12-06: "just make it bluer") sits near the land
+// fill in lightness, so it is held apart by hue instead: a saturated colour at
+// least this far round the wheel from the land, outlined by the coast stroke.
+const MIN_LAGOON_HUE_GAP = 90;
+const MIN_LAGOON_SATURATION = 0.5;
+
+function hueSat(hex: string): [number, number] {
+  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b);
+  const d = mx - Math.min(r, g, b);
+  if (d === 0) return [0, 0];
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, d / mx];
+}
+
+/**
+ * The lagoon is clear of a fill: 1.5:1 in lightness, or else a saturated BLUE
+ * (hue 190-250) well round the wheel from a fill that has a hue of its own (a
+ * grey fill has none to be apart from, so it must clear on lightness).
+ */
+function lagoonClearOf(lagoon: string, fill: string): boolean {
+  if (contrastRatio(lagoon, fill) >= MIN_LAND_SEA_SEPARATION) return true;
+  const [h1, s1] = hueSat(lagoon);
+  const [h2, s2] = hueSat(fill);
+  if (h1 < 190 || h1 > 250 || s1 < MIN_LAGOON_SATURATION || s2 < 0.1) return false;
+  const gap = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2));
+  return gap >= MIN_LAGOON_HUE_GAP;
+}
 const MIN_HACHURE_CONTRAST = 4.5; // floor per theme
 const MIN_HACHURE_RATIO = 0.7; // min(light,dark)/max(light,dark) — "comparable rendered contrast"; the old defect scored ~0.54
 
@@ -235,10 +263,17 @@ describe('plate terrain palette (parsed from the real global.css)', () => {
     expect(contrastRatio(hachure, upland)).toBeGreaterThanOrEqual(MIN_HACHURE_CONTRAST);
   });
 
-  it.each(THEME_BLOCKS)('$name: the shallow-water fill is 1.5:1 clear of every land fill', (t) => {
+  it.each(THEME_BLOCKS)('$name: the shallow-water fill is clear of every land fill (1.5:1, or by hue)', (t) => {
     for (const key of LAND_FILL_KEYS) {
-      expect(contrastRatio(t.lagoon, t[key]), `lagoon vs --${key}`).toBeGreaterThanOrEqual(MIN_LAND_SEA_SEPARATION);
+      expect(lagoonClearOf(t.lagoon, t[key]), `lagoon vs --${key}`).toBe(true);
     }
+  });
+
+  it('only a saturated blue passes by hue, and never against a grey fill', () => {
+    expect(lagoonClearOf('#0A339C', '#473E35')).toBe(true);
+    expect(lagoonClearOf('#45403C', '#473E35')).toBe(false); // grey lagoon
+    expect(lagoonClearOf('#660077', '#473E35')).toBe(false); // purple
+    expect(lagoonClearOf('#0A339C', '#4A4A4A')).toBe(false); // grey land, near in lightness
   });
 
   // The polarity rule the land/sea pair already lives under, extended to the
@@ -397,10 +432,11 @@ describe('hypsometric relief ramp (parsed from the real global.css)', () => {
   // touch — but the lowest band must still read as land beside the sea.
   it('water is darker than, and 1.5:1 clear of, the lowest ramp step in EVERY theme block', () => {
     for (const t of THEME_BLOCKS) {
+      expect(contrastRatio(t.sea, t.ramp[0]), `${t.name}: --plate-sea vs --plate-relief-1`).toBeGreaterThanOrEqual(
+        MIN_LAND_SEA_SEPARATION,
+      );
+      expect(lagoonClearOf(t.lagoon, t.ramp[0]), `${t.name}: --plate-lagoon vs --plate-relief-1`).toBe(true);
       for (const water of ['sea', 'lagoon'] as const) {
-        expect(contrastRatio(t[water], t.ramp[0]), `${t.name}: --plate-${water} vs --plate-relief-1`).toBeGreaterThanOrEqual(
-          MIN_LAND_SEA_SEPARATION,
-        );
         expect(
           relativeLuminance(hexToRgb(t[water])) < relativeLuminance(hexToRgb(t.ramp[0])),
           `${t.name}: --plate-${water} must be darker than --plate-relief-1`,

@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Reader from '../components/Reader.svelte';
 import { invalidateBookCache, type BookData, type GreekLine } from '../lib/data';
 import { getWork } from '../lib/works';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 const line = (n: number, edition?: GreekLine['edition']): GreekLine => ({
   n,
@@ -199,12 +201,12 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
   });
 
-  it('a link to Murray’s readings brings Murray’s English over a saved Butler, and drops the default ?ed=', async () => {
+  it('a link to Murray’s readings brings Murray’s English over a saved Butler, and keeps the linked ?ed=', async () => {
     localStorage.setItem('reader-trans-iliad', 'butler');
     window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb#Il.1.10');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
     await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
-    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
     expect(window.location.hash).toBe('#Il.1.10');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(2);
   });
@@ -233,7 +235,7 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
     const params = new URL(window.location.href).searchParams;
     expect(params.get('trans')).toBe('murray');
-    expect(params.has('ed')).toBe(false);
+    expect(params.get('ed')).toBe('murray-loeb');
     expect(params.get('view')).toBe('both');
     first.unmount();
     // Reload: the rewritten URL opens on what the link showed.
@@ -569,6 +571,210 @@ describe('Reader.svelte — Greek editions, third review (Grok, 8530117bf)', () 
     now.mockRestore();
     allen.resolve(undefined);
     await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+  });
+});
+
+// Codex review of claude/redesign-edition, 2026-12-05.
+describe('Reader.svelte — Greek editions, Codex review (2026-12-05)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('2. a linked ?ed= that is the default for the saved translation stays in the URL', async () => {
+    localStorage.setItem('reader-trans-iliad', 'murray');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('2. without a linked ?ed=, the default is still left out', async () => {
+    localStorage.setItem('reader-trans-iliad', 'murray');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+  });
+
+  it('3. a #book.line citation on a line only Murray has lands on Allen’s nearest line once his book arrives', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/iliad/book/7?ed=allen#7.12');
+    const allen = deferred();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/data/iliad/book-07.json')) { await allen.promise; return ok(allenBook(7)); }
+      return serveBooks(url);
+    });
+    const { container } = render(Reader, { props: murrayProps(7) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-12'));
+    allen.resolve(undefined);
+    await waitFor(() => expect(container.querySelector('#L7-12')).toBeNull());
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L7-10'));
+    expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L7-10'));
+  });
+
+  it('5. reports the Greek on screen (edition-state) for the page footer', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    const seen: string[] = [];
+    const on = (e: Event) => seen.push((e as CustomEvent<{ id: string }>).detail.id);
+    window.addEventListener('edition-state', on);
+    try {
+      const { container } = render(Reader, { props: murrayProps(1) });
+      await waitFor(() => expect(seen.at(-1)).toBe('murray-loeb'));
+      await pickEdition(container, 'allen');
+      await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+      expect(seen.at(-1)).toBe('allen');
+    } finally {
+      window.removeEventListener('edition-state', on);
+    }
+  });
+});
+
+// Codex review of 2a32f5a73, 2026-12-05: the #book.line hash path.
+describe('Reader.svelte — #book.line citations, Codex second review (2026-12-05)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const settle = () => new Promise((r) => setTimeout(r, 20));
+  // A fresh spy's record: spyOn on an already-spied method hands back the
+  // spy with the calls of the tests above it.
+  const spyScroll = () => {
+    const s = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    s.mockClear();
+    return s;
+  };
+
+  it('2. in a saved English-only view, lands on the cited line, shown bilingual as ?loc= does, without overwriting the saved view', async () => {
+    const scroll = spyScroll();
+    localStorage.setItem('reader-view', 'english');
+    window.history.replaceState(null, '', '/iliad/book/1#1.10');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10'));
+    expect(container.querySelector('.reader-body')).toHaveClass('view-both');
+    await waitFor(() => expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L1-10')));
+    expect(localStorage.getItem('reader-view')).toBe('english');
+  });
+
+  it('2. a cited line the text on screen lacks lands on the nearest line, not the top of the book', async () => {
+    const scroll = spyScroll();
+    window.history.replaceState(null, '', '/iliad/book/1#1.11');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10'));
+    expect(scroll.mock.contexts.at(-1)).toBe(container.querySelector('#L1-10'));
+  });
+
+  // Codex check of 04e485c32: a line too long for a number (Infinity) was
+  // followed, switching the view with no line to land on.
+  for (const hash of ['#1.0', '#3.10', '#1.x', `#1.${'9'.repeat(400)}`]) {
+    it(`3. an invalid citation (${hash.slice(0, 12)}) does nothing`, async () => {
+      const scroll = spyScroll();
+      localStorage.setItem('reader-view', 'english');
+      window.history.replaceState(null, '', `/iliad/book/1${hash}`);
+      const { container } = render(Reader, { props: murrayProps(1) });
+      await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+      await settle();
+      expect(scroll).not.toHaveBeenCalled();
+      expect(container.querySelector('.greek-line.target')).toBeNull();
+      expect(container.querySelector('.reader-body')).toHaveClass('view-english');
+    });
+  }
+});
+
+// Codex check of 04e485c32: ReaderShell's pre-paint script and the hydrated
+// reader must agree on which hashes open bilingual over a saved English-only
+// view, or first paint and hydration show different layouts.
+describe('Reader.svelte and the pre-paint script accept the same #book.line hashes', () => {
+  const shell = readFileSync(path.resolve(process.cwd(), '../app/src/components/ReaderShell.astro'), 'utf8');
+  const prePaint = Array.from(shell.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g), (m) => m[1])
+    .filter((s) => s.includes("setAttribute('data-rview', v)"));
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const hashes = ['#1.10', '#1:10', '#1.010', '#01.10', '#1.0', '#3.10', '#1', '#1.x', '#1.10.2', '#L1-10',
+    '#1.9007199254740993', `#1.${'9'.repeat(400)}`];
+
+  it('finds the one pre-paint script', () => expect(prePaint).toHaveLength(1));
+
+  for (const hash of hashes) {
+    it(`agree on ${hash.slice(0, 24)}`, async () => {
+      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+      localStorage.setItem('reader-view', 'english');
+      window.history.replaceState(null, '', `/iliad/book/1${hash}`);
+      document.documentElement.removeAttribute('data-rview');
+      new Function(prePaint[0])();
+      const painted = document.documentElement.getAttribute('data-rview') ?? 'both';
+      document.documentElement.removeAttribute('data-rview');
+      const { container } = render(Reader, { props: murrayProps(1) });
+      await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+      expect(container.querySelector('.reader-body')).toHaveClass(`view-${painted}`);
+    });
+  }
+
+  const englishLinks = [
+    ...hashes.map((hash) => ({
+      name: hash.slice(0, 24),
+      suffix: hash,
+      line: ['#1.10', '#1:10', '#1.010'].includes(hash),
+    })),
+    { name: 'loc=1.10', suffix: '&loc=1.10', line: true },
+    { name: 'loc=1.0', suffix: '&loc=1.0', line: false },
+    { name: 'loc=3.10', suffix: '&loc=3.10', line: false },
+    { name: 'loc=1 with a line hash', suffix: '&loc=1#1.10', line: false },
+  ];
+  it.each(englishLinks)('agree on ?view=english with $name', async ({ suffix, line }) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    localStorage.setItem('reader-view', 'greek');
+    window.history.replaceState(null, '', `/iliad/book/1?view=english${suffix}`);
+    document.documentElement.removeAttribute('data-rview');
+    new Function(prePaint[0])();
+    const painted = document.documentElement.getAttribute('data-rview') ?? 'both';
+    document.documentElement.removeAttribute('data-rview');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect.soft(painted).toBe(line ? 'both' : 'english');
+    expect(container.querySelector('.reader-body')).toHaveClass(`view-${painted}`);
+    expect(container.querySelector('.reader-body')).toHaveClass(line ? 'view-both' : 'view-english');
+    if (line) expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10');
+    expect(localStorage.getItem('reader-view')).toBe('greek');
+  });
+});
+
+// Codex check of 04e485c32: on a phone the strip now shows in Greek-only view,
+// but on reader pages it is static, not pinned chrome; the scroll tracker took
+// its bottom (measured once, near the top of the page) as the reading area's
+// top, and so wrote the hash for a verse well below the first one on screen.
+describe('Reader.svelte — scroll tracker top inset', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const margins: string[] = [];
+  class CapturingObserver {
+    constructor(_cb: unknown, opts?: IntersectionObserverInit) { margins.push(opts?.rootMargin ?? ''); }
+    observe() {} unobserve() {} disconnect() {} takeRecords() { return []; }
+  }
+  const armedMargin = async (sticky: boolean) => {
+    margins.length = 0;
+    vi.stubGlobal('IntersectionObserver', CapturingObserver);
+    const style = document.createElement('style');
+    if (sticky) style.textContent = '.reader-controls { position: sticky; }';
+    document.head.appendChild(style);
+    try {
+      localStorage.setItem('reader-view', 'greek');
+      const { container } = render(Reader, { props: murrayProps(1) });
+      const strip = await waitFor(() => {
+        const el = container.querySelector('.reader-controls');
+        expect(el).not.toBeNull();
+        return el!;
+      });
+      vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue({ top: 560, bottom: 600, left: 0, right: 390, width: 390, height: 40, x: 0, y: 560, toJSON() {} } as DOMRect);
+      await new Promise((r) => setTimeout(r, 20));
+      margins.length = 0;
+      window.dispatchEvent(new Event('scroll'));
+      return margins.find((m) => m.endsWith('-82% 0px'));
+    } finally {
+      style.remove();
+    }
+  };
+
+  it('a strip that scrolls with the page does not push the reading area down', async () => {
+    // No .page-header in the test DOM: its height falls back to 60px.
+    expect(await armedMargin(false)).toBe('-68px 0px -82% 0px');
+  });
+
+  it('a pinned (sticky) strip still does', async () => {
+    expect(await armedMargin(true)).toBe('-608px 0px -82% 0px');
   });
 });
 

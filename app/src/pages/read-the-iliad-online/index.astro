@@ -6,7 +6,7 @@ import { workPath, workLanding } from '@shared/lib/works';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const book1Href = `${base}${workPath('iliad', 1)}`;
-const scholarHref = `${base}${workPath('iliad', 1)}?mode=scholar&tour=parse`;
+const scholarHref = `${base}${workPath('iliad', 1)}?mode=scholar`;
 const landingHref = `${base}${workLanding('iliad')}`;
 const startHref = `${base}/start/`;
 
@@ -36,6 +36,7 @@ const faqs = [
   eyebrow="Free online edition"
   h1="Read the Iliad Online, Free"
   faqs={faqs}
+  cta={{ href: book1Href, label: 'Read the Iliad, Book 1 →' }}
 >
   <p>
     The Homer Reader carries the complete <em>Iliad</em> — all twenty-four
