@@ -408,9 +408,10 @@
   --scene-map-land:       #473E35; /* warm dark ground, see @media dark block's comment */
   --scene-map-coast:      #8FA3AE; /* coast boundary, 3.99:1 over land / 6.61:1 over sea */
   --scene-map-label-halo: #17131C; /* preserves labels across coastlines */
-  --plate-lagoon:         #001C5E; /* shallow water, dark: a vivid blue a shade above the navy sea. Its
-                                       lightness is capped (1.5:1 under the land fill, water stays
-                                       darker than land), so hue and saturation carry the step. */
+  --plate-lagoon:         #0A339C; /* shallow water, dark: a clear blue, lighter than the navy sea
+                                       (John, 2026-12-06: "just make it bluer"). Near the land fill in
+                                       lightness, so hue (blue on brown) and the coast stroke
+                                       (4.08:1) set it off; still a touch darker than land. */
   --plate-marsh:          #46503A;
   --plate-plain:          #52483A;
   --plate-upland:         #584A3B;

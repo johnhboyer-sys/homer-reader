@@ -4088,10 +4088,10 @@
       <p class="translation-load-state translation-load-error" role="alert">{fullBookError} <button type="button" on:click={retryFullBook}>Retry</button></p>
     {/if}
     {#if scenes.length && !reading && chartRoomOpen}
-      <aside class="scene-context-rail" id="scene-context-rail" aria-label="Chart Room scene context">
+      <aside class="scene-context-rail" id="scene-context-rail" aria-label="Atlas: maps for this scene">
         <div class="scene-context-rail-head">
-          <span>Chart Room</span>
-          <button type="button" on:click={toggleChartRoom} aria-label="Close Chart Room">×</button>
+          <span>Atlas</span>
+          <button type="button" on:click={toggleChartRoom} aria-label="Close Atlas">×</button>
         </div>
         <p class="scene-context-title">{scenePanelScene?.summary ?? 'Scene context'}</p>
         {#if typeof scenePanelScene?.day === 'number'}
@@ -4368,7 +4368,7 @@
       <span class="scene-context-sheet-chevron" aria-hidden="true">⌃</span>
     </button>
     <div class="scene-context-sheet-details" id="scene-context-sheet-details" aria-hidden={!sceneSheetOpen} inert={!sceneSheetOpen}>
-      <div class="scene-context-sheet-label">Chart Room</div>
+      <div class="scene-context-sheet-label">Atlas</div>
       {#if !plateDataLoaded || hasChartMap || schematicPending}
         <div class="scene-context-map" class:pending={!hasChartMap} style={chartMapAspectRatio ? `aspect-ratio: ${chartMapAspectRatio};` : undefined}>
           {@render chartPlateBody()}
