@@ -1057,3 +1057,31 @@ def test_site_plate_ids_match_the_ts_sources():
         found |= set(re.findall(r"SCHEMATIC_PLATE_ID\s*=\s*['\"]([\w-]+)['\"]", text))
     assert found, "found no plate ids in the TS/Svelte sources; update this regex"
     assert found == set(SITE_PLATE_IDS)
+
+
+# ── columns.json: one {book, lo, hi} per run of consecutive lines ──────────
+
+
+def _columns_problems(columns: dict, lines: set[int]) -> list[str]:
+    from homer_pipeline.preflight import _validate_columns
+
+    segments = {(1, "1"): {"lines": lines}}
+    problems: list = []
+    _validate_columns(_numbering_manifest(), columns, segments, problems, verse=True)
+    return [p[2] for p in problems]
+
+
+def test_columns_single_range_for_gapped_book_is_an_error():
+    msgs = _columns_problems({"1": [{"book": 1, "lo": 1, "hi": 6}]}, {1, 2, 5, 6})
+    assert any("do not match Greek lines" in m for m in msgs)
+
+
+def test_columns_runs_matching_the_greek_lines_pass():
+    columns = {"1": [{"book": 1, "lo": 1, "hi": 2}, {"book": 1, "lo": 5, "hi": 6}]}
+    assert _columns_problems(columns, {1, 2, 5, 6}) == []
+
+
+def test_columns_overlapping_or_unordered_runs_are_errors():
+    columns = {"1": [{"book": 1, "lo": 5, "hi": 6}, {"book": 1, "lo": 1, "hi": 5}]}
+    msgs = _columns_problems(columns, {1, 2, 5, 6})
+    assert any("out of order" in m or "overlap" in m for m in msgs)

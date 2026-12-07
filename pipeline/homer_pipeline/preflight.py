@@ -947,6 +947,8 @@ def _validate_columns(
             problems.append((manifest.work_id, "columns.json", f"{column} entries must be a list"))
             continue
         previous_book: int | None = None
+        previous_hi: int | None = None
+        runs_by_book: dict[int, set[int]] = {}
         for entry in entries:
             if not isinstance(entry, dict):
                 problems.append((manifest.work_id, "columns.json", f"{column} entry must be an object"))
@@ -961,14 +963,17 @@ def _validate_columns(
                 problems.append((manifest.work_id, "columns.json", f"{column} book {book} lo must not exceed hi"))
             if previous_book is not None and book < previous_book:
                 problems.append((manifest.work_id, "columns.json", f"{column} book entries are out of order"))
+            elif book == previous_book and previous_hi is not None and lo <= previous_hi:
+                problems.append((manifest.work_id, "columns.json", f"{column} book {book} ranges overlap or are out of order at {lo}-{hi}"))
             previous_book = book
+            previous_hi = hi
+            runs_by_book.setdefault(book, set()).update(range(lo, hi + 1))
+        for book, covered in runs_by_book.items():
             segment = segments.get((book, column))
             if segment is None:
                 problems.append((manifest.work_id, "columns.json", f"{column} book {book} has no emitted segment"))
-            else:
-                lines = segment["lines"]
-                if lines and (min(lines) != lo or max(lines) != hi):
-                    problems.append((manifest.work_id, "columns.json", f"{column} book {book} range {lo}-{hi} does not match Greek lines"))
+            elif segment["lines"] and covered != set(segment["lines"]):
+                problems.append((manifest.work_id, "columns.json", f"{column} book {book} ranges do not match Greek lines (gaps must split the ranges)"))
     for book, column in segments:
         if column not in columns:
             problems.append((manifest.work_id, "columns.json", f"missing column entry for {book}:{column}"))
