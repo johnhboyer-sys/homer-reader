@@ -44,5 +44,7 @@ describe('the poem page book list', () => {
     expect(src).toMatch(/class=\{i >= half \? 'bl-right' : undefined\}/);
     expect(css).toMatch(/\.book-list \.bl-right \{[^}]*border-left: 1px solid var\(--border\)/);
     expect(css).toMatch(/@media \(max-width: 900px\) \{[\s\S]*?\.book-list \.bl-right \{[^}]*border-left: 0/);
+    // The inline grid-template-rows must lose to the one-column reset.
+    expect(css).toMatch(/@media \(max-width: 900px\) \{[\s\S]*?grid-template-rows: none !important/);
   });
 });
