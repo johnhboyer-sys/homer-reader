@@ -14,6 +14,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
 import DoorCards from '../components/DoorCards.astro';
 import { jsonLdSafe } from '../lib/jsonld';
+import { dayStrip } from '../lib/day-strip';
 import '@shared/styles/global.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -79,8 +80,13 @@ const sceneLabel = scene1?.location ? scene1.location[0].toUpperCase() + scene1.
 const sceneSummary = scene1?.summary ?? '';
 const sceneDraft = iliadBook1.apparatus?.draft === true;
 
-const [dayStart, dayTotal] = (iliadBook1.apparatus?.day ?? '').split('-');
-const dayLabel = dayStart && dayTotal ? `Day ${dayStart} of ${dayTotal}` : '';
+// The calendar sample: the Iliad's days, one cell each, off every book's day.
+const iliadDays = dayStrip(
+  Array.from({ length: 24 }, (_, i) =>
+    (JSON.parse(readFileSync(`public/data/iliad/book-${String(i + 1).padStart(2, '0')}.json`, 'utf-8')) as HomeBook)
+      .apparatus?.day,
+  ),
+);
 
 // ── Routes. Every href below resolves to a real, working page in this build.
 const iliadBook1Href = `${base}${workPath('iliad', 1)}`;
@@ -197,10 +203,14 @@ const repetitionsHref = `${base}/repetitions/`;
         <div class="app-item">
           <h3>The calendar</h3>
           <p>Every book keyed to its day in the poem&rsquo;s own reckoning of time.</p>
-          {dayLabel && (
-            <div class="mini-day-marker">
-              <span class="pin" aria-hidden="true"></span>
-              <span class="label">{dayLabel}</span>
+          {iliadDays && (
+            <div class="mini-day-strip">
+              <div class="cells" aria-hidden="true">
+                {iliadDays.cells.map((c) => <span class={c.book1 ? 'b1' : c.told ? 'told' : undefined} />)}
+              </div>
+              <p class="caption">
+                The Iliad&rsquo;s {iliadDays.total} days: Book 1 spans days {iliadDays.book1[0]}&ndash;{iliadDays.book1[1]}; Books 2&ndash;22, days {iliadDays.middle[0]}&ndash;{iliadDays.middle[1]}.
+              </p>
             </div>
           )}
         </div>
@@ -477,7 +487,7 @@ const repetitionsHref = `${base}/repetitions/`;
       margin: 0;
     }
     /* Each sample sits under a hairline, as a specimen line in a prospectus. */
-    .mini-scene-chip, .mini-day-marker, .mini-tier-legend, .mini-lex-tabs {
+    .mini-scene-chip, .mini-day-strip, .mini-tier-legend, .mini-lex-tabs {
       margin-top: var(--space-4);
       padding: 0.75rem 0 0;
       background: transparent;
@@ -494,13 +504,11 @@ const repetitionsHref = `${base}/repetitions/`;
     }
     .mini-scene-chip p { font-size: 0.9375rem; line-height: 1.4; color: var(--text); }
     .mini-scene-chip .draft-badge { margin-top: 0.5rem; }
-    .mini-day-marker { display: flex; align-items: center; gap: 0.625rem; }
-    .mini-day-marker .pin {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
-    }
-    .mini-day-marker span.label { font: 600 0.8125rem/1 var(--font-ui); color: var(--text); font-variant-numeric: tabular-nums; }
+    .mini-day-strip .cells { display: flex; gap: 2px; height: 0.75rem; }
+    .mini-day-strip .cells span { flex: 1 1 0; border-radius: 1px; background: var(--border); }
+    .mini-day-strip .cells span.told { background: var(--text-light); }
+    .mini-day-strip .cells span.b1 { background: var(--accent); }
+    .mini-day-strip .caption { margin: 0.5rem 0 0; font: 500 0.8125rem/1.4 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; }
     .mini-tier-legend {
       display: grid;
       grid-template-columns: 1fr 1fr;
