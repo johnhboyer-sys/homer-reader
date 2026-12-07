@@ -63,6 +63,9 @@
   // MapsPage turns it off once the reader has switched tabs, so showing a tab
   // again never scrolls the page away from the tabs.
   export let scrollToFocusInset = true;
+  // The host page may already show a draft badge for everything on it (the
+  // Maps page does): then the panel leaves its own out, so it is not shown twice.
+  export let showDraftBadge = true;
 
   type Status = 'loading' | 'ready' | 'missing' | 'error';
   let status: Status = 'loading';
@@ -1544,7 +1547,7 @@
 <svelte:window on:keydown|capture={() => (keyRowPointerDown = false)} on:resize={resizeMap} />
 
 <div class="pp-root">
-  {#if status === 'ready' && isDraft}
+  {#if status === 'ready' && isDraft && showDraftBadge}
     <span class="draft-badge" title="AI-drafted apparatus, pending review">Draft</span>
   {/if}
 
@@ -1817,7 +1820,7 @@
               </p>
               <ul>
                 {#each offCanvas as p (p.id)}
-                  <li>{p.name}{#if p.certainty} <span class="pp-tier-word">({p.certainty})</span>{/if}</li>
+                  <li>{p.name}{#if p.certainty}{' '}<span class="pp-tier-word">({p.certainty})</span>{/if}</li>
                 {/each}
               </ul>
             </div>
@@ -1831,7 +1834,7 @@
               </p>
               <ul>
                 {#each drawnByLayer as p (p.id)}
-                  <li>{p.name}{#if p.certainty} <span class="pp-tier-word">({p.certainty})</span>{/if}</li>
+                  <li>{p.name}{#if p.certainty}{' '}<span class="pp-tier-word">({p.certainty})</span>{/if}</li>
                 {/each}
               </ul>
             </div>
@@ -1845,7 +1848,7 @@
               </p>
               <ul>
                 {#each unlocated as p (p.id)}
-                  <li>{p.name}{#if p.certainty} <span class="pp-tier-word">({p.certainty})</span>{/if}</li>
+                  <li>{p.name}{#if p.certainty}{' '}<span class="pp-tier-word">({p.certainty})</span>{/if}</li>
                 {/each}
               </ul>
             </div>

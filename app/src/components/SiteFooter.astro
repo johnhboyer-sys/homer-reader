@@ -9,12 +9,15 @@ const attributionHref = `${base}/attribution`;
 const startHref = `${base}/start/`;
 const aboutHref = `${base}/about`;
 const supportHref = `${base}/support`;
+// A licence in brackets, "(CC BY-NC-ND 3.0)", never breaks across lines
+// (not at its spaces, not at its hyphens): each bracket is its own nowrap span.
+const bracketParts = (t: string) => t.split(/(\([^)]*\))/).filter(Boolean);
 ---
 
 <footer class="site-footer">
-  <span>{greek}</span>
+  <span>{bracketParts(greek).map((part) => (part.startsWith('(') ? <span class="nb">{part}</span> : part))}</span>
   <span class="footer-sep" aria-hidden="true">&middot;</span>
-  <span>Translations: Murray, Butler, Pope (public domain); Kosmos Society (CC BY-NC-ND 3.0)</span>
+  <span>{bracketParts('Translations: Murray, Butler, Pope (public domain); Kosmos Society (CC BY-NC-ND 3.0)').map((part) => (part.startsWith('(') ? <span class="nb">{part}</span> : part))}</span>
   <span class="footer-sep" aria-hidden="true">&middot;</span>
   <a href={attributionHref}>Texts &amp; Licences</a>
   <br />
@@ -28,11 +31,11 @@ const supportHref = `${base}/support`;
 </footer>
 <nav class="home-foot">
   <a href={startHref}>Start Here</a>
-  <span aria-hidden="true">&middot;</span>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
   <a href={aboutHref}>About</a>
-  <span aria-hidden="true">&middot;</span>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
   <a href={supportHref}>Support</a>
-  <span aria-hidden="true">&middot;</span>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
   <button id="feedback-btn">Request a Feature / Report an Error</button>
 </nav>
 
@@ -65,6 +68,14 @@ const supportHref = `${base}/support`;
     color: var(--text-light);
   }
   .home-foot a { color: var(--text-mid); text-decoration: none; padding: 0.5rem 0.25rem; }
+  /* No link name breaks across lines. On a phone the footer is one item per
+     line and the dots between items go: a dot left at a line's end is noise. */
+  .site-footer a, .site-footer .nb, .home-foot a, .home-foot button { white-space: nowrap; }
+  @media (max-width: 600px) {
+    .site-footer .footer-sep, .site-footer br, .home-foot .foot-dot { display: none; }
+    .site-footer > span, .site-footer > a { display: block; margin: 0.25rem 0; }
+    .home-foot { gap: 0 1rem; }
+  }
   .home-foot a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
   .home-foot button {
     background: none; border: none; padding: 0.5rem 0.25rem; cursor: pointer;

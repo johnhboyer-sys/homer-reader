@@ -714,7 +714,7 @@
       </div>
 
       {#if troadView === 'drawn'}
-        <PlatePanel plateId="troad" places={troadRegionalPlatePlaces} title="The Troad" {focusIds} />
+        <PlatePanel plateId="troad" places={troadRegionalPlatePlaces} title="The Troad" {focusIds} showDraftBadge={!isDraft} />
       {:else}
         <LandmarkMap
           {base}
@@ -743,7 +743,7 @@
            sheet is retired; its tradition sites are this sheet's optional
            "Later tradition and survey" layer. The Chart Room postcard links
            here with `?map=plain&focus=<ids>`. -->
-      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} scrollToFocusInset={!tabSwitched} />
+      <PlatePanel plateId="trojan-plain-schematic" places={troadPlainPlatePlaces} title="The Trojan Plain" {focusIds} scrollToFocusInset={!tabSwitched} showDraftBadge={!isDraft} />
     </div>
   {:else if activeTab === 'wanderings'}
     <div id="mp-panel-wanderings" role="tabpanel" aria-labelledby="mp-tab-wanderings" tabindex="0" class="mp-panel">
