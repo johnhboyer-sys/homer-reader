@@ -15,6 +15,7 @@ import Pwa from '../components/Pwa.astro';
 import DoorCards from '../components/DoorCards.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import { dayStrip } from '../lib/day-strip';
+import { excerptBeforeCf, greekRuns } from '../lib/lex-sample';
 import '@shared/styles/global.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -79,6 +80,17 @@ const sceneRef = scene1 ? `1.${scene1.lines[0]}–${scene1.lines[1]}` : '';
 const sceneLabel = scene1?.location ? scene1.location[0].toUpperCase() + scene1.location.slice(1) : '';
 const sceneSummary = scene1?.summary ?? '';
 const sceneDraft = iliadBook1.apparatus?.draft === true;
+
+// The lexicon sample: Cunliffe on the poem's first word, read off the shard.
+// Optional: without the shard the card shows its text alone.
+let menisRuns: { greek: boolean; text: string }[] = [];
+try {
+  const menis = (JSON.parse(readFileSync('public/data/cunliffe/m.json', 'utf-8')) as Record<string, { html?: string }>)['mh=nis'];
+  if (menis?.html) menisRuns = greekRuns(excerptBeforeCf(menis.html));
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+  console.warn('home: no public/data/cunliffe/m.json; the lexicon sample is left out');
+}
 
 // The calendar sample: the Iliad's days, one cell each, off every book's day.
 const iliadDays = dayStrip(
@@ -227,10 +239,17 @@ const repetitionsHref = `${base}/repetitions/`;
         <div class="app-item">
           <h3>Two lexicons</h3>
           <p>LSJ and Cunliffe, from any Greek word, without leaving the page.</p>
-          <div class="mini-lex-tabs">
-            <span class="active">LSJ</span>
-            <span>Cunliffe</span>
+          <div class="mini-lex-tabs" aria-hidden="true">
+            <span>LSJ</span>
+            <span class="active">Cunliffe</span>
           </div>
+          {menisRuns.length > 0 && (
+            <p class="mini-lex-entry"><span class="sr-only">Cunliffe: </span>{menisRuns.map((r, i) =>
+              !r.greek ? r.text
+                : i > 0 ? <span lang="grc">{r.text}</span>
+                : <span lang="grc"><b>{r.text.split(' ')[0]}</b>{r.text.slice(r.text.split(' ')[0].length)}</span>,
+            )}</p>
+          )}
         </div>
       </div>
     </section>
@@ -525,6 +544,8 @@ const repetitionsHref = `${base}/repetitions/`;
     .mini-lex-tabs { display: flex; gap: 1.25rem; font: 600 0.8125rem/1 var(--font-ui); }
     .mini-lex-tabs span { color: var(--text-mid); padding-bottom: 0.375rem; border-bottom: 2px solid transparent; }
     .mini-lex-tabs span.active { color: var(--text); border-bottom-color: var(--accent); }
+    .mini-lex-entry { margin: 0.625rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text); }
+    .mini-lex-entry b { font-weight: 600; }
   </style>
 </body>
 </html>
