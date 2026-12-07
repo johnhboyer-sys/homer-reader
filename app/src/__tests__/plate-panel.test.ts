@@ -1281,7 +1281,7 @@ describe('PlatePanel: the schematic plain\'s citadel panels', () => {
       }
       const cloneBadges = Array.from(dialog.querySelectorAll('.plate-key-badge')).map((b) => b.getAttribute('data-place-id') ?? b.textContent ?? '');
       expect(cloneBadges.sort()).toEqual(expected.badges.sort());
-    });
+    }, 20_000); // renders the plain and its enlarged clone: ~6 s on a CI runner
   }
 
   it('the dialog has its accessible name by the time it is open', async () => {
