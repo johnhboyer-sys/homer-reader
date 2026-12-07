@@ -22,9 +22,8 @@ describe('"On the map" for a place with no coordinates', () => {
     return render(MapsPage, { props: { base: '', places: readJson('../apparatus/places.json').places, achaean: cat.achaean, trojan: cat.trojan, characters: [] } });
   };
 
-  it('the gazetteer links an unlocated place to its line in the Not locatable list; located places keep the focus link (source)', () => {
-    expect(page).toMatch(/place\.coords/);
-    expect(page).toContain('#mp-unlocated-');
+  it('the gazetteer links every place by ?focus= alone, with no #fragment the static link checker cannot find (source)', () => {
+    expect(page).not.toContain('#mp-unlocated-');
     expect(page).toMatch(/&focus=\$\{encodeURIComponent\(place\.id\)\}/);
   });
 

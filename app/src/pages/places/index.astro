@@ -93,10 +93,11 @@ const MAP_TAB: Record<string, string> = {
 const mapHref = (place: Place) => {
   const tab = place.maps.map((m) => MAP_TAB[m]).find(Boolean);
   if (!tab) return null;
-  // Every sheet takes the place it was opened for (MapsPage reads `focus`).
-  // These tabs render a "Not locatable" row for every unlocated place tagged for them.
-  const fragment = !place.coords && ['ships', 'wanderings', 'greece'].includes(tab) ? `#mp-unlocated-${place.id}` : '';
-  return `${base}/maps/?map=${tab}&focus=${encodeURIComponent(place.id)}${fragment}`;
+  // Every sheet takes the place it was opened for: MapsPage reads `focus`, and
+  // for an unlocated place opens its "Not locatable" row, scrolls to it and
+  // focuses it. No #fragment: the rows render client-side, so the static link
+  // checker cannot find them.
+  return `${base}/maps/?map=${tab}&focus=${encodeURIComponent(place.id)}`;
 };
 const searchHref = (place: Place) =>
   place.greek && !/\s/.test(place.greek.trim()) ? `${base}/search?g=${encodeURIComponent(place.greek.trim())}` : null;

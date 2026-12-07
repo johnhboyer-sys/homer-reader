@@ -79,13 +79,8 @@ describe('rankLemmata', () => {
 // ── Round 3: the site-wide Go-to ────────────────────────────────────────────
 import { SITE_PAGES, headwordCounts, nameEntries, rankLemmaSlugs, rankNames, searchPath, verseCitations, withMentions } from '../lib/palette';
 
-import { ALL_NAV_PATHS } from '../../app/src/lib/site-nav';
-
-describe('SITE_PAGES', () => {
-  it('offers only pages the site header links, at the same paths', () => {
-    for (const page of SITE_PAGES) expect(ALL_NAV_PATHS, page.label).toContain(page.path);
-  });
-});
+// SITE_PAGES against the header's links: app/src/__tests__/palette-nav.test.ts
+// (shared CI installs no app packages, so app modules are not imported here).
 
 describe('verseCitations', () => {
   it('reads a bare citation in both poems where no poem is open, Iliad first', () => {
