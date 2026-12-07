@@ -156,14 +156,22 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
   });
 
   it('shows no marks in Allen’s text', async () => {
-    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'allen' } });
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: allenBook(), edition: 'allen' } });
+    expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
     expect(container.querySelectorAll('.ed-legend')).toHaveLength(0);
   });
 
+  it('marks follow the edition shown, not the line data', async () => {
+    const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'allen' } });
+    expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
+  });
+
   it('names Murray’s readings in the bilingual strip', async () => {
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
-    expect(container.querySelector('.rc-pair')?.textContent).toContain('Murray 1924–25');
+    expect((container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('murray-loeb');
+    const sel = container.querySelector('.rc-pair select') as HTMLSelectElement;
+    expect(sel.options[sel.selectedIndex].textContent).toBe('Murray 1924–25');
   });
 
   it('Greek view: a picker of both editions; picking Allen loads his book and writes ?ed=allen', async () => {
@@ -208,7 +216,8 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
     // Allen's book replaces the SSR one (fetched, or from fetchBook's cache
     // when an earlier test here loaded it): his label, no marks.
-    await waitFor(() => expect(container.querySelector('.rc-pair')?.textContent).toContain('Allen 1931'));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect((container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('allen');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
     expect(container.querySelector('.reader-body')).toHaveClass('trans-butler');
     expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
@@ -233,7 +242,7 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     const again = render(Reader, { props: murrayProps(1) });
     await settle();
     await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
-    expect(again.container.querySelector('.rc-pair')?.textContent).toContain('Murray 1924–25');
+    expect((again.container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('murray-loeb');
     expect(again.container.querySelectorAll('.ed-mark')).toHaveLength(2);
     expect(fetchMock).not.toHaveBeenCalledWith('/data/iliad/book-01.json');
   });
@@ -271,7 +280,8 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     expect(lineText(container, 'L4-350')).toBe('ἐπὶ οἴνοπα πόντον');
     expect(container.querySelector('#L4-12')).not.toBeNull();
     expect(container.querySelector('.rc-greek')?.textContent).toMatch(/^A\. T\. Murray’s readings/);
-    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+    // The Greek view always names its edition (4527cb5e2 follow-up).
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
   });
 
   it('3. a failed edition fetch offers Retry, which loads it', async () => {
@@ -739,3 +749,202 @@ describe('Reader.svelte — scroll tracker top inset', () => {
     expect(await armedMargin(true)).toBe('-608px 0px -82% 0px');
   });
 });
+
+describe('Reader.svelte — Greek editions, Codex review of PR #87', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('5. ?ed= that differs from the saved Greek-view pick stays in the URL, so a reload shows it', async () => {
+    localStorage.setItem('reader-view', 'greek');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('select.rc-ed-select')).not.toBeNull());
+    expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
+  });
+
+  it('4. switching into the Greek view brings the saved Greek-view pick', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+  });
+
+  it('8. a note open when its mark goes away is closed, and Escape is left alone', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    container.querySelector('#L1-10')!.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'murray' } }));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον'));
+    expect(container.querySelector('#L1-10 .ed-note')).toBeNull();
+  });
+});
+
+describe('Reader.svelte — Greek editions, the picker in the bilingual view (John, 2026-12-05)', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  const select = (container: HTMLElement) => container.querySelector('.rc-pair select.rc-ed-select') as HTMLSelectElement | null;
+
+  it('beside Murray’s English, picking Allen loads his Greek, keeps Murray’s English, and is remembered', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(select(container)).not.toBeNull());
+    expect(select(container)!.value).toBe('murray-loeb');
+    select(container)!.value = 'allen';
+    await fireEvent.change(select(container)!);
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(container.querySelector('.reader-body')).toHaveClass('trans-murray');
+    expect(localStorage.getItem('reader-ed-iliad')).toBe('allen');
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('allen');
+  });
+
+  it('the remembered pick holds on the next book beside Murray’s English', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    window.history.replaceState(null, '', '/iliad/book/2');
+    const { container } = render(Reader, { props: murrayProps(2) });
+    await waitFor(() => expect(lineText(container, 'L2-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(container.querySelector('.reader-body')).toHaveClass('trans-murray');
+    expect(select(container)!.value).toBe('allen');
+  });
+
+  it('and holds through a change of translation and back', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-ed-iliad', 'allen');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'butler' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-butler'));
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'murray' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον');
+  });
+
+  it('beside Butler, picking Murray’s Greek brings Murray’s English with it', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    select(container)!.value = 'murray-loeb';
+    await fireEvent.change(select(container)!);
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον'));
+    expect(localStorage.getItem('reader-ed-iliad')).toBeNull();
+    expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
+  });
+
+  it('no picker in the English-only view', async () => {
+    localStorage.setItem('reader-view', 'english');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+  });
+
+  it('no picker beside the translations in compare', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.rc-pair select.rc-ed-select')).not.toBeNull());
+    window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'compare' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-compare'));
+    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+  });
+});
+
+describe('Reader.svelte — Greek editions, Grok read of 504dc6be5', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+
+  it('1. leaving the view a ?view= link opened drops ?view=, so a reload keeps the reader’s view', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?view=greek');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await pickEdition(container, 'murray-loeb');
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'both' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
+    expect(new URL(window.location.href).searchParams.has('view')).toBe(false);
+  });
+
+  it('4. in the English-only view, Escape is not taken for a note no one can see', async () => {
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'english' } }));
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-english'));
+    const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    container.querySelector('.reader-body')!.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+  });
+});
+
+describe('Reader.svelte — Greek editions, Grok read of cf9fa1094', () => {
+  const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
+  afterEach(() => { delete (window as { __navPrehydrated?: unknown }).__navPrehydrated; });
+
+  // A reload is the URL alone: unmount, render again on the same URL.
+  const reload = (first: { unmount: () => void }, b = 1) => { first.unmount(); return render(Reader, { props: murrayProps(b) }); };
+
+  it('1. a ?trans= link, then the Greek view and a pick: a reload opens the Greek view on that pick', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    const first = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-butler'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await pickEdition(first.container, 'murray-loeb');
+    const again = reload(first);
+    await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('view-greek'));
+    await waitFor(() => expect(lineText(again.container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον'));
+  });
+
+  it('1b. a ?trans= link through the Greek view and back: a reload shows the link’s pair', async () => {
+    localStorage.setItem('reader-trans-iliad', 'murray');
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    const first = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(lineText(first.container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('view-greek'));
+    const mid = reload(first);
+    await waitFor(() => expect(mid.container.querySelector('.reader-body')).toHaveClass('view-greek'));
+    await waitFor(() => expect(lineText(mid.container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'both' } }));
+    await waitFor(() => expect(mid.container.querySelector('.reader-body')).toHaveClass('view-both'));
+    const last = reload(mid);
+    await waitFor(() => expect(last.container.querySelector('.reader-body')).toHaveClass('trans-butler'));
+    await waitFor(() => expect(lineText(last.container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
+  });
+
+  it('1c. an ?ed= link that brought Murray’s English, through the Greek view and back: a reload keeps Murray', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
+    const first = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'greek' } }));
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('view-greek'));
+    window.dispatchEvent(new CustomEvent('set-view', { detail: { view: 'both' } }));
+    await waitFor(() => expect(first.container.querySelector('.reader-body')).toHaveClass('view-both'));
+    const again = reload(first);
+    await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect(lineText(again.container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
+  });
+
+  it('1d. a translation picked before hydration replaces a link’s ?trans=', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?trans=butler');
+    (window as { __navPrehydrated?: unknown }).__navPrehydrated = { trans: 'murray' };
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    const t = new URL(window.location.href).searchParams.get('trans');
+    expect(t === null || t === 'murray').toBe(true);
+  });
+
+  it('2. a view clicked before hydration drops ?view= too', async () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    window.history.replaceState(null, '', '/iliad/book/1?view=greek');
+    (window as { __navPrehydrated?: unknown }).__navPrehydrated = { view: 'both' };
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
+    expect(new URL(window.location.href).searchParams.has('view')).toBe(false);
+  });
+});
+

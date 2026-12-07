@@ -20,7 +20,7 @@
   import { greekFold } from '../lib/greek-fold';
   import { highlightPrefixMatches } from '../lib/text';
   import { getWork, visibleTranslations, bookLabel as workBookLabel, HOUSE_AUTHOR, type TranslationRef } from '../lib/works';
-  import { changeEdition, defaultEdition, editionParam, loadEdition, referenceEdition } from '../lib/edition-state';
+  import { changeEdition, defaultEdition, editionParam, fitsState, loadEdition, referenceEdition } from '../lib/edition-state';
   import { touchRecent } from '../lib/resume';
   import { mergeSceneFlowChunks, resolveBoundaryOverrides, selectBoundaryOverrideEntries, sentenceSnapScenePages, type BoundaryOverride, type SceneBoundaryOverrideFile, type SceneFlowChunk, type SceneFlowPart, type TickChunkRange } from '../lib/scene-paging';
   import sceneBoundaryOverridesFile from '../lib/scene-boundary-overrides.json';
@@ -264,6 +264,7 @@
       fullLoaded = true;
       const swapped = bookEd !== wantEd;
       bookEd = wantEd;
+      if (swapped) edOpen = {}; // their marks went with the other edition's lines
       if (deferredQueryTrans) {
         const next = deferredQueryTrans;
         deferredQueryTrans = '';
@@ -355,17 +356,19 @@
     trans = t;
     if (t !== 'compare') lastSingle = t;
     try { localStorage.setItem(TRANS_KEY, t); } catch {}
-    // writeEdParam may have put ?trans= in the URL (a link's edition brought
-    // another translation); the reader's own pick now stands in for it.
-    if (greekEditions.length) {
-      try {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
-          url.searchParams.delete('trans');
-          history.replaceState(history.state, '', url);
-        }
-      } catch {}
-    }
+    dropLinkTrans(t);
+  }
+  // A link's ?trans= (or one writeEdParam wrote when a link's edition brought
+  // another translation) gives way to the reader's own pick. Editions only.
+  function dropLinkTrans(t: string) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('trans') && url.searchParams.get('trans') !== t) {
+        url.searchParams.delete('trans');
+        history.replaceState(history.state, '', url);
+      }
+    } catch {}
   }
   // The dropdowns select WHICH translation; mode (single vs compare) is chosen
   // in the settings sidebar. Picking a translation always means "show me this
@@ -473,9 +476,24 @@
 
   type View = 'both' | 'greek' | 'english';
   let view: View = 'both';
+  // A link's ?view= gives way to the reader's own view, as ?trans= does in
+  // setTrans: a reload otherwise reopens the link's view, and with it another
+  // Greek edition. A link's ?trans= stays (it is the only record of the
+  // link's translation), so the Greek view also writes ?view=greek, which on
+  // load outranks ?trans='s move to the bilingual view. Editions only.
+  function dropLinkView(v: View) {
+    if (!greekEditions.length) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('view') && url.searchParams.get('view') !== v) url.searchParams.delete('view');
+      if (v === 'greek' && url.searchParams.has('trans')) url.searchParams.set('view', 'greek');
+      if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+    } catch {}
+  }
   async function setView(v: View) {
     view = v;
     try { localStorage.setItem('reader-view', v); } catch {}
+    dropLinkView(v);
     // The tracked anchors differ by view (Greek lines vs. whole columns), so
     // rebuild the scroll-spy once the DOM reflects the new view.
     await tick();
@@ -496,7 +514,14 @@
   $: if (edReady) syncEdition(effTrans, view);
   function syncEdition(t: string, v: View) {
     if (t === edTrans && v === edView) return;
-    const next = changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { trans: t, view: v });
+    // The reader's remembered pick, where it fits: on entering the Greek view,
+    // and on a change of translation outside it. Leaving the Greek view keeps
+    // what it showed, if the translation can stand beside it.
+    const s = storedEd();
+    const pick = s && fitsState(workMeta, { trans: t, view: v }, s)
+      && (v === 'greek' ? edView !== 'greek' : t !== edTrans) ? s : null;
+    const next = changeEdition(workMeta, { ed, trans: edTrans, view: edView },
+      { trans: t, view: v, ...(pick ? { ed: pick } : {}) });
     edTrans = t;
     edView = v;
     setEd(next.ed);
@@ -508,33 +533,55 @@
     if (next !== ed) fullBookError = '';
     ed = next;
   }
-  // ?ed= names the edition only when it is not the default for the state,
-  // unless the page was opened with an ?ed= it honoured: then it keeps naming
-  // the edition shown, so a copied link does not depend on the reader's saved
-  // translation. `trans` rewrites ?trans= when a link's edition brought
-  // another translation, so a reload opens on what the link showed.
+  // ?ed= names the edition when it is not the default for the state, so a
+  // copied link shows it to anyone; when the reader's remembered pick would
+  // show another, so a reload shows it here; and when the page was opened
+  // with an ?ed= it honoured, so a copied link does not depend on the
+  // reader's saved translation. `trans` rewrites ?trans= when a link's
+  // edition brought another translation, so a reload opens on what the link
+  // showed.
   let edLinked = false;
   function writeEdParam(trans?: string) {
     if (!greekEditions.length) return;
     try {
       const url = new URL(window.location.href);
-      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (edLinked ? ed : null);
+      const s = storedEd();
+      const stored = s && fitsState(workMeta, { trans: edTrans, view: edView }, s) ? s : null;
+      const p = editionParam(workMeta, { ed, trans: edTrans, view: edView }) ?? (edLinked || (stored && stored !== ed) ? ed : null);
       if (p) url.searchParams.set('ed', p);
       else url.searchParams.delete('ed');
       if (trans) url.searchParams.set('trans', trans);
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     } catch {}
   }
-  // A pick in the Greek view is remembered for the work's other books (nav
-  // links carry no ?ed=), and forgotten when it is the translation's default.
+  // A pick (Greek view, or beside a translation in the bilingual strip) is
+  // remembered for the work's other books (nav links carry no ?ed=) and
+  // reloads, and forgotten when it is the translation's default.
   const ED_KEY = `reader-ed-${work}`;
+  function rememberEd(id: string | null, t: string) {
+    try {
+      if (!id || id === defaultEdition(workMeta, t)) localStorage.removeItem(ED_KEY);
+      else localStorage.setItem(ED_KEY, id);
+    } catch {}
+  }
+  function storedEd(): string | null {
+    let id: string | null = null;
+    try { id = localStorage.getItem(ED_KEY); } catch {}
+    return greekEditions.some((e) => e.id === id) ? id : null;
+  }
   function onPickEdition(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
+    // Beside a translation it cannot stand beside, the edition brings its
+    // own (Murray's Greek brings Murray's English), as a link does.
+    if (!fitsState(workMeta, { trans: edTrans, view: edView }, id)) {
+      const own = editionMeta(id)?.pairs?.[0];
+      if (!own) return;
+      rememberEd(id, own);
+      setTrans(own);
+      return;
+    }
     setEd(changeEdition(workMeta, { ed, trans: edTrans, view: edView }, { ed: id }).ed);
-    try {
-      if (ed === defaultEdition(workMeta, edTrans)) localStorage.removeItem(ED_KEY);
-      else if (ed) localStorage.setItem(ED_KEY, ed);
-    } catch {}
+    rememberEd(ed, edTrans);
     writeEdParam();
   }
 
@@ -2122,7 +2169,7 @@
   function onEdEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     const open = Object.keys(edOpen).filter((id) => edOpen[id]);
-    if (!open.length) return;
+    if (!open.length || view === 'english') return; // the notes are out of sight
     if (popup || footnote || settingsOpen || sceneRailOpen
       || document.body.classList.contains('toc-open')
       || document.querySelector('[aria-modal="true"]')) return;
@@ -2912,7 +2959,8 @@
         trans = qTrans;
         if (qTrans !== 'compare') lastSingle = qTrans;
       }
-      if (view === 'greek') view = 'both';
+      // A ?view=greek beside it (dropLinkView, editions only) keeps the Greek view.
+      if (view === 'greek' && !(greekEditions.length && params.get('view') === 'greek')) view = 'both';
     }
     // ?ed= (PUBLIC_EDITIONS): read after the saved and linked translation, so a
     // linked edition the translation cannot stand beside brings its own
@@ -2922,8 +2970,9 @@
     if (greekEditions.length) {
       const want = deferredQueryTrans || trans;
       // No ?ed=: the Greek view reopens on the edition last picked there.
-      const storedEd = view === 'greek' ? (() => { try { return localStorage.getItem(ED_KEY); } catch { return null; } })() : null;
-      const loaded = loadEdition(workMeta, { trans: want, view, ed: params.get('ed') ?? storedEd });
+      const s = storedEd();
+      const loaded = loadEdition(workMeta, { trans: want, view,
+        ed: params.get('ed') ?? (s && fitsState(workMeta, { trans: want, view }, s) ? s : null) });
       if (loaded.trans !== want) {
         if (!fullLoaded && loaded.trans !== engSlot?.id) {
           deferredQueryTrans = loaded.trans;
@@ -2997,7 +3046,8 @@
         if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
       }
     }
-    if (navPrehydrated.view) view = navPrehydrated.view;
+    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
+    if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
@@ -4058,7 +4108,13 @@
           <span class="rc-col-name">{citeShort(transById(compareLeft))}{@render licenceNote(transById(compareLeft))}</span>
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
-          <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {#if greekEditions.length > 1}
+            <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
+              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+          {:else}
+            <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
+          {/if}
         {:else if selectedTrans}
           <span class="rc-full">{selectedTrans.name}{@render licenceNote(selectedTrans)}</span>
         {/if}
@@ -4742,6 +4798,7 @@
     border-radius: 0.2rem;
     margin-right: 0.5rem;
   }
+  .rc-pair .rc-ed-select { margin-right: 0; }
   .greek-line.ed-line { position: relative; }
   .ed-mark {
     position: absolute;

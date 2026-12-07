@@ -305,7 +305,7 @@ def test_a_sign_moved_in_the_line_file_moves_in_the_spine(tmp_path):
 
 def test_the_supplement_applies_to_a_line_file_as_to_the_xml(tmp_path):
     rows = [gl.Row("8", "547", "", "α"), gl.Row("8", "549", "", "β")]
-    spine = s1.parse_rows(rows, _manifest())
+    spine = s1.parse_rows(rows, _manifest(), corrections={})  # a partial book 8: no 8.374
     assert [l["n"] for l in spine["segments"][0]["lines"]] == [547, 548, 549, 550, 551, 552]
 
 

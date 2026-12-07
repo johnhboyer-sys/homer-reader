@@ -78,7 +78,7 @@ english:
       source: "kosmos/homeric-iliad.html"
 
 # Greek editions beside the main text (docs/greek-editions-plan.md; John,
-# 2026-12-03). Murray's Loeb Greek: his words on Allen's text. The 838 lines
+# 2026-12-03). Murray's Loeb Greek: his words on Allen's text. The 831 lines
 # where his words differ and the 5 verses he adds come from his printed pages
 # (corpus/editions/murray-iliad.jsonl); every other line is Allen's, accents
 # and punctuation included, so the label says "readings", not "text". Murray

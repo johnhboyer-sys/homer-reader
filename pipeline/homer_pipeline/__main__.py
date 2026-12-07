@@ -529,6 +529,10 @@ def main(argv=None):
                 fn(manifest)
     elif args.stage == "apparatus":
         _STAGES[args.stage](manifest, allow_partial=args.allow_partial_apparatus)
+        # The editions' books are copies of the main books apparatus just
+        # rewrote: re-emit them, or they keep the old apparatus.
+        if manifest.data.get("greek_editions"):
+            _STAGES["edition"](manifest)
     else:
         _STAGES[args.stage](manifest)
 
