@@ -4,6 +4,16 @@ John, 2026-12-07: "let's source allen's odyssey". Research only: nothing was
 downloaded and nothing in the pipeline was changed. Downloads, the copyright
 judgment, and any build or deploy wait for John.
 
+**Ruling (John, 2026-12-07 15:46): "allen is licit. we host it."** The 1957/1958
+printings of the 1917/1919 second edition are acceptable sources, and the site
+hosts Allen's text in full, not only a list of his differences from Murray.
+
+**Downloaded (John's go-ahead, 2026-12-07):** to
+`~/Developer/homer-reader/research-cache/allen-odyssey/` (gitignored, local
+only), all six files md5-checked against archive.org:
+`homerioperarecog0{3,4}homeuoft_jp2.zip` (88.8 MB, 254 images; 83.7 MB, 240
+images), `_hocr.html` (12.4 MB, 12.1 MB) and `_djvu.txt` (0.7 MB each).
+
 ## The edition
 
 T. W. Allen, *Homeri Opera*, Oxford Classical Texts (Oxford: Clarendon Press).
@@ -77,13 +87,16 @@ The Toronto scans carry Tesseract OCR with Greek. A sample, Od. 13.1–200
   noise and about 20 are split breathings, both easy to filter. About 12 are
   real readings: 13.48 ἔειπε, 13.105 ἔασι, 13.125 αὖ, 13.129 τίουσι, 13.163
   θῆκε, 13.170 οὐ, 13.173 φάσκε and ἀγάσεσθαι, 13.196 τηλεθάοντα, 13.197
-  ἔσιδε, and others. That is about 7% of lines.
-- Allen's apparatus also shows a reading the OCR lost in the text: at 13.4 he
-  prints ἵκεο where Murray has ἵκευ. Lines the OCR garbles must go to the
-  page images, not be dropped.
+  ἔσιδε, and others (read from the OCR; not yet checked on the images). That is about 7% of lines.
+- Some lines the OCR garbles too badly to match at all (13.1–25 matched
+  poorly in the sample); they must go to the page images, not be dropped.
+  (Corrected: an earlier draft said Allen prints ἵκεο at 13.4 on the strength
+  of his apparatus. The page image, leaf 0009, prints ἵκευ, as Murray does;
+  the apparatus entry lists a manuscript variant, not his text.)
 
-**Recommendation: transcribe only the lines where Allen differs from the
-site's Murray text, as was done for the Murray Iliad.** Use the OCR to choose
+**Superseded by the ruling above; see "Method (after the ruling)" below.**
+The first recommendation was: transcribe only the lines where Allen differs
+from the site's Murray text, as was done for the Murray Iliad. Use the OCR to choose
 the lines; read every chosen line on the page image twice (two model
 families); audit a random sample of unchosen lines on the images to measure
 what the OCR filter misses. A full transcription of 12,110 lines would repeat
@@ -127,7 +140,56 @@ The Iliad's Murray edition is the model (`manifests/Iliad.yaml`
 - `manifests/Odyssey.yaml`: a `greek_editions` block with `adds` for 10.456,
   16.101 and 23.48.
 
-## Plan and cost
+## Method (after the ruling)
+
+To host Allen's text, every character has to be his: letters, accents,
+breathings, elision marks, punctuation, capitals, brackets. The variants list
+ignored accents and punctuation, and the OCR is weakest on exactly those, so
+OCR cannot choose the lines. Every line gets read on the page image.
+
+1. **Page map (script, no model).** From the hOCR, find each page's text
+   block and Allen's margin numbers (every 5th line) and give every page its
+   line range. Check: line counts agree with the margin numbers, and the
+   three added verses (10.456, 16.101, 23.48) fall where expected. Crop each
+   page's text block at full resolution, leaving out the running head and the
+   apparatus. About 420 text pages.
+2. **Reading A (Codex): edit Murray toward the page.** Input: the page crop
+   plus the site's Murray lines for that range. Output: each line exactly as
+   the page prints it, as JSONL (`book`, `line`, `text`, `leaf`, `page`).
+3. **Reading B (Claude, the other family): transcribe without Murray.**
+   Input: the same crop plus the OCR lines only. Two readers with different
+   starting points: A's risk is copying Murray where Allen differs; B's is
+   copying the OCR's misreadings. A line both produce the same way was read
+   twice independently.
+4. **Reconcile (script, then a third reader).** Where A and B agree, accept.
+   Where they differ (a few percent, to be measured), a third reader sees a
+   tight crop of that one line and both candidates. If the 1957/1958 print
+   is unclear, check the UConn 500 ppi scan of the same plates (another
+   download; ask first).
+5. **Checks before anything is built.**
+   - Every word goes through the build's morphology parser; forms it cannot
+     analyse are reread on the image (the step that found Murray's misprints
+     in the Iliad).
+   - Every line where A, B and Murray agree but the OCR's letters differ
+     strongly is reread.
+   - John reads a random sample of 50 lines against the pages.
+6. **Pilot first: Book 13** (vol. IV, about 18 pages) through steps 1–5.
+   Measure the disagreement rate, tokens per page and error types, then
+   decide whether to run the remaining 23 books.
+
+Result: `corpus/greek/Odyssey-allen.tsv` (12,110 lines, one per verse, with
+leaf and page), the Odyssey's counterpart of `corpus/greek/Iliad.tsv`. The
+build can then either offer Allen as a second Greek edition (difference
+spine generated from the two full texts) or make Allen the main Odyssey Greek
+to match the Iliad. That choice is John's and does not change the
+transcription.
+
+Cost: about 6k tokens per page per reading (crop, 25–28 lines in and out,
+instructions), so about 2.5 M tokens for each of readings A and B and
+0.3 M for reconciling; the Book 13 pilot is about 0.25 M. Out of scope: Allen's
+apparatus criticus (it could follow later the same way).
+
+## Plan and cost (before the ruling)
 
 1. **Downloads (John's go-ahead).** Toronto scans: processed page images
    `homerioperarecog03homeuoft_jp2.zip` (88.8 MB) and
