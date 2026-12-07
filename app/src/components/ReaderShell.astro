@@ -307,52 +307,43 @@ const intro =
        authoritative. -->
   <script is:inline>
     (function () {
+      var p = new URLSearchParams(location.search), q = p.get('loc') || '';
+      var b = /\/book\/(\d+)/.exec(location.pathname);
+      var h = /^#(\d+)[.:](\d+)$/.exec(location.hash);
+      var l = /^(\d+)[.:](\d+)$/.exec(q.replace(/\s/g, ''));
+      var isLineOfBook = function (ref) {
+        return !!(ref && b && ref[1] === String(+b[1]) && Number.isSafeInteger(+ref[2]) && +ref[2] >= 1);
+      };
+      // Reader.svelte follows a hash only when ?loc= is absent or empty.
+      var hashLine = !q && isLineOfBook(h);
       try {
-        var p = new URLSearchParams(location.search);
         var qv = p.get('view'), v;
         if (qv === 'greek' || qv === 'english' || qv === 'both') v = qv;
-        else if (p.get('loc') || (p.get('hlg') || '').trim()) v = 'both';
+        else if (q || (p.get('hlg') || '').trim()) v = 'both';
         else {
           var s = localStorage.getItem('reader-view');
           if (s === 'greek' || s === 'english' || s === 'both') v = s;
           else v = 'both';
-          // A #book.line citation of this book shows both columns over a
-          // saved English-only view (Reader.svelte's onMount does the same).
-          // Same test as the reader's: book.line or book:line, the book as
-          // written, a whole line number from 1.
-          var h = /^#(\d+)[.:](\d+)$/.exec(location.hash), b = /\/book\/(\d+)/.exec(location.pathname);
-          if (v === 'english' && h && b && h[1] === String(+b[1]) && Number.isSafeInteger(+h[2]) && +h[2] >= 1) v = 'both';
         }
+        if (v === 'english' && (hashLine || isLineOfBook(l))) v = 'both';
         if (v !== 'both') document.documentElement.setAttribute('data-rview', v);
       } catch (e) { /* no bridge: falls back to the (pre-fix) reflow */ }
       try {
         // Same precedence as Reader.svelte's own restore-then-`?mode=`-
         // override order (see its onMount: localStorage first, `?mode=`
         // last) — a `?mode=` overrides a stored posture, matching `?view=`.
-        var p2 = new URLSearchParams(location.search);
-        // A #book.line hash of this book counts as a line (same test as
-        // above), but, as in Reader.svelte, only when there is no ?loc=.
-        var q2 = p2.get('loc') || '';
-        var h2 = /^#(\d+)[.:](\d+)$/.exec(location.hash), b2 = /\/book\/(\d+)/.exec(location.pathname);
-        var hashLine = !q2 && !!(h2 && b2 && h2[1] === String(+b2[1]) && Number.isSafeInteger(+h2[2]) && +h2[2] >= 1);
-        // A ?loc= counts only when it names a line: a bare book (?loc=9)
-        // does not. For the view any line counts, 0 included, as in
-        // Reader.svelte; for the scene card, only a line from 1.
-        var l2 = /^\d+[.:](\d+)$/.exec(q2.replace(/\s/g, ''));
-        var locLine = !!(l2 && +l2[1] >= 1);
-        var qm = p2.get('mode'), reading;
+        var qm = p.get('mode'), reading;
         if (qm === 'reading' || qm === 'scholar') reading = qm === 'reading';
         // A line link opens in Scholar view (John, 2026-12-05), as in
         // Reader.svelte; the saved posture stays.
-        else if (l2 || hashLine) reading = false;
+        else if (l || hashLine) reading = false;
         else reading = localStorage.getItem('reader-posture') === 'reading';
         if (reading) {
           document.documentElement.setAttribute('data-rposture', 'reading');
-          // The card held open before hydration is the first scene's: a link
-          // to another scene or line keeps its space but not its words.
-          // As in Reader.svelte, a numeric ?scene= decides alone.
-          var sc = parseInt(p2.get('scene') || '', 10);
-          if (isFinite(sc) ? sc > 1 : (locLine || hashLine)) document.documentElement.setAttribute('data-rscene', '');
+          // Hold the opening card and prose until the linked scene renders.
+          // A numeric ?scene= takes precedence over a line citation.
+          var sc = parseInt(p.get('scene') || '', 10);
+          if (isFinite(sc) ? sc > 1 : (l && +l[2] >= 1) || hashLine) document.documentElement.setAttribute('data-rscene', '');
         }
       } catch (e) { /* no bridge: static Scholar markup stands until hydration */ }
     })();

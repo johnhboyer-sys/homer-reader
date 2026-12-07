@@ -703,6 +703,34 @@ describe('Reader.svelte and the pre-paint script accept the same #book.line hash
       expect(container.querySelector('.reader-body')).toHaveClass(`view-${painted}`);
     });
   }
+
+  const englishLinks = [
+    ...hashes.map((hash) => ({
+      name: hash.slice(0, 24),
+      suffix: hash,
+      line: ['#1.10', '#1:10', '#1.010'].includes(hash),
+    })),
+    { name: 'loc=1.10', suffix: '&loc=1.10', line: true },
+    { name: 'loc=1.0', suffix: '&loc=1.0', line: false },
+    { name: 'loc=3.10', suffix: '&loc=3.10', line: false },
+    { name: 'loc=1 with a line hash', suffix: '&loc=1#1.10', line: false },
+  ];
+  it.each(englishLinks)('agree on ?view=english with $name', async ({ suffix, line }) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    localStorage.setItem('reader-view', 'greek');
+    window.history.replaceState(null, '', `/iliad/book/1?view=english${suffix}`);
+    document.documentElement.removeAttribute('data-rview');
+    new Function(prePaint[0])();
+    const painted = document.documentElement.getAttribute('data-rview') ?? 'both';
+    document.documentElement.removeAttribute('data-rview');
+    const { container } = render(Reader, { props: murrayProps(1) });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-murray'));
+    expect.soft(painted).toBe(line ? 'both' : 'english');
+    expect(container.querySelector('.reader-body')).toHaveClass(`view-${painted}`);
+    expect(container.querySelector('.reader-body')).toHaveClass(line ? 'view-both' : 'view-english');
+    if (line) expect(container.querySelector('.greek-line.target')?.id).toBe('L1-10');
+    expect(localStorage.getItem('reader-view')).toBe('greek');
+  });
 });
 
 // Codex check of 04e485c32: on a phone the strip now shows in Greek-only view,

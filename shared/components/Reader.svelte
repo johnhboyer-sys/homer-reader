@@ -628,7 +628,7 @@
     if (on && chartRoomOpen) { chartRoomOpen = false; saveChartRoom(); }
     postureMsg = on ? 'Reading mode' : 'Scholar view';
     savePosture();
-    saveSceneParam();
+    writeReadingUrl();
     tick().then(() => {
       if (reading) scrollReadingToTop();
       else if (scenes.length) jumpToScene(readingSceneIndex);
@@ -785,9 +785,19 @@
   // reactive `clampedSceneIndex` — a `$:` recompute is batched, so a caller
   // that just assigned `readingSceneIndex` and calls this synchronously
   // (gotoScene, setReading) would otherwise write the URL one step stale.
-  function saveSceneParam() {
+  function writeReadingUrl() {
     try {
       const url = new URL(window.location.href);
+      if (reading) {
+        url.searchParams.set('mode', 'reading');
+        url.searchParams.delete('loc');
+        if (parseLocation(work, url.hash.slice(1))?.line != null) {
+          url.hash = '';
+          lastCite = '';
+        }
+      } else if (url.searchParams.get('mode') === 'reading') {
+        url.searchParams.delete('mode');
+      }
       if (reading && scenes.length) {
         const idx = Math.max(0, Math.min(readingSceneIndex, scenes.length - 1));
         url.searchParams.set('scene', String(idx + 1));
@@ -811,7 +821,7 @@
     if (!scenes.length) return;
     readingSceneIndex = Math.max(0, Math.min(i, scenes.length - 1));
     currentSceneIndex = readingSceneIndex; // keeps the scene-rail highlight in sync
-    saveSceneParam();
+    writeReadingUrl();
     tick().then(scrollReadingToTop);
   }
   function prevScene() { gotoScene(clampedSceneIndex - 1); }
@@ -2217,7 +2227,7 @@
   }
 
   function updateHash(cite: string | null) {
-    if (!cite || cite === lastCite) return;
+    if (reading || !cite || cite === lastCite) return;
     lastCite = cite;
     try { history.replaceState(history.state, '', `#${cite}`); } catch {}
     // Remember the last position per work so the work-switcher can resume here.
@@ -2901,11 +2911,9 @@
     // line, or the nearest one this text has, re-jumped if another edition's
     // book is on its way. Only a line of this book: "#9.0", "#3.10" on Book 9,
     // a line too long to be a whole number, and the like do nothing.
-    let hashLine = false;
     if (!loc) {
       const h = parseLocation(work, window.location.hash.slice(1));
       if (h && h.line != null && Number.isSafeInteger(h.line) && h.line >= 1 && (!epicVerse || h.column === String(bookNum))) {
-        hashLine = true;
         targetId = `L${h.column}-${h.line}`;
         initialLoc = { col: h.column, line: h.line };
         lastCite = formatCite(work, h.column, h.line);
@@ -2920,9 +2928,6 @@
     } else {
       const saved = (() => { try { return localStorage.getItem('reader-view'); } catch { return null; } })();
       if (saved === 'greek' || saved === 'english' || saved === 'both') view = saved;
-      // English-only hides the cited line, so a line citation shows both
-      // columns, as ?loc= does; the saved choice is left as it was.
-      if (hashLine && view === 'english') view = 'both';
       // No saved choice: bilingual everywhere. A phone gets the stacked
       // alignment groups (Greek lines, then their English), so the Greek is
       // on the first screen; the toggle and any saved choice override this.
@@ -2947,6 +2952,9 @@
     // did before nav-bar clicks existed.
     const qView = params.get('view');
     if (qView === 'greek' || qView === 'both' || qView === 'english') view = qView;
+    // A valid line citation needs Greek on screen even with ?view=english.
+    if (view === 'english' && initialLoc && Number.isSafeInteger(initialLoc.line) && initialLoc.line >= 1
+        && (!epicVerse || initialLoc.col === String(bookNum))) view = 'both';
     const qTrans = params.get('trans');
     if (qTrans && validTrans.has(qTrans)) {
       if (!fullLoaded && qTrans !== engSlot?.id) {
@@ -2994,22 +3002,6 @@
     // reactive so a restored NON-default translation pulls the full book in (the
     // default English view keeps rendering from the token-stripped prop).
     mounted = true;
-    // The pre-paint view bridge (ReaderShell's data-rview) has served its purpose
-    // now that Svelte's `view` state (and its view-* class) is authoritative;
-    // drop it so a later manual toggle back to Both isn't overridden by the
-    // bridge's single-language CSS. The class Svelte will render matches what the
-    // bridge painted, so removing it here causes no layout shift.
-    document.documentElement.removeAttribute('data-rview');
-    // Same for the posture half of the bridge (P2 fix, adversarial review,
-    // 2026-07-25): ReaderShell's head script and its posture-sync script
-    // painted the correct Scholar/Reading state — Chart Room and the view
-    // toggle included — from data-rposture before this component ever ran;
-    // now that `reading`'s own reactive broadcast (further down) is
-    // authoritative, drop the attribute so a later manual posture toggle
-    // isn't shadowed by the bridge's CSS (`:root[data-rposture="reading"]
-    // .nav-chart-room`/`.nav-view-toggle`, global.css).
-    document.documentElement.removeAttribute('data-rposture');
-    document.documentElement.removeAttribute('data-rscene');
     // A shareable ?mode=reading|scholar overrides the saved posture (matches the
     // read-on-load convention of ?view / ?trans; posture is not written back).
     // UNTOUCHED by the navPrehydrated fix — see the choke point right below.
@@ -3050,7 +3042,7 @@
     if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
-    // saveSceneParam) wins; otherwise, opening directly in Reading Mode via a
+    // writeReadingUrl) wins; otherwise, opening directly in Reading Mode via a
     // ?loc= deep link or a #book.line hash (initialLoc) lands on the scene
     // CONTAINING that line (activeSceneIndex);
     // otherwise scene 0. Idempotent and re-run once scenes load in the
@@ -3082,7 +3074,15 @@
     } catch (e) {
       error = String(e);
     } finally {
+      if (navPrehydrated.reading !== undefined) writeReadingUrl();
       loading = false;
+      // Keep the first-paint styles until Svelte has rendered the chosen scene.
+      void tick().then(() => {
+        const root = document.documentElement;
+        root.removeAttribute('data-rview');
+        root.removeAttribute('data-rposture');
+        root.removeAttribute('data-rscene');
+      });
       // After Svelte renders, scroll to the jumped-to line (loc), a Bekker
       // citation in the hash, or a plain element-id hash.
       const hash = window.location.hash.slice(1);

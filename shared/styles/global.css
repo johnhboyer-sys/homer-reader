@@ -6174,6 +6174,12 @@ a.be-link:hover .be-book { color: var(--accent); }
 .reading-pending { display: none; }
 :root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .reading-pending { display: block; }
 :root[data-rposture="reading"][data-rscene] .reader-page .reader-body:not(.reading-mode) .reading-pending { visibility: hidden; }
+/* On a later scene link, show the book prose after 3s if hydration stalls. */
+:root[data-rposture="reading"][data-rscene] .reader-page .reader-body:not(.reading-mode) .seg-row {
+  visibility: hidden;
+  animation: show-pending-prose 0s 3s forwards;
+}
+@keyframes show-pending-prose { to { visibility: visible; } }
 :root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .reader-controls { float: none; max-width: 36rem; margin: 0 auto 0.25rem; }
 :root[data-rposture="reading"] .reader-page .book-end { visibility: hidden; }
 

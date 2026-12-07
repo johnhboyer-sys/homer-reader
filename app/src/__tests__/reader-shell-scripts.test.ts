@@ -157,6 +157,29 @@ describe('pre-paint Reading Mode card for a #book.line citation', () => {
   });
 });
 
+it('hides the book opening on first paint for a later Reading Mode scene', () => {
+  const style = document.createElement('style');
+  style.textContent = readFileSync(path.resolve(process.cwd(), '../shared/styles/global.css'), 'utf8');
+  document.head.appendChild(style);
+  document.body.innerHTML = `
+    <main class="reader-page"><div class="reader-body view-both">
+      <div class="seg-row aligned-groups"><div class="align-group">
+        <div class="english-col"><p class="ross-prose">Tell me, Muse, of the man of many devices.</p></div>
+      </div></div>
+    </div></main>`;
+  const opening = document.querySelector('.ross-prose')!;
+  try {
+    window.history.replaceState(null, '', '/odyssey/book/9?mode=reading&scene=3');
+    run(inlineScript("setAttribute('data-rscene', '')"));
+    expect(opening).toHaveTextContent('Tell me, Muse, of the man of many devices.');
+    expect(opening).not.toBeVisible();
+    expect(getComputedStyle(opening.closest('.seg-row')!).animation).toBe('show-pending-prose 0s 3s forwards');
+  } finally {
+    style.remove();
+    document.documentElement.removeAttribute('data-rscene');
+  }
+});
+
 // John, 2026-12-05: "line link should open in scholar view". Before
 // hydration, a line paints Scholar over a saved Reading Mode.
 describe('pre-paint posture for a line link', () => {

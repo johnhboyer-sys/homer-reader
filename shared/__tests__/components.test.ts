@@ -792,6 +792,91 @@ describe('Reader.svelte — Reading Mode scene paging (John, 2026-07-18)', () =>
     await screen.findByText(/Scene 3 of 3/);
   });
 
+  it('replaces a Scholar line link with a Reading Mode URL on entry', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?loc=1.9#1.9');
+    render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+    await waitFor(() => expect(document.querySelector('.greek-line.target')?.id).toBe('L1-9'));
+
+    await fireEvent(window, new CustomEvent('toggle-reading'));
+    const position = await screen.findByText(/Scene \d of 3/);
+    const scene = position.textContent?.match(/Scene (\d)/)?.[1];
+    expect(window.location.search).toBe(`?mode=reading&scene=${scene}`);
+    expect(window.location.hash).toBe('');
+  });
+
+  it('writes a scene link when Reading Mode was picked before hydration', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?loc=1.9');
+    const nav = window as Window & { __navPrehydrated?: { reading: boolean } };
+    nav.__navPrehydrated = { reading: true };
+    try {
+      render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+      await screen.findByText(/Scene 2 of 3/);
+      expect(window.location.search).toBe('?mode=reading&scene=2');
+    } finally {
+      delete nav.__navPrehydrated;
+    }
+  });
+
+  it('clears old line citations when paging and reloads the selected scene', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?mode=reading&scene=2&loc=1.9#1.9');
+    const props = { work: 'iliad', bookNum: 1, bookData: sceneBook() };
+    const first = render(Reader, { props });
+    await screen.findByText(/Scene 2 of 3/);
+
+    await fireEvent.click(screen.getByRole('button', { name: /Next scene/i }));
+    await screen.findByText(/Scene 3 of 3/);
+    expect(window.location.search).toBe('?mode=reading&scene=3');
+    expect(window.location.hash).toBe('');
+
+    first.unmount();
+    localStorage.setItem('reader-posture', 'scholar');
+    render(Reader, { props });
+    await screen.findByText(/Scene 3 of 3/);
+  });
+
+  it('drops the scene from the URL and reloads in Scholar after switching back', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?mode=reading&scene=3');
+    const props = { work: 'iliad', bookNum: 1, bookData: sceneBook() };
+    const first = render(Reader, { props });
+    await screen.findByText(/Scene 3 of 3/);
+
+    await fireEvent(window, new CustomEvent('toggle-reading'));
+    expect(first.container.querySelector('.greek-line')).toBeInTheDocument();
+    expect(new URL(window.location.href).searchParams.has('scene')).toBe(false);
+    first.unmount();
+    const reloaded = render(Reader, { props });
+    await waitFor(() => expect(reloaded.container.querySelector('.greek-line')).toBeInTheDocument());
+  });
+
+  it('keeps the first-paint guard until the requested scene prose has rendered', async () => {
+    window.history.replaceState(null, '', '/iliad/book/1?mode=reading&scene=3');
+    const root = document.documentElement;
+    root.setAttribute('data-rposture', 'reading');
+    root.setAttribute('data-rscene', '');
+    const removeAttribute = root.removeAttribute.bind(root);
+    const proseAtRelease: (string | null)[] = [];
+    const remove = vi.spyOn(root, 'removeAttribute').mockImplementation((name) => {
+      if (name === 'data-rscene' || name === 'data-rposture') {
+        proseAtRelease.push(document.querySelector('.reader-body.reading-mode .ross-prose')?.textContent ?? null);
+      }
+      removeAttribute(name);
+    });
+    try {
+      render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: sceneBook() } });
+      await screen.findByText(/Scene 3 of 3/);
+      await waitFor(() => expect(root).not.toHaveAttribute('data-rscene'));
+      expect(proseAtRelease).toHaveLength(2);
+      for (const prose of proseAtRelease) {
+        expect(prose).toContain('ChunkD text.');
+        expect(prose).not.toContain('ChunkA text.');
+      }
+    } finally {
+      remove.mockRestore();
+      root.removeAttribute('data-rposture');
+      root.removeAttribute('data-rscene');
+    }
+  });
+
   it('?loc= while opening in Reading Mode lands on the scene CONTAINING that line', async () => {
     // Line 9 falls in scene 2's range (8-16), not scene 1 (1-7) or 3 (17-24).
     window.history.replaceState(null, '', '/iliad/book/1?mode=reading&loc=1.9');
