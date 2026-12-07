@@ -14,7 +14,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const hasPrivate = WORKS.some((w) => w.translations.some((t) => t.private));
 // Murray's Iliad readings, a second Greek text, ship only in a PUBLIC_EDITIONS
 // build (shared/lib/works.ts greekEditions).
-const hasMurrayReadings = WORKS.some((w) => w.greekEditions?.some((e) => e.id === 'murray-loeb'));
+const hasMurrayReadings = WORKS.find((w) => w.id === 'iliad')?.greekEditions?.some((e) => e.id === 'murray-loeb') ?? false;
+// Von der Mühll's Odyssey, the same switch (John, 2026-12-07).
+const hasVonDerMuehll = WORKS.find((w) => w.id === 'odyssey')?.greekEditions?.some((e) => e.id === 'von-der-muehll') ?? false;
 const pageTitle = 'Texts & Licences — Homer Reader';
 const metaDescription =
   'Source and licence information for the Homer Reader: Greek texts, English translations, LSJ and Cunliffe lexicon data, vulgate line numbering, and open-source code.';
@@ -304,6 +306,19 @@ const jsonLd = {
         (Loeb, 1924–25; public domain in the US), transcribed as readings
         from the page images on archive.org and applied to Allen’s text; the
         transcription is released CC0.</li>
+      )}
+      {hasVonDerMuehll && (
+        <li><strong>Odyssey</strong>, von der Mühll — the Greek text of P. von
+        der Mühll, <em>Homeri Odyssea</em> (Basel: Helbing &amp; Lichtenhahn,
+        1962), without his critical apparatus. The digital text is the TLG’s
+        (0012.002), cleaned and distributed by the <a
+        href="https://gitlab.inria.fr/almanach/cllg/freed-corpus">Corpus
+        Liberatum Linguae Graecae</a> (CLLG; Inria, ALMAnaCH; ANR-24-RRII-0002),
+        which releases the text under CC0 1.0 and its citation structure under
+        CC BY 4.0: in French law the text of a critical edition is not
+        protected by copyright (Cour d’appel de Paris, Pôle 5, 2e ch., 9 June
+        2017, no. 16/00005). His square brackets are shown as bracketed lines.
+        He prints three lines Murray omits, 10.456, 16.101 and 23.48.</li>
       )}
     </ul>
     <p>

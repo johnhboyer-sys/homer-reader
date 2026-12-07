@@ -89,8 +89,10 @@ def test_tokenize_records_offsets_boundaries_sigla_and_is_idempotent():
         {"t": "τῷ", "o": 0, "k": "tw=|"},
         {"t": "λόγος", "o": 3, "k": "lo/gos"},
     ]
+    # "†λόγος† ἀγαθός": the token starts after the obelus (it was once
+    # recorded at 0, the obelus's own offset).
     assert tokens["segments"][1]["lines"][1]["tokens"] == [
-        {"t": "λόγος", "o": 0, "k": "lo/gos"},
+        {"t": "λόγος", "o": 1, "k": "lo/gos"},
         {"t": "ἀγαθός", "o": 8, "k": "a)gaqo/s"},
     ]
     assert sigla_log == [{"ref": "1094b2", "raw": "†λόγος†", "kept": "λόγος"}]
@@ -146,3 +148,26 @@ def test_deterministic_stage2_stage3_smoke_matches_golden_fixture():
         (FIXTURES / "deterministic_stage2_stage3_golden.json").read_text(encoding="utf-8")
     )
     assert smoke == expected
+
+
+def _toks(text: str) -> list[dict]:
+    spine = {"work": "w", "segments": [{"id": "1:1", "book": 1, "column": "1", "lines": [{"n": 1, "text": text}]}]}
+    doc, _sigla, failures = tokenize(spine)
+    assert not failures
+    return doc["segments"][0]["lines"][0]["tokens"]
+
+
+def test_a_token_after_an_opening_quotation_mark_starts_after_it():
+    # Od. 24.373 and 10.189 as von der Mühll's text prints them (TLG encoding).
+    for text in ('"ὦ πάτερ, ἦ μάλα τίς σε θεῶν αἰειγενετάων',
+                 "’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·",
+                 "‘\"ἀλλ' ἄγε"):
+        for t in _toks(text):
+            assert text[t["o"]:t["o"] + len(t["t"])] == t["t"], (text, t)
+    assert _toks("’κέκλυτέ μευ")[0]["t"] == "κέκλυτέ"
+
+
+def test_prodelision_keeps_its_straight_apostrophe():
+    # Il. 1.277: 'θελ' is ἐθέλε with its first letter elided, not a quotation.
+    t = _toks("μήτε σὺ Πηλείδη 'θελ' ἐριζέμεναι βασιλῆϊ")[3]
+    assert t == {"t": "'θελ'", "o": 16, "k": t["k"]}

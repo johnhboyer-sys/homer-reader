@@ -55,6 +55,31 @@ english:
       name: "Samuel Butler, revised by Kim, McCray, Nagy and Power (Kosmos Society)"
       source: "kosmos/homeric-odyssey.html"
 
+# Second Greek edition (John, 2026-12-07): von der Mühll's Odyssey (Basel,
+# 1962; TLG 0012.002) as CLLG distributes it, vendored whole under sources/
+# (`text`; provenance in sources/INVENTORY.md, cllg/). The edition is built
+# from that file, not from readings on Murray's text: it keeps the vulgate
+# numbering, has every line Murray has, and adds the three Murray omits.
+# Its square brackets become bracketed lines (homer_pipeline/editions.py).
+# Bare text only: never an apparatus criticus.
+greek_editions:
+  - id: von-der-muehll
+    label:
+      short: "von der Mühll 1962"
+      full: "P. von der Mühll, Homeri Odyssea (Basel, 1962), TLG text as distributed by CLLG"
+    editor: "P. von der Mühll"
+    years: "1962"
+    text: "cllg/tlg0012.tlg002.cllg-grc1.xml"
+    licence:
+      text: cc0-1.0
+      structure: cc-by-4.0
+      source: "CLLG FREED corpus (Inria ALMAnaCH, ANR-24-RRII-0002), commit 9fbca76986b2167246e4cb2e050c930108ae2c91"
+    pairs: []
+    adds:
+      - { book: 10, lines: [456] }
+      - { book: 16, lines: [101] }
+      - { book: 23, lines: [48] }
+
 # Verified vulgate numbering skips in perseus-grc2 (lines absent from the TEI).
 # Shape matches scheme.validate_line_sequence: after → next within `book`.
 expected_line_gaps:

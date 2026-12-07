@@ -88,6 +88,14 @@ export interface GreekEditionMeta {
   pairs?: string[];
   // The edition named in a copied citation, by book: "Murray 1924".
   cite?: (book: number) => string;
+  // The editor and year the reader's difference notes name: "Allen reads: …",
+  // "Allen (1931): …", "Murray’s note: …".
+  editor: string;
+  year: string;
+  // The footer credit while this edition is on screen, licence included.
+  // Unset: "<short>" for the reference, "<short>, on <reference's short>"
+  // for readings, each with the work's greekSource licence (ReaderShell).
+  credit?: string;
 }
 
 export interface Work {
@@ -203,7 +211,7 @@ const TLG_ALLEN_GREEK_SOURCE = {
 // applied to it. Murray's Loeb Iliad is two volumes: books 1-12 (1924),
 // 13-24 (1925).
 const ILIAD_EDITIONS: GreekEditionMeta[] = [
-  { id: 'allen', short: TLG_ALLEN_GREEK_SOURCE.short, full: TLG_ALLEN_GREEK_SOURCE.full, path: '' },
+  { id: 'allen', short: TLG_ALLEN_GREEK_SOURCE.short, full: TLG_ALLEN_GREEK_SOURCE.full, path: '', editor: 'Allen', year: '1931' },
   {
     id: 'murray-loeb',
     short: 'Murray 1924–25',
@@ -213,6 +221,39 @@ const ILIAD_EDITIONS: GreekEditionMeta[] = [
     path: 'ed/murray-loeb/',
     pairs: ['murray'],
     cite: (book) => (book <= 12 ? 'Murray 1924' : 'Murray 1925'),
+    editor: 'Murray',
+    year: '1924–25',
+  },
+];
+// The Odyssey's Greek texts (John, 2026-12-07): Murray's (the reference,
+// Perseus's encoding of his 1919 Loeb) and von der Mühll's (Basel, 1962),
+// read whole from the TLG text the Corpus Liberatum Linguae Graecae
+// distributes (sources/INVENTORY.md, cllg/). No translation follows von der
+// Mühll's text, so it pairs with none: the Greek-only view shows it
+// (edition-state.ts, rule 1).
+const ODYSSEY_EDITIONS: GreekEditionMeta[] = [
+  {
+    id: 'murray-loeb',
+    short: 'Murray 1919',
+    full: 'Greek text of A. T. Murray’s Loeb edition (1919), as digitized by the '
+      + 'Perseus Digital Library (canonical-greekLit, CC BY-SA 4.0), corrected '
+      + 'to his printed page in 25 lines.',
+    path: '',
+    editor: 'Murray',
+    year: '1919',
+    credit: 'Murray 1919 (Perseus, CC BY-SA)',
+  },
+  {
+    id: 'von-der-muehll',
+    short: 'von der Mühll 1962',
+    full: 'P. von der Mühll, Homeri Odyssea (Basel, 1962): the TLG text as the '
+      + 'Corpus Liberatum Linguae Graecae distributes it (CC0). His square '
+      + 'brackets are kept; his critical apparatus is not given.',
+    path: 'ed/von-der-muehll/',
+    cite: () => 'von der Mühll 1962',
+    editor: 'von der Mühll',
+    year: '1962',
+    credit: 'von der Mühll 1962 (TLG text via CLLG, CC0)',
   },
 ];
 
@@ -252,6 +293,7 @@ export const WORKS: Work[] = [
     greekSource: PERSEUS_GREEK_SOURCE,
     // Perseus's encoding of Murray's Loeb Greek (1919), corrected to his page.
     greekLabel: 'Murray 1919',
+    ...(EDITIONS ? { greekEditions: ODYSSEY_EDITIONS } : {}),
     translations: [
       { id: 'murray', name: 'A. T. Murray (Loeb, 1919)', short: 'Murray', year: '1919', slot: 'english', footnotes: true },
       { id: 'butler', name: 'Samuel Butler (1900)', short: 'Butler', year: '1900', slot: 'ross', footnotes: true },

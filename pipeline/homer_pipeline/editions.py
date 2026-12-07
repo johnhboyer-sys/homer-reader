@@ -1,8 +1,15 @@
 """Greek editions beside the main text (docs/greek-editions-plan.md).
 
-A work's manifest may declare ``greek_editions``. Each is the main text with a
-committed set of readings applied: the edition's own line where it differs,
-the verses it adds, and lines it prints without the main text's brackets.
+A work's manifest may declare ``greek_editions``, of two kinds:
+
+- ``readings``: the main text with a committed set of readings applied: the
+  edition's own line where it differs, the verses it adds, and lines it
+  prints without the main text's brackets (Murray's Iliad on Allen's);
+- ``text``: an edition read whole from a vendored TEI under sources/ (von der
+  Mühll's Odyssey beside Murray's). Each line is the edition's own; a line is
+  marked where its letters or word division differ from the main text's, and
+  the edition's square brackets become bracketed lines (``whole_spine``).
+
 Every edition keeps the vulgate numbering, so line n is line n in both texts;
 nothing is renumbered and no concordance is needed.
 
@@ -29,7 +36,10 @@ import re
 import unicodedata
 from pathlib import Path
 
-from .config import BUILD_DIR, REPO_ROOT, Manifest
+from lxml import etree
+
+from .config import BUILD_DIR, REPO_ROOT, SOURCES_DIR, Manifest
+from .stage1_perseus_greek import _line_text
 from .stage1_tlg_iliad import correct_word
 
 # The Iliad's main text (corpus/greek/Iliad.tsv) writes elision with ' and
@@ -147,6 +157,165 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
     return spine
 
 
+# --- Editions read whole from a vendored TEI (`text`) -------------------------
+
+# What may stand between a bracket and its line's edge: quotation marks
+# (opening ’ and ", as the TLG writes them) and closing punctuation (5.84
+# "[… λείβων].", 5.91 "[… θείω.]"").
+_BEFORE_OPEN = set("\"“‘’'᾿ʼ ")
+_AFTER_CLOSE = set("\"”’'᾿ʼ.,·;;: ")
+
+
+def _unbracket(text: str, where: str) -> tuple[str, bool, bool]:
+    """A line without its edition's square brackets, and whether one opens or
+    closes on it. A bracket secludes whole lines: one inside the line (words
+    secluded, not the verse) stops the build, since the reader can only mark
+    a line."""
+    opens = closes = False
+    i = text.find("[")
+    if i >= 0:
+        if text.count("[") > 1 or not set(text[:i]) <= _BEFORE_OPEN:
+            raise ValueError(f"{where}: '[' inside the line: {text!r}")
+        opens = True
+    j = text.rfind("]")
+    if j >= 0:
+        if text.count("]") > 1 or not set(text[j + 1:]) <= _AFTER_CLOSE or j < i:
+            raise ValueError(f"{where}: ']' inside the line: {text!r}")
+        closes = True
+    out = text.replace("[", "").replace("]", "")
+    return unicodedata.normalize("NFC", re.sub(r"\s+", " ", out).strip()), opens, closes
+
+
+def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
+    """A whole edition's verse lines, by book and vulgate number, as
+    ``{"text", "bracketed"}``. Line numbers are the file's own ``n``, never
+    renumbered; book titles are ``<head>`` and page breaks carry no text. A
+    bracket that opens on one line and closes on a later one brackets every
+    line between (10.368-372)."""
+    tree = etree.parse(str(path))
+    out: dict[int, dict[int, dict]] = {}
+    for div in tree.iter("{*}div"):
+        if (div.get("type") or "").lower() != "book":
+            continue
+        book = int(div.get("n"))
+        if book in out:
+            raise ValueError(f"{path.name}: book {book} twice")
+        lines: dict[int, dict] = {}
+        run_from = None
+        for el in div.iter("{*}l"):
+            n_attr = el.get("n") or ""
+            if not n_attr.isdigit():
+                raise ValueError(f"{path.name}: {book}: a verse line numbered {n_attr!r}")
+            n = int(n_attr)
+            if n in lines:
+                raise ValueError(f"{path.name}: {book}.{n} twice")
+            text, opens, closes = _unbracket(_line_text(el), f"{path.name}: {book}.{n}")
+            if opens:
+                if run_from is not None:
+                    raise ValueError(f"{path.name}: {book}.{n}: a bracket opens inside the run from {run_from}")
+                run_from = n
+            bracketed = run_from is not None
+            if closes:
+                if run_from is None:
+                    raise ValueError(f"{path.name}: {book}.{n}: a bracket closes that never opened")
+                run_from = None
+            if not text:
+                raise ValueError(f"{path.name}: {book}.{n}: an empty line")
+            lines[n] = {"text": text, "bracketed": bracketed}
+        if run_from is not None:
+            raise ValueError(f"{path.name}: {book}: the bracket opened at {run_from} never closes")
+        out[book] = lines
+    return out
+
+
+def _plain(text: str) -> str:
+    """A line with every elision mark written ', and without quotation marks
+    or brackets: what two encodings of the same words share. The Perseus
+    Odyssey elides with ʼ (U+02BC), the TLG with '."""
+    s = unicodedata.normalize("NFC", text)
+    s = re.sub(r"[ʼ’᾿᾽]", "'", s)
+    s = re.sub(r'["“”‘\[\]]', "", s)
+    # ' after a letter (and its accents) elides; anywhere else it is a quotation mark.
+    s = re.sub(rf"(?<!{_LETTER})(?<![̀-ͯͅ])'", " ", s)
+    return s
+
+
+def _words(text: str) -> list[str]:
+    """The words of a plain line, letters and elision only."""
+    s = unicodedata.normalize("NFD", text)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r"[,.··;;:—\-!]", " ", s)
+    return s.lower().split()
+
+
+def whole_difference(edition: str, reference: str) -> str | None:
+    """How a whole edition's line differs from the main text's: "letters",
+    "division" (word division or elision only), or None when they differ at
+    most in accents, breathings, capitals, punctuation or quotation marks,
+    which get no mark (as Murray's readings list none)."""
+    # Final sigma counts as sigma: μεγάροισ' (elided -οισι) against μεγάροις
+    # is elision, not other letters.
+    a, b = (_plain(x).replace("ς", "σ") for x in (edition, reference))
+    if _letters(a) != _letters(b):
+        return "letters"
+    if _words(a) != _words(b):
+        return "division"
+    return None
+
+
+def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]) -> dict:
+    """A whole edition's spine: its own lines, in the main spine's segments.
+
+    Fails, naming the line, when the edition lacks a line the main text has
+    (the edition stage copies the main books, so every main line needs its
+    edition line), or when the verses it adds are not the declared ones."""
+    eid = edition["id"]
+    ref_books = {seg["book"]: seg for seg in reference["segments"]}
+    if set(text) != set(ref_books):
+        raise ValueError(f"{eid}: books {sorted(text)} are not the main text's {sorted(ref_books)}")
+    declared_adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
+    found_adds: set[tuple[int, int]] = set()
+    segments = []
+    for seg in reference["segments"]:
+        book = seg["book"]
+        ref_by_n = {line["n"]: line for line in seg["lines"]}
+        missing = sorted(set(ref_by_n) - set(text[book]))
+        if missing:
+            raise ValueError(f"{eid}: book {book}: the edition lacks the main text's lines {missing[:10]}")
+        lines = []
+        for n in sorted(text[book]):
+            src = text[book][n]
+            line: dict = {"n": n, "text": src["text"], **({"bracketed": True} if src["bracketed"] else {})}
+            ref = ref_by_n.get(n)
+            if ref is None:
+                found_adds.add((book, n))
+                line["edition"] = {"difference": "added"}
+            elif d := whole_difference(src["text"], ref["text"]):
+                line["edition"] = {"reference": ref["text"], "difference": d}
+            lines.append(line)
+        segments.append({**{k: v for k, v in seg.items() if k != "lines"}, "lines": lines})
+    if found_adds != declared_adds:
+        raise ValueError(f"{eid}: added verses {sorted(found_adds)} are not the declared {sorted(declared_adds)}")
+    spine = {k: v for k, v in reference.items() if k != "segments"}
+    spine.update(segments=segments, edition=edition["label"]["full"], edition_id=eid)
+    return spine
+
+
+def source_file(edition: dict) -> Path:
+    """The committed file an edition is built from: its whole text under
+    sources/, or its readings."""
+    return SOURCES_DIR / edition["text"] if edition.get("text") else REPO_ROOT / edition["readings"]
+
+
+def build_spine(reference: dict, edition: dict) -> tuple[dict, int]:
+    """An edition's spine, and how many readings or source lines made it."""
+    if edition.get("text"):
+        text = read_whole_text(source_file(edition))
+        return whole_spine(reference, edition, text), sum(map(len, text.values()))
+    readings = load_readings(source_file(edition))
+    return edition_spine(reference, edition, readings), len(readings)
+
+
 def spine_path(eid: str) -> Path:
     return BUILD_DIR / "stage1" / f"edition-{eid}.json"
 
@@ -161,13 +330,14 @@ def write_spines(manifest: Manifest, reference: dict) -> list[dict]:
         stale.unlink()
     out = []
     for edition in declared(manifest):
-        readings = load_readings(REPO_ROOT / edition["readings"])
-        spine = edition_spine(reference, edition, readings)
-        spine["readings_sha256"] = readings_hash(REPO_ROOT / edition["readings"])
+        spine, n_source = build_spine(reference, edition)
+        spine["readings_sha256"] = readings_hash(source_file(edition))
         spine_path(edition["id"]).write_text(json.dumps(spine, ensure_ascii=False), encoding="utf-8")
         marked = [l["edition"]["difference"] for s in spine["segments"] for l in s["lines"] if "edition" in l]
-        out.append({"id": edition["id"], "readings": len(readings),
-                    **{k: marked.count(k) for k in ("letters", "division", "added", "unbracketed")}})
+        bracketed = sum(1 for s in spine["segments"] for l in s["lines"] if l.get("bracketed"))
+        out.append({"id": edition["id"], ("lines" if edition.get("text") else "readings"): n_source,
+                    **{k: marked.count(k) for k in ("letters", "division", "added", "unbracketed")},
+                    "bracketed": bracketed})
     return out
 
 
@@ -220,8 +390,9 @@ def _line_entry(line: dict, tokens: list[dict]) -> dict:
 
 
 def readings_hash(path: Path) -> str:
-    """The readings file's sha256, kept in edition.json: preflight compares it
-    with the committed file, so a build from older readings fails."""
+    """The sha256 of the file an edition is built from (its readings, or its
+    whole text), kept in edition.json as readings_sha256: preflight compares it
+    with the committed file, so a build from an older file fails."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -237,7 +408,7 @@ def edition_record(edition: dict, books: int, lines: int, marked: dict) -> dict:
         "books": books,
         "lines": lines,
         "marked": marked,
-        "readings_sha256": readings_hash(REPO_ROOT / edition["readings"]),
+        "readings_sha256": readings_hash(source_file(edition)),
     }
 
 
@@ -267,8 +438,8 @@ def emit(manifest: Manifest) -> list[dict]:
             raise FileNotFoundError(f"{spine_path(eid)} is missing: build/stage1 holds another work's run. "
                                     f"Run `all --work {manifest.work_id}` instead.")
         spine = json.loads(spine_path(eid).read_text(encoding="utf-8"))
-        if spine.get("readings_sha256") != readings_hash(REPO_ROOT / edition["readings"]):
-            raise ValueError(f"{eid}: {edition['readings']} changed since stage 1 built the edition. "
+        if spine.get("readings_sha256") != readings_hash(source_file(edition)):
+            raise ValueError(f"{eid}: {source_file(edition).name} changed since stage 1 built the edition. "
                              f"Run `all --work {manifest.work_id}` instead.")
         tokens = json.loads(tokens_path(eid).read_text(encoding="utf-8"))
         tok_by_seg = {s["id"]: {l["n"]: l["tokens"] for l in s["lines"]} for s in tokens["segments"]}

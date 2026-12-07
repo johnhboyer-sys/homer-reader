@@ -229,6 +229,8 @@
   const greekEditions = workMeta?.greekEditions ?? [];
   const refEd = referenceEdition(workMeta);
   const editionMeta = (id: string | null) => greekEditions.find((e) => e.id === id) ?? null;
+  // The reference edition, which the difference notes name ("Allen reads: …").
+  const refMeta = editionMeta(refEd);
   let bookEd: string | null = greekEditions.length && activeBook ? (edition ?? refEd) : null;
   let ed: string | null = bookEd ?? refEd;
   $: shownEdition = editionMeta(bookEd);
@@ -2194,7 +2196,7 @@
     if (line && open.includes(line.id)) line.querySelector<HTMLElement>('.ed-mark')?.focus();
   }
   const edMarkLabel = (line: GreekLine) =>
-    line.edition?.difference === 'added' ? 'Not in Allen’s text' : `Allen reads: ${line.edition?.reference ?? ''}`;
+    line.edition?.difference === 'added' ? `Not in ${refMeta?.editor}’s text` : `${refMeta?.editor} reads: ${line.edition?.reference ?? ''}`;
 
   // ── Live URL tracking (aquinas.cc style) ─────────────────────────────────
   // As the reader scrolls, rewrite the location hash to the Bekker citation at
@@ -3710,8 +3712,8 @@
           {/if}
           {#if edMark && edOpen[edLid]}
             <div class="ed-note" id={`${edLid}-ed`}>
-              {#if edMark.difference === 'added'}Not in Allen’s text.{:else}Allen (1931): <span lang="grc">{edMark.reference ?? ''}</span>{/if}
-              {#if edMark.note}<span class="ed-note-murray">Murray’s note: {edMark.note}</span>{/if}
+              {#if edMark.difference === 'added'}Not in {refMeta?.editor}’s text.{:else}{refMeta?.editor} ({refMeta?.year}): <span lang="grc">{edMark.reference ?? ''}</span>{/if}
+              {#if edMark.note}<span class="ed-note-murray">{shownEdition?.editor}’s note: {edMark.note}</span>{/if}
             </div>
           {/if}
         </div>
@@ -4206,7 +4208,7 @@
     {/if}
     {#if hasEdMarks}
       <div class="verse-bracket-legend ed-legend">
-        <span aria-hidden="true">≠</span> Murray reads differently from Allen here; select it for Allen’s line.
+        <span aria-hidden="true">≠</span> {shownEdition?.editor} reads differently from {refMeta?.editor} here; select it for {refMeta?.editor}’s line.
       </div>
     {/if}
     {#if meterOn && epicVerse && !reading}

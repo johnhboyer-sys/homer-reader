@@ -126,7 +126,7 @@ describe('PUBLIC_EDITIONS flag', () => {
     expect(getWork('iliad')?.greekEditions).toBeUndefined();
     expect('greekEditions' in getWork('iliad')!).toBe(false);
   });
-  it('on: the Iliad carries Allen then Murray’s readings; the Odyssey none', async () => {
+  it('on: the Iliad carries Allen then Murray’s readings; the Odyssey Murray then von der Mühll', async () => {
     vi.stubEnv('PUBLIC_EDITIONS', '1');
     vi.resetModules();
     const { getWork } = await import('../lib/works');
@@ -138,7 +138,10 @@ describe('PUBLIC_EDITIONS flag', () => {
     expect(eds[1].full).toMatch(/^A\. T\. Murray’s readings \(Loeb, 1924–25\) on Allen’s text/);
     expect(eds[1].cite?.(12)).toBe('Murray 1924');
     expect(eds[1].cite?.(13)).toBe('Murray 1925');
-    expect(getWork('odyssey')?.greekEditions).toBeUndefined();
+    const od = getWork('odyssey')?.greekEditions ?? [];
+    expect(od.map((e) => e.id)).toEqual(['murray-loeb', 'von-der-muehll']);
+    expect(od.map((e) => e.pairs ?? [])).toEqual([[], []]);
+    expect(od[1].cite?.(1)).toBe('von der Mühll 1962');
   });
 });
 

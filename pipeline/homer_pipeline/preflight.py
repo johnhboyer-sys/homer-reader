@@ -416,16 +416,23 @@ def _validate_greek_editions(
             continue
         if record.get("schema_version") != "edition.v1" or record.get("id") != eid:
             problems.append((work, f"{where}/edition.json", "schema_version must be edition.v1 and id must match"))
-        readings = manifest.path.parents[1] / str(edition.get("readings"))
+        # A whole edition (`text`, under sources/) is checked line by line
+        # against its source file; a readings edition against the main text.
+        whole = bool(edition.get("text"))
+        source = manifest.path.parents[1] / ("sources" if whole else "") / str(edition.get("text") or edition.get("readings"))
+        source_lines: dict = {}
         try:
-            current = hashlib.sha256(readings.read_bytes()).hexdigest()
-        except OSError as exc:
-            problems.append((work, f"{where}/edition.json", f"readings file unreadable: {exc}"))
-        else:
-            if record.get("readings_sha256") != current:
-                problems.append((work, f"{where}/edition.json",
-                                 f"built from other readings: {edition.get('readings')} has "
-                                 f"readings changed since (re-run the edition stage)"))
+            current = hashlib.sha256(source.read_bytes()).hexdigest()
+            if whole:
+                from .editions import read_whole_text
+                source_lines = read_whole_text(source)
+        except (OSError, ValueError) as exc:
+            problems.append((work, f"{where}/edition.json", f"source file unreadable: {exc}"))
+            continue
+        if record.get("readings_sha256") != current:
+            problems.append((work, f"{where}/edition.json",
+                             f"built from another file: {source.name} has "
+                             f"changed since (re-run the edition stage)"))
         adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
         marked: dict[str, int] = {}
         books = lines = 0
@@ -465,25 +472,21 @@ def _validate_greek_editions(
                 ref = main_by_n.get(l["n"]) or {}
                 if d is not None:
                     marked[d] = marked.get(d, 0) + 1
-                bad = None
-                if (l["n"] not in main_by_n) != (d == "added"):
-                    bad = "is not in the main text but not marked added" if l["n"] not in main_by_n \
+                added = l["n"] not in main_by_n
+                if added != (d == "added"):
+                    bad = "is not in the main text but not marked added" if added \
                         else "is marked added but is in the main text"
-                elif d in ("letters", "division") and l.get("text") == ref.get("text"):
-                    bad = "is marked as differing but has the main text's words"
-                elif d in ("letters", "division") and (l.get("edition") or {}).get("reference") != ref.get("text"):
-                    bad = "names a reference that is not the main text's line"
+                elif whole:
+                    bad = _whole_line_problem(l, d, ref, (source_lines.get(n) or {}).get(l["n"]))
+                else:
+                    bad = _readings_line_problem(l, d, ref, l["n"] in unbracket)
+                if bad:
+                    pass
                 elif main_tokens and not l.get("tokens"):
                     bad = "has no tokens"
                 elif any(str(l.get("text", ""))[t.get("o", 0):t.get("o", 0) + len(t.get("t", ""))] != t.get("t")
                          for t in l.get("tokens") or []):
                     bad = "tokens do not match its text (spine and tokens from different runs)"
-                elif d in (None, "unbracketed") and l.get("text") != ref.get("text"):
-                    bad = "differs from the main text but is not marked"
-                elif (d == "unbracketed") != (l["n"] in unbracket):
-                    bad = "unbracketed mark does not match greek_editions.unbracket"
-                elif bool(l.get("bracketed")) != (bool(ref.get("bracketed")) and d != "unbracketed"):
-                    bad = "bracketing differs from the main text's"
                 elif d == "added" and scenes and not any(a <= l["n"] <= b for a, b in scenes):
                     bad = "added verse is in no scene"
                 elif f"{n}.{l['n']}" not in (scansion.get("lines") or {}):
@@ -496,6 +499,41 @@ def _validate_greek_editions(
             problems.append((work, f"{where}/edition.json",
                              f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
                              f"do not match the books ({books}/{lines}/{marked})"))
+
+
+def _readings_line_problem(l: dict, d: str | None, ref: dict, unbracketed: bool) -> str | None:
+    """A readings edition's line against the main text's (Murray's Iliad on Allen's)."""
+    if d in ("letters", "division") and l.get("text") == ref.get("text"):
+        return "is marked as differing but has the main text's words"
+    if d in ("letters", "division") and (l.get("edition") or {}).get("reference") != ref.get("text"):
+        return "names a reference that is not the main text's line"
+    if d in (None, "unbracketed") and l.get("text") != ref.get("text"):
+        return "differs from the main text but is not marked"
+    if (d == "unbracketed") != unbracketed:
+        return "unbracketed mark does not match greek_editions.unbracket"
+    if bool(l.get("bracketed")) != (bool(ref.get("bracketed")) and d != "unbracketed"):
+        return "bracketing differs from the main text's"
+    return None
+
+
+def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None) -> str | None:
+    """A whole edition's line against its source file's, and its mark against
+    the main text's line (von der Mühll's Odyssey beside Murray's)."""
+    from .editions import whole_difference
+
+    if src is None:
+        return "is not in the edition's source file"
+    if l.get("text") != src["text"]:
+        return "is not its source file's line"
+    if bool(l.get("bracketed")) != src["bracketed"]:
+        return "bracketing differs from its source file's"
+    if d == "added":
+        return None
+    if d != whole_difference(l.get("text", ""), ref.get("text", "")):
+        return "difference mark is not the one its words and the main text's give"
+    if d is not None and (l.get("edition") or {}).get("reference") != ref.get("text"):
+        return "names a reference that is not the main text's line"
+    return None
 
 
 def _edition_copy(doc: dict, adds: set[int]) -> dict:
