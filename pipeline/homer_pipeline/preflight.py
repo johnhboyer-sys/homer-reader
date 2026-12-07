@@ -14,7 +14,7 @@ from typing import Any
 import yaml
 
 from . import scheme as scheme_mod
-from .refs import column_key, column_prefix_key, line_key, ref_key
+from .refs import column_key, column_prefix_key, line_key, line_runs, ref_key
 
 
 Problem = tuple[str, str, str]
@@ -373,7 +373,8 @@ def _validate_work_data(data_dir: Path, manifest: WorkManifest, problems: list[P
         manifest, loaded, problems, bekker_native, expected_gaps, verse=verse,
     )
     _validate_chapters(manifest, loaded.get("chapters.json"), segments, anchors, problems, bekker_native)
-    _validate_columns(manifest, loaded.get("columns.json"), segments, problems, verse=verse)
+    if "columns.json" in loaded:
+        _validate_columns(manifest, loaded["columns.json"], segments, problems, verse=verse)
     _validate_analyses(manifest, data_dir, loaded.get("analyses.json"), token_keys, problems)
     _validate_public_gating(manifest, loaded, problems)
     if verse:
@@ -630,7 +631,8 @@ def _validate_books(
                 problems.append((manifest.work_id, name, f"{seg_id}: work Bekker order moved backwards at {column}{first_line}"))
             previous_in_book = current_key
             previous_segment_key = current_key
-            segments_by_book_col[(book["n"], column)] = {"segment": segment, "lines": line_numbers, "file": name}
+            entry = segments_by_book_col.setdefault((book["n"], column), {"segment": segment, "lines": set(), "file": name})
+            entry["lines"].update(line_numbers)
             if not verse:
                 _validate_english_bekker(manifest, name, seg_id or f"segments[{i}]", segment, line_numbers, problems)
                 _validate_chapter_starts(manifest, name, seg_id or f"segments[{i}]", segment, line_numbers, anchors, book["n"], column, problems, bekker_native)
@@ -932,23 +934,22 @@ def _validate_columns(
     *,
     verse: bool = False,
 ) -> None:
-    if columns is None:
-        return
     if not isinstance(columns, dict):
         problems.append((manifest.work_id, "columns.json", "root must be an object"))
         return
+    indexed: set[tuple[int, str]] = set()
     for column, entries in columns.items():
         col_ok = (isinstance(column, str) and column.isdigit()) if verse else _is_column(column)
         if not col_ok:
             label = "a book-number column" if verse else "a Bekker column"
             problems.append((manifest.work_id, "columns.json", f"column key {column!r} is not {label}"))
             continue
-        if not isinstance(entries, list):
-            problems.append((manifest.work_id, "columns.json", f"{column} entries must be a list"))
+        if not isinstance(entries, list) or not entries:
+            problems.append((manifest.work_id, "columns.json", f"{column} entries must be a non-empty list"))
             continue
         previous_book: int | None = None
         previous_hi: int | None = None
-        runs_by_book: dict[int, set[int]] = {}
+        runs_by_book: dict[int, list[tuple[int, int]]] = {}
         for entry in entries:
             if not isinstance(entry, dict):
                 problems.append((manifest.work_id, "columns.json", f"{column} entry must be an object"))
@@ -967,15 +968,16 @@ def _validate_columns(
                 problems.append((manifest.work_id, "columns.json", f"{column} book {book} ranges overlap or are out of order at {lo}-{hi}"))
             previous_book = book
             previous_hi = hi
-            runs_by_book.setdefault(book, set()).update(range(lo, hi + 1))
-        for book, covered in runs_by_book.items():
+            runs_by_book.setdefault(book, []).append((lo, hi))
+        for book, runs in runs_by_book.items():
+            indexed.add((book, column))
             segment = segments.get((book, column))
             if segment is None:
                 problems.append((manifest.work_id, "columns.json", f"{column} book {book} has no emitted segment"))
-            elif segment["lines"] and covered != set(segment["lines"]):
+            elif runs != line_runs(segment["lines"]):
                 problems.append((manifest.work_id, "columns.json", f"{column} book {book} ranges do not match Greek lines (gaps must split the ranges)"))
     for book, column in segments:
-        if column not in columns:
+        if (book, column) not in indexed:
             problems.append((manifest.work_id, "columns.json", f"missing column entry for {book}:{column}"))
 
 

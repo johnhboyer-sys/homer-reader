@@ -81,12 +81,17 @@
     focusShown = !!listEl && row instanceof HTMLElement && row.parentElement === listEl && rowInView(listEl, row);
   }
   function resized() { measure(); if (focusShown) clearFocused(); noteFocus(); }
+  let resizeObserver: ResizeObserver | undefined;
+  function observeSize(el: HTMLElement) {
+    if (typeof ResizeObserver !== 'function') return;
+    resizeObserver ??= new ResizeObserver(resized);
+    resizeObserver.observe(el);
+    return { destroy: () => resizeObserver?.unobserve(el) };
+  }
   onMount(() => {
     measure();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resized) : null;
-    ro?.observe(listEl);
     window.addEventListener('resize', measure, { passive: true });
-    return () => { ro?.disconnect(); window.removeEventListener('resize', measure); };
+    return () => { window.removeEventListener('resize', measure); };
   });
   $: if (listEl && sorted) void Promise.resolve().then(measure);
   // The bottom fade covers the row the fold cuts off, so a focused row (Tab or
@@ -130,6 +135,7 @@
     role="listbox"
     aria-label="Contingents"
     bind:this={listEl}
+    use:observeSize
     data-more={below > 0 ? 'end' : ''}
     style:--fade-end="{fadeEnd}px"
     on:scroll={onScroll}
@@ -144,6 +150,7 @@
         aria-selected={c.id === selectedId}
         class="cp-row"
         class:selected={c.id === selectedId}
+        use:observeSize
         on:click={() => onSelect(c.id)}
       >
         <span class="cp-row-name">{c.name}</span>

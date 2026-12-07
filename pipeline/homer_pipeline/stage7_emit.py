@@ -34,7 +34,7 @@ from .parse_filter import (
     filter_parses,
     rank_parses,
 )
-from .refs import column_key
+from .refs import column_key, line_runs
 from .stage6_search import emit_translation_indexes
 
 
@@ -656,17 +656,6 @@ def emit_books(spine, tokens_doc, english, range_map, out_dir: Path, ross=None,
             }
         )
     return stats
-
-
-def line_runs(ns) -> list[tuple[int, int]]:
-    """Ascending (lo, hi) runs of consecutive line numbers, split at every gap."""
-    runs: list[tuple[int, int]] = []
-    for n in sorted(set(ns)):
-        if runs and n == runs[-1][1] + 1:
-            runs[-1] = (runs[-1][0], n)
-        else:
-            runs.append((n, n))
-    return runs
 
 
 def emit_sections(spine, out_dir: Path) -> dict:

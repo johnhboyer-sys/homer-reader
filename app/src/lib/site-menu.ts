@@ -32,12 +32,8 @@ export function initSiteMenus(header: HTMLElement): () => void {
     pinned.delete(g);
     trigger(g)?.setAttribute('aria-expanded', 'false');
   };
-  // A hover never closes the menu that holds keyboard focus: its focused link
-  // would stay focused, hidden. Explicit activation moves focus first (below).
-  const open = (g: HTMLElement, hover = false) => {
-    groups.forEach((other) => {
-      if (other !== g && !(hover && other.contains(document.activeElement))) close(other);
-    });
+  const open = (g: HTMLElement) => {
+    groups.forEach((other) => { if (other !== g) close(other); });
     g.classList.add('is-open');
     trigger(g)?.setAttribute('aria-expanded', 'true');
   };
@@ -57,7 +53,10 @@ export function initSiteMenus(header: HTMLElement): () => void {
         pinned.add(g);
       }
     });
-    on(g, 'mouseenter', () => { if (!isOpen(g)) open(g, true); });
+    on(g, 'mouseenter', () => {
+      // Keep the focused link visible and clear of overlapping panels.
+      if (!isOpen(g) && !groups.some((other) => isOpen(other) && other.contains(document.activeElement))) open(g);
+    });
     // The pointer leaving closes a menu it opened by hovering, but not while
     // keyboard focus is on one of its links: the link would go on holding
     // focus, hidden. Focus leaving the group (focusout, below) closes it then.

@@ -1085,3 +1085,37 @@ def test_columns_overlapping_or_unordered_runs_are_errors():
     columns = {"1": [{"book": 1, "lo": 5, "hi": 6}, {"book": 1, "lo": 1, "hi": 5}]}
     msgs = _columns_problems(columns, {1, 2, 5, 6})
     assert any("out of order" in m or "overlap" in m for m in msgs)
+
+
+def test_columns_match_greek_lines_across_segments():
+    from homer_pipeline.preflight import _validate_books, _validate_columns
+
+    manifest = _numbering_manifest()
+    doc = _numbering_doc([456, 457])
+    second = _numbering_doc([462, 463])["segments"][0]
+    second["id"] = "1.462"
+    second["greek"][0]["bracketed"] = True
+    doc["segments"].append(second)
+    problems: list = []
+    segments, _, _ = _validate_books(manifest, {"book-01.json": doc}, problems, verse=True)
+    columns = {"1": [{"book": 1, "lo": 456, "hi": 457}, {"book": 1, "lo": 462, "hi": 463}]}
+    _validate_columns(manifest, columns, segments, problems, verse=True)
+    assert problems == []
+
+
+@pytest.mark.parametrize("columns", [
+    {"1": []},
+    {"1": [{"book": 2, "lo": 7, "hi": 8}]},
+], ids=["empty-column", "missing-book-in-shared-column"])
+def test_columns_require_entries_for_every_book_and_column(columns):
+    from homer_pipeline.preflight import _validate_columns
+
+    segments = {(1, "1"): {"lines": {1, 2}}, (2, "1"): {"lines": {7, 8}}}
+    problems: list = []
+    _validate_columns(_numbering_manifest(), columns, segments, problems, verse=True)
+    assert any("missing column entry for 1:1" in p[2] for p in problems)
+
+
+def test_columns_reject_split_runs_without_a_gap():
+    columns = {"1": [{"book": 1, "lo": 1, "hi": 2}, {"book": 1, "lo": 3, "hi": 4}]}
+    assert any("do not match Greek lines" in m for m in _columns_problems(columns, {1, 2, 3, 4}))

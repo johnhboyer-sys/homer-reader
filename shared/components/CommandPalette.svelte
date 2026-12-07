@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { fetchCharacters, fetchColumns, fetchLemmata, fetchPlaces, parseLocation, type ColumnRef, type LemmaRef, type Scene } from '../lib/data';
+  import { fetchCharacters, fetchColumns, fetchLemmata, fetchPlaces, hasVerseLine, parseLocation, type ColumnRef, type LemmaRef, type Scene } from '../lib/data';
   import { formatLocValue } from '../lib/citation';
   import { WORKS, getWork, workPath } from '../lib/works';
   import {
@@ -46,7 +46,6 @@
   // Names the palette answers to, fetched once on first open through the
   // data.ts helpers (the same files /places/ and /characters/ are built from)
   // and the lexicon's headword list on the first query that could be a word.
-  // Any of them failing leaves the palette what it was: books and citations.
   let names: SiteEntry[] = SITE_PAGES;
   let namesAsked = false;
   let lemmata: Record<string, LemmaRef> | null = null;
@@ -67,7 +66,7 @@
       for (const w of VERSE_WORKS) {
         fetchColumns(w.id)
           .then((c) => { columns[w.id] = c; if (open) compute(query, true); })
-          .catch(() => { /* a citation is then offered unchecked, as before */ });
+          .catch(() => { /* numbered citations need verified ranges */ });
       }
     } catch { /* no fetch here (a test, a file:// page) */ }
   }
@@ -85,16 +84,6 @@
         })
         .catch(() => { /* no word rows */ });
     } catch { /* as above */ }
-  }
-
-  // A line the book does not have is not offered, once the poem's line counts
-  // are in (columns.json: book -> its first and last line). Until then, and
-  // for a whole-book citation, the citation stands.
-  function lineExists(workId: string, book: number, line: number | null): boolean {
-    if (line == null) return true;
-    const ranges = columns[workId]?.[String(book)];
-    if (!ranges) return true;
-    return ranges.some((r) => line >= r.lo && line <= r.hi);
   }
 
   function navigate(href: string) {
@@ -150,7 +139,7 @@
     if (cited.length) {
       for (const c of cited) {
         const targetWork = getWork(c.work);
-        if (!targetWork || !lineExists(c.work, c.book, c.line)) continue;
+        if (!targetWork || (c.line != null && !hasVerseLine(columns[c.work], c.book, c.line))) continue;
         out.push({
           kind: 'Citation',
           label: c.line != null

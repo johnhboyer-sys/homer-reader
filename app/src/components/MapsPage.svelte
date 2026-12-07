@@ -139,11 +139,18 @@
   // shown again after a switch keeps the highlight and stays put.
   let tabSwitched = false;
   function setActiveTab(id: TabId) {
-    if (id !== activeTab) tabSwitched = true;
+    const switched = id !== activeTab;
+    if (switched) tabSwitched = true;
     activeTab = id;
     const url = new URL(window.location.href);
     url.searchParams.set('map', id);
     window.history.replaceState(window.history.state, '', url);
+    if (switched && url.hash.startsWith('#mp-unlocated-')) void tick().then(() => {
+      const current = new URL(window.location.href);
+      if (!tabsEl || current.hash !== url.hash || document.getElementById(current.hash.slice(1))) return;
+      current.hash = '';
+      window.history.replaceState(window.history.state, '', current);
+    });
   }
 
   const SHIP_SUBTABS = [
@@ -503,7 +510,13 @@
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('keydown', onWindowKeydown);
     if (tabsEl) stopHints = initScrollHints([tabsEl]);
-    if (shipsUnlocatedFocus) void tick().then(() => document.getElementById(`mp-unlocated-${focusId}`)?.scrollIntoView?.({ block: 'center' }));
+    if (focusId) void tick().then(() => {
+      if (tabSwitched) return;
+      const row = tabsEl?.closest('.mp-root')?.querySelector<HTMLElement>(`#mp-unlocated-${focusId}`);
+      if (!row) return;
+      row.scrollIntoView({ block: 'center' });
+      row.focus({ preventScroll: true });
+    });
   });
   onDestroy(() => {
     stopHints?.();
@@ -696,7 +709,7 @@
         <summary>Not locatable ({shipsUnlocated.length} named places with no fixed site)</summary>
         <ul>
           {#each shipsUnlocated as p}
-            <li id="mp-unlocated-{p.id}" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -865,7 +878,7 @@
         <summary>Not locatable ({wanderingsPlaces.unlocated.length})</summary>
         <ul>
           {#each wanderingsPlaces.unlocated as p}
-            <li class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -887,7 +900,7 @@
         <summary>Not locatable ({greecePlaces.unlocated.length})</summary>
         <ul>
           {#each greecePlaces.unlocated as p}
-            <li class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" tabindex="-1" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>
@@ -1206,5 +1219,6 @@
   .mp-unlocated li { margin-bottom: 0.15rem; break-inside: avoid; }
   /* The place a link opened the sheet for, when it has no site to draw. */
   .mp-unlocated li.mp-focus { margin-left: -0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-1); background: var(--accent-bg, color-mix(in srgb, var(--accent) 12%, transparent)); color: var(--text); font-weight: 600; }
+  .mp-unlocated li:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
   .mp-tier-word { color: var(--text-mid); }
 </style>

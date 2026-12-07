@@ -839,6 +839,10 @@ export function fetchFigures(work: string): Promise<Record<string, string>> {
 // Bekker column -> owning book(s) with each book's line span in that column.
 export interface ColumnRef { book: number; lo: number; hi: number; }
 
+export function hasVerseLine(columns: Record<string, ColumnRef[]> | undefined, book: number, line: number): boolean {
+  return columns?.[String(book)]?.some((r) => r.book === book && line >= r.lo && line <= r.hi) ?? false;
+}
+
 export function fetchColumns(work: string): Promise<Record<string, ColumnRef[]>> {
   const cached = _columnsCache.get(work);
   if (cached) return cached;

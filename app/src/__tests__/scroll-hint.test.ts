@@ -31,7 +31,7 @@ describe('sideways-scroll hints', () => {
     expect(scrollEdges({ scrollLeft: 0.5, scrollWidth: 900, clientWidth: 358 })).toBe('end');
   });
 
-  it('marks a cut row on load and follows it as the reader scrolls', () => {
+  it('marks a cut row on load and follows it as the reader scrolls', async () => {
     const row = scroller(900, 358);
     const fits = scroller(300, 358);
     teardown = initScrollHints(document.querySelectorAll<HTMLElement>(SCROLLERS));
@@ -39,9 +39,11 @@ describe('sideways-scroll hints', () => {
     expect(fits.dataset.more).toBe('');
     row.scrollLeft = 300;
     row.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
     expect(row.dataset.more).toBe('both');
     row.scrollLeft = 542;
     row.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
     expect(row.dataset.more).toBe('start');
   });
 
@@ -56,11 +58,12 @@ describe('sideways-scroll hints', () => {
     expect(row.dataset.more).toBe('');
   });
 
-  it('stops listening after teardown', () => {
+  it('stops listening after teardown', async () => {
     const row = scroller(900, 358);
     initScrollHints([row])();
     row.scrollLeft = 542;
     row.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
     expect(row.dataset.more).toBe('end');
   });
 });

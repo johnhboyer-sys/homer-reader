@@ -1,10 +1,29 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CommandPalette from '../components/CommandPalette.svelte';
+import { fetchColumns, type ColumnRef } from '../lib/data';
+
+vi.mock('../lib/data', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../lib/data')>(),
+  fetchColumns: vi.fn(),
+}));
+
+const iliadColumns = {
+  '1': [{ book: 1, lo: 1, hi: 611 }],
+  '6': [{ book: 6, lo: 1, hi: 529 }],
+  '9': [{ book: 9, lo: 1, hi: 457 }, { book: 9, lo: 462, hi: 713 }],
+};
+const odysseyColumns = {
+  '6': [{ book: 6, lo: 1, hi: 331 }],
+  '9': [{ book: 9, lo: 1, hi: 566 }],
+};
 
 // The palette asks for the name and word indexes when it opens. There is no
 // server here; it must work without them, as it does offline.
-beforeEach(() => { vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('no network in tests')))); });
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('no network in tests'))));
+  vi.mocked(fetchColumns).mockImplementation(async (work) => work === 'iliad' ? iliadColumns : odysseyColumns);
+});
 afterEach(() => { vi.unstubAllGlobals(); });
 afterEach(cleanup);
 
@@ -108,6 +127,40 @@ describe('CommandPalette', () => {
     const input = await openFrom(trigger);
     await fireEvent.input(input, { target: { value: 'Il. 99.1' } });
     expect(screen.queryByText(/Iliad · Book 99/)).not.toBeInTheDocument();
+    trigger.remove();
+  });
+
+  it('waits for ranges, then offers a verified verse without retyping', async () => {
+    let load!: (columns: Record<string, ColumnRef[]>) => void;
+    vi.mocked(fetchColumns).mockImplementation((work) => work === 'iliad'
+      ? new Promise((resolve) => { load = resolve; })
+      : Promise.resolve(odysseyColumns));
+    const trigger = document.body.appendChild(document.createElement('button'));
+    const onNavigate = vi.fn();
+    render(CommandPalette, { props: { onNavigate } });
+    const input = await openFrom(trigger);
+
+    await fireEvent.input(input, { target: { value: 'Il. 9.459' } });
+    expect(screen.queryByRole('option', { name: /Book 9, line 459/ })).not.toBeInTheDocument();
+    await fireEvent.input(input, { target: { value: 'Il. 9.462' } });
+    expect(screen.queryByRole('option', { name: /Book 9, line 462/ })).not.toBeInTheDocument();
+
+    load(iliadColumns);
+    await screen.findByRole('option', { name: /Book 9, line 462/ });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onNavigate).toHaveBeenCalledWith('/iliad/book/9?loc=9.462');
+    trigger.remove();
+  });
+
+  it('offers whole books when range requests fail and omits unverified verses', async () => {
+    vi.mocked(fetchColumns).mockRejectedValue(new Error('no ranges'));
+    const trigger = document.body.appendChild(document.createElement('button'));
+    render(CommandPalette);
+    const input = await openFrom(trigger);
+    await fireEvent.input(input, { target: { value: 'Il. 9.459' } });
+    expect(screen.queryByRole('option', { name: /Book 9, line 459/ })).not.toBeInTheDocument();
+    await fireEvent.input(input, { target: { value: 'Il. 9' } });
+    expect(screen.getByRole('option', { name: /Iliad · Book 9.*Citation/ })).toBeInTheDocument();
     trigger.remove();
   });
 });

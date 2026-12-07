@@ -8,17 +8,17 @@ describe('scroll fades use cached bounds', () => {
   let teardown: (() => void) | undefined;
   afterEach(() => { teardown?.(); teardown = undefined; document.body.innerHTML = ''; vi.restoreAllMocks(); });
 
-  it('a burst of scroll events reads no bounds and paints once per frame, from the cached boxes', () => {
+  it('a scroll burst reads no layout and updates edges and fades together in one frame', () => {
     const frames: FrameRequestCallback[] = [];
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { frames.push(cb); return frames.length; });
 
     const row = document.createElement('div');
     row.className = 'pg-jump';
     let left = 0;
-    Object.defineProperty(row, 'scrollWidth', { get: () => 400, configurable: true });
-    Object.defineProperty(row, 'clientWidth', { get: () => 100, configurable: true });
-    Object.defineProperty(row, 'scrollLeft', { get: () => left, set: (v: number) => { left = v; }, configurable: true });
     let reads = 0;
+    Object.defineProperty(row, 'scrollWidth', { get: () => { reads++; return 400; }, configurable: true });
+    Object.defineProperty(row, 'clientWidth', { get: () => { reads++; return 100; }, configurable: true });
+    Object.defineProperty(row, 'scrollLeft', { get: () => left, set: (v: number) => { left = v; }, configurable: true });
     const rect = (l: number, r: number) => () => { reads++; return { left: l, right: r } as DOMRect; };
     row.getBoundingClientRect = rect(0, 100);
     for (let i = 0; i < 4; i++) {
@@ -35,9 +35,11 @@ describe('scroll fades use cached bounds', () => {
     for (const x of [10, 20, 30, 40, 50]) { left = x; row.dispatchEvent(new Event('scroll')); }
     expect(frames).toHaveLength(1);
     expect(set).not.toHaveBeenCalled();
+    expect(row.dataset.more).toBe('end');
     frames.splice(0).forEach((f) => f(0));
     expect(reads).toBe(0);
     expect(set).toHaveBeenCalledTimes(2);
+    expect(row.dataset.more).toBe('both');
     // At 50: item 0 (5-95) cut at the left edge, 45px of it in view; item 1 (105-195) cut at the right edge, 45px in view.
     expect(row.style.getPropertyValue('--fade-start')).toBe('24px');
     expect(row.style.getPropertyValue('--fade-end')).toBe('24px');

@@ -89,10 +89,9 @@ function contentBoxes(row: HTMLElement, items: ArrayLike<Element>): [number, num
 }
 
 // What a row's fades are computed from: item bounds in content coordinates and
-// the row's size, read when layout changes (applyFades) and reused while the
+// the row's widths, read when layout changes (applyFades) and reused while the
 // reader scrolls, which moves only the offset.
-const fadeCache = new WeakMap<HTMLElement, { boxes: [number, number][]; clientWidth: number }>();
-const fadePending = new WeakSet<HTMLElement>();
+const fadeCache = new WeakMap<HTMLElement, { boxes: [number, number][]; clientWidth: number; scrollWidth: number }>();
 
 function paintFades(row: HTMLElement): void {
   const c = fadeCache.get(row);
@@ -107,19 +106,8 @@ export function applyFades(row: HTMLElement): void {
   const items = row.matches('.day-strip-scroll')
     ? row.querySelectorAll('a.day-cell[href], a.span-cell[href]')
     : row.children;
-  fadeCache.set(row, { boxes: contentBoxes(row, items), clientWidth: row.clientWidth });
+  fadeCache.set(row, { boxes: contentBoxes(row, items), clientWidth: row.clientWidth, scrollWidth: row.scrollWidth });
   paintFades(row);
-}
-
-/** Repaint the fades from the cached bounds, at most once per animation frame. */
-function scheduleFades(row: HTMLElement): void {
-  if (fadePending.has(row)) return;
-  fadePending.add(row);
-  requestAnimationFrame(() => {
-    fadePending.delete(row);
-    if (fadeCache.has(row)) paintFades(row);
-    else applyFades(row);
-  });
 }
 
 // Scrolls we caused ourselves: the range the row moved through, and when.
@@ -222,17 +210,30 @@ export function initScrollHints(els: Iterable<HTMLElement>): () => void {
   const off: (() => void)[] = [];
   const list = Array.from(els);
   const setMore = (el: HTMLElement) => {
-    const more = scrollEdges(el);
+    const widths = fadeCache.get(el);
+    if (!widths) return;
+    const more = scrollEdges({ clientWidth: widths.clientWidth, scrollWidth: widths.scrollWidth, scrollLeft: el.scrollLeft });
     if (el.dataset.more !== more) el.dataset.more = more;
   };
   // Layout changed: read the bounds again.
-  const update = (el: HTMLElement) => { setMore(el); applyFades(el); };
+  const update = (el: HTMLElement) => { applyFades(el); setMore(el); };
   const all = () => list.forEach(update);
   for (const el of list) {
-    // A scroll only moves the offset: the fades come from the cached bounds.
-    const onScroll = () => { setMore(el); scheduleFades(el); };
+    // Scroll uses the cached layout and paints both hints in the same frame.
+    let frame: number | null = null;
+    const onScroll = () => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        setMore(el);
+        paintFades(el);
+      });
+    };
     el.addEventListener('scroll', onScroll, { passive: true });
-    off.push(() => el.removeEventListener('scroll', onScroll));
+    off.push(() => {
+      el.removeEventListener('scroll', onScroll);
+      if (frame !== null) cancelAnimationFrame(frame);
+    });
   }
   // A row's width changes with the window, with fonts arriving, and with
   // filters that hide its items.

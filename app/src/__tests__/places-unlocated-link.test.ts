@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import MapsPage from '../components/MapsPage.svelte';
 
 vi.mock('@shared/lib/data', () => ({ fetchPlate: async () => null }));
@@ -36,6 +36,31 @@ describe('"On the map" for a place with no coordinates', () => {
     const li = container.querySelector('#mp-unlocated-schoenus')!;
     expect(li).not.toBeNull();
     expect(li.classList.contains('mp-focus')).toBe(true);
+  });
+
+  it('renders the Ogygia fragment target in Wanderings', () => {
+    window.history.replaceState(null, '', '/maps/?map=wanderings&focus=ogygia#mp-unlocated-ogygia');
+    const { container } = mount();
+    const target = container.querySelector('#mp-unlocated-ogygia');
+    expect(target).toHaveTextContent('Ogygia');
+    expect(target).toHaveClass('mp-focus');
+    expect(target?.closest('details')).toHaveAttribute('open');
+  });
+
+  it('clears the unlocated fragment when switching to a tab without its target', async () => {
+    window.history.replaceState(null, '', '/maps/?map=ships&focus=schoenus#mp-unlocated-schoenus');
+    mount();
+    await fireEvent.click(screen.getByRole('tab', { name: 'Wanderings' }));
+    expect(window.location.search).toBe('?map=wanderings&focus=schoenus');
+    await waitFor(() => expect(window.location.hash).toBe(''));
+  });
+
+  it('moves keyboard focus to the unlocated row when the map mounts', async () => {
+    window.history.replaceState(null, '', '/maps/?map=ships&focus=schoenus#mp-unlocated-schoenus');
+    const { container } = mount();
+    const target = container.querySelector('#mp-unlocated-schoenus');
+    await waitFor(() => expect(target).toHaveFocus());
+    expect(target).toHaveAttribute('tabindex', '-1');
   });
 
   it('leaves the list closed when no place in it is asked for', () => {
