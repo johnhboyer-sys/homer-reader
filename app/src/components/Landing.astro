@@ -10,7 +10,7 @@ import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import Pwa from './Pwa.astro';
 import {
-  AUTHENTICITY_LABEL, getWork, bookLabel, isBookless, workPath, visibleTranslations,
+  AUTHENTICITY_LABEL, getWork, greekEditionNames, bookLabel, isBookless, workPath, visibleTranslations,
   furtherReading, inPrintHref, workLanding, resourcesFor,
 } from '@shared/lib/works';
 import { assignSpeakerSlots, collectDisplayOrder } from '@shared/lib/speaker-colors';
@@ -116,6 +116,8 @@ const outline: BookOutline[] = Array.from({ length: work.books }, (_, i) => {
     pages: stephanus ? pagesOf(b) : [],
   };
 });
+// The book list fills column by column: Books 1-12 left, 13-24 right.
+const half = Math.ceil(outline.length / 2);
 const totalChapters = stephanus
   ? outline.reduce((n, b) => n + b.pages.length, 0)
   : outline.reduce((n, b) => n + b.chapters.length, 0);
@@ -142,7 +144,7 @@ const bookSpan = (b: BookOutline) => {
 
 const editions = visibleTranslations(work);
 // "Allen 1931" set as name + year, like the translations beside it.
-const greekSrc = work.greekSource.short.match(/^(.*?)\s+(\d{4}\S*)$/);
+const greekNames = greekEditionNames(work);
 const primary = editions.find((t) => t.id === work.defaultTranslation)
   ?? editions.find((t) => t.slot === 'english') ?? editions[0];
 const translatorNames = editions.map((t) => t.name.split(' (')[0]);
@@ -315,7 +317,7 @@ const breadcrumbLd = Astro.site
     .cast-item[data-spk="7"] { --c: var(--spk-7); }
 
     .ed-list, .book-list, .read-list { list-style: none; padding: 0; margin: 0; }
-    .lp-read { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: var(--space-6); row-gap: 0.625rem; align-items: baseline; margin: 0; }
+    .lp-read { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; column-gap: var(--space-6); row-gap: 0.625rem; align-items: baseline; margin: 0; }
     .lp-read-row { display: contents; }
     .lp-read dt { font: 600 0.75rem/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mid); }
     .lp-read dd { margin: 0; }
@@ -346,7 +348,10 @@ const breadcrumbLd = Astro.site
 
     /* Contents: two columns of books, each with its line count, its argument
        in full and Flaxman's plate. */
-    .book-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-7); }
+    .book-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 0; }
+    /* Two columns: Books 1-12 left, 13-24 right, a light rule between (John, 2026-12-07). */
+    .book-list li { padding-right: calc(var(--space-7) / 2); }
+    .book-list .bl-right { padding-right: 0; padding-left: calc(var(--space-7) / 2); border-left: 1px solid var(--border); }
     .book-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem var(--space-5); align-content: start; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
     .book-list a:hover { border-top-color: var(--accent); }
     .book-list a:hover .bl-label { color: var(--accent); }
@@ -380,7 +385,9 @@ const breadcrumbLd = Astro.site
     @media (max-width: 900px) {
       .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
       .lp-hero-art { width: 52%; height: 46%; opacity: 0.28; right: 0; }
-      .book-list { grid-template-columns: minmax(0, 1fr); }
+      .book-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; grid-auto-flow: row; }
+      .book-list li { padding-right: 0; }
+      .book-list .bl-right { padding-left: 0; border-left: 0; }
     }
     @media (max-width: 560px) {
       .lp-hero-art { display: none; }
@@ -451,7 +458,14 @@ const breadcrumbLd = Astro.site
     <dl class="lp-read">
       <div class="lp-read-row">
         <dt>Greek</dt>
-        <dd class="lp-read-items">{greekSrc ? <span>{greekSrc[1]}<span class="lp-read-year"> {greekSrc[2]}</span></span> : <span>{work.greekSource.short}</span>}</dd>
+        <dd class="lp-read-items">
+          {greekNames.map((g, i) => (
+            <>
+              <span>{g.name}{g.year && <span class="lp-read-year"> {g.year}</span>}</span>
+              {i < greekNames.length - 1 && <span class="sep" aria-hidden="true"> · </span>}
+            </>
+          ))}
+        </dd>
         <dd class="lp-read-act"><a href={readHref('?view=greek')}>Greek alone →</a></dd>
       </div>
       <div class="lp-read-row">
@@ -477,11 +491,11 @@ const breadcrumbLd = Astro.site
     {!bookless && (
       <>
         <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
-        <ul class="book-list">
-          {outline.map((b) => {
+        <ul class="book-list" style={`grid-template-rows: repeat(${half}, auto)`}>
+          {outline.map((b, i) => {
             const plate = verseLine ? plateFor(b.book) : undefined;
             return (
-            <li>
+            <li class={i >= half ? 'bl-right' : undefined}>
               <a
                 href={`${base}${workPath(workId, b.book)}`}
                 class={verseLine && bookApparatus[b.book - 1]?.argument ? 'has-argument' : undefined}

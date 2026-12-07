@@ -112,6 +112,9 @@ export interface Work {
   // every work, which was both the wrong source AND a false licence claim for
   // the Iliad's licensed-TLG Allen text).
   greekSource: { short: string; full: string; licence: string };
+  // The edition the Greek is, editor and year, where greekSource names only
+  // the digital source ("Perseus"): the poem page's GREEK row shows it.
+  greekLabel?: string;
   // Switchable Greek texts, reference first. Absent ⇒ the work has one Greek
   // text (greekSource) and the reader shows no edition control.
   greekEditions?: GreekEditionMeta[];
@@ -247,6 +250,8 @@ export const WORKS: Work[] = [
     bookLabels: BOOK_LABELS_24,
     greekEdition: 'Greek text of the Loeb edition (1919)',
     greekSource: PERSEUS_GREEK_SOURCE,
+    // Perseus's encoding of Murray's Loeb Greek (1919), corrected to his page.
+    greekLabel: 'Murray 1919',
     translations: [
       { id: 'murray', name: 'A. T. Murray (Loeb, 1919)', short: 'Murray', year: '1919', slot: 'english', footnotes: true },
       { id: 'butler', name: 'Samuel Butler (1900)', short: 'Butler', year: '1900', slot: 'ross', footnotes: true },
@@ -260,6 +265,15 @@ export const WORKS: Work[] = [
 ];
 
 const BY_ID = new Map(WORKS.map((w) => [w.id, w]));
+
+/** The Greek editions a work is read in, as editor and year ("Murray", "1919"). */
+export function greekEditionNames(work: Work): { name: string; year: string }[] {
+  const labels = work.greekEditions?.map((e) => e.short) ?? [work.greekLabel ?? work.greekSource.short];
+  return labels.map((label) => {
+    const m = label.match(/^(.*?)\s+(\d{4}\S*)$/);
+    return m ? { name: m[1], year: m[2] } : { name: label, year: '' };
+  });
+}
 
 export function getWork(id: string): Work | undefined {
   return BY_ID.get(id);
