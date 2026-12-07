@@ -56,7 +56,20 @@ export function wireIndexFilter(opts: Options): void {
       }
     });
     for (const l of letters) l.hidden = !live.has(l.dataset.letter ?? '');
-    for (const j of jumps) j.classList.toggle('is-empty', !live.has(j.dataset.letter ?? ''));
+    for (const j of jumps) {
+      const empty = !live.has(j.dataset.letter ?? '');
+      j.classList.toggle('is-empty', empty);
+      // A letter with nothing under it is out of the tab order and goes nowhere.
+      if (empty) {
+        if (j.hasAttribute('href')) { j.dataset.href = j.getAttribute('href')!; j.removeAttribute('href'); }
+        j.setAttribute('aria-disabled', 'true');
+        j.tabIndex = -1;
+      } else {
+        if (j.dataset.href) { j.setAttribute('href', j.dataset.href); delete j.dataset.href; }
+        j.removeAttribute('aria-disabled');
+        j.removeAttribute('tabindex');
+      }
+    }
     const filtering = Boolean(q) || on.size > 0;
     if (countEl) countEl.textContent = filtering ? `${shown} of ${rows.length}` : '';
     if (emptyEl) emptyEl.hidden = shown !== 0;

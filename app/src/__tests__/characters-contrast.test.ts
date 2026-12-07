@@ -52,3 +52,29 @@ describe('character graph dialogue edges', () => {
     expect(page).toMatch(new RegExp(`\\.chars-legend-swatch\\.speech \\{[^}]*dotted var\\(${stroke}\\)`));
   });
 });
+
+// Codex review, 2026-12-06: hovering a node or focusing a roster name dimmed
+// the other labels to 0.25 opacity (1.69:1 light / 2.04:1 dark), the roster
+// filter to 0.2. Text needs 4.5:1; the active group is marked by weight and by
+// the node and edge dimming instead.
+describe('character graph labels when dimmed', () => {
+  const dimmed = [
+    ['hover or focus', /\.cn-svg\.is-highlighting \.cn-label:not\(\.is-active\) \{([^}]*)\}/],
+    ['roster filter', /\.cn-svg\.is-filtered:not\(\.is-highlighting\) \.cn-label:not\(\.is-match\) \{([^}]*)\}/],
+  ] as const;
+  for (const [name, re] of dimmed) {
+    for (const theme of ['light', 'dark'] as const) {
+      it(`${name}, ${theme}: at least 4.5:1 against the page`, () => {
+        const body = net.match(re)![1];
+        expect(body).not.toMatch(/opacity/);
+        const fill = body.match(/fill:\s*var\((--[\w-]+)\)/)?.[1] ?? '--text';
+        const bg = rgb(token('--page-bg', theme));
+        expect(ratio(rgb(token(fill, theme)), bg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it('the active label is told apart by weight, not by its neighbours fading', () => {
+    expect(net).toMatch(/\.cn-svg\.is-highlighting \.cn-label\.is-active \{[^}]*font-weight:\s*700/);
+  });
+});

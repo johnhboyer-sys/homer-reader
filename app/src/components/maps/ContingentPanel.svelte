@@ -50,11 +50,26 @@
   let below = 0;
   // The bottom fade covers only a row the fold cuts off, as wide as its visible part.
   let fadeEnd = 0;
+  // Row bounds and the list's height are read when layout changes (measure);
+  // a scroll moves only scrollTop, so it repaints from this cache (paint).
+  let rowBoxes: { offsetTop: number; offsetHeight: number }[] = [];
+  let listHeight = 0;
+  function paint() {
+    if (!listEl) { below = 0; fadeEnd = 0; return; }
+    below = rowsBelow({ scrollTop: listEl.scrollTop, clientHeight: listHeight, children: rowBoxes });
+    fadeEnd = fadeWidths(rowBoxes.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight] as [number, number]), listEl.scrollTop, listHeight).end;
+  }
   function measure() {
-    below = listEl ? rowsBelow(listEl) : 0;
-    fadeEnd = listEl
-      ? fadeWidths(Array.from(listEl.children as HTMLCollectionOf<HTMLElement>, (c) => [c.offsetTop, c.offsetTop + c.offsetHeight] as [number, number]), listEl.scrollTop, listEl.clientHeight).end
-      : 0;
+    rowBoxes = listEl ? Array.from(listEl.children as HTMLCollectionOf<HTMLElement>, (c) => ({ offsetTop: c.offsetTop, offsetHeight: c.offsetHeight })) : [];
+    listHeight = listEl ? listEl.clientHeight : 0;
+    paint();
+  }
+  // At most one repaint per animation frame, however many scroll events arrive.
+  let framePending = false;
+  function onScroll() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(() => { framePending = false; paint(); noteFocus(); });
   }
   // The list is as tall as the map, which changes with a pick; the focused row
   // must stay out of the fade band when it does. A focused row the reader has
@@ -117,7 +132,7 @@
     bind:this={listEl}
     data-more={below > 0 ? 'end' : ''}
     style:--fade-end="{fadeEnd}px"
-    on:scroll={() => { measure(); noteFocus(); }}
+    on:scroll={onScroll}
     on:keydown={onListKeydown}
     on:focusin={() => { clearFocused(); noteFocus(); }}
     on:focusout={() => (focusShown = false)}

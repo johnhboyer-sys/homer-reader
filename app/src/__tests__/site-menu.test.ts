@@ -107,4 +107,24 @@ describe('site header menus', () => {
     link.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.getElementById('outside') }));
     expect(atlas.getAttribute('aria-expanded')).toBe('false');
   });
+
+  // Codex review, 2026-12-06: with focus on a link in the open Atlas menu, a
+  // pointer passing over People closed Atlas and hid the focused link.
+  it('hovering another menu never closes the one holding focus', () => {
+    atlas.click();
+    const link = group(atlas).querySelector('a') as HTMLAnchorElement;
+    link.focus();
+    group(people).dispatchEvent(new MouseEvent('mouseenter'));
+    expect(atlas.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('clicking another trigger moves focus to it, then closes the menu that held focus', () => {
+    atlas.click();
+    (group(atlas).querySelector('a') as HTMLAnchorElement).focus();
+    people.click();
+    expect(atlas.getAttribute('aria-expanded')).toBe('false');
+    expect(people.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(people);
+  });
 });

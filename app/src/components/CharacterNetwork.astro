@@ -162,12 +162,16 @@ const half = (n: NodeDatum, side: 1 | -1) =>
   }
   /* Hover / focus: one figure and the lines that touch it. */
   .cn-svg.is-highlighting .cn-node:not(.is-active) :is(.cn-disc, .cn-half) { opacity: 0.22; }
-  .cn-svg.is-highlighting .cn-label:not(.is-active) { opacity: 0.25; }
+  /* Labels never fade (0.25 opacity was 1.7:1): the figures and lines around
+     the active one fall back, its name goes bold, the others turn --text-mid
+     (7:1 or better on the page in both themes). */
+  .cn-svg.is-highlighting .cn-label:not(.is-active) { fill: var(--text-mid); font-weight: 400; }
+  .cn-svg.is-highlighting .cn-label.is-active { font-weight: 700; }
   .cn-svg.is-highlighting .cn-edge:not(.is-active) { opacity: 0.05; }
   .cn-svg.is-highlighting .cn-edge-kin.is-active { opacity: 1; }
   /* The page's roster filter: what is filtered out falls back. */
   .cn-svg.is-filtered:not(.is-highlighting) .cn-node:not(.is-match) :is(.cn-disc, .cn-half) { opacity: 0.16; }
-  .cn-svg.is-filtered:not(.is-highlighting) .cn-label:not(.is-match) { opacity: 0.2; }
+  .cn-svg.is-filtered:not(.is-highlighting) .cn-label:not(.is-match) { fill: var(--text-mid); font-weight: 400; }
   .cn-svg.is-filtered:not(.is-highlighting) .cn-edge:not(.is-match) { opacity: 0.05; }
 
   .cn-flyout {

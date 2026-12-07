@@ -32,8 +32,12 @@ export function initSiteMenus(header: HTMLElement): () => void {
     pinned.delete(g);
     trigger(g)?.setAttribute('aria-expanded', 'false');
   };
-  const open = (g: HTMLElement) => {
-    groups.forEach((other) => { if (other !== g) close(other); });
+  // A hover never closes the menu that holds keyboard focus: its focused link
+  // would stay focused, hidden. Explicit activation moves focus first (below).
+  const open = (g: HTMLElement, hover = false) => {
+    groups.forEach((other) => {
+      if (other !== g && !(hover && other.contains(document.activeElement))) close(other);
+    });
     g.classList.add('is-open');
     trigger(g)?.setAttribute('aria-expanded', 'true');
   };
@@ -45,9 +49,15 @@ export function initSiteMenus(header: HTMLElement): () => void {
     btn.setAttribute('aria-expanded', 'false');
     on(btn, 'click', () => {
       if (isOpen(g) && pinned.has(g)) close(g);
-      else { open(g); pinned.add(g); }
+      else {
+        // Focus this trigger before the other menus close, so none of them
+        // closes around a focused link (Safari does not focus a clicked button).
+        btn.focus();
+        open(g);
+        pinned.add(g);
+      }
     });
-    on(g, 'mouseenter', () => { if (!isOpen(g)) open(g); });
+    on(g, 'mouseenter', () => { if (!isOpen(g)) open(g, true); });
     // The pointer leaving closes a menu it opened by hovering, but not while
     // keyboard focus is on one of its links: the link would go on holding
     // focus, hidden. Focus leaving the group (focusout, below) closes it then.

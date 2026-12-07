@@ -69,4 +69,32 @@ describe('Go-to on first use (real palette, loaded on demand)', () => {
     const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('');
     expect(css).toContain('.cp-backdrop');
   });
+
+  // Codex review, 2026-12-06: teardown removed initGoto's listeners but left the
+  // mounted palette, whose own window listener still answered Cmd/Ctrl+K.
+  it('teardown unmounts the palette: the shortcut does nothing afterwards', async () => {
+    document.body.innerHTML = '<a id="go" href="/search" data-goto>Go to</a>';
+    teardown = initGoto({ triggers: [document.getElementById('go')!] });
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    teardown();
+    teardown = undefined;
+    expect(dialog()).toBeNull();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(dialog()).toBeNull();
+  });
+
+  it('a palette whose import resolves after teardown is never mounted', async () => {
+    document.body.innerHTML = '<a id="go" href="/search" data-goto>Go to</a>';
+    const go = document.getElementById('go')!;
+    teardown = initGoto({ triggers: [go] });
+    go.dispatchEvent(new Event('pointerenter')); // starts the load
+    teardown();
+    teardown = undefined;
+    await new Promise((r) => setTimeout(r, 300));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(dialog()).toBeNull();
+  });
 });

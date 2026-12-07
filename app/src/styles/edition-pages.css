@@ -127,7 +127,9 @@
   white-space: nowrap;
 }
 .pg-jump a:hover { color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.3em; }
-.pg-jump a.is-empty { color: var(--text-light); opacity: 0.45; }
+/* No opacity: --text-light is 7.2:1 (light) / 8.2:1 (dark) on the page. An
+   unavailable letter is told apart by its lighter weight and no hover. */
+.pg-jump a.is-empty { color: var(--text-light); font-weight: 400; cursor: default; text-decoration: none; }
 .pg-find {
   flex: 0 1 17rem;
   display: flex;

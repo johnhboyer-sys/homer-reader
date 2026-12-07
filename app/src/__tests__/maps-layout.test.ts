@@ -83,7 +83,7 @@ describe('MapsPage layout', () => {
 
   it('says how many contingents lie below the fold of the desktop list', () => {
     const panel = readFileSync(path.resolve(process.cwd(), 'src/components/maps/ContingentPanel.svelte'), 'utf-8');
-    expect(panel).toContain('rowsBelow(listEl)');
+    expect(panel).toContain('rowsBelow({ scrollTop: listEl.scrollTop');
     expect(panel).toMatch(/class="cp-more"[^>]*aria-hidden="true"/);
     expect(panel).toMatch(/\.cp-list\[data-more="end"\][^{]*\{[^}]*mask-image: linear-gradient\(to bottom/);
     // The fade covers only the cut row (var width), and the cue sits in a strip below the list, not over it.
@@ -95,6 +95,6 @@ describe('MapsPage layout', () => {
     // On resize the focused row moves only if it was in view before the resize
     // (read on scroll and focus), since a shrink can clip it.
     expect(panel).toContain('if (focusShown) clearFocused()');
-    expect(panel).toMatch(/on:scroll=\{\(\) => \{ measure\(\); noteFocus\(\); \}\}/);
+    expect(panel).toContain('on:scroll={onScroll}');
   });
 });

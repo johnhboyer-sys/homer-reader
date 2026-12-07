@@ -503,6 +503,7 @@
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('keydown', onWindowKeydown);
     if (tabsEl) stopHints = initScrollHints([tabsEl]);
+    if (shipsUnlocatedFocus) void tick().then(() => document.getElementById(`mp-unlocated-${focusId}`)?.scrollIntoView?.({ block: 'center' }));
   });
   onDestroy(() => {
     stopHints?.();
@@ -535,6 +536,9 @@
   // toponym list that itself has no coords (not just the 29+16 principal
   // pins) — the full honesty accounting for the Catalogue's ~230 named towns.
   const shipsUnlocated = unlocatedFor('ships');
+  // "On the map" from a gazetteer entry with no coordinates lands here: the
+  // list opens and the entry is marked and scrolled to (onMount).
+  const shipsUnlocatedFocus = activeTab === 'ships' && shipsUnlocated.some((p) => p.id === focusId);
 
   const isDraft = placesDraft || catalogueDraft || journeysDraft || voyageDraft;
 </script>
@@ -688,11 +692,11 @@
         </div>
       {/if}
 
-      <details class="mp-unlocated">
+      <details class="mp-unlocated" open={shipsUnlocatedFocus}>
         <summary>Not locatable ({shipsUnlocated.length} named places with no fixed site)</summary>
         <ul>
           {#each shipsUnlocated as p}
-            <li><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
+            <li id="mp-unlocated-{p.id}" class:mp-focus={p.id === focusId}><span lang="grc">{p.greek}</span> {p.name} <span class="mp-tier-word">({p.certainty})</span></li>
           {/each}
         </ul>
       </details>

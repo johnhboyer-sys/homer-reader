@@ -14,6 +14,8 @@
 
 export interface GotoHandle {
   open: () => void;
+  /** Unmounts the palette; called by the teardown. */
+  destroy?: () => void;
 }
 
 import type { Scene } from '@shared/lib/data';
@@ -35,22 +37,26 @@ export interface GotoOptions {
   load?: (work: string | null) => Promise<GotoHandle>;
 }
 
-const defaultLoad = async (work: string | null, book: GotoBook | null = null): Promise<GotoHandle> => {
-  const [{ mount }, { default: CommandPalette }] = await Promise.all([
+const defaultLoad = async (work: string | null, book: GotoBook | null = null, cancelled: () => boolean = () => false): Promise<GotoHandle> => {
+  const [{ mount, unmount }, { default: CommandPalette }] = await Promise.all([
     import('svelte'),
     import('@shared/components/CommandPalette.svelte'),
   ]);
+  if (cancelled()) return { open: () => {} };
   const palette = mount(CommandPalette, { target: document.body, props: { work, ...book } }) as unknown as {
     openPalette: () => void;
   };
-  return { open: () => palette.openPalette() };
+  return { open: () => palette.openPalette(), destroy: () => void unmount(palette as never) };
 };
 
 const isShortcut = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k';
 
-export function initGoto({ triggers, work = null, book = null, load = (w) => defaultLoad(w, book) }: GotoOptions): () => void {
+export function initGoto({ triggers, work = null, book = null, load }: GotoOptions): () => void {
   let handle: Promise<GotoHandle> | null = null;
   let mounted = false;
+  let dead = false;
+  let palette: GotoHandle | null = null;
+  const loader = load ?? ((w: string | null) => defaultLoad(w, book, () => dead));
   const off: (() => void)[] = [];
   const on = (el: EventTarget, type: string, fn: (e: Event) => void, opts?: AddEventListenerOptions) => {
     el.addEventListener(type, fn, opts);
@@ -61,12 +67,17 @@ export function initGoto({ triggers, work = null, book = null, load = (w) => def
   // so the next press tries again.
   const ensure = () => {
     if (!handle) {
-      handle = load(work).then((h) => { mounted = true; return h; });
+      handle = loader(work).then((h) => {
+        palette = h;
+        mounted = true;
+        if (dead) h.destroy?.();
+        return h;
+      });
       handle.catch(() => { handle = null; });
     }
     return handle;
   };
-  const open = () => ensure().then((h) => h.open());
+  const open = () => ensure().then((h) => { if (!dead) h.open(); });
 
   for (const el of triggers) {
     on(el, 'click', (e) => {
@@ -92,5 +103,12 @@ export function initGoto({ triggers, work = null, book = null, load = (w) => def
     open().catch(() => {});
   });
 
-  return () => off.forEach((fn) => fn());
+  return () => {
+    off.forEach((fn) => fn());
+    dead = true;
+    mounted = false;
+    // Unmount the palette: its own window listener would still answer Cmd/Ctrl+K.
+    palette?.destroy?.();
+    palette = null;
+  };
 }
