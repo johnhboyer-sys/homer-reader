@@ -956,3 +956,67 @@ def test_preflight_rebuilds_the_edition_index_layout_from_its_books(tmp_path, mo
     (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
     assert any("line runs" in m for m in problems())
     (search / "offsets.json").write_bytes(saved)
+
+
+def _two_book_edition(tmp_path):
+    """Two one-line books with their search files written in stage 6's
+    layout, under <tmp>/ed/two/."""
+    from homer_pipeline.preflight import _fresh_tokens
+
+    docs = [
+        {"book": b, "segments": [{"id": f"{b}:1", "greek": [
+            {"n": 1, "text": text, "tokens": _fresh_tokens(text)}]}],
+         "apparatus": {"scenes": [{"lines": [1, 1]}]}}
+        for b, text in ((1, "μῆνιν ἄειδε θεὰ"), (2, "ἄλλοι μέν ῥα θεοί"))
+    ]
+    d = tmp_path / "ed" / "two"
+    d.mkdir(parents=True)
+    _write_edition_search(d, docs)
+    return d / "search", docs
+
+
+def _edition_search_problems(tmp_path, docs) -> list[str]:
+    from homer_pipeline.preflight import _validate_edition_search
+
+    found: list = []
+    _validate_edition_search("fixture", "two", tmp_path / "ed", docs, found)
+    return [m for _w, _f, m in found]
+
+
+def test_preflight_checks_a_later_books_segment_base_and_bound(tmp_path):
+    """Sol, 2026-12-07 recheck: with one book, the segment bases were never
+    tested past the first, and book_bounds not at all."""
+    search, docs = _two_book_edition(tmp_path)
+    assert _edition_search_problems(tmp_path, docs) == []
+    saved = (search / "offsets.json").read_bytes()
+    good = json.loads(saved)
+    assert good["seg_base_offset"] == [0, 3] and good["book_bounds"][1] == {"book": 2, "start": 3}
+
+    for corrupt in (
+        lambda o: o["seg_base_offset"].__setitem__(1, 2),
+        lambda o: o["book_bounds"].__setitem__(1, {"book": 2, "start": 2}),
+        lambda o: o.pop("book_bounds"),
+    ):
+        offsets = json.loads(saved)
+        corrupt(offsets)
+        (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
+        assert any("disagree with the edition's books" in m
+                   for m in _edition_search_problems(tmp_path, docs)), offsets
+    (search / "offsets.json").write_bytes(saved)
+    assert _edition_search_problems(tmp_path, docs) == []
+
+
+@pytest.mark.parametrize("lemma", [
+    {"mhnis": []},
+    {"mhnis": None},
+    {"mhnis": [[0, 9]]},
+    {"mhnis": [[0, "0"]]},
+    {"mhnis": [[5, 0]]},
+    [],
+])
+def test_preflight_rejects_a_malformed_edition_lemma_index(tmp_path, lemma):
+    """Sol, 2026-12-07 recheck: an empty posting list passed, and null raised
+    TypeError instead of a problem."""
+    search, docs = _two_book_edition(tmp_path)
+    (search / "greek_lemma.json").write_text(json.dumps(lemma), encoding="utf-8")
+    assert any("malformed" in m for m in _edition_search_problems(tmp_path, docs))

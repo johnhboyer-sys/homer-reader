@@ -321,8 +321,10 @@
       // The speaker filter frozen with the search, not the live control: the
       // note under the results describes the search that ran.
       const speaker = searchCtx.speaker;
-      // In the Greek text the search read (lastSearch.ed).
-      const outcome = await searchPhraseVariants(query, works, speaker, lastSearch?.ed ?? null);
+      // In the Greek text the search read: a search with English read each
+      // work's main text, whatever lastSearch.ed says (greekEditionOf).
+      const ed = lastSearch?.eng.trim() ? null : lastSearch?.ed ?? null;
+      const outcome = await searchPhraseVariants(query, works, speaker, ed);
       if (run !== searchRun) return;
       if (!outcome.results.length && !outcome.readings.length) {
         variantNote = 'No dictionary form is recorded for one of these words, so there is nothing to widen.';

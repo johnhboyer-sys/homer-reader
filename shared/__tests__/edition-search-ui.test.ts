@@ -46,6 +46,11 @@ const files: Record<string, unknown> = {
   'iliad/search/meta.json': meta,
   'iliad/search/greek_form.json': { entauqa: [[0, 1]] },
   'iliad/search/offsets.json': offsets('9-20'),
+  'iliad/search/greek_lemma.json': { zaza: [[0, 0]], baba: [[0, 1]] },
+  'iliad/search/english.json': { line: [[0, 0]] },
+  'iliad/ed/murray-loeb/search/greek_lemma.json': { zaza: [[0, 0]], baba: [[0, 1]] },
+  'lemma-map/z.json': { zaza: ['zaza'] },
+  'lemma-map/b.json': { baba: ['baba'] },
   'iliad/book-01.json': book('οὐκ ἐνταῦθα'),
   'iliad/ed/murray-loeb/search/meta.json': meta,
   'iliad/ed/murray-loeb/search/greek_form.json': { zaza: [[0, 0]] },
@@ -141,5 +146,38 @@ describe('Greek text to search', () => {
     const mainUrl = new URL(main.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
     expect(mainUrl.searchParams.get('ed')).toBe('allen');
     expect(mainUrl.searchParams.get('view')).toBeNull();
+  });
+
+  // Sol, 2026-12-07 recheck: the picker was tested only on a typed word.
+  it('offers the picker for a lemma and a proximity search, not for English alone', async () => {
+    for (const search of ['l=mhnis&w=iliad', 'c=f%3Azaza&c=f%3Amonon&w=iliad']) {
+      const page = open(search);
+      expect(await page.findByLabelText('Greek text to search')).toBeTruthy();
+      page.unmount();
+    }
+    const eng = open('e=line&w=iliad');
+    await waitFor(() => expect(eng.container.querySelector('a.inst-ref')).not.toBeNull());
+    expect(eng.queryByLabelText('Greek text to search')).toBeNull();
+    // An English hit names no edition: the reader picks the one its
+    // translation pairs with (edition-state.ts loadEdition).
+    const url = new URL(eng.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
+    expect(url.searchParams.get('ed')).toBeNull();
+  });
+
+  // Sol, 2026-12-07 recheck: a search with English reads the main text's
+  // Greek, so widening its phrase must read the main text too.
+  it('widens a phrase in the Greek text the search read', async () => {
+    const phrase = `g=${encodeURIComponent('ζαζα βαβα')}&gm=phrase&m=form&e=line&op=or&w=iliad&ed=murray-loeb`;
+    const page = open(phrase);
+    const widen = await page.findByText('Find this phrase in any inflection');
+    asked.length = 0;
+    await fireEvent.click(widen);
+    // An earlier test may have cached the main lemma index, so look at what
+    // the page shows as well as what it fetched.
+    await waitFor(() => expect(page.queryByText('Find this phrase in any inflection')).toBeNull(), { timeout: 3000 });
+    await waitFor(() => expect(page.container.querySelector('.work-name')).not.toBeNull());
+    expect(text(page.container.querySelector('.work-name'))).toBe('Iliad');
+    expect(page.container.querySelector('mark')?.textContent).not.toBe('ζαζα');
+    expect(asked.some((p) => p.includes('/ed/'))).toBe(false);
   });
 });

@@ -293,7 +293,7 @@ export function encodeSearchUrl(s: UrlSearch, allWorks: string[]): string {
       if (s.xphrases.length) put('xp', s.xphrases.join(','));
     }
   }
-  if (s.ed && (combo || s.lemmas.length || grk)) put('ed', s.ed);
+  if (s.ed && (combo || s.lemmas.length || grk) && edHeld(s.works, s.ed)) put('ed', s.ed);
   if (combo && s.trans) put('t', s.trans);
   if (combo && s.xforms.length) put('xf', s.xforms.join(','));
   if (!out.length) return '';
@@ -324,6 +324,13 @@ export function encodeSearchUrl(s: UrlSearch, allWorks: string[]): string {
   return serialize(out);
 }
 
+/** Whether one of the searched works holds `ed` as a text other than its
+ *  main one. Any other `ed` searches each work's main text, so it is left out
+ *  of the address: two addresses for one search stay one saved search. */
+function edHeld(works: string[], ed: string): boolean {
+  return works.some(w => (getWork(w)?.greekEditions ?? []).slice(1).some(e => e.id === ed && !!e.path));
+}
+
 /** Reads a search back from a query string. Unknown values fall back to defaults. */
 export function decodeSearchUrl(search: string | URLSearchParams, allWorks: string[]): UrlSearch {
   const p = typeof search === 'string' ? new URLSearchParams(search) : search;
@@ -347,10 +354,6 @@ export function decodeSearchUrl(search: string | URLSearchParams, allWorks: stri
   s.caseExact = false;   // cs is ignored: case never matters
   s.engForms = p.get('ef') !== '0';
   s.trans = p.get('t') || null;
-  // Only an edition one of the searched works holds; anything else is no
-  // edition, so two addresses for one search stay one saved search.
-  const ed = (p.get('ed') ?? '').trim();
-  s.ed = ed && allWorks.some(w => (getWork(w)?.greekEditions ?? []).slice(1).some(e => e.id === ed)) ? ed : null;
   const wf = p.get('wf');
   s.workFilter = wf && allWorks.includes(wf) ? wf : null;
   s.lemmas = list(p.get('l'));
@@ -428,6 +431,9 @@ export function decodeSearchUrl(search: string | URLSearchParams, allWorks: stri
       ? allWorks.filter(id => !named.has(id))
       : allWorks.filter(id => named.has(id));
   }
+  // Read once the works are known (see edHeld).
+  const ed = (p.get('ed') ?? '').trim();
+  s.ed = ed && edHeld(s.works, ed) ? ed : null;
   const b = p.get('b');
   const books = s.works.length === 1 ? getWork(s.works[0])?.books ?? 0 : 0;
   if (b && /^\d{1,2}$/.test(b) && Number(b) >= 1 && Number(b) <= books) s.book = Number(b);

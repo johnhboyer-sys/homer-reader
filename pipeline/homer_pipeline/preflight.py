@@ -585,12 +585,15 @@ def _validate_edition_search(
 
     runs: list = []
     bases: list = []
+    book_bounds: list = []
     forms: dict = {}
     running = 0
     for doc in ed_books:
         for seg in doc.get("segments") or []:
             si = len(runs)
             bases.append(running)
+            if not book_bounds or book_bounds[-1]["book"] != doc.get("book"):
+                book_bounds.append({"book": doc.get("book"), "start": running})
             line_runs = [[line.get("n"), len(line.get("tokens") or [])] for line in seg.get("greek") or []]
             runs.append(line_runs)
             pos = 0
@@ -601,24 +604,30 @@ def _validate_edition_search(
                         forms[sf].append([si, pos])
                     pos += 1
             running += pos
-    if offsets.get("seg_base_offset") != bases or [
+    if offsets.get("seg_base_offset") != bases or offsets.get("book_bounds") != book_bounds or [
         (s or {}).get("line_runs") for s in offsets.get("segments") or []
     ] != runs:
         problems.append((work, f"{where}/offsets.json",
-                         "line runs or segment offsets disagree with the edition's books"))
+                         "line runs, segment offsets or book bounds disagree with the edition's books"))
         return
     form_index = load("greek_form.json")
     if form_index != forms:
         problems.append((work, f"{where}/greek_form.json",
                          "form postings disagree with the edition's tokens"))
+    # A lemma posting sits on a keyed token, so it is one of the form
+    # postings. Lemma postings cannot be rebuilt here (they need stage 4's
+    # analyses), but a whole edition with none is a broken build.
     lemma_index = load("greek_lemma.json")
+    keyed = {(si, pos) for posts in forms.values() for si, pos in posts}
     if not isinstance(lemma_index, dict) or (forms and not lemma_index) or any(
-        not (isinstance(p, list) and len(p) == 2 and 0 <= p[0] < len(runs)
-             and 0 <= p[1] < sum(n for _, n in runs[p[0]]))
+        not (isinstance(posts, list) and posts) for posts in lemma_index.values()
+    ) or any(
+        not (isinstance(p, list) and len(p) == 2 and all(type(x) is int for x in p)
+             and (p[0], p[1]) in keyed)
         for posts in lemma_index.values() for p in posts
     ):
         problems.append((work, f"{where}/greek_lemma.json",
-                         "empty, or a posting outside the edition's tokens"))
+                         "empty, malformed, or a posting off the edition's keyed tokens"))
     seg_idx = {str(m["id"]): i for i, m in enumerate(meta)}
     scenes_of: dict = {}
     seg_of_book: dict = {}

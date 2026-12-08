@@ -220,4 +220,21 @@ describe('widening a phrase on an edition', () => {
     expect(decodeSearchUrl('?g=x&ed=murray-loeb', ['odyssey']).ed).toBeNull();
     expect(decodeSearchUrl('?g=x&ed=murray-loeb', ['iliad']).ed).toBe('murray-loeb');
   });
+
+  // Sol, 2026-12-07 recheck: the check ran over the whole site, so a search
+  // of the Odyssey alone kept Murray's Iliad and saved as a second search.
+  it('keeps ed= only when a searched work holds it, in both directions', async () => {
+    const { decodeSearchUrl, encodeSearchUrl, emptyUrlSearch } = await import('../lib/search-url');
+    const all = ['iliad', 'odyssey'];
+    const combo = 'c=f%3Alogos&c=f%3Aergon';
+    expect(decodeSearchUrl(`?${combo}&w=odyssey&ed=murray-loeb`, all).ed).toBeNull();
+    expect(decodeSearchUrl(`?g=x&w=-iliad&ed=murray-loeb`, all).ed).toBeNull();
+    expect(decodeSearchUrl(`?${combo}&w=iliad&ed=murray-loeb`, all).ed).toBe('murray-loeb');
+    expect(decodeSearchUrl(`?g=x&w=-odyssey&ed=murray-loeb`, all).ed).toBe('murray-loeb');
+    expect(decodeSearchUrl(`?g=x&ed=murray-loeb`, all).ed).toBe('murray-loeb');
+
+    const odyssey = { ...emptyUrlSearch(all), grk: 'x', works: ['odyssey'], ed: 'murray-loeb' };
+    expect(encodeSearchUrl(odyssey, all)).not.toContain('ed=');
+    expect(encodeSearchUrl({ ...odyssey, works: ['iliad'] }, all)).toContain('ed=murray-loeb');
+  });
 });
