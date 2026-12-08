@@ -587,6 +587,7 @@ def _validate_edition_search(
     bases: list = []
     book_bounds: list = []
     forms: dict = {}
+    keyed: set = set()
     running = 0
     for doc in ed_books:
         for seg in doc.get("segments") or []:
@@ -599,6 +600,8 @@ def _validate_edition_search(
             pos = 0
             for line in seg.get("greek") or []:
                 for tok in line.get("tokens") or []:
+                    if tok.get("k"):
+                        keyed.add((si, pos))
                     sf = fold_lemma(tok["k"]) if tok.get("k") else ""
                     if sf and [si, pos] not in forms.setdefault(sf, [])[-1:]:
                         forms[sf].append([si, pos])
@@ -614,11 +617,11 @@ def _validate_edition_search(
     if form_index != forms:
         problems.append((work, f"{where}/greek_form.json",
                          "form postings disagree with the edition's tokens"))
-    # A lemma posting sits on a keyed token, so it is one of the form
-    # postings. Lemma postings cannot be rebuilt here (they need stage 4's
-    # analyses), but a whole edition with none is a broken build.
+    # A lemma posting sits on a token with a key (whose surface fold may be
+    # empty, so not always a form posting). Lemma postings cannot be rebuilt
+    # here (they need stage 4's analyses), but a whole edition with none is a
+    # broken build.
     lemma_index = load("greek_lemma.json")
-    keyed = {(si, pos) for posts in forms.values() for si, pos in posts}
     if not isinstance(lemma_index, dict) or (forms and not lemma_index) or any(
         not (isinstance(posts, list) and posts) for posts in lemma_index.values()
     ) or any(

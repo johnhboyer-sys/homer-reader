@@ -1020,3 +1020,57 @@ def test_preflight_rejects_a_malformed_edition_lemma_index(tmp_path, lemma):
     search, docs = _two_book_edition(tmp_path)
     (search / "greek_lemma.json").write_text(json.dumps(lemma), encoding="utf-8")
     assert any("malformed" in m for m in _edition_search_problems(tmp_path, docs))
+
+
+def test_preflight_rebuilds_book_bounds_over_several_segments(tmp_path):
+    """Sol, 2026-12-07 second pass: one segment per book cannot tell a bound
+    per book from a bound per segment."""
+    from homer_pipeline.preflight import _fresh_tokens
+
+    def seg(sid, n, text):
+        return {"id": sid, "greek": [{"n": n, "text": text, "tokens": _fresh_tokens(text)}]}
+
+    docs = [
+        {"book": 1, "segments": [seg("1:1", 1, "μῆνιν"), seg("1:2", 2, "ἄειδε")],
+         "apparatus": {"scenes": [{"lines": [1, 2]}]}},
+        {"book": 2, "segments": [seg("2:1", 1, "θεὰ")], "apparatus": {"scenes": [{"lines": [1, 1]}]}},
+    ]
+    d = tmp_path / "ed" / "two"
+    d.mkdir(parents=True)
+    _write_edition_search(d, docs)
+    search = d / "search"
+    saved = json.loads((search / "offsets.json").read_text(encoding="utf-8"))
+    assert saved["seg_base_offset"] == [0, 1, 2]
+    assert [b["start"] for b in saved["book_bounds"]] == [0, 2]
+
+    def layout_problems():
+        # Only the layout message: the scene check reads one segment a book,
+        # which is all a Homer book has (segments are keyed book and column).
+        return [m for m in _edition_search_problems(tmp_path, docs) if "disagree with the edition's books" in m]
+
+    assert layout_problems() == []
+    per_segment = dict(saved, book_bounds=[{"book": 1, "start": 0}, {"book": 1, "start": 1}, {"book": 2, "start": 2}])
+    (search / "offsets.json").write_text(json.dumps(per_segment), encoding="utf-8")
+    assert layout_problems()
+
+
+def test_preflight_lemma_postings_follow_keys_not_surface_folds(tmp_path):
+    """Sol, 2026-12-07 second pass: stage 6 writes a lemma posting for any
+    keyed token, even one whose surface fold is empty (a lone accent keys as
+    '/'), and none for a token without a key."""
+    search, docs = _two_book_edition(tmp_path)
+    tokens = docs[0]["segments"][0]["greek"][0]["tokens"]
+    tokens[1]["k"] = "/"     # keyed, but folds to nothing: no form posting
+    tokens[2].pop("k")       # no key at all
+    d = tmp_path / "ed" / "two"
+    import shutil
+    shutil.rmtree(search)
+    _write_edition_search(d, docs)
+    from homer_pipeline.stage6_search import fold_lemma
+    assert fold_lemma("/") == ""
+    lemma = json.loads((search / "greek_lemma.json").read_text(encoding="utf-8"))
+
+    (search / "greek_lemma.json").write_text(json.dumps({**lemma, "aeidw": [[0, 1]]}), encoding="utf-8")
+    assert _edition_search_problems(tmp_path, docs) == []
+    (search / "greek_lemma.json").write_text(json.dumps({**lemma, "qea": [[0, 2]]}), encoding="utf-8")
+    assert any("malformed" in m for m in _edition_search_problems(tmp_path, docs))

@@ -53,7 +53,7 @@ const files: Record<string, unknown> = {
   'lemma-map/b.json': { baba: ['baba'] },
   'iliad/book-01.json': book('οὐκ ἐνταῦθα'),
   'iliad/ed/murray-loeb/search/meta.json': meta,
-  'iliad/ed/murray-loeb/search/greek_form.json': { zaza: [[0, 0]] },
+  'iliad/ed/murray-loeb/search/greek_form.json': { zaza: [[0, 0]], monon: [[0, 1]] },
   'iliad/ed/murray-loeb/search/offsets.json': offsets('1-5'),
   'iliad/ed/murray-loeb/book-01.json': book('ζαζα μόνον'),
   'iliad/ed/pairless/search/meta.json': meta,
@@ -148,36 +148,53 @@ describe('Greek text to search', () => {
     expect(mainUrl.searchParams.get('view')).toBeNull();
   });
 
-  // Sol, 2026-12-07 recheck: the picker was tested only on a typed word.
-  it('offers the picker for a lemma and a proximity search, not for English alone', async () => {
-    for (const search of ['l=mhnis&w=iliad', 'c=f%3Azaza&c=f%3Amonon&w=iliad']) {
+  // Sol, 2026-12-07 recheck and second pass: the picker was tested only on a
+  // typed word, and then only for being there.
+  it('searches the chosen edition by lemma and by proximity, and English alone names none', async () => {
+    for (const search of ['l=zaza&w=iliad&ed=murray-loeb', 'c=f%3Azaza&c=f%3Amonon&w=iliad&ed=murray-loeb']) {
       const page = open(search);
-      expect(await page.findByLabelText('Greek text to search')).toBeTruthy();
+      const picker = await page.findByLabelText('Greek text to search') as HTMLSelectElement;
+      await waitFor(() => expect(picker.value).toBe('murray-loeb'));
+      await waitFor(() => expect(page.container.querySelector('.work-name')).not.toBeNull());
+      expect(text(page.container.querySelector('.work-name'))).toBe('Iliad · Murray 1924–25');
+      expect(page.container.querySelector('mark')?.textContent).toBe('ζαζα');
       page.unmount();
     }
-    const eng = open('e=line&w=iliad');
+
+    // English alone, with an edition carried in the address: no picker, and
+    // the link names no edition, so the reader picks the one its translation
+    // pairs with (edition-state.ts loadEdition).
+    const eng = open('e=line&w=iliad&ed=murray-loeb');
     await waitFor(() => expect(eng.container.querySelector('a.inst-ref')).not.toBeNull());
     expect(eng.queryByLabelText('Greek text to search')).toBeNull();
-    // An English hit names no edition: the reader picks the one its
-    // translation pairs with (edition-state.ts loadEdition).
     const url = new URL(eng.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
     expect(url.searchParams.get('ed')).toBeNull();
   });
 
-  // Sol, 2026-12-07 recheck: a search with English reads the main text's
-  // Greek, so widening its phrase must read the main text too.
-  it('widens a phrase in the Greek text the search read', async () => {
-    const phrase = `g=${encodeURIComponent('ζαζα βαβα')}&gm=phrase&m=form&e=line&op=or&w=iliad&ed=murray-loeb`;
-    const page = open(phrase);
+  // Sol, 2026-12-07 recheck: widening must read the Greek text the search
+  // read. English units send the search to the main text; English input with
+  // no units (punctuation alone) does not.
+  async function widened(search: string) {
+    const page = open(search);
     const widen = await page.findByText('Find this phrase in any inflection');
     asked.length = 0;
     await fireEvent.click(widen);
-    // An earlier test may have cached the main lemma index, so look at what
-    // the page shows as well as what it fetched.
-    await waitFor(() => expect(page.queryByText('Find this phrase in any inflection')).toBeNull(), { timeout: 3000 });
-    await waitFor(() => expect(page.container.querySelector('.work-name')).not.toBeNull());
-    expect(text(page.container.querySelector('.work-name'))).toBe('Iliad');
-    expect(page.container.querySelector('mark')?.textContent).not.toBe('ζαζα');
+    await waitFor(() => expect(page.container.querySelector('a.inst-ref[href*="ed="]')).not.toBeNull(), { timeout: 3000 });
+    const href = page.container.querySelector('a.inst-ref[href*="ed="]')!.getAttribute('href')!;
+    const ed = new URL(href, 'https://reader.invalid').searchParams.get('ed');
+    const head = text(page.container.querySelector('.work-name'));
+    page.unmount();
+    return { ed, head };
+  }
+  const phrase = `g=${encodeURIComponent('ζαζα βαβα')}&gm=phrase&m=form&op=or&w=iliad&ed=murray-loeb`;
+
+  it('widens a phrase in the main text after a search with English', async () => {
+    const out = await widened(`${phrase}&e=line`);
+    expect(out).toEqual({ ed: 'allen', head: 'Iliad' });
     expect(asked.some((p) => p.includes('/ed/'))).toBe(false);
+  });
+
+  it('widens a phrase in the edition when the English held no words', async () => {
+    expect(await widened(`${phrase}&e=--`)).toEqual({ ed: 'murray-loeb', head: 'Iliad · Murray 1924–25' });
   });
 });
