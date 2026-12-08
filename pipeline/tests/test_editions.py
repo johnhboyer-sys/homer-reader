@@ -493,6 +493,9 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     # Sol's third read: nested quotations, and a quote mark touching a word.
     ("‘ἔφη ‘λόγος’ μῦθος’", "ἔφη λόγος μῦθος", None),
     ("ἔφη‘λόγος!’", "ἔφη λόγος", None),
+    # A ’ after a written final ς closes a quotation (an elided word keeps a
+    # medial σ), so the full form against the elided one is marked.
+    ("‘μεγάροις’ ἔνι", "μεγάροισʼ ἔνι", "division"),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected
@@ -527,6 +530,22 @@ def test_whole_spine_marks_differences_adds_and_brackets():
 def test_whole_spine_fails_loudly(text, adds, match):
     with pytest.raises(ValueError, match=match):
         editions.whole_spine(_ref([(1, "α"), (2, "β")]), {"id": "e", "label": {"full": "E"}, "adds": adds}, text)
+
+
+@pytest.mark.parametrize("ed, ref", [
+    # Sol, 2026-12-07, four reads running: inside an open quotation a ’ after
+    # a letter may close it or elide, and every rule that guessed was
+    # defeated by a constructed line. The build stops instead.
+    ("‘ἔφη ‘λόγος’ γήρα’ ὕπο", "ἔφη λόγος γήρα' ὕπο"),
+    ("‘ἔφη γήρα’ ὕπο δ’ ἔβη!’", "ἔφη γήρα' ὕπο δ' ἔβη"),
+    ("‘γήρα’ ὕπο δ’ ἔν’ οἴκῳ! ’", "γήραʼ ὕπο δʼ ἐν οἴκῳ"),
+    ("ἔβη!’ ‘γήρα’ ὕπο.’", "ἔβη γήραʼ ὕπο"),
+    ("ἔφη λόγος", "‘ἔφη ὅ γ’ ἐτέρπετο"),
+])
+def test_whole_spine_stops_on_a_mark_that_may_close_or_elide(ed, ref):
+    with pytest.raises(ValueError, match=r"1\.1: a ’ after a letter inside a quotation"):
+        editions.whole_spine(_ref([(1, ref)]), {"id": "e", "label": {"full": "E"}, "adds": []},
+                             {1: {1: {"text": ed, "bracketed": False}}})
 
 
 def _whole_emitted(tmp_path, ed_lines=None, source=None):
@@ -588,6 +607,18 @@ def test_preflight_rejects_a_whole_edition_missing_a_source_line(tmp_path):
     src = [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ"), ("4", "δ")]
     assert any(m.startswith("lines differ from the edition's source file: missing [4]")
                for m in _whole_emitted(tmp_path, source=src))
+
+
+def test_preflight_rejects_a_line_the_build_would_stop_on(tmp_path):
+    # Sol, 2026-12-07: preflight accepted a line whole_spine refuses (a ’ that
+    # may close a quotation or elide), so the two disagreed.
+    src = [("1", "‘α’ μοι’"), ("2", "[β ἔπερσε]"), ("3", "γ")]
+    lines = [{"n": 1, "text": "‘α’ μοι’", "edition": {"difference": "division", "reference": "α μοι"}},
+             {"n": 2, "text": "β ἔπερσε", "bracketed": True, "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+             {"n": 3, "text": "γ", "edition": {"difference": "added"}}]
+    assert editions.whole_difference("‘α’ μοι’", "α μοι") == "division"
+    assert any(m.startswith("1.1 has a ’ that may close a quotation or elide")
+               for m in _whole_emitted(tmp_path, lines, source=src))
 
 
 def test_preflight_rejects_whole_edition_tokens_that_stage_3_would_not_make(tmp_path):

@@ -2924,13 +2924,14 @@
     return (work: string, book: number, column: string, line: number, trans?: string, hits?: number[], ed?: string) => {
       // A Greek hit names the text it was found in, so the reader shows those
       // words: a main-text hit names the reference, which stands beside any
-      // translation. An edition with a paired translation opens beside it;
-      // one without is honoured only in the Greek view (loadEdition).
+      // translation, as does a `besideAny` edition (von der Mühll's Odyssey).
+      // An edition with a paired translation opens beside it; any other is
+      // honoured only in the Greek view (loadEdition).
       const eds = getWork(work)?.greekEditions ?? [];
       const id = ed ?? (hits?.length ? eds[0]?.id : undefined);
       const edition = id ? eds.find(e => e.id === id) : undefined;
       const edQs = !edition ? ''
-        : edition === eds[0] || edition.pairs?.length ? `ed=${encodeURIComponent(edition.id)}&`
+        : edition === eds[0] || edition.pairs?.length || edition.besideAny ? `ed=${encodeURIComponent(edition.id)}&`
         : `ed=${encodeURIComponent(edition.id)}&view=greek&`;
       return `${BASE_URL}${workPath(work, book)}?${base}${base ? '&' : ''}`
         + `${trans ? `trans=${encodeURIComponent(trans)}&` : ''}`

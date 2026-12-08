@@ -132,11 +132,22 @@ def test_an_edition_still_resolves_the_forms_the_main_text_lacks():
     assert [u["key"] for u in unmatched] == ["zzz"]
 
 
-def test_the_scan_for_an_edition_cannot_widen_the_main_texts_lookup():
-    # The edition's capitalised form puts "*(/arpuiai" in the scan; Murray's
-    # lowercase form must still resolve only among its own variants.
+def test_the_edition_s_capitalised_scan_does_not_reach_the_main_text():
+    # The edition's capitalised form puts "*(/arpuiai" in the scan. Murray's
+    # lowercase form tries only its own variants (resolve_key), so it stays
+    # unmatched, as with no edition.
     main = _doc(("ἅρπυιαι", "a(/rpuiai"))
     found = {"*(/arpuiai": _a("*a(/rpuia")}
     alone, un_alone = s4.resolve_texts(main, [], found, {})
     beside, un_beside = s4.resolve_texts(main, _doc(("Ἅρπυιαι", "a(/rpuiai"))["segments"], found, {})
-    assert (beside, un_beside) == (alone, un_alone)
+    assert alone == beside == {}
+    assert [u["key"] for u in un_beside] == [u["key"] for u in un_alone] == ["a(/rpuiai"]
+
+
+def test_an_unmatched_key_counts_its_tokens_in_both_texts():
+    # Sol, 2026-12-07: a form neither text could resolve was counted only in
+    # the main text, so the stage-4 summary undercounted unmatched tokens.
+    main = _doc(("ζζζ", "zzz"))
+    edition = _doc(("ζζζ", "zzz"), ("ξξξ", "xxx"))["segments"]
+    _, unmatched = s4.resolve_texts(main, edition, {}, {})
+    assert [(u["key"], u["count"]) for u in unmatched] == [("zzz", 2), ("xxx", 1)]

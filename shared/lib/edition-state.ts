@@ -3,14 +3,17 @@
 //   1. A translation listed in an edition's `pairs` stands beside that
 //      edition's Greek; every other translation stands beside the reference
 //      (the first of work.greekEditions). The reference may stand beside any
-//      translation when chosen. Compare mode shows the reference.
+//      translation when chosen, and so may an edition marked `besideAny`
+//      (von der Mühll's Odyssey: John, 2026-12-07). Compare mode shows the
+//      reference.
 //   2. The Greek-only view takes any edition.
 //   3. `?ed=` is left out at the default for the state (the translation's own
 //      edition; the reference in compare), except in the Greek view, which
 //      always names it, and except when the reader arrived by a link that
 //      named the edition, in which case it stays (John, 2026-12-05). A
 //      linked edition the translation cannot stand beside brings that
-//      edition's first paired translation.
+//      edition's first paired translation; a `besideAny` edition linked in
+//      compare brings the work's first translation.
 //   4. A reader's pick (Reader.svelte, localStorage reader-ed-<work>) holds
 //      wherever it fits the state (fitsState); John, 2026-12-05: Murray's
 //      English with Murray's Greek by default, with Allen's when chosen.
@@ -40,11 +43,12 @@ export function defaultEdition(work: Work | undefined, trans: string): string | 
 }
 
 const aligned = (work: Work | undefined, trans: string, ed: string | null) =>
-  ed === referenceEdition(work) || ed === ownEdition(work, trans);
+  ed === referenceEdition(work) || ed === ownEdition(work, trans)
+  || !!editions(work).find((e) => e.id === ed)?.besideAny;
 
 /** Whether `ed` can be shown in this state without changing the translation:
  *  any edition in the Greek view, the reference in compare, otherwise the
- *  reference or the translation's own edition. */
+ *  reference, the translation's own edition, or a `besideAny` edition. */
 export function fitsState(work: Work | undefined, state: { trans: string; view: ReaderView }, ed: string | null): boolean {
   if (!ed || !editions(work).some((e) => e.id === ed)) return false;
   if (state.view === 'greek') return true;
@@ -67,7 +71,7 @@ export function loadEdition(
     return { ed: linked.id, trans };
   // The link wins: it brings a translation that stands beside it. An edition
   // with none can only be read in the Greek view, so the link is ignored here.
-  const first = linked.pairs?.[0];
+  const first = linked.pairs?.[0] ?? (linked.besideAny ? work?.translations[0]?.id : undefined);
   if (!first) return { ed: defaultEdition(work, trans), trans };
   trans = first;
   return { ed: linked.id, trans };

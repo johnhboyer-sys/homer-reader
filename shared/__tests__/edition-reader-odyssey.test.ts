@@ -1,7 +1,8 @@
 // Reader.svelte with the Odyssey's two Greek texts (PUBLIC_EDITIONS=1):
 // Murray's 1919 text (the reference) and von der Mühll's (Basel, 1962), read
-// whole from the CLLG file. Von der Mühll pairs with no translation, so the
-// Greek-only view shows him; his notes name Murray, and his brackets show.
+// whole from the CLLG file. Von der Mühll is no translation's default, but a
+// reader may choose him beside any (John, 2026-12-07); his notes name Murray,
+// and his brackets show.
 import { vi } from 'vitest';
 vi.hoisted(() => { vi.stubEnv('PUBLIC_EDITIONS', '1'); });
 
@@ -80,10 +81,10 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(greekEditionNames(odyssey!)).toEqual([{ name: 'Murray', year: '1919' }, { name: 'von der Mühll', year: '1962' }]);
   });
 
-  it('every translation stands beside Murray’s Greek; a von der Mühll link opens only in the Greek view', () => {
+  it('every translation stands beside Murray’s Greek by default; a von der Mühll link opens beside it', () => {
     for (const t of ['murray', 'butler', 'pope', 'kosmos']) expect(ownEdition(odyssey, t)).toBe('murray-loeb');
     expect(loadEdition(odyssey, { trans: 'butler', view: 'both', ed: 'von-der-muehll' }))
-      .toEqual({ ed: 'murray-loeb', trans: 'butler' });
+      .toEqual({ ed: 'von-der-muehll', trans: 'butler' });
     expect(loadEdition(odyssey, { trans: 'butler', view: 'greek', ed: 'von-der-muehll' }))
       .toEqual({ ed: 'von-der-muehll', trans: 'butler' });
   });
@@ -112,11 +113,18 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(container.querySelector('.verse-bracket-legend:not(.ed-legend)')).not.toBeNull();
   });
 
-  it('the bilingual view offers no picker: von der Mühll stands beside no translation', async () => {
+  it('the bilingual view’s picker puts von der Mühll beside the translation', async () => {
     const { container } = render(Reader, { props: { work: 'odyssey', bookNum: 10, bookData: murrayBook(), edition: 'murray-loeb' } });
     await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
-    expect(container.querySelector('select.rc-ed-select')).toBeNull();
-    expect(container.querySelector('.rc-pair')?.textContent).toMatch(/^Murray 1919 · Murray/);
+    const select = container.querySelector('select.rc-ed-select') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.textContent)).toEqual(['Murray 1919', 'von der Mühll 1962']);
+    const trans = new URL(window.location.href).searchParams.get('trans');
+    select.value = 'von-der-muehll';
+    await fireEvent.change(select);
+    await waitFor(() => expect(lineText(container, 'L10-390')).toBe('ἴδεν'));
+    expect(container.querySelector('.reader-body')).toHaveClass('view-both');
+    expect(new URL(window.location.href).searchParams.get('ed')).toBe('von-der-muehll');
+    expect(new URL(window.location.href).searchParams.get('trans')).toBe(trans);
   });
 
   it('the Greek view’s picker switches between the two texts', async () => {

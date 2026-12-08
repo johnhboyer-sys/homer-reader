@@ -285,6 +285,18 @@ def whole_difference(edition: str, reference: str) -> str | None:
     return None
 
 
+def _ambiguous_marks(text: str) -> list[int]:
+    """Each ’ after a letter with a ‘ before it in the line: it may close a
+    quotation or elide, and nothing in the line can tell which (a quotation
+    may run on to the next verse). Not after a written final ς: an elided
+    word keeps a medial σ (μεγάροισ’), so a ’ after ς closes. No line of
+    either Odyssey text has one; whole_spine stops on any (Sol, 2026-12-07:
+    every rule that guessed was defeated by a constructed line)."""
+    opened = text.find("‘")
+    return [i for i, ch in enumerate(text)
+            if ch == "’" and 0 <= opened < i and text[i - 1].isalpha() and text[i - 1] != "ς"]
+
+
 def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]) -> dict:
     """A whole edition's spine: its own lines, in the main spine's segments.
 
@@ -312,6 +324,9 @@ def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]
             if ref is None:
                 found_adds.add((book, n))
                 line["edition"] = {"difference": "added"}
+            elif _ambiguous_marks(src["text"]) or _ambiguous_marks(ref["text"]):
+                raise ValueError(f"{eid}: {book}.{n}: a ’ after a letter inside a quotation may close it or "
+                                 "elide, and the build cannot tell which; decide this line by hand")
             elif d := whole_difference(src["text"], ref["text"]):
                 line["edition"] = {"reference": ref["text"], "difference": d}
             lines.append(line)
