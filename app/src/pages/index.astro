@@ -116,6 +116,28 @@ const placesHref = `${base}/places/`;
 const vocabularyHref = `${base}/vocabulary/`;
 const formulasHref = `${base}/formulas/`;
 const repetitionsHref = `${base}/repetitions/`;
+// ── The hero's sky. Positions are per cent of each poem's side of the canvas;
+// sizes in px; periods and offsets in seconds. Il. 8.553-65 sets the
+// watchfires on the plain beside the stars, so the Iliad's side has both.
+// No star sits behind the words: a point in a letter reads as dirt. Those
+// below the top strip keep to the margins, and show only on the wide canvas.
+type Point = { x: number; y: number; s: number; dur: number; delay: number };
+const pt = (x: number, y: number, s: number, dur: number, delay: number): Point => ({ x, y, s, dur, delay });
+const iliadStars: Point[] = [
+  pt(7, 6, 2.6, 21, 4), pt(24, 4, 2.2, 26, 11), pt(61, 3, 3, 17, 2), pt(86, 7, 2.4, 23, 8),
+  pt(5, 24, 2.2, 19, 13), pt(14, 41, 2, 28, 6), pt(91, 19, 2.6, 24, 9), pt(95, 38, 2, 30, 15),
+];
+const odysseyStars: Point[] = [
+  pt(9, 5, 2.6, 24, 9), pt(33, 3, 3.2, 16, 3), pt(52, 6, 2.2, 22, 12), pt(71, 4, 2.8, 19, 6),
+  pt(93, 6, 3.4, 15, 1), pt(4, 20, 2.4, 27, 14), pt(11, 36, 2, 21, 10), pt(88, 16, 2.8, 18, 5),
+  pt(95, 30, 2.2, 25, 7), pt(84, 44, 2, 29, 15), pt(16, 52, 2, 23, 2),
+];
+const fires: Point[] = [
+  pt(5, 91, 4.6, 19, 3), pt(14, 84, 3.4, 26, 10), pt(24, 94, 5, 17, 1), pt(36, 88, 3.6, 31, 14),
+  pt(49, 95, 4.4, 22, 7), pt(61, 86, 3.4, 28, 11), pt(72, 93, 4, 24, 5), pt(84, 89, 3.2, 34, 18),
+  pt(95, 94, 3, 29, 9),
+];
+const pointStyle = (p: Point) => `left:${p.x}%;top:${p.y}%;--s:${p.s}px;--dur:${p.dur}s;--delay:-${p.delay}s`;
 ---
 <html lang="en">
 <head>
@@ -154,43 +176,42 @@ const repetitionsHref = `${base}/repetitions/`;
   <SiteHeader />
 
   <section class="hero" aria-label="The two epics">
+    <!-- One canvas, two sides: firelight on the plain to the left, open water to
+         the right, and three horizon lines drawn across both. -->
+    <svg class="hero-horizon" viewBox="0 0 1400 640" preserveAspectRatio="none" aria-hidden="true">
+      <g class="horizon-drift-1"><path class="h1" d="M-20 548 C 220 520, 380 536, 560 494 S 860 430, 1020 408 S 1240 350, 1420 292" /></g>
+      <g class="horizon-drift-2"><path class="h2" d="M-20 584 C 240 556, 400 578, 580 530 S 880 466, 1040 448 S 1260 388, 1420 334" /></g>
+      <g class="horizon-drift-3"><g class="horizon-bob-3"><path class="h3" d="M-20 508 C 200 486, 360 490, 540 454 S 840 390, 1000 368 S 1220 306, 1420 248" /></g></g>
+    </svg>
+
     <a class="epic epic-iliad" href={iliadBook1Href} aria-label="Read the Iliad, beginning at Book 1">
-      <div class="epic-head">
-        <span class="epic-greek-sub" lang="grc">ΙΛΙΑΣ</span>
-        <h2 class="epic-title">The Iliad</h2>
-        <span class="epic-epigraph">
-          <span class="gk" lang="grc">{iliadGreekLine1}</span>
-          <span class="gloss">Sing, goddess, the wrath of Peleus&rsquo; son Achilles</span>
-        </span>
-      </div>
-      <div class="epic-body">
-        <span class="epic-argument">The wrath of Achilles, and what it costs the Greeks outside the walls of Troy.</span>
-        <span class="epic-foot">
-          <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="epic-kicker">24 books &middot; the war&rsquo;s tenth year</span>
-        </span>
-      </div>
-      <!-- Flaxman's drawing stands beside the argument, in a cell of its own: never behind a word. -->
-      <span class="epic-art" aria-hidden="true" style={`--art:url('${base}/art/hero/iliad-360.webp');--art-2x:url('${base}/art/hero/iliad-sm.webp')`}></span>
+      <span class="epic-sky" aria-hidden="true">
+        {iliadStars.map((p) => <span class={p.y > 8 ? 'star star-side' : 'star'} style={pointStyle(p)} />)}
+        {fires.map((p) => <span class="fire" style={pointStyle(p)} />)}
+      </span>
+      <span class="epic-greek-sub" lang="grc">ΙΛΙΑΣ</span>
+      <h2 class="epic-title">The Iliad</h2>
+      <span class="epic-epigraph">
+        <span class="gk" lang="grc">{iliadGreekLine1}</span>
+        <span class="gloss">Sing, goddess, the wrath of Peleus&rsquo; son Achilles</span>
+      </span>
+      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <!-- Flaxman's plate stands at the foot, a frontispiece: never behind a word. -->
+      <span class="epic-art" aria-hidden="true" style={`--art:url('${base}/art/hero/iliad-480.webp');--art-2x:url('${base}/art/hero/iliad.webp')`}></span>
     </a>
 
     <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
-      <div class="epic-head">
-        <span class="epic-greek-sub" lang="grc">ΟΔΥΣΣΕΙΑ</span>
-        <h2 class="epic-title">The Odyssey</h2>
-        <span class="epic-epigraph">
-          <span class="gk" lang="grc">{odysseyGreekLine1}</span>
-          <span class="gloss">Tell me, Muse, of the man of many turns, who wandered far</span>
-        </span>
-      </div>
-      <div class="epic-body">
-        <span class="epic-argument">The long way home &mdash; ten years, one man, and every disguise it took to survive it.</span>
-        <span class="epic-foot">
-          <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="epic-kicker">24 books &middot; ten years&rsquo; wandering</span>
-        </span>
-      </div>
-      <span class="epic-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-360.webp');--art-2x:url('${base}/art/hero/odyssey-sm.webp')`}></span>
+      <span class="epic-sky" aria-hidden="true">
+        {odysseyStars.map((p) => <span class={p.y > 8 ? 'star star-side' : 'star'} style={pointStyle(p)} />)}
+      </span>
+      <span class="epic-greek-sub" lang="grc">ΟΔΥΣΣΕΙΑ</span>
+      <h2 class="epic-title">The Odyssey</h2>
+      <span class="epic-epigraph">
+        <span class="gk" lang="grc">{odysseyGreekLine1}</span>
+        <span class="gloss">Tell me, Muse, of the man of many turns, who wandered far</span>
+      </span>
+      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="epic-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-480.webp');--art-2x:url('${base}/art/hero/odyssey.webp')`}></span>
     </a>
   </section>
 
@@ -269,209 +290,235 @@ const repetitionsHref = `${base}/repetitions/`;
     }
 
     /* ================= HERO =================
-       Two panels, one per poem, dark in both themes: the Iliad lit from below
-       by the watchfires on the plain (Il. 8.553-65), the Odyssey by a night
-       sky over open water. The colour does that work on its own, as two
-       soft gradients; nothing is drawn behind the words. Each panel is a
-       head (title and opening line) over a body (argument and the way in),
-       with Flaxman's drawing standing beside the body at full strength.
-       The whole hero is short enough that the three ways in, links and all,
-       sit above a 900px fold.
-       --hero-* are tokens (shared/styles/global.css), the same in both themes. */
+       One canvas with two sides. A single night sky runs the width of the
+       page: firelight from the plain low on the Iliad's side (Il. 8.553-65),
+       cool light over open water on the Odyssey's, and three horizon lines
+       drawn across both when the page opens. Each poem is a title page on
+       that sky: its name in Greek and English, its first line, one way in,
+       and Flaxman's plate standing at the foot. Nothing runs behind a word.
+       Taller than a banner, shorter than the screen: the next section shows
+       below it on a laptop.
+       Colours are --hero-* tokens (shared/styles/global.css): dusk in the
+       light theme, deep night in the dark. */
     .hero {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--hero-ground);
-    }
-    .epic {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 22rem);
-      grid-template-rows: auto 1fr;
-      grid-template-areas: "head head" "body art";
-      column-gap: var(--space-5);
-      min-width: 0;
-      padding-left: var(--hero-pad);
-      color: var(--hero-ink);
-      text-decoration: none;
+      grid-template-columns: 1fr 1fr;
+      height: clamp(34rem, 68svh, 42rem);
       overflow: hidden;
       isolation: isolate;
-    }
-    .epic-iliad {
-      --hero-accent: var(--hero-iliad-accent);
-      --art-ratio: 900 / 506;
+      color: var(--hero-ink);
       background:
-        radial-gradient(120% 70% at 30% 118%, color-mix(in srgb, var(--hero-iliad-glow) 62%, transparent) 0%, color-mix(in srgb, var(--hero-iliad-ember) 28%, transparent) 38%, transparent 68%),
-        var(--hero-iliad-night);
+        radial-gradient(ellipse 58% 66% at 14% 106%, color-mix(in srgb, var(--hero-canvas-fire) 44%, transparent), transparent 72%),
+        radial-gradient(ellipse 50% 60% at 88% -14%, color-mix(in srgb, var(--hero-canvas-moon) 22%, transparent), transparent 72%),
+        radial-gradient(ellipse 58% 44% at 80% 114%, color-mix(in srgb, var(--hero-canvas-moon) 13%, transparent), transparent 74%),
+        linear-gradient(98deg, var(--hero-canvas-stops));
     }
-    .epic-odyssey {
-      --hero-accent: var(--hero-odyssey-accent);
-      --art-ratio: 900 / 470;
-      background:
-        radial-gradient(110% 75% at 78% -18%, color-mix(in srgb, var(--hero-odyssey-glow) 55%, transparent) 0%, color-mix(in srgb, var(--hero-odyssey-deep) 25%, transparent) 40%, transparent 70%),
-        var(--hero-odyssey-night);
-      border-left: 1px solid color-mix(in srgb, var(--hero-ink) 14%, transparent);
+
+    /* ---- the horizon: three lines across the whole canvas, behind everything ---- */
+    .hero-horizon {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
-    /* The Iliad's text starts on the header's left edge. */
-    .epic { --hero-pad: clamp(1.5rem, 4.5vw, 4.5rem); }
-    .epic-iliad { --hero-pad: max(var(--space-5), calc((100vw - 82rem) / 2 + var(--space-5))); }
-    .epic-head {
-      grid-area: head;
+    .hero-horizon path { fill: none; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+    .hero-horizon path.h1 { stroke: var(--hero-canvas-line); opacity: 0.5; }
+    .hero-horizon path.h2 { stroke: var(--hero-ink-soft); opacity: 0.14; }
+    .hero-horizon path.h3 { stroke: var(--hero-canvas-accent); opacity: 0.26; }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-horizon path {
+        stroke-dasharray: 2000;
+        stroke-dashoffset: 2000;
+        animation: draw-in 2.2s cubic-bezier(0.3, 0.6, 0.2, 1) 0.15s forwards;
+      }
+      .hero-horizon path.h2 { animation-delay: 0.35s; }
+      .hero-horizon path.h3 { animation-delay: 0.55s; }
+      /* Each line drifts on its own period; every loop returns to where it began. */
+      .horizon-drift-1 { animation: drift-h1 130s ease-in-out infinite; }
+      .horizon-drift-2 { animation: drift-h2 95s ease-in-out infinite; }
+      .horizon-drift-3 { animation: drift-h3 150s ease-in-out infinite; }
+      .horizon-bob-3   { animation: bob-h3 50s ease-in-out infinite; }
+    }
+    @keyframes draw-in { to { stroke-dashoffset: 0; } }
+    @keyframes drift-h1 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+    @keyframes drift-h2 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+    @keyframes drift-h3 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+    @keyframes bob-h3   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
+
+    /* ---- a poem's side of the canvas ---- */
+    .epic {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      padding: clamp(1.75rem, 2.8vw, 2.5rem) var(--space-5) 0 0;
+      align-items: center;
+      min-width: 0;
+      padding: clamp(2rem, 5.2vh, 3rem) var(--space-5) 0;
+      color: var(--hero-ink);
+      text-align: center;
+      text-decoration: none;
     }
-    .epic-body {
-      grid-area: body;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 1.25rem 0 clamp(1.75rem, 2.6vw, 2.25rem);
+    .epic:focus-visible { outline: 3px solid var(--hero-canvas-accent); outline-offset: -3px; }
+
+    /* ---- stars and watchfires ---- */
+    .epic-sky { position: absolute; inset: 0; pointer-events: none; }
+    .star, .fire {
+      position: absolute;
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      opacity: calc(var(--base) * var(--hero-canvas-points));
     }
+    .star {
+      --base: 0.5; --peak: 0.95;
+      background: var(--hero-ink);
+      box-shadow: 0 0 8px 2px color-mix(in srgb, var(--hero-canvas-moon) 40%, transparent);
+    }
+    .fire {
+      --base: 0.6; --peak: 1;
+      background: color-mix(in srgb, var(--hero-canvas-fire) 45%, var(--hero-ink));
+      box-shadow:
+        0 0 14px 4px color-mix(in srgb, var(--hero-canvas-fire) 55%, transparent),
+        0 0 4px 1px color-mix(in srgb, var(--hero-canvas-fire) 60%, var(--hero-ink));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .star { animation: twinkle var(--dur) ease-in-out var(--delay) infinite; }
+      .fire { animation: flicker var(--dur) ease-in-out var(--delay) infinite; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: calc(var(--base) * var(--hero-canvas-points)); }
+      50%      { opacity: calc(var(--peak) * var(--hero-canvas-points)); }
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: calc(var(--base) * var(--hero-canvas-points)); }
+      22%      { opacity: calc((var(--base) + 0.12) * var(--hero-canvas-points)); }
+      46%      { opacity: calc(var(--base) * var(--hero-canvas-points)); }
+      68%      { opacity: calc(var(--peak) * var(--hero-canvas-points)); }
+      85%      { opacity: calc((var(--base) + 0.15) * var(--hero-canvas-points)); }
+    }
+
+    /* ---- the title page ---- */
     .epic-greek-sub {
       font-family: var(--font-greek);
-      font-size: 0.9375rem;
-      letter-spacing: 0.34em;
-      color: var(--hero-accent);
+      font-size: clamp(0.875rem, 1.1vw, 1.0625rem);
+      letter-spacing: 0.42em;
+      margin-right: -0.42em;
+      color: var(--hero-canvas-accent);
     }
     .epic-title {
-      margin: 0.375rem 0 0 -0.04em;
+      margin: 0.5rem 0 0;
       font-family: var(--font-display);
       font-weight: 400;
-      font-size: clamp(3.25rem, 5.4vw, 5rem);
-      line-height: 0.98;
-      letter-spacing: -0.022em;
+      font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.015em;
       color: var(--hero-ink);
     }
-    .epic-epigraph { display: block; margin-top: clamp(1rem, 1.6vw, 1.375rem); }
+    .epic-epigraph { display: block; margin-top: clamp(0.875rem, 2.4vh, 1.375rem); }
     .epic-epigraph .gk {
       display: block;
       font-family: var(--font-greek);
-      font-size: clamp(1.25rem, 1.6vw, 1.625rem);
+      font-size: clamp(1.1875rem, 1.8vw, 1.6875rem);
       line-height: 1.3;
       color: var(--hero-ink);
       text-wrap: balance;
     }
-    @media (min-width: 1200px) { .epic-epigraph .gk { white-space: nowrap; } }
     .epic-epigraph .gloss {
       display: block;
       margin-top: 0.3rem;
       font-family: var(--font-english);
       font-style: italic;
-      font-size: 1.0625rem;
+      font-size: clamp(1rem, 1.15vw, 1.125rem);
       line-height: 1.4;
       color: var(--hero-ink-soft);
-    }
-    .epic-argument {
-      display: block;
-      max-width: 30rem;
-      font-family: var(--font-english);
-      font-size: 1.0625rem;
-      line-height: 1.5;
-      color: var(--hero-ink);
-      text-wrap: pretty;
-    }
-    .epic-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.625rem 1.25rem;
-      margin-top: auto;
-      padding-top: 1.125rem;
     }
     .epic-cta {
       display: inline-flex;
       align-items: center;
       gap: 0.625rem;
       height: 2.75rem;
-      padding: 0 1.25rem;
-      border: 1px solid var(--hero-ink);
+      margin-top: clamp(1rem, 2.8vh, 1.625rem);
+      padding: 0 1.375rem;
+      border: 1px solid color-mix(in srgb, var(--hero-ink) 70%, transparent);
       border-radius: var(--radius-1);
-      background: transparent;
       color: var(--hero-ink);
       font: 600 0.8125rem/1 var(--font-ui);
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       white-space: nowrap;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
     .epic-cta svg { transition: transform 0.15s ease; }
-    .epic:hover .epic-cta { border-color: var(--hero-accent); color: var(--hero-accent); }
-    .epic:hover .epic-cta svg { transform: translateX(3px); }
-    .epic-kicker {
-      font: 500 0.8125rem/1.3 var(--font-ui);
-      color: var(--hero-ink-soft);
-      white-space: nowrap;
+    .epic:hover .epic-cta {
+      border-color: var(--hero-canvas-accent);
+      background: color-mix(in srgb, var(--hero-canvas-accent) 12%, transparent);
     }
-    .epic:focus-visible { outline: 3px solid var(--hero-accent); outline-offset: -3px; }
-    /* The drawing: its own cell, standing on the panel's bottom edge, in the
-       panel's light at full strength (it was a half-tone ghost in round 1). */
+    .epic:hover .epic-cta svg { transform: translateX(3px); }
+
+    /* ---- the plate: a frontispiece on the canvas's bottom edge ---- */
     .epic-art {
-      grid-area: art;
-      align-self: end;
-      justify-self: end;
       display: block;
       width: 100%;
-      aspect-ratio: var(--art-ratio);
-      margin-top: 0.75rem;
-      background: var(--hero-accent);
-      opacity: 0.92;
-      -webkit-mask: var(--art) right bottom / contain no-repeat;
-      mask: var(--art) right bottom / contain no-repeat;
+      height: min(44%, 18.5rem);
+      margin-top: auto;
+      background: var(--hero-canvas-plate-warm);
+      opacity: 0.82;
+      -webkit-mask: var(--art) center bottom / contain no-repeat;
+      mask: var(--art) center bottom / contain no-repeat;
     }
-    /* The drawing at its display size: 360px wide (at most 352 CSS px here,
-       156 on a phone, so 312 device px), the 720px cut only for a high-density
-       desktop. */
-    @media (min-width: 1000px) and (-webkit-min-device-pixel-ratio: 1.5), (min-width: 1000px) and (min-resolution: 1.5dppx) {
+    .epic-odyssey .epic-art { background: var(--hero-canvas-plate-cool); }
+    @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
       .epic-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .epic-art { animation: plate-in 1.4s ease-out 0.5s backwards; }
+    }
+    @keyframes plate-in { from { opacity: 0; transform: translateY(6px); } }
     @media (prefers-reduced-motion: reduce) {
       .epic-cta, .epic-cta svg { transition: none; }
     }
+
+    /* Narrower than this the words reach the margins, where the side stars
+       are, and a tall tablet screen would open a gap above the plates. */
     @media (max-width: 999px) {
-      /* Two narrow panels: the drawing would be a postage stamp, so it
-         gives way to the words. */
-      .epic { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body"; padding-right: var(--space-5); }
-      .epic-head { padding-right: 0; }
-      .epic-art { display: none; }
+      .star-side { display: none; }
+      .hero { height: clamp(31rem, 52svh, 36rem); }
     }
     @media (max-width: 760px) {
-      /* Both poems in the first screen of a phone: the argument gives way,
-         the opening line stays, and the drawing stands at the foot of each
-         panel beside the way in. */
-      .hero { grid-template-columns: 1fr; }
-      .epic {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 9.75rem);
-        grid-template-areas: "head head" "body art";
-        column-gap: var(--space-3);
-        padding: 0 0 0 var(--space-4);
+      /* Stacked: the same sky, turned to run down the page. Both poems fit in
+         the first screen of a phone. The horizon lines are composed for the
+         wide canvas, so they rest here. */
+      .hero {
+        grid-template-columns: 1fr;
+        height: auto;
+        background:
+          radial-gradient(ellipse 90% 34% at 28% 50%, color-mix(in srgb, var(--hero-canvas-fire) 34%, transparent), transparent 72%),
+          radial-gradient(ellipse 80% 30% at 90% 54%, color-mix(in srgb, var(--hero-canvas-moon) 18%, transparent), transparent 72%),
+          radial-gradient(ellipse 90% 26% at 70% 104%, color-mix(in srgb, var(--hero-canvas-moon) 13%, transparent), transparent 74%),
+          linear-gradient(176deg, var(--hero-canvas-stops));
       }
-      .epic-odyssey { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--hero-ink) 14%, transparent); }
-      .epic-head { padding: 1.375rem var(--space-4) 0 0; }
-      .epic-body { padding: 0.875rem 0 1.375rem; }
+      .hero-horizon { display: none; }
+      .epic { padding: 1.75rem var(--space-4) 0; }
       .epic-greek-sub { font-size: 0.75rem; }
-      .epic-title { font-size: 2.75rem; margin-top: 0.25rem; }
+      .epic-title { font-size: 2.75rem; margin-top: 0.375rem; }
       .epic-epigraph { margin-top: 0.75rem; }
       .epic-epigraph .gk { font-size: 1.1875rem; }
       .epic-epigraph .gloss { font-size: 0.9375rem; }
-      .epic-argument { display: none; }
-      .epic-art { display: block; margin-top: 0.5rem; }
-      .epic-foot { padding-top: 0; gap: 0.625rem; }
-      .epic-cta { height: 2.75rem; }
+      .epic-cta { margin-top: 1rem; }
+      .epic-art { height: 7rem; margin-top: 1.125rem; }
+      .star, .fire { scale: 0.8; }
     }
     @media (max-width: 760px) {
       /* Page text on the header's and the hero's left edge. */
       .wrap { padding: 0 var(--space-4); }
     }
-    @media (max-width: 340px) {
-      .epic { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body"; padding-right: var(--space-4); }
-      .epic-art { display: none; }
-    }
 
-    /* The three ways in start close under the hero, so their links clear the
-       fold on a laptop (DoorCards.astro is shared with /start; only its
-       spacing is tuned here). */
+    /* The three ways in start close under the hero, so their heading shows
+       above the fold on a laptop (DoorCards.astro is shared with /start;
+       only its spacing is tuned here). */
     .wrap :global(.doors-section) { padding: var(--space-6) 0; }
     .wrap :global(.doors-heading) { margin-bottom: var(--space-4); }
 

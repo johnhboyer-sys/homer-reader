@@ -322,6 +322,16 @@
   --hero-odyssey-deep:  #286082;   /* sea light, outer */
   --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
   --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
+  /* The home page's canvas: one sky behind both poems. The only night hero
+     that differs by theme: dusk here, deep night in the dark theme. */
+  --hero-canvas-stops:  #33222E 0%, #2A2439 34%, #212B48 66%, #243459 100%;
+  --hero-canvas-fire:   #D6782C;   /* firelight on the plain, the Iliad's side */
+  --hero-canvas-moon:   #8CBEF0;   /* cool light over the water, the Odyssey's side */
+  --hero-canvas-accent: #E4B3AA;   /* the Greek names, focus, the button's hover */
+  --hero-canvas-line:   #C17067;   /* the strong horizon line */
+  --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
+  --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
+  --hero-canvas-points: 0.8;       /* strength of stars and fires */
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
@@ -478,6 +488,16 @@
   --hero-odyssey-deep:  #286082;   /* sea light, outer */
   --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
   --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
+  /* The home page's canvas: one sky behind both poems. The only night hero
+     that differs by theme: deep night here, dusk in the light theme. */
+  --hero-canvas-stops:  #1C1219 0%, #161423 36%, #101B2F 68%, #11233C 100%;
+  --hero-canvas-fire:   #D6782C;   /* firelight on the plain, the Iliad's side */
+  --hero-canvas-moon:   #8CBEF0;   /* cool light over the water, the Odyssey's side */
+  --hero-canvas-accent: #E4B3AA;   /* the Greek names, focus, the button's hover */
+  --hero-canvas-line:   #C17067;   /* the strong horizon line */
+  --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
+  --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
+  --hero-canvas-points: 1;         /* strength of stars and fires */
   color-scheme:   dark;
 
   --surface-sunk: #120C18;
