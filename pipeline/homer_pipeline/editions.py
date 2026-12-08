@@ -239,30 +239,45 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
     return out
 
 
-def _close_quotes(text: str) -> str:
+def _close_quotes(text: str, elide: frozenset = frozenset()) -> str:
     """The line with each ‘ and the ’ that closes it made spaces (so the
     words they touch stay apart), nested quotations counted. A ’ with no ‘
     open before it stays: Murray's Perseus text elides with it once
-    (γήρα’ ὕπο, 23.283)."""
+    (γήρα’ ὕπο, 23.283). So does a ’ whose index is in `elide`."""
     out, depth = [], 0
-    for ch in text:
+    for i, ch in enumerate(text):
         if ch == "‘":
             depth += 1
             ch = " "
-        elif ch == "’" and depth:
+        elif ch == "’" and depth and i not in elide:
             depth -= 1
             ch = " "
         out.append(ch)
     return "".join(out)
 
 
-def _fold(text: str) -> list[str]:
+def _open_elisions(text: str) -> list[int]:
+    """The ’ after a letter inside an open quotation: each may close it or
+    elide, and nothing in the line can tell which (the quotation may run on
+    to the next verse)."""
+    out, depth = [], 0
+    for i, ch in enumerate(text):
+        if ch == "‘":
+            depth += 1
+        elif ch == "’" and depth:
+            depth -= 1
+            if i and text[i - 1].isalpha():
+                out.append(i)
+    return out
+
+
+def _fold(text: str, elide: frozenset = frozenset()) -> list[str]:
     """A line's words as two encodings of the same words share them: every
     elision mark written ', no accents, breathings or capitals, final ς as σ,
     and nothing but letters and elision marks. The Perseus Odyssey elides
     with ʼ (U+02BC), the TLG with '; a ' that does not follow a letter is a
     quotation mark."""
-    s = _close_quotes(unicodedata.normalize("NFC", text))
+    s = _close_quotes(unicodedata.normalize("NFC", text), elide)
     s = re.sub(r"[ʼ’᾿᾽]", "'", s)
     s = unicodedata.normalize("NFD", s)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace("ς", "σ")
@@ -280,9 +295,22 @@ def whole_difference(edition: str, reference: str) -> str | None:
     a, b = _fold(edition), _fold(reference)
     if "".join(a).replace("'", "") != "".join(b).replace("'", ""):
         return "letters"
-    if a != b:
-        return "division"
-    return None
+    if a == b:
+        return None
+    # A ’ inside an open quotation may elide: no mark if some reading agrees.
+    refs = [_fold(reference, r) for r in _readings(reference)]
+    if any(_fold(edition, e) in refs for e in _readings(edition)):
+        return None
+    return "division"
+
+
+def _readings(text: str) -> list[frozenset]:
+    """Each way to read the line's ambiguous ’ (_open_elisions) as elision,
+    up to four of them; past that, the plain reading only."""
+    amb = _open_elisions(unicodedata.normalize("NFC", text))
+    if len(amb) > 4:
+        return [frozenset()]
+    return [frozenset(i for j, i in enumerate(amb) if m >> j & 1) for m in range(1 << len(amb))]
 
 
 def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]) -> dict:

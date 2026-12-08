@@ -572,10 +572,8 @@
     return greekEditions.some((e) => e.id === id) ? id : null;
   }
   // The bilingual picker offers the editions a pick can show there: those
-  // that fit beside the translation, and those that bring their own. An
-  // edition no translation follows (von der Mühll's Odyssey) is read in the
-  // Greek-only view, so it is not offered here, where picking it would
-  // change nothing.
+  // that fit beside the translation (the reference, its own, any `besideAny`
+  // edition such as von der Mühll's Odyssey), and those that bring their own.
   $: bothEditions = greekEditions.filter((e) =>
     fitsState(workMeta, { trans: edTrans, view: 'both' }, e.id) || !!e.pairs?.length);
   function onPickEdition(e: Event) {

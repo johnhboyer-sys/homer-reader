@@ -22,6 +22,16 @@ const iliad: Work = {
   blurb: '',
 };
 const plain: Work = { ...iliad, id: 'odyssey', greekEditions: undefined };
+// The Odyssey: Murray's text (reference) and von der Mühll's, which no
+// translation follows but any may stand beside when chosen (John, 2026-12-07).
+const odyssey: Work = {
+  ...iliad, id: 'odyssey',
+  greekEditions: [
+    { id: 'murray-loeb', short: 'Murray 1919', full: 'Murray.', path: '', editor: 'Murray', year: '1919' },
+    { id: 'von-der-muehll', short: 'von der Mühll 1962', full: 'vdM.', path: 'ed/von-der-muehll/',
+      editor: 'von der Mühll', year: '1962', besideAny: true },
+  ],
+};
 
 describe('ownEdition / referenceEdition', () => {
   it('pairs Murray with his readings and every other translation with Allen', () => {
@@ -141,6 +151,7 @@ describe('PUBLIC_EDITIONS flag', () => {
     const od = getWork('odyssey')?.greekEditions ?? [];
     expect(od.map((e) => e.id)).toEqual(['murray-loeb', 'von-der-muehll']);
     expect(od.map((e) => e.pairs ?? [])).toEqual([[], []]);
+    expect(od.map((e) => !!e.besideAny)).toEqual([false, true]);
     expect(od[1].cite?.(1)).toBe('von der Mühll 1962');
   });
 });
@@ -154,8 +165,34 @@ describe('fitsState', () => {
     expect(fitsState(iliad, { trans: 'murray', view: 'both' }, 'murray-loeb')).toBe(true);
     expect(fitsState(iliad, { trans: 'butler', view: 'both' }, 'murray-loeb')).toBe(false);
   });
+  it('a besideAny edition fits beside every translation, but not in compare', () => {
+    for (const t of ['murray', 'butler', 'pope', 'kosmos'])
+      expect(fitsState(odyssey, { trans: t, view: 'both' }, 'von-der-muehll')).toBe(true);
+    expect(fitsState(odyssey, { trans: 'compare', view: 'both' }, 'von-der-muehll')).toBe(false);
+  });
   it('an unknown or missing edition fits nowhere', () => {
     expect(fitsState(iliad, { trans: 'murray', view: 'greek' }, 'nonsense')).toBe(false);
     expect(fitsState(iliad, { trans: 'murray', view: 'greek' }, null)).toBe(false);
+  });
+});
+
+describe('a besideAny edition (von der Mühll’s Odyssey)', () => {
+  const st = (ed: string, trans: string, view: EditionState['view'] = 'both'): EditionState => ({ ed, trans, view });
+  it('is no translation’s default', () => {
+    for (const t of ['murray', 'butler', 'pope', 'kosmos']) expect(ownEdition(odyssey, t)).toBe('murray-loeb');
+    expect(loadEdition(odyssey, { trans: 'butler', view: 'both' })).toEqual({ ed: 'murray-loeb', trans: 'butler' });
+  });
+  it('a link opens it beside the translation already chosen', () => {
+    expect(loadEdition(odyssey, { trans: 'butler', view: 'both', ed: 'von-der-muehll' })).toEqual({ ed: 'von-der-muehll', trans: 'butler' });
+    expect(loadEdition(odyssey, { trans: 'compare', view: 'both', ed: 'von-der-muehll' })).toEqual({ ed: 'murray-loeb', trans: 'compare' });
+  });
+  it('a pick keeps it across translations, and compare shows the reference', () => {
+    expect(changeEdition(odyssey, st('murray-loeb', 'butler'), { ed: 'von-der-muehll' })).toEqual(st('von-der-muehll', 'butler'));
+    expect(changeEdition(odyssey, st('von-der-muehll', 'greek', 'greek'), { view: 'both' })).toEqual(st('von-der-muehll', 'greek'));
+    expect(changeEdition(odyssey, st('von-der-muehll', 'butler'), { trans: 'compare' })).toEqual(st('murray-loeb', 'compare'));
+  });
+  it('is named in ?ed=, being no default', () => {
+    expect(editionParam(odyssey, st('von-der-muehll', 'butler'))).toBe('von-der-muehll');
+    expect(editionParam(odyssey, st('murray-loeb', 'butler'))).toBeNull();
   });
 });

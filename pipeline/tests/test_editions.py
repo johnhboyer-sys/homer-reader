@@ -493,6 +493,11 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     # Sol's third read: nested quotations, and a quote mark touching a word.
     ("‘ἔφη ‘λόγος’ μῦθος’", "ἔφη λόγος μῦθος", None),
     ("ἔφη‘λόγος!’", "ἔφη λόγος", None),
+    # Sol's fourth read: inside an open quotation a ’ after a letter may close
+    # it or elide; the outer quotation here runs on to the next verse, so
+    # γήρα’ elides. A real division inside a quotation is still marked.
+    ("‘ἔφη ‘λόγος’ γήρα’ ὕπο", "ἔφη λόγος γήρα' ὕπο", None),
+    ("‘ἔφη ὅ γ’ ἐτέρπετο", "ἔφη ὅ γε τέρπετο", "division"),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected

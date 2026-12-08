@@ -86,6 +86,9 @@ export interface GreekEditionMeta {
   path: string;     // data subfolder under the work's dir: '' for the reference, 'ed/murray-loeb/'
   // The translations that stand beside this edition's Greek by default.
   pairs?: string[];
+  // Stands beside any translation when chosen, as the reference does, though
+  // no translation's default (John, 2026-12-07: von der Mühll's Odyssey).
+  besideAny?: boolean;
   // The edition named in a copied citation, by book: "Murray 1924".
   cite?: (book: number) => string;
   // The editor and year the reader's difference notes name: "Allen reads: …",
@@ -229,8 +232,8 @@ const ILIAD_EDITIONS: GreekEditionMeta[] = [
 // Perseus's encoding of his 1919 Loeb) and von der Mühll's (Basel, 1962),
 // read whole from the TLG text the Corpus Liberatum Linguae Graecae
 // distributes (sources/INVENTORY.md, cllg/). No translation follows von der
-// Mühll's text, so it pairs with none: the Greek-only view shows it
-// (edition-state.ts, rule 1).
+// Mühll's text, so it is no translation's default; but a reader may choose it
+// beside any translation (John, 2026-12-07; edition-state.ts, rule 1).
 const ODYSSEY_EDITIONS: GreekEditionMeta[] = [
   {
     id: 'murray-loeb',
@@ -251,6 +254,7 @@ const ODYSSEY_EDITIONS: GreekEditionMeta[] = [
       + 'brackets are kept; his critical apparatus is not given.',
     path: 'ed/von-der-muehll/',
     cite: () => 'von der Mühll 1962',
+    besideAny: true,
     editor: 'von der Mühll',
     year: '1962',
     credit: 'von der Mühll 1962 (TLG text via CLLG, CC0)',
