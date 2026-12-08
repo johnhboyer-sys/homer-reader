@@ -145,18 +145,20 @@ def resolve_texts(
     """Resolve the main text's keys exactly as if no edition existed, then the
     keys only an edition has (editions.extra_segments). An edition never
     changes the main text's analyses: a form both texts print takes the main
-    text's reading, even where the edition capitalises it, and the main text
-    looks only among its own variants, not those the edition's forms added
-    to the scan. `found` is the scan for both; `patches` override it."""
-    needed, freq, samples = collect_needed_keys(tokens_doc)
-    main_found = {k: v for k, v in found.items() if k in needed}
-    main_found.update({k: v for k, v in patches.items() if v})
-    resolved, unmatched = _resolve(freq, samples, main_found)
+    text's reading, even where the edition capitalises it. (The variants the
+    edition's forms add to the scan cannot reach the main text: resolve_key
+    tries only a key's own variants, all of which the main text's needs put
+    in the scan already.) `found` is the scan for both; `patches` override
+    it. A key neither text could resolve counts its tokens in both texts."""
+    found = {**found, **{k: v for k, v in patches.items() if v}}
+    _, freq, samples = collect_needed_keys(tokens_doc)
+    resolved, unmatched = _resolve(freq, samples, found)
 
     _, x_freq, x_samples = collect_needed_keys({"segments": extra})
     only = Counter({k: n for k, n in x_freq.items() if k not in freq})
-    x_found = {**found, **{k: v for k, v in patches.items() if v}}
-    x_resolved, x_unmatched = _resolve(only, x_samples, x_found)
+    x_resolved, x_unmatched = _resolve(only, x_samples, found)
+    for u in unmatched:
+        u["count"] += x_freq.get(u["key"], 0)
     return {**resolved, **x_resolved}, unmatched + x_unmatched
 
 
