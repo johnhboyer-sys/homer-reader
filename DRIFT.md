@@ -1318,8 +1318,9 @@ ring, empty inside the wall and with no ground under it.
 - `shared/lib/search-url.ts` — `ed` joins the codec (written with a Greek
   or proximity search), as in greek-plays, so saved searches keep the
   edition apart.
-- `shared/components/Search.svelte` — "Greek text to search" kept in `?ed=`
-  through the codec; scene grouping uses the edition's
+- `shared/components/Search.svelte` — a "Greek text" select beside "In"
+  and "Book", kept in `?ed=` through the codec; "any inflection" widening
+  reads the same text; scene grouping uses the edition's
   offsets; the passage is the edition's book; a group heading names the
-  text; the reader link carries `ed`, and `view=greek` when that edition
-  has no paired translation. Ported from greek-plays.
+  text; the reader link carries `ed` (a main-text Greek hit names the
+  reference), and `view=greek` when that edition has no paired translation. Ported from greek-plays.

@@ -5089,16 +5089,6 @@
           </div>
         </div>
 {/if}
-        {#if editionChoices.length}
-          <label class="edition-pick">Greek text to search
-            <select aria-label="Greek text to search" value={greekEd} on:change={(e) => (greekEd = e.currentTarget.value)}>
-              <option value="">Each poem's main text</option>
-              {#each editionChoices as ed (ed.id)}
-                <option value={ed.id}>{ed.label}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
       </div>
       {#if lang === 'both'}          <details class="opt join" on:toggle={closeOtherOpts}>
             <summary><span class="sr-only">Hits match </span><b>{OP_LABEL[langOp]}{@render caret()}</b></summary>
@@ -5177,6 +5167,20 @@
                   on:change={(e) => setBook(e.currentTarget.value)}>
                   <option value="">all</option>
                   {#each Array.from({ length: bookCount }, (_, i) => i + 1) as n}<option value={String(n)}>{n}</option>{/each}
+                </select>
+              </span>
+            </label>
+          {/if}
+          {#if editionChoices.length && (grkQuery.trim() || comboActive)}
+            <!-- The Greek text searched (?ed=): each poem's main text, or one
+                 edition where a poem holds it (works.ts greekEditions). -->
+            <label class="d6-book d6-ed"><span class="lbl">Greek text</span>
+              <span class="prox-sel"><span class="prox-selv" aria-hidden="true">{editionChoices.find(e => e.id === greekEd)?.label ?? 'main text'}</span>
+                <select aria-label="Greek text to search" value={greekEd} on:change={(e) => (greekEd = e.currentTarget.value)}>
+                  <option value="">Each poem's main text</option>
+                  {#each editionChoices as ed (ed.id)}
+                    <option value={ed.id}>{ed.label}</option>
+                  {/each}
                 </select>
               </span>
             </label>
