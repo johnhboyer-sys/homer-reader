@@ -13,6 +13,9 @@ vi.mock('../lib/works', async (importOriginal) => {
       { id: 'allen', short: 'Allen 1931', full: 'Allen.', path: '' },
       { id: 'murray-loeb', short: 'Murray 1924–25', full: 'Murray.', path: 'ed/murray-loeb/', pairs: ['murray'] },
       { id: 'pairless-ed', short: 'Pairless text', full: 'A text with no paired translation.', path: 'ed/pairless/' },
+      // As von der Mühll's Odyssey: no translation's default, but chosen
+      // beside any (John, 2026-12-07). Its data is the pairless text's.
+      { id: 'beside-any-ed', short: 'Beside-any text', full: 'A text any translation may stand beside.', path: 'ed/pairless/', besideAny: true },
     ],
   };
   const WORKS = actual.WORKS.map((w) => (w.id === 'iliad' ? iliad : w));
@@ -96,6 +99,7 @@ describe('Greek text to search', () => {
       "Each poem's main text",
       'Iliad · Murray 1924–25',
       'Iliad · Pairless text',
+      'Iliad · Beside-any text',
     ]);
     await waitFor(() => expect(picker.value).toBe('murray-loeb'));
     await waitFor(() => expect(page.container.querySelector('mark')?.textContent).toBe('ζαζα'));
@@ -122,7 +126,7 @@ describe('Greek text to search', () => {
     await waitFor(() => expect(again.container.querySelector('mark')?.textContent).toBe('ζαζα'));
   });
 
-  it('links a paired edition with ed= and a pairless one with ed= and view=greek', async () => {
+  it('links a paired or besideAny edition with ed=, and a pairless one with ed= and view=greek', async () => {
     const paired = open(`${query}&ed=murray-loeb`);
     await waitFor(() => expect(paired.container.querySelector('a.inst-ref')).not.toBeNull());
     const href = paired.container.querySelector('a.inst-ref')!.getAttribute('href')!;
@@ -138,6 +142,15 @@ describe('Greek text to search', () => {
     expect(bareUrl.searchParams.get('ed')).toBe('pairless-ed');
     expect(bareUrl.searchParams.get('view')).toBe('greek');
     bare.unmount();
+
+    // An edition any translation may stand beside opens in the reader's
+    // two-column view, as the reference does.
+    const any = open(`${query}&ed=beside-any-ed`);
+    await waitFor(() => expect(any.container.querySelector('a.inst-ref')).not.toBeNull());
+    const anyUrl = new URL(any.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
+    expect(anyUrl.searchParams.get('ed')).toBe('beside-any-ed');
+    expect(anyUrl.searchParams.get('view')).toBeNull();
+    any.unmount();
 
     // Sol, 2026-12-07: a main-text hit names the reference, or the reader
     // opens the translation's own edition and shows other words.
