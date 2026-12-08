@@ -498,6 +498,12 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     # γήρα’ elides. A real division inside a quotation is still marked.
     ("‘ἔφη ‘λόγος’ γήρα’ ὕπο", "ἔφη λόγος γήρα' ὕπο", None),
     ("‘ἔφη ὅ γ’ ἐτέρπετο", "ἔφη ὅ γε τέρπετο", "division"),
+    # Sol's fifth read: a ’ after a written final ς closes (an elided word
+    # keeps a medial σ), so the full form against the elided one is marked;
+    # and every ’ after a letter inside a quotation may elide, not only the
+    # first.
+    ("‘μεγάροις’ ἔνι", "μεγάροισʼ ἔνι", "division"),
+    ("‘ἔφη γήρα’ ὕπο δ’ ἔβη!’", "ἔφη γήρα' ὕπο δ' ἔβη", None),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected

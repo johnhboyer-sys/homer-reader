@@ -257,18 +257,13 @@ def _close_quotes(text: str, elide: frozenset = frozenset()) -> str:
 
 
 def _open_elisions(text: str) -> list[int]:
-    """The ’ after a letter inside an open quotation: each may close it or
-    elide, and nothing in the line can tell which (the quotation may run on
-    to the next verse)."""
-    out, depth = [], 0
-    for i, ch in enumerate(text):
-        if ch == "‘":
-            depth += 1
-        elif ch == "’" and depth:
-            depth -= 1
-            if i and text[i - 1].isalpha():
-                out.append(i)
-    return out
+    """Each ’ after a letter with a ‘ before it in the line: it may close a
+    quotation or elide, and nothing in the line can tell which (a quotation
+    may run on to the next verse). Not after a written final ς: an elided
+    word keeps a medial σ (μεγάροισ’), so a ’ after ς closes."""
+    opened = text.find("‘")
+    return [i for i, ch in enumerate(text)
+            if ch == "’" and 0 <= opened < i and text[i - 1].isalpha() and text[i - 1] != "ς"]
 
 
 def _fold(text: str, elide: frozenset = frozenset()) -> list[str]:

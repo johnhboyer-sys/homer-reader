@@ -184,7 +184,10 @@ describe('a besideAny edition (von der Mühll’s Odyssey)', () => {
   });
   it('a link opens it beside the translation already chosen', () => {
     expect(loadEdition(odyssey, { trans: 'butler', view: 'both', ed: 'von-der-muehll' })).toEqual({ ed: 'von-der-muehll', trans: 'butler' });
-    expect(loadEdition(odyssey, { trans: 'compare', view: 'both', ed: 'von-der-muehll' })).toEqual({ ed: 'murray-loeb', trans: 'compare' });
+    // Sol, 2026-12-07: compare shows only the reference, so a link to von der
+    // Mühll (a search hit on 10.456, a line Murray lacks) brings the work's
+    // first translation, as a link to a paired edition brings its own.
+    expect(loadEdition(odyssey, { trans: 'compare', view: 'both', ed: 'von-der-muehll' })).toEqual({ ed: 'von-der-muehll', trans: 'murray' });
   });
   it('a pick keeps it across translations, and compare shows the reference', () => {
     expect(changeEdition(odyssey, st('murray-loeb', 'butler'), { ed: 'von-der-muehll' })).toEqual(st('von-der-muehll', 'butler'));

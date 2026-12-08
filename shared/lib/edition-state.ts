@@ -12,7 +12,8 @@
 //      always names it, and except when the reader arrived by a link that
 //      named the edition, in which case it stays (John, 2026-12-05). A
 //      linked edition the translation cannot stand beside brings that
-//      edition's first paired translation.
+//      edition's first paired translation; a `besideAny` edition linked in
+//      compare brings the work's first translation.
 //   4. A reader's pick (Reader.svelte, localStorage reader-ed-<work>) holds
 //      wherever it fits the state (fitsState); John, 2026-12-05: Murray's
 //      English with Murray's Greek by default, with Allen's when chosen.
@@ -70,7 +71,7 @@ export function loadEdition(
     return { ed: linked.id, trans };
   // The link wins: it brings a translation that stands beside it. An edition
   // with none can only be read in the Greek view, so the link is ignored here.
-  const first = linked.pairs?.[0];
+  const first = linked.pairs?.[0] ?? (linked.besideAny ? work?.translations[0]?.id : undefined);
   if (!first) return { ed: defaultEdition(work, trans), trans };
   trans = first;
   return { ed: linked.id, trans };
