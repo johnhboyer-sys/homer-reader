@@ -9,9 +9,9 @@ const iliad: Work = {
   id: 'iliad', title: 'Iliad', abbr: 'Il.', author: 'Homer', books: 24, bookLabels: [],
   greekEdition: 'Allen', greekSource: { short: 'Allen 1931', full: 'Allen full.', licence: 'TLG' },
   greekEditions: [
-    { id: 'allen', short: 'Allen 1931', full: 'Allen full.', path: '' },
+    { id: 'allen', short: 'Allen 1931', full: 'Allen full.', path: '', editor: 'Allen', year: '1931' },
     { id: 'murray-loeb', short: 'Murray 1924–25', full: 'Murray readings.', path: 'ed/murray-loeb/', pairs: ['murray'],
-      cite: (b) => (b <= 12 ? 'Murray 1924' : 'Murray 1925') },
+      cite: (b) => (b <= 12 ? 'Murray 1924' : 'Murray 1925'), editor: 'Murray', year: '1924–25' },
   ],
   translations: [
     { id: 'murray', name: 'Murray', short: 'Murray', slot: 'english' },

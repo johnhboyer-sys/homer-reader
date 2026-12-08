@@ -571,6 +571,13 @@
     try { id = localStorage.getItem(ED_KEY); } catch {}
     return greekEditions.some((e) => e.id === id) ? id : null;
   }
+  // The bilingual picker offers the editions a pick can show there: those
+  // that fit beside the translation, and those that bring their own. An
+  // edition no translation follows (von der Mühll's Odyssey) is read in the
+  // Greek-only view, so it is not offered here, where picking it would
+  // change nothing.
+  $: bothEditions = greekEditions.filter((e) =>
+    fitsState(workMeta, { trans: edTrans, view: 'both' }, e.id) || !!e.pairs?.length);
   function onPickEdition(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
     // Beside a translation it cannot stand beside, the edition brings its
@@ -4110,9 +4117,9 @@
           <span class="rc-col-name">{citeShort(transById(compareLeft))}{@render licenceNote(transById(compareLeft))}</span>
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
-          {#if greekEditions.length > 1}
+          {#if bothEditions.length > 1}
             <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
-              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+              {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
             </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>

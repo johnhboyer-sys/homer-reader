@@ -354,12 +354,14 @@ def test_emit_refuses_a_spine_built_from_other_readings(tmp_path, monkeypatch):
     ("[ἀλλ' ἕπεο προτέρω, ἵνα τοι πὰρ ξείνια θείω.]\"", ("ἀλλ' ἕπεο προτέρω, ἵνα τοι πὰρ ξείνια θείω.\"", True, True)),
     ("[’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·]", ("’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·", True, True)),
     ("ἄνδρα μοι ἔννεπε", ("ἄνδρα μοι ἔννεπε", False, False)),
+    ("[ἄνδρα]!", ("ἄνδρα!", True, True)),
+    ("«[ἄνδρα]»", ("«ἄνδρα»", True, True)),
 ])
 def test_unbracket(line, expected):
     assert editions._unbracket(line, "x") == expected
 
 
-@pytest.mark.parametrize("line", ["ἄνδρα [μοι] ἔννεπε", "ἄνδρα μοι] ἔννεπε", "[ἄνδρα] μοι ἔννεπε"])
+@pytest.mark.parametrize("line", ["ἄνδρα [μοι] ἔννεπε", "ἄνδρα μοι] ἔννεπε", "[ἄνδρα] μοι ἔννεπε", "]ἄνδρα[", "ἄνδρα [μοι"])
 def test_a_bracket_inside_a_line_stops_the_build(line):
     with pytest.raises(ValueError, match="inside the line"):
         editions._unbracket(line, "x")
@@ -387,6 +389,9 @@ def test_read_whole_text_brackets_every_line_of_a_run(tmp_path):
     ([("1", "[α"), ("2", "[β]")], "opens inside the run"),
     ([("1", "α"), ("1", "β")], "twice"),
     ([("t", "α")], "numbered 't'"),
+    # An apparatus inside a verse line stops the build (Codex's review).
+    ([("1", "<app><lem>ἄνδρα</lem><rdg>ἄνδρες</rdg></app>")], "markup inside a verse line"),
+    ([("1", "ἄνδρα<note>x</note>")], "markup inside a verse line"),
 ])
 def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     with pytest.raises(ValueError, match=match):
@@ -405,6 +410,10 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     ("ἔνθ' ὅ γε τέρπετο δαιτὶ", "ἔνθʼ ὅ γʼ ἐτέρπετο δαιτὶ", "division"),
     ("ἐγὼν ἴδον οὔτ' ἐμὲ κεῖνος.\"", "ἐγὼν ἴδον οὔτʼ ἔμʼ ἐκεῖνος.", "division"),
     ("ἐν μεγάροισ' ἔχεν", "ἐν μεγάροις ἔχεν", "division"),
+    # Codex's review of dbfa5bc43: capitals and other punctuation are no difference.
+    ("ΛΟΓΟΣ", "λόγος", None),
+    ("ἄνδρα!", "ἄνδρα.", None),
+    ("«ἄνδρα»", "ἄνδρα", None),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected
@@ -441,11 +450,11 @@ def test_whole_spine_fails_loudly(text, adds, match):
         editions.whole_spine(_ref([(1, "α"), (2, "β")]), {"id": "e", "label": {"full": "E"}, "adds": adds}, text)
 
 
-def _whole_emitted(tmp_path, ed_lines=None):
+def _whole_emitted(tmp_path, ed_lines=None, source=None):
     """A work dir with a whole edition 'vm' built from <tmp>/sources/e.xml."""
     from homer_pipeline.preflight import WorkManifest
 
-    _tei(tmp_path, {1: [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ")]})
+    _tei(tmp_path, {1: source or [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ")]})
     (tmp_path / "sources").mkdir()
     (tmp_path / "e.xml").rename(tmp_path / "sources" / "e.xml")
     main = {"segments": [{"id": "1:1", "greek": [{"n": 1, "text": "α μοι"}, {"n": 2, "text": "β ἔπερσεν"}],
@@ -492,3 +501,25 @@ def test_preflight_accepts_a_whole_text_edition(tmp_path):
 ])
 def test_preflight_rejects_a_broken_whole_edition(tmp_path, lines, expect):
     assert any(m.startswith(expect) for m in _whole_emitted(tmp_path, lines))
+
+
+def test_preflight_rejects_a_whole_edition_missing_a_source_line(tmp_path):
+    # The source has 1.4, which neither the emitted book nor the main text has.
+    src = [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ"), ("4", "δ")]
+    assert any(m.startswith("lines differ from the edition's source file: missing [4]")
+               for m in _whole_emitted(tmp_path, source=src))
+
+
+def test_preflight_rejects_whole_edition_tokens_that_stage_3_would_not_make(tmp_path):
+    from homer_pipeline.preflight import _fresh_tokens
+
+    good = _fresh_tokens("Α μοι")
+    assert [t["t"] for t in good] == ["Α", "μοι"]
+    for tokens in (good[:1], [{**good[0], "k": "wrong"}, good[1]]):
+        lines = [{"n": 1, "text": "Α μοι", "tokens": tokens},
+                 {"n": 2, "text": "β ἔπερσε", "bracketed": True, "tokens": _fresh_tokens("β ἔπερσε"),
+                  "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+                 {"n": 3, "text": "γ", "tokens": _fresh_tokens("γ"), "edition": {"difference": "added"}}]
+        d = tmp_path / f"{len(tokens)}-{tokens[0]['k']}"
+        d.mkdir()
+        assert "1.1 tokens are not stage 3's tokens of its text" in _whole_emitted(d, lines)

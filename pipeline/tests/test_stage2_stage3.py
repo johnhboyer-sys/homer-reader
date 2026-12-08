@@ -1,4 +1,6 @@
 import json
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -157,14 +159,16 @@ def _toks(text: str) -> list[dict]:
     return doc["segments"][0]["lines"][0]["tokens"]
 
 
-def test_a_token_after_an_opening_quotation_mark_starts_after_it():
+@pytest.mark.parametrize("text, expected", [
     # Od. 24.373 and 10.189 as von der Mühll's text prints them (TLG encoding).
-    for text in ('"ὦ πάτερ, ἦ μάλα τίς σε θεῶν αἰειγενετάων',
-                 "’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·",
-                 "‘\"ἀλλ' ἄγε"):
-        for t in _toks(text):
-            assert text[t["o"]:t["o"] + len(t["t"])] == t["t"], (text, t)
-    assert _toks("’κέκλυτέ μευ")[0]["t"] == "κέκλυτέ"
+    ('"ὦ πάτερ, ἦ', [("ὦ", 1), ("πάτερ", 3), ("ἦ", 10)]),
+    ("’κέκλυτέ μευ μύθων,", [("κέκλυτέ", 1), ("μευ", 9), ("μύθων", 13)]),
+    ("‘\"ἀλλ' ἄγε", [("ἀλλ'", 2), ("ἄγε", 7)]),
+])
+def test_a_token_after_an_opening_quotation_mark_starts_after_it(text, expected):
+    got = _toks(text)
+    assert [(t["t"], t["o"]) for t in got] == expected
+    assert all(text[t["o"]:t["o"] + len(t["t"])] == t["t"] for t in got)
 
 
 def test_prodelision_keeps_its_straight_apostrophe():

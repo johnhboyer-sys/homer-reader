@@ -458,6 +458,11 @@ def _validate_greek_editions(
                 problems.append((work, f"{where}/{name}",
                                  f"lines differ from the main text plus declared adds, or are out of order: "
                                  f"missing {sorted(want - got)[:5]}, extra {sorted(got - want)[:5]}"))
+            if whole and got != set(source_lines.get(n) or {}):
+                src_ns = set(source_lines.get(n) or {})
+                problems.append((work, f"{where}/{name}",
+                                 f"lines differ from the edition's source file: missing "
+                                 f"{sorted(src_ns - got)[:5]}, extra {sorted(got - src_ns)[:5]}"))
             unbracket = {ln for u in edition.get("unbracket") or [] if u.get("book") == n for ln in u["lines"]}
             scenes = [s["lines"] for s in (doc.get("apparatus") or {}).get("scenes") or []]
             # Outside its Greek lines the book is a copy of the main book, but
@@ -495,6 +500,9 @@ def _validate_greek_editions(
                     problems.append((work, f"{where}/{name}", f"{n}.{l['n']} {bad}"))
             books += 1
             lines += len(ed_lines)
+        if whole and set(source_lines) != {b.get("n") for b in manifest.data.get("books", []) if isinstance(b, dict)}:
+            problems.append((work, f"{where}/edition.json",
+                             f"the source file's books {sorted(source_lines)} are not the work's"))
         if (record.get("books"), record.get("lines"), record.get("marked")) != (books, lines, marked):
             problems.append((work, f"{where}/edition.json",
                              f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
@@ -533,7 +541,17 @@ def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None) -> 
         return "difference mark is not the one its words and the main text's give"
     if d is not None and (l.get("edition") or {}).get("reference") != ref.get("text"):
         return "names a reference that is not the main text's line"
+    if l.get("tokens") is not None and l["tokens"] != _fresh_tokens(l.get("text", "")):
+        return "tokens are not stage 3's tokens of its text"
     return None
+
+
+def _fresh_tokens(text: str) -> list[dict]:
+    """Stage 3's tokens of one line, keys included."""
+    from .stage3_tokenize import tokenize
+
+    spine = {"work": "", "segments": [{"id": "", "book": 0, "column": "", "lines": [{"n": 0, "text": text}]}]}
+    return tokenize(spine)[0]["segments"][0]["lines"][0]["tokens"]
 
 
 def _edition_copy(doc: dict, adds: set[int]) -> dict:

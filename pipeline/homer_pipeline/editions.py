@@ -162,8 +162,8 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
 # What may stand between a bracket and its line's edge: quotation marks
 # (opening ’ and ", as the TLG writes them) and closing punctuation (5.84
 # "[… λείβων].", 5.91 "[… θείω.]"").
-_BEFORE_OPEN = set("\"“‘’'᾿ʼ ")
-_AFTER_CLOSE = set("\"”’'᾿ʼ.,·;;: ")
+_BEFORE_OPEN = set("\"“‘’'᾿ʼ« ")
+_AFTER_CLOSE = set("\"”’'᾿ʼ».,·;;:!— ")
 
 
 def _unbracket(text: str, where: str) -> tuple[str, bool, bool]:
@@ -203,6 +203,12 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
         lines: dict[int, dict] = {}
         run_from = None
         for el in div.iter("{*}l"):
+            # Bare text only: a verse line holds its words and page breaks,
+            # never an apparatus (<app>, <rdg>, <note>) or other markup
+            # whose words would run into the verse.
+            inner = {etree.QName(c).localname for c in el.iter() if c is not el and isinstance(c.tag, str)}
+            if inner - {"pb"}:
+                raise ValueError(f"{path.name}: {book}.{el.get('n')}: markup inside a verse line: {sorted(inner)}")
             n_attr = el.get("n") or ""
             if not n_attr.isdigit():
                 raise ValueError(f"{path.name}: {book}: a verse line numbered {n_attr!r}")
@@ -228,37 +234,31 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
     return out
 
 
-def _plain(text: str) -> str:
-    """A line with every elision mark written ', and without quotation marks
-    or brackets: what two encodings of the same words share. The Perseus
-    Odyssey elides with ʼ (U+02BC), the TLG with '."""
+def _fold(text: str) -> list[str]:
+    """A line's words as two encodings of the same words share them: every
+    elision mark written ', no accents, breathings or capitals, final ς as σ,
+    and nothing but letters and elision marks. The Perseus Odyssey elides
+    with ʼ (U+02BC), the TLG with '; a ' that does not follow a letter is a
+    quotation mark."""
     s = unicodedata.normalize("NFC", text)
     s = re.sub(r"[ʼ’᾿᾽]", "'", s)
-    s = re.sub(r'["“”‘\[\]]', "", s)
-    # ' after a letter (and its accents) elides; anywhere else it is a quotation mark.
-    s = re.sub(rf"(?<!{_LETTER})(?<![̀-ͯͅ])'", " ", s)
-    return s
-
-
-def _words(text: str) -> list[str]:
-    """The words of a plain line, letters and elision only."""
-    s = unicodedata.normalize("NFD", text)
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    s = re.sub(r"[,.··;;:—\-!]", " ", s)
-    return s.lower().split()
+    s = unicodedata.normalize("NFD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace("ς", "σ")
+    s = re.sub(r"[^\w']|[\d_]", " ", s)
+    s = re.sub(r"(?<![^\W\d_])'", " ", s)
+    return s.split()
 
 
 def whole_difference(edition: str, reference: str) -> str | None:
     """How a whole edition's line differs from the main text's: "letters",
     "division" (word division or elision only), or None when they differ at
     most in accents, breathings, capitals, punctuation or quotation marks,
-    which get no mark (as Murray's readings list none)."""
-    # Final sigma counts as sigma: μεγάροισ' (elided -οισι) against μεγάροις
-    # is elision, not other letters.
-    a, b = (_plain(x).replace("ς", "σ") for x in (edition, reference))
-    if _letters(a) != _letters(b):
+    which get no mark (as Murray's readings list none). Final ς counts as σ:
+    μεγάροισ' (elided -οισι) against μεγάροις is elision, not other letters."""
+    a, b = _fold(edition), _fold(reference)
+    if "".join(a).replace("'", "") != "".join(b).replace("'", ""):
         return "letters"
-    if _words(a) != _words(b):
+    if a != b:
         return "division"
     return None
 

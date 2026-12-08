@@ -9,7 +9,7 @@ import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Reader from '../components/Reader.svelte';
 import { invalidateBookCache, type BookData } from '../lib/data';
-import { getWork } from '../lib/works';
+import { getWork, greekEditionNames } from '../lib/works';
 import { loadEdition, ownEdition } from '../lib/edition-state';
 
 const tok = (t: string) => [{ t, o: 0, k: t }];
@@ -76,6 +76,8 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
       ['murray-loeb', 'Murray 1919', ''],
       ['von-der-muehll', 'von der Mühll 1962', 'ed/von-der-muehll/'],
     ]);
+    // The poem page's Greek row: "Murray 1919 · von der Mühll 1962".
+    expect(greekEditionNames(odyssey!)).toEqual([{ name: 'Murray', year: '1919' }, { name: 'von der Mühll', year: '1962' }]);
   });
 
   it('every translation stands beside Murray’s Greek; a von der Mühll link opens only in the Greek view', () => {
@@ -108,6 +110,13 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
     }
     expect(container.querySelector('#L10-455')).not.toHaveClass('bracketed');
     expect(container.querySelector('.verse-bracket-legend:not(.ed-legend)')).not.toBeNull();
+  });
+
+  it('the bilingual view offers no picker: von der Mühll stands beside no translation', async () => {
+    const { container } = render(Reader, { props: { work: 'odyssey', bookNum: 10, bookData: murrayBook(), edition: 'murray-loeb' } });
+    await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
+    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+    expect(container.querySelector('.rc-pair')?.textContent).toMatch(/^Murray 1919 · Murray/);
   });
 
   it('the Greek view’s picker switches between the two texts', async () => {

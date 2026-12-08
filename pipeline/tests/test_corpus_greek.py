@@ -319,6 +319,13 @@ PINNED = {
     "sources/perseus/tlg0012.tlg002.perseus-grc2.xml": {
         "bytes": 1560139, "sha256": "184fa4fc598f0cd9d2964b17eaabe36bd9c61d44c2eae264c4b016feacf28530", "lines": 12107,
         "why": "Perseus TEI of the Odyssey (Murray's Loeb Greek), not an export"},
+    # John, 2026-12-07: von der Mühll's Odyssey from CLLG's file, not from our
+    # own export. CLLG made it from a Diogenes export and cleaned it, and its
+    # header says so (`header`); only this pinned copy may carry those words.
+    "sources/cllg/tlg0012.tlg002.cllg-grc1.xml": {
+        "bytes": 1358527, "sha256": "8e92e38b66070eed09be3c4065f608d4cbe5fc8e1624a902d72a3b645d1001d4", "lines": 12110,
+        "header": "CLLG's TEI of von der Mühll's Odyssey (freed-corpus 9fbca76), not our export: sources/INVENTORY.md, cllg/",
+        "why": "CLLG's cleaned TEI of the TLG Odyssey, vendored at John's direction (2026-12-07)"},
 }
 
 
@@ -343,12 +350,15 @@ def export_problems(files: dict[str, bytes]) -> list[str]:
         lines = max(len(EXPORT_LINE.findall(t)) for t in texts)
         if EXPORT_NAME.search(path):
             problems.append(f"{path}: named like a Diogenes export")
-        if any(EXPORT_HEADER.search(t) for t in texts):
-            problems.append(f"{path}: holds a Diogenes export's header words")
         pin = PINNED.get(path)
+        got = {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(), "lines": lines}
+        unchanged = bool(pin) and got == {k: pin[k] for k in got}
+        # A pin may allow the header words (`header` says why), and only for
+        # the exact file pinned.
+        if any(EXPORT_HEADER.search(t) for t in texts) and not (unchanged and pin.get("header")):
+            problems.append(f"{path}: holds a Diogenes export's header words")
         if pin:
-            got = {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(), "lines": lines}
-            if got != {k: pin[k] for k in got}:
+            if not unchanged:
                 problems.append(f"{path}: the pinned file changed: {got}, pinned {pin}")
         else:
             total += lines
@@ -472,3 +482,14 @@ def test_no_tracked_file_is_export_shaped_but_the_pinned_ones(capsys):
               f"export lines in {len(with_lines)}: " + ", ".join(f"{p} {n}" for p, n in sorted(with_lines.items())))
     assert len(files) > 1000, len(files)          # git answered with the repo, not nothing
     assert export_problems(files) == []
+
+
+def test_only_the_pinned_cllg_file_may_carry_the_export_header():
+    cllg = "sources/cllg/tlg0012.tlg002.cllg-grc1.xml"
+    body = (REPO_ROOT / cllg).read_bytes()
+    assert export_problems({cllg: body, **_pinned()}) == []
+    # The same bytes under another name, or the pinned name with one byte
+    # changed, are an export again.
+    assert any("header words" in p for p in export_problems({"sources/x/odyssey.xml": body, **_pinned()}))
+    changed = export_problems({**_pinned(), cllg: body.replace(b"Odyssea", b"Odyssee", 1)})
+    assert any("header words" in p for p in changed) and any("pinned file changed" in p for p in changed)
