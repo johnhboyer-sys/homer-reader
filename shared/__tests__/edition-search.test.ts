@@ -20,7 +20,7 @@ vi.mock('../lib/works', async (importOriginal) => {
   };
 });
 
-const { edKey, greekEditionOf, greekHitForms, search, searchCombo, searchGrammar } = await import('../lib/search');
+const { edKey, greekEditionOf, greekHitForms, search, searchCombo, searchGrammar, searchPhraseVariants } = await import('../lib/search');
 
 const meta = (id: string) => [{ id, book: 1, column: '1' }];
 const offsets = (chapter: string) => ({
@@ -39,11 +39,14 @@ const files: Record<string, unknown> = {
   'iliad/search/english.json': { justice: [[0, 0]] },
   'iliad/ed/murray-loeb/search/meta.json': meta('ed-1'),
   'iliad/ed/murray-loeb/search/greek_form.json': { zaza: [[0, 0]], allos: [[0, 1]] },
-  'iliad/ed/murray-loeb/search/greek_lemma.json': {},
+  'iliad/ed/murray-loeb/search/greek_lemma.json': { zaza: [[0, 0]], baba: [[0, 1]] },
   'iliad/ed/murray-loeb/search/offsets.json': offsets('1-5'),
   'odyssey/search/meta.json': meta('od-1'),
   'odyssey/search/greek_form.json': { zaza: [[0, 0]] },
   'odyssey/search/offsets.json': offsets('1-8'),
+  // The lemma map: each word is its own headword (searchPhraseVariants).
+  'lemma-map/z.json': { zaza: ['zaza'] },
+  'lemma-map/b.json': { baba: ['baba'] },
 };
 
 const grammarDict = {
@@ -190,5 +193,31 @@ describe('ed in the search URL', () => {
     expect(decodeSearchUrl('?g=x', all).ed).toBeNull();
     expect(encodeSearchUrl({ ...emptyUrlSearch(all), eng: 'king', ed: 'murray-loeb' }, all)).not.toContain('ed=');
     expect(canonicalUrl(`/search?${qs}`)).not.toBe(canonicalUrl(`/search?${encodeSearchUrl({ ...s, ed: null }, all)}`));
+  });
+});
+
+describe('widening a phrase on an edition', () => {
+  // Sol, 2026-12-07: "any inflection" read the main text's lemma index
+  // whatever text the search had read.
+  it('reads the edition’s lemma index and tags the hit', async () => {
+    stubFetch();
+    const out = await searchPhraseVariants('ζαζα βαβα', ['iliad'], undefined, 'murray-loeb');
+    expect(out.results).toHaveLength(1);
+    expect(out.results[0]).toMatchObject({ work: 'iliad', ed: 'murray-loeb', meta: { id: 'ed-1' }, grkPositions: [0, 1] });
+    expect(asked).toContain('iliad/ed/murray-loeb/search/greek_lemma.json');
+    expect(asked).not.toContain('iliad/search/greek_lemma.json');
+
+    stubFetch();
+    const main = await searchPhraseVariants('ζαζα βαβα', ['iliad'], undefined, null);
+    expect(main.results).toEqual([]);
+    expect(asked.some((p) => p.includes('/ed/'))).toBe(false);
+  });
+
+  it('drops an ed= no work holds from the address', async () => {
+    const { decodeSearchUrl } = await import('../lib/search-url');
+    expect(decodeSearchUrl('?g=x&ed=..%2F..%2Fx', ['iliad', 'odyssey']).ed).toBeNull();
+    expect(decodeSearchUrl('?g=x&ed=allen', ['iliad', 'odyssey']).ed).toBeNull();
+    expect(decodeSearchUrl('?g=x&ed=murray-loeb', ['odyssey']).ed).toBeNull();
+    expect(decodeSearchUrl('?g=x&ed=murray-loeb', ['iliad']).ed).toBe('murray-loeb');
   });
 });

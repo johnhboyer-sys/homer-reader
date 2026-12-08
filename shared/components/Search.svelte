@@ -321,7 +321,8 @@
       // The speaker filter frozen with the search, not the live control: the
       // note under the results describes the search that ran.
       const speaker = searchCtx.speaker;
-      const outcome = await searchPhraseVariants(query, works, speaker);
+      // In the Greek text the search read (lastSearch.ed).
+      const outcome = await searchPhraseVariants(query, works, speaker, lastSearch?.ed ?? null);
       if (run !== searchRun) return;
       if (!outcome.results.length && !outcome.readings.length) {
         variantNote = 'No dictionary form is recorded for one of these words, so there is nothing to widen.';
@@ -2919,11 +2920,15 @@
     // typed text. The `loc=` value composes through the work's citation
     // scheme: "17a" for Stephanus, which has no user-facing lines.
     return (work: string, book: number, column: string, line: number, trans?: string, hits?: number[], ed?: string) => {
-      // An edition with a paired translation opens beside it. One without is
-      // honoured only in the Greek view (loadEdition).
-      const edition = ed ? getWork(work)?.greekEditions?.find(e => e.id === ed) : undefined;
+      // A Greek hit names the text it was found in, so the reader shows those
+      // words: a main-text hit names the reference, which stands beside any
+      // translation. An edition with a paired translation opens beside it;
+      // one without is honoured only in the Greek view (loadEdition).
+      const eds = getWork(work)?.greekEditions ?? [];
+      const id = ed ?? (hits?.length ? eds[0]?.id : undefined);
+      const edition = id ? eds.find(e => e.id === id) : undefined;
       const edQs = !edition ? ''
-        : edition.pairs?.length ? `ed=${encodeURIComponent(edition.id)}&`
+        : edition === eds[0] || edition.pairs?.length ? `ed=${encodeURIComponent(edition.id)}&`
         : `ed=${encodeURIComponent(edition.id)}&view=greek&`;
       return `${BASE_URL}${workPath(work, book)}?${base}${base ? '&' : ''}`
         + `${trans ? `trans=${encodeURIComponent(trans)}&` : ''}`
@@ -3118,7 +3123,7 @@
           const inst: Instance = { lang: 'grk', work: r.work, book: r.meta.book, seg: r.meta.id, surface, form: greekFold(surface ?? ''), group: formKey(spelling), spellings: [spelling], column: seg.column, line, sub, ref: formatCite(r.work, seg.column, line, sub), html: windows?.length
             ? greekKwic(r.work, seg, kept, greekReach, [own[0], own[own.length - 1]], after)
             : greekKwic(r.work, seg, [pos], greekReach),
-            toks: own, grkHits: 1, jumpUrl: jumpFor(r.work, r.meta.book, seg.column, line, undefined, kept, r.ed) + (sub ? sub : ''), held, speaker, unit, at: pos, ch: places.grk(r, pos) };
+            toks: own, grkHits: 1, jumpUrl: jumpFor(r.work, r.meta.book, seg.column, line, undefined, kept, r.ed ?? getWork(r.work)?.greekEditions?.[0]?.id) + (sub ? sub : ''), held, speaker, unit, at: pos, ch: places.grk(r, pos) };
           // Drawn by whole lines, a window runs on to its last word's line;
           // a window that runs on into the next section keeps its words.
           const last = own[own.length - 1];

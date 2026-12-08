@@ -44,7 +44,7 @@ const meta = [{ id: '1', book: 1, column: '1' }];
 const files: Record<string, unknown> = {
   'iliad/chapters.json': {},
   'iliad/search/meta.json': meta,
-  'iliad/search/greek_form.json': {},
+  'iliad/search/greek_form.json': { entauqa: [[0, 1]] },
   'iliad/search/offsets.json': offsets('9-20'),
   'iliad/book-01.json': book('οὐκ ἐνταῦθα'),
   'iliad/ed/murray-loeb/search/meta.json': meta,
@@ -132,5 +132,14 @@ describe('Greek text to search', () => {
     const bareUrl = new URL(bare.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
     expect(bareUrl.searchParams.get('ed')).toBe('pairless-ed');
     expect(bareUrl.searchParams.get('view')).toBe('greek');
+    bare.unmount();
+
+    // Sol, 2026-12-07: a main-text hit names the reference, or the reader
+    // opens the translation's own edition and shows other words.
+    const main = open(`g=${encodeURIComponent('ἐνταῦθα')}&m=form&w=iliad`);
+    await waitFor(() => expect(main.container.querySelector('a.inst-ref')).not.toBeNull());
+    const mainUrl = new URL(main.container.querySelector('a.inst-ref')!.getAttribute('href')!, 'https://reader.invalid');
+    expect(mainUrl.searchParams.get('ed')).toBe('allen');
+    expect(mainUrl.searchParams.get('view')).toBeNull();
   });
 });

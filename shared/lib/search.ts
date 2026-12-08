@@ -1733,6 +1733,7 @@ export async function searchPhraseVariants(
   grkQuery: string,
   works: string[],
   speaker?: SpeakerFilter,
+  ed?: string | null,
 ): Promise<VariantOutcome> {
   const terms = grkQuery.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/^\*+/, ''));
   const empty: VariantOutcome = {
@@ -1764,10 +1765,13 @@ export async function searchPhraseVariants(
   const productiveKeys = new Set<string>();
   const indexes = queryIndexes('lemma', [...new Set(readings.flat())], []);
   const perWork = await pool(works, 8, async work => {
+    // The edition the search read, where this work holds it.
+    const useEd = greekEditionOf(work, ed, false);
+    const key = edKey(work, useEd);
     try {
       const [idx, offsets] = await Promise.all([
-        indexes.greek(work),
-        speaker ? loadOffsets(work) : Promise.resolve(null),
+        indexes.greek(key),
+        speaker ? loadOffsets(key) : Promise.resolve(null),
       ]);
       if (speaker && !attributable(work, offsets)) return [] as SearchResult[];
       // seg_idx -> the token positions any reading matched. A Set because two
@@ -1803,11 +1807,12 @@ export async function searchPhraseVariants(
       const hits = [...bySeg.keys()].sort((a, b) => a - b).filter(si => bySeg.get(si)!.size);
       // Only a work with hits needs to name them.
       if (!hits.length) return [] as SearchResult[];
-      const meta = await loadIndex<SegMeta[]>(work, 'meta.json');
+      const meta = await loadIndex<SegMeta[]>(key, 'meta.json');
       return hits.map(si => {
         const grkPositions = [...bySeg.get(si)!.keys()].sort((a, b) => a - b);
         return {
           work,
+          ...(useEd ? { ed: useEd } : {}),
           meta: meta[si],
           grkMatch: true,
           engMatch: false,

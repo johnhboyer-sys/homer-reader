@@ -158,44 +158,52 @@ def _with_token(line: dict) -> dict:
 
 
 def _write_edition_search(edition_dir, docs: list[dict]) -> None:
-    """The six Greek search files, shaped so preflight agrees with `docs`.
-    Not a real index — the stage6 tests cover the index contents."""
+    """The six Greek search files, laid out as stage 6 lays them out for
+    `docs` (offsets, meta, form postings), so preflight agrees with them.
+    The lemma postings repeat the form postings and the grammar column is
+    blank: the stage6 tests cover the index contents."""
+    from homer_pipeline.stage6_search import fold_lemma
+
     search = edition_dir / "search"
     search.mkdir()
-    seg_ids = []
-    runs = []
+    seg_ids, segments, bases, forms, bounds, book_bounds = [], [], [], {}, [], []
     n_tokens = 0
-    bounds = []
     for doc in docs:
         book = doc.get("book")
+        book_bounds.append({"book": book, "start": n_tokens})
         line_at = {}
-        pos = 0
         for seg in doc.get("segments") or []:
+            si = len(seg_ids)
             seg_ids.append(seg.get("id"))
+            bases.append(n_tokens)
+            runs, pos = [], 0
             for line in seg.get("greek") or []:
-                count = len(line.get("tokens") or [])
-                runs.append([line["n"], count])
-                line_at.setdefault(line["n"], pos)
-                pos += count
-                n_tokens += count
+                tokens = line.get("tokens") or []
+                runs.append([line["n"], len(tokens)])
+                line_at.setdefault(line["n"], n_tokens + pos)
+                for tok in tokens:
+                    if tok.get("k") and fold_lemma(tok["k"]):
+                        forms.setdefault(fold_lemma(tok["k"]), []).append([si, pos])
+                    pos += 1
+            segments.append({"book": book, "column": "1", "line_runs": runs})
+            n_tokens += pos
         for scene in (doc.get("apparatus") or {}).get("scenes") or []:
             first, last = scene["lines"]
             bounds.append({
                 "book": book, "chapter": f"{first}-{last}",
                 "start": line_at.get(first, 0), "accuracy": "exact",
             })
-    book = docs[0].get("book") if docs else None
     offsets = {
         "token_count": n_tokens,
-        "seg_base_offset": [0],
-        "segments": [{"book": book, "column": "1", "line_runs": runs}],
-        "book_bounds": [{"book": book, "start": 0}],
+        "seg_base_offset": bases,
+        "segments": segments,
+        "book_bounds": book_bounds,
         "chapter_bounds": bounds,
     }
     (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
     (search / "meta.json").write_text(json.dumps([{"id": sid} for sid in seg_ids]), encoding="utf-8")
-    (search / "greek_lemma.json").write_text("{}", encoding="utf-8")
-    (search / "greek_form.json").write_text("{}", encoding="utf-8")
+    (search / "greek_lemma.json").write_text(json.dumps(forms), encoding="utf-8")
+    (search / "greek_form.json").write_text(json.dumps(forms), encoding="utf-8")
     (search / "grammar-dict.json").write_text(
         json.dumps({"token_count": n_tokens, "width": 2}), encoding="utf-8")
     (search / "grammar-col.bin").write_bytes(struct.pack(f"<{n_tokens}H", *([0] * n_tokens)))
@@ -861,6 +869,10 @@ def test_emit_twice_replaces_the_search_directory(tmp_path, monkeypatch):
     search = fx["work"] / "ed" / "ed" / "search"
     assert search.is_dir()
     first = (search / "offsets.json").read_bytes()
+    # Leftovers of an earlier run go: a stale file and a nested one.
+    (search / "english.json").write_text("{}", encoding="utf-8")
+    (search / "old").mkdir()
+    (search / "old" / "x.json").write_text("{}", encoding="utf-8")
     editions.emit(fx["manifest"])
     assert (search / "offsets.json").is_file()
     assert (search / "offsets.json").read_bytes() == first
@@ -900,3 +912,47 @@ def test_preflight_reports_edition_search_gaps_and_accepts_a_built_index(tmp_pat
     offsets["token_count"] += 5
     offsets_path.write_text(json.dumps(offsets), encoding="utf-8")
     assert any("token_count" in m for m in problems())
+
+
+def test_preflight_rebuilds_the_edition_index_layout_from_its_books(tmp_path, monkeypatch):
+    """Sol, 2026-12-07: an emptied posting file, and line runs moved while the
+    token total stays, both passed the earlier checks."""
+    from homer_pipeline.preflight import WorkManifest, _validate_greek_editions
+
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    work = fx["work"]
+    search = work / "ed" / "ed" / "search"
+
+    def problems():
+        manifest = WorkManifest(
+            work_id="fixture",
+            path=tmp_path / "manifests" / "fixture.yaml",
+            data={"books": [{"n": 1}], "greek_editions": [fx["declaration"]]},
+        )
+        loaded = {
+            "book-01.json": json.loads((work / "book-01.json").read_text(encoding="utf-8")),
+            "manifest.json": json.loads((work / "manifest.json").read_text(encoding="utf-8")),
+        }
+        found: list = []
+        _validate_greek_editions(manifest, work, loaded, found)
+        return [m for _w, _f, m in found]
+
+    assert problems() == []
+    for name in ("greek_form.json", "greek_lemma.json"):
+        saved = (search / name).read_bytes()
+        (search / name).write_text("{}", encoding="utf-8")
+        assert problems(), f"an emptied {name} passed"
+        (search / name).write_bytes(saved)
+    assert problems() == []
+
+    saved = (search / "offsets.json").read_bytes()
+    offsets = json.loads(saved)
+    runs = offsets["segments"][0]["line_runs"]
+    moved = [i for i, (_n, c) in enumerate(runs) if c > 0][-1]
+    assert moved > 0
+    runs[moved - 1][1] += 1
+    runs[moved][1] -= 1
+    (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
+    assert any("line runs" in m for m in problems())
+    (search / "offsets.json").write_bytes(saved)

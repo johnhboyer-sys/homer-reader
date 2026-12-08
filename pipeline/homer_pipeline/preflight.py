@@ -577,6 +577,48 @@ def _validate_edition_search(
         problems.append((work, f"{where}/meta.json",
                          "meta.json entries do not match the edition's segments in order"))
         return
+    # The index's own layout and form postings, rebuilt from the edition's
+    # books, as stage 6 builds them: offsets that agree with themselves but
+    # not with the books would put hits in the wrong lines and scenes, and
+    # an emptied posting file would find nothing.
+    from .stage6_search import fold_lemma
+
+    runs: list = []
+    bases: list = []
+    forms: dict = {}
+    running = 0
+    for doc in ed_books:
+        for seg in doc.get("segments") or []:
+            si = len(runs)
+            bases.append(running)
+            line_runs = [[line.get("n"), len(line.get("tokens") or [])] for line in seg.get("greek") or []]
+            runs.append(line_runs)
+            pos = 0
+            for line in seg.get("greek") or []:
+                for tok in line.get("tokens") or []:
+                    sf = fold_lemma(tok["k"]) if tok.get("k") else ""
+                    if sf and [si, pos] not in forms.setdefault(sf, [])[-1:]:
+                        forms[sf].append([si, pos])
+                    pos += 1
+            running += pos
+    if offsets.get("seg_base_offset") != bases or [
+        (s or {}).get("line_runs") for s in offsets.get("segments") or []
+    ] != runs:
+        problems.append((work, f"{where}/offsets.json",
+                         "line runs or segment offsets disagree with the edition's books"))
+        return
+    form_index = load("greek_form.json")
+    if form_index != forms:
+        problems.append((work, f"{where}/greek_form.json",
+                         "form postings disagree with the edition's tokens"))
+    lemma_index = load("greek_lemma.json")
+    if not isinstance(lemma_index, dict) or (forms and not lemma_index) or any(
+        not (isinstance(p, list) and len(p) == 2 and 0 <= p[0] < len(runs)
+             and 0 <= p[1] < sum(n for _, n in runs[p[0]]))
+        for posts in lemma_index.values() for p in posts
+    ):
+        problems.append((work, f"{where}/greek_lemma.json",
+                         "empty, or a posting outside the edition's tokens"))
     seg_idx = {str(m["id"]): i for i, m in enumerate(meta)}
     scenes_of: dict = {}
     seg_of_book: dict = {}

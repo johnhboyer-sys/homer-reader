@@ -347,7 +347,10 @@ export function decodeSearchUrl(search: string | URLSearchParams, allWorks: stri
   s.caseExact = false;   // cs is ignored: case never matters
   s.engForms = p.get('ef') !== '0';
   s.trans = p.get('t') || null;
-  s.ed = (p.get('ed') ?? '').trim() || null;
+  // Only an edition one of the searched works holds; anything else is no
+  // edition, so two addresses for one search stay one saved search.
+  const ed = (p.get('ed') ?? '').trim();
+  s.ed = ed && allWorks.some(w => (getWork(w)?.greekEditions ?? []).slice(1).some(e => e.id === ed)) ? ed : null;
   const wf = p.get('wf');
   s.workFilter = wf && allWorks.includes(wf) ? wf : null;
   s.lemmas = list(p.get('l'));
