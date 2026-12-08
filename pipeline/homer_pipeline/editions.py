@@ -207,7 +207,7 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
             # never an apparatus (<app>, <rdg>, <note>) or other markup
             # whose words would run into the verse.
             inner = [c for c in el.iter() if c is not el and isinstance(c.tag, str)]
-            if any(etree.QName(c).localname != "pb" or (c.text or "").strip() or len(c) for c in inner):
+            if any(etree.QName(c).localname != "pb" or c.text or len(c) for c in inner):
                 raise ValueError(f"{path.name}: {book}.{el.get('n')}: markup inside a verse line: "
                                  f"{sorted({etree.QName(c).localname for c in inner})}")
             n_attr = el.get("n") or ""
@@ -236,17 +236,18 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
 
 
 def _close_quotes(text: str) -> str:
-    """The line with a ‘ and the ’ that closes it dropped. A ’ with no ‘
+    """The line with each ‘ and the ’ that closes it made spaces (so the
+    words they touch stay apart), nested quotations counted. A ’ with no ‘
     open before it stays: Murray's Perseus text elides with it once
     (γήρα’ ὕπο, 23.283)."""
-    out, open_ = [], False
+    out, depth = [], 0
     for ch in text:
         if ch == "‘":
-            open_ = True
-            continue
-        if ch == "’" and open_:
-            open_ = False
-            continue
+            depth += 1
+            ch = " "
+        elif ch == "’" and depth:
+            depth -= 1
+            ch = " "
         out.append(ch)
     return "".join(out)
 

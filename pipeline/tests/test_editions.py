@@ -394,6 +394,7 @@ def test_read_whole_text_brackets_every_line_of_a_run(tmp_path):
     ([("1", "<app><lem>ἄνδρα</lem><rdg>ἄνδρες</rdg></app>")], "markup inside a verse line"),
     ([("1", "ἄνδρα<note>x</note>")], "markup inside a verse line"),
     ([("1", "ἄνδρα<pb>νόθος</pb> μοι")], "markup inside a verse line"),
+    ([("1", "λό<pb> </pb>γος")], "markup inside a verse line"),
 ])
 def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     with pytest.raises(ValueError, match=match):
@@ -420,6 +421,9 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     # one with no ‘ before it elides (Murray, 23.283 γήρα’ ὕπο).
     ("‘λόγος’", "λόγος", None),
     ("γήρα' ὕπο", "γήρα’ ὕπο", None),
+    # Sol's third read: nested quotations, and a quote mark touching a word.
+    ("‘ἔφη ‘λόγος’ μῦθος’", "ἔφη λόγος μῦθος", None),
+    ("ἔφη‘λόγος!’", "ἔφη λόγος", None),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected
@@ -549,3 +553,24 @@ def test_preflight_rejects_an_edition_book_the_work_does_not_have(tmp_path):
     problems: list = []
     _validate_greek_editions(manifest, tmp_path, loaded, problems)
     assert "book files the work does not have: ['book-25.json']" in [m for _w, _f, m in problems]
+
+
+def test_preflight_requires_tokens_on_an_added_verse_when_the_main_text_has_them(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions, _fresh_tokens
+
+    _whole_emitted(tmp_path)  # writes the source, the edition and its record
+    main = {"segments": [{"id": "1:1", "greek": [{"n": 1, "text": "α μοι", "tokens": _fresh_tokens("α μοι")},
+                                                {"n": 2, "text": "β ἔπερσεν", "tokens": _fresh_tokens("β ἔπερσεν")}],
+                          "english": {"text": "e"}}], "apparatus": {"scenes": [{"lines": [1, 2]}]}}
+    path = tmp_path / "ed" / "vm" / "book-01.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    for l in doc["segments"][0]["greek"]:
+        l["tokens"] = None if l["n"] == 3 else _fresh_tokens(l["text"])
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    from homer_pipeline.preflight import WorkManifest
+    manifest = WorkManifest(work_id="fixture", path=tmp_path / "manifests" / "fixture.yaml", data={
+        "books": [{"n": 1}], "greek_editions": [{"id": "vm", "text": "e.xml", "adds": [{"book": 1, "lines": [3]}]}]})
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, {"book-01.json": main, "manifest.json": {
+        "greekEditions": [{"id": "vm", "path": "ed/vm/"}]}}, problems)
+    assert "1.3 tokens are not stage 3's tokens of its text" in [m for _w, _f, m in problems]

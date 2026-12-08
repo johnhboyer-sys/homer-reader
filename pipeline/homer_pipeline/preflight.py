@@ -488,7 +488,7 @@ def _validate_greek_editions(
                     bad = "is not in the main text but not marked added" if added \
                         else "is marked added but is in the main text"
                 elif whole:
-                    bad = _whole_line_problem(l, d, ref, (source_lines.get(n) or {}).get(l["n"]))
+                    bad = _whole_line_problem(l, d, ref, (source_lines.get(n) or {}).get(l["n"]), main_tokens)
                 else:
                     bad = _readings_line_problem(l, d, ref, l["n"] in unbracket)
                 if bad:
@@ -530,7 +530,7 @@ def _readings_line_problem(l: dict, d: str | None, ref: dict, unbracketed: bool)
     return None
 
 
-def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None) -> str | None:
+def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None, main_tokens: bool) -> str | None:
     """A whole edition's line against its source file's, and its mark against
     the main text's line (von der Mühll's Odyssey beside Murray's)."""
     from .editions import whole_difference
@@ -541,7 +541,9 @@ def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None) -> 
         return "is not its source file's line"
     if bool(l.get("bracketed")) != src["bracketed"]:
         return "bracketing differs from its source file's"
-    if l.get("tokens") is not None and l["tokens"] != _fresh_tokens(l.get("text", "")):
+    # Where the main text has tokens, every line must have stage 3's: none
+    # missing, none different (an added verse too).
+    if (main_tokens or l.get("tokens") is not None) and l.get("tokens") != _fresh_tokens(l.get("text", "")):
         return "tokens are not stage 3's tokens of its text"
     if d == "added":
         return None
