@@ -1304,3 +1304,23 @@ ring, empty inside the wall and with no ground under it.
   constants moved above the book read. No plato-reader counterpart.
 - `app/src/pages/attribution.astro` — one line for Murray's readings when the
   Iliad carries them.
+
+## 2026-12-07 — Greek search of a chosen edition (ported from greek-plays)
+
+- `shared/lib/search.ts` — `searchBase` / `searchUrl` take an edition
+  (`<work>@<id>` → `<work>/<GreekEditionMeta.path>search/`); `edKey` and
+  `greekEditionOf`; `search`, `searchGrammar` and `searchCombo` take an
+  optional edition id and tag those hits `ed`. English stays on the
+  reference. Homer requests no `search-shards` (it builds none): the shard
+  reader is removed and `formAccents` returns an empty map. Ported
+  from greek-plays; the path is the edition's own `path`, and Near runs on
+  the edition's indexes rather than the first term only.
+- `shared/lib/search-url.ts` — `ed` joins the codec (written with a Greek
+  or proximity search), as in greek-plays, so saved searches keep the
+  edition apart.
+- `shared/components/Search.svelte` — a "Greek text" select beside "In"
+  and "Book", kept in `?ed=` through the codec; "any inflection" widening
+  reads the same text; scene grouping uses the edition's
+  offsets; the passage is the edition's book; a group heading names the
+  text; the reader link carries `ed` (a main-text Greek hit names the
+  reference), and `view=greek` when that edition has no paired translation. Ported from greek-plays.

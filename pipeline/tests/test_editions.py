@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import struct
 import unicodedata
 
 import pytest
@@ -147,6 +148,67 @@ def test_murray_lines_use_the_main_texts_marks(murray):
 _READINGS = '{"book": 1, "line": 1, "text": "A"}\n'
 
 
+def _with_token(line: dict) -> dict:
+    """A line the search can count, without touching a line that already names
+    its tokens (the mismatch cases pass those in)."""
+    if line.get("tokens"):
+        return line
+    text = line.get("text") or ""
+    return {**line, "tokens": [{"t": text, "o": 0}] if text else []}
+
+
+def _write_edition_search(edition_dir, docs: list[dict]) -> None:
+    """The six Greek search files, laid out as stage 6 lays them out for
+    `docs` (offsets, meta, form postings), so preflight agrees with them.
+    The lemma postings repeat the form postings and the grammar column is
+    blank: the stage6 tests cover the index contents."""
+    from homer_pipeline.stage6_search import fold_lemma
+
+    search = edition_dir / "search"
+    search.mkdir()
+    seg_ids, segments, bases, forms, bounds, book_bounds = [], [], [], {}, [], []
+    n_tokens = 0
+    for doc in docs:
+        book = doc.get("book")
+        book_bounds.append({"book": book, "start": n_tokens})
+        line_at = {}
+        for seg in doc.get("segments") or []:
+            si = len(seg_ids)
+            seg_ids.append(seg.get("id"))
+            bases.append(n_tokens)
+            runs, pos = [], 0
+            for line in seg.get("greek") or []:
+                tokens = line.get("tokens") or []
+                runs.append([line["n"], len(tokens)])
+                line_at.setdefault(line["n"], n_tokens + pos)
+                for tok in tokens:
+                    if tok.get("k") and fold_lemma(tok["k"]):
+                        forms.setdefault(fold_lemma(tok["k"]), []).append([si, pos])
+                    pos += 1
+            segments.append({"book": book, "column": "1", "line_runs": runs})
+            n_tokens += pos
+        for scene in (doc.get("apparatus") or {}).get("scenes") or []:
+            first, last = scene["lines"]
+            bounds.append({
+                "book": book, "chapter": f"{first}-{last}",
+                "start": line_at.get(first, 0), "accuracy": "exact",
+            })
+    offsets = {
+        "token_count": n_tokens,
+        "seg_base_offset": bases,
+        "segments": segments,
+        "book_bounds": book_bounds,
+        "chapter_bounds": bounds,
+    }
+    (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
+    (search / "meta.json").write_text(json.dumps([{"id": sid} for sid in seg_ids]), encoding="utf-8")
+    (search / "greek_lemma.json").write_text(json.dumps(forms), encoding="utf-8")
+    (search / "greek_form.json").write_text(json.dumps(forms), encoding="utf-8")
+    (search / "grammar-dict.json").write_text(
+        json.dumps({"token_count": n_tokens, "width": 2}), encoding="utf-8")
+    (search / "grammar-col.bin").write_bytes(struct.pack(f"<{n_tokens}H", *([0] * n_tokens)))
+
+
 def _emitted(tmp_path, record_changes=None, ed_lines=None, scansion=None, unbracket=None, ed_scenes=None):
     """A work dir with one main book and edition 'ed' emitted beside it: line 1
     differs in letters, 3 is added (its scene runs on over it), 4 is
@@ -154,13 +216,14 @@ def _emitted(tmp_path, record_changes=None, ed_lines=None, scansion=None, unbrac
     <tmp>/corpus/, as in the repo."""
     from homer_pipeline.preflight import WorkManifest
 
-    main = {"segments": [{"id": "1:1", "greek": [
+    main = {"book": 1, "segments": [{"id": "1:1", "greek": [
         {"n": 1, "text": "a"}, {"n": 2, "text": "b"}, {"n": 4, "text": "d", "bracketed": True}],
         "english": {"text": "e"}}], "apparatus": {"scenes": [{"lines": [1, 2]}, {"lines": [4, 4]}]}}
-    ed = {"segments": [{"id": "1:1", "greek": ed_lines if ed_lines is not None else [
+    greek = [_with_token(line) for line in (ed_lines if ed_lines is not None else [
         {"n": 1, "text": "A", "edition": {"difference": "letters", "reference": "a"}}, {"n": 2, "text": "b"},
         {"n": 3, "text": "c", "edition": {"difference": "added"}},
-        {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}], "english": {"text": "e"}}],
+        {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}])]
+    ed = {"book": 1, "segments": [{"id": "1:1", "greek": greek, "english": {"text": "e"}}],
         "apparatus": {"scenes": ed_scenes if ed_scenes is not None else [{"lines": [1, 3]}, {"lines": [4, 4]}]}}
     (tmp_path / "corpus").mkdir()
     (tmp_path / "corpus" / "r.jsonl").write_text(_READINGS, encoding="utf-8")
@@ -174,6 +237,7 @@ def _emitted(tmp_path, record_changes=None, ed_lines=None, scansion=None, unbrac
     lines = scansion if scansion is not None else {f"1.{n}": {} for n in (1, 2, 3, 4)}
     (d / "scansion-01.json").write_text(json.dumps({"lines": lines}), encoding="utf-8")
     (d / "edition.json").write_text(json.dumps(record), encoding="utf-8")
+    _write_edition_search(d, [ed])
     manifest = WorkManifest(work_id="fixture", path=tmp_path / "manifests" / "fixture.yaml", data={
         "books": [{"n": 1}], "greek_editions": [{
             "id": "ed", "adds": [{"book": 1, "lines": [3]}], "readings": "corpus/r.jsonl",
@@ -285,6 +349,11 @@ def test_preflight_rejects_an_edition_line_without_tokens_when_the_main_text_has
     manifest, loaded = _emitted(tmp_path)
     for line in loaded["book-01.json"]["segments"][0]["greek"]:
         line["tokens"] = [{"t": line["text"], "o": 0}]
+    path = tmp_path / "ed" / "ed" / "book-01.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    for line in doc["segments"][0]["greek"]:
+        line.pop("tokens", None)
+    path.write_text(json.dumps(doc), encoding="utf-8")
     problems: list = []
     _validate_greek_editions(manifest, tmp_path, loaded, problems)
     assert any("has no tokens" in m for _w, _f, m in problems)
@@ -478,6 +547,7 @@ def _whole_emitted(tmp_path, ed_lines=None, source=None):
     d = tmp_path / "ed" / "vm"
     d.mkdir(parents=True)
     (d / "book-01.json").write_text(json.dumps(ed), encoding="utf-8")
+    _write_edition_search(d, [ed])
     (d / "scansion-01.json").write_text(json.dumps({"lines": {f"1.{n}": {} for n in (1, 2, 3)}}), encoding="utf-8")
     marked: dict = {}
     for l in lines:
@@ -574,3 +644,433 @@ def test_preflight_requires_tokens_on_an_added_verse_when_the_main_text_has_them
     _validate_greek_editions(manifest, tmp_path, {"book-01.json": main, "manifest.json": {
         "greekEditions": [{"id": "vm", "path": "ed/vm/"}]}}, problems)
     assert "1.3 tokens are not stage 3's tokens of its text" in [m for _w, _f, m in problems]
+
+
+# --- an edition's own Greek search index ------------------------------------
+
+
+_GREEK_SEARCH = (
+    "greek_lemma.json",
+    "greek_form.json",
+    "meta.json",
+    "offsets.json",
+    "grammar-dict.json",
+    "grammar-col.bin",
+)
+
+
+def _search_edition(tmp_path, monkeypatch):
+    """One book. Line 1 replaces ἄειδε with οἴνοπα, a word the reference
+    lacks; line 3 is an added verse, and the scene that ended at line 2 runs
+    on over it. Nothing is written under the real build/."""
+    import re
+
+    import homer_pipeline.config as config
+    import homer_pipeline.stage6_search as stage6
+    from homer_pipeline.beta import to_beta_key
+    from homer_pipeline.config import Manifest
+
+    build = tmp_path / "build"
+    monkeypatch.setattr(editions, "BUILD_DIR", build)
+    monkeypatch.setattr(editions, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(config, "BUILD_DIR", build)
+    monkeypatch.setattr(stage6, "BUILD_DIR", build)
+    monkeypatch.setattr(
+        "homer_pipeline.apparatus_scansion.scan_line",
+        lambda words: {"feet": "SSSSSS", "confidence": "high", "notes": []},
+    )
+
+    def tokens_for(text):
+        return [
+            {"t": m.group(0), "o": m.start(), "k": to_beta_key(m.group(0))}
+            for m in re.finditer(r"\S+", text)
+        ]
+
+    ref_text = {1: "μῆνιν ἄειδε", 2: "οὐλομένην", 4: "ἡρώων"}
+    ed_text = {1: "μῆνιν οἴνοπα", 2: "οὐλομένην", 3: "πολλὰς", 4: "ἡρώων"}
+    ed_mark = {
+        1: {"reference": ref_text[1], "difference": "letters"},
+        3: {"difference": "added"},
+    }
+    (tmp_path / "corpus").mkdir()
+    readings = tmp_path / "corpus" / "r.jsonl"
+    readings.write_text(_READINGS, encoding="utf-8")
+    spine = {
+        "edition_id": "ed",
+        "readings_sha256": editions.readings_hash(readings),
+        "segments": [{
+            "id": "1:1", "book": 1, "column": "1",
+            "lines": [
+                {"n": n, "text": ed_text[n], **({"edition": ed_mark[n]} if n in ed_mark else {})}
+                for n in (1, 2, 3, 4)
+            ],
+        }],
+    }
+    ref_tokens = {
+        "work": "fixture",
+        "segments": [{
+            "id": "1:1", "book": 1, "column": "1",
+            "lines": [{"n": n, "tokens": tokens_for(ref_text[n])} for n in (1, 2, 4)],
+        }],
+    }
+    ed_tokens = {
+        "work": "fixture",
+        "segments": [{
+            "id": "1:1", "book": 1, "column": "1",
+            "lines": [{"n": n, "tokens": tokens_for(ed_text[n])} for n in (1, 2, 3, 4)],
+        }],
+    }
+    keys, analyses = {}, {}
+    for doc in (ref_tokens, ed_tokens):
+        for seg in doc["segments"]:
+            for line in seg["lines"]:
+                for tok in line["tokens"]:
+                    keys[tok["k"]] = tok["k"]
+                    analyses[tok["k"]] = [{"parse": "neut nom sg", "lemma": tok["k"], "gloss": "x"}]
+    english = {"chunks": [{"id": "1:1", "text": "Sing the wrath."}]}
+    lemma_map = {k: ["lsj"] for k in keys}
+    gaps = [{"book": 1, "after": 2, "next": 4}]
+
+    for rel, doc in (
+        ("stage1/edition-ed.json", spine),
+        ("stage3/edition-ed-tokens.json", ed_tokens),
+        ("stage1/english_chunks.json", english),
+        ("stage4/key_map.json", keys),
+        ("stage4/analyses.json", analyses),
+        ("stage5/lemma_map.json", lemma_map),
+    ):
+        path = build / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+
+    main = {
+        "book": 1,
+        "segments": [{
+            "id": "1:1", "column": "1",
+            "greek": [{"n": n, "text": ref_text[n]} for n in (1, 2, 4)],
+            "english": {"text": "Sing the wrath."},
+        }],
+        "apparatus": {"scenes": [{"lines": [1, 2]}, {"lines": [4, 4]}]},
+    }
+    work = build / "dist" / "fixture"
+    work.mkdir(parents=True)
+    (work / "book-01.json").write_text(json.dumps(main, ensure_ascii=False), encoding="utf-8")
+    (work / "manifest.json").write_text("{}", encoding="utf-8")
+    declaration = {
+        "id": "ed",
+        "label": {"short": "Ed", "full": "An edition"},
+        "editor": "Editor",
+        "years": "1900",
+        "licence": {"text": "public-domain-us"},
+        "readings": "corpus/r.jsonl",
+        "adds": [{"book": 1, "lines": [3]}],
+    }
+    manifest = Manifest(
+        {"work": {"id": "fixture"}, "greek_editions": [declaration], "expected_line_gaps": gaps},
+        tmp_path / "manifests" / "fixture.yaml",
+    )
+    return {
+        "manifest": manifest,
+        "declaration": declaration,
+        "work": work,
+        "ref_tokens": ref_tokens,
+        "ed_tokens": ed_tokens,
+        "keys": keys,
+        "analyses": analyses,
+        "english": english,
+        "lemma_map": lemma_map,
+        "gaps": gaps,
+        "main_scenes": [{"lines": [1, 2]}, {"lines": [4, 4]}],
+    }
+
+
+def _line_offset(offsets, line_n):
+    pos = offsets["seg_base_offset"][0]
+    for n, count in offsets["segments"][0]["line_runs"]:
+        if n == line_n:
+            return pos
+        pos += count
+    raise AssertionError(line_n)
+
+
+def test_edition_search_indexes_a_word_the_reference_lacks(tmp_path, monkeypatch):
+    from homer_pipeline.beta import to_beta_key
+    from homer_pipeline.stage6_search import fold_lemma, write_greek_index
+
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    search = fx["work"] / "ed" / "ed" / "search"
+    form = json.loads((search / "greek_form.json").read_text(encoding="utf-8"))
+    lemma = json.loads((search / "greek_lemma.json").read_text(encoding="utf-8"))
+    fold = fold_lemma(to_beta_key("οἴνοπα"))
+    assert fold in form and fold in lemma
+
+    ref_dir = tmp_path / "reference-search"
+    write_greek_index(
+        fx["ref_tokens"], fx["keys"], fx["analyses"], fx["lemma_map"], fx["english"],
+        [{"book": 1, "scenes": fx["main_scenes"]}],
+        work_id="fixture", out_dir=ref_dir, expected_line_gaps=fx["gaps"],
+    )
+    ref_form = json.loads((ref_dir / "greek_form.json").read_text(encoding="utf-8"))
+    ref_lemma = json.loads((ref_dir / "greek_lemma.json").read_text(encoding="utf-8"))
+    assert fold not in ref_form and fold not in ref_lemma
+    assert {p.name for p in search.iterdir()} == set(_GREEK_SEARCH)
+
+
+def test_edition_search_offsets_shift_after_an_added_verse(tmp_path, monkeypatch):
+    from homer_pipeline.stage6_search import write_greek_index
+
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    ed_book = json.loads((fx["work"] / "ed" / "ed" / "book-01.json").read_text(encoding="utf-8"))
+    scenes = ed_book["apparatus"]["scenes"]
+    assert [s["lines"] for s in scenes] == [[1, 3], [4, 4]]
+    offsets = json.loads((fx["work"] / "ed" / "ed" / "search" / "offsets.json").read_text(encoding="utf-8"))
+    assert [b["chapter"] for b in offsets["chapter_bounds"]] == ["1-3", "4-4"]
+
+    ref_dir = tmp_path / "reference-search"
+    write_greek_index(
+        fx["ref_tokens"], fx["keys"], fx["analyses"], fx["lemma_map"], fx["english"],
+        [{"book": 1, "scenes": fx["main_scenes"]}],
+        work_id="fixture", out_dir=ref_dir, expected_line_gaps=fx["gaps"],
+    )
+    ref_off = json.loads((ref_dir / "offsets.json").read_text(encoding="utf-8"))
+    added = sum(len(line["tokens"]) for line in fx["ed_tokens"]["segments"][0]["lines"] if line["n"] == 3)
+    assert _line_offset(offsets, 4) == _line_offset(ref_off, 4) + added
+    added_at = _line_offset(offsets, 3)
+    bounds = {b["chapter"]: b["start"] for b in offsets["chapter_bounds"]}
+    assert bounds["1-3"] <= added_at < bounds["4-4"]
+    starts = [b["start"] for b in offsets["chapter_bounds"]]
+    assert starts[0] == 0 and all(b > a for a, b in zip(starts, starts[1:]))
+    chapters = list(offsets["chapter_bounds"]) + [None]
+    for pos in range(offsets["token_count"]):
+        assert any(
+            b["start"] <= pos < (nxt["start"] if nxt else offsets["token_count"])
+            for b, nxt in zip(offsets["chapter_bounds"], chapters[1:])
+        )
+
+    direct = tmp_path / "direct"
+    write_greek_index(
+        fx["ed_tokens"], fx["keys"], fx["analyses"], fx["lemma_map"], fx["english"],
+        [{"book": 1, "scenes": scenes}],
+        work_id="fixture", out_dir=direct, expected_line_gaps=fx["gaps"],
+    )
+    search = fx["work"] / "ed" / "ed" / "search"
+    for name in _GREEK_SEARCH:
+        assert (direct / name).read_bytes() == (search / name).read_bytes(), name
+    meta = json.loads((search / "meta.json").read_text(encoding="utf-8"))
+    assert [m["id"] for m in meta] == ["1:1"]
+    assert meta[0]["english_head"] == "Sing the wrath."
+
+
+def test_emit_twice_replaces_the_search_directory(tmp_path, monkeypatch):
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    search = fx["work"] / "ed" / "ed" / "search"
+    assert search.is_dir()
+    first = (search / "offsets.json").read_bytes()
+    # Leftovers of an earlier run go: a stale file and a nested one.
+    (search / "english.json").write_text("{}", encoding="utf-8")
+    (search / "old").mkdir()
+    (search / "old" / "x.json").write_text("{}", encoding="utf-8")
+    editions.emit(fx["manifest"])
+    assert (search / "offsets.json").is_file()
+    assert (search / "offsets.json").read_bytes() == first
+    assert {p.name for p in search.iterdir()} == set(_GREEK_SEARCH)
+
+
+def test_preflight_reports_edition_search_gaps_and_accepts_a_built_index(tmp_path, monkeypatch):
+    from homer_pipeline.preflight import WorkManifest, _validate_greek_editions
+
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    work = fx["work"]
+
+    def problems():
+        manifest = WorkManifest(
+            work_id="fixture",
+            path=tmp_path / "manifests" / "fixture.yaml",
+            data={"books": [{"n": 1}], "greek_editions": [fx["declaration"]]},
+        )
+        loaded = {
+            "book-01.json": json.loads((work / "book-01.json").read_text(encoding="utf-8")),
+            "manifest.json": json.loads((work / "manifest.json").read_text(encoding="utf-8")),
+        }
+        found: list = []
+        _validate_greek_editions(manifest, work, loaded, found)
+        return [m for _w, _f, m in found]
+
+    assert problems() == []
+    form = work / "ed" / "ed" / "search" / "greek_form.json"
+    saved = form.read_bytes()
+    form.unlink()
+    assert any("ed/ed/search/greek_form.json" in m and "missing" in m for m in problems())
+    form.write_bytes(saved)
+
+    offsets_path = work / "ed" / "ed" / "search" / "offsets.json"
+    offsets = json.loads(offsets_path.read_text(encoding="utf-8"))
+    offsets["token_count"] += 5
+    offsets_path.write_text(json.dumps(offsets), encoding="utf-8")
+    assert any("token_count" in m for m in problems())
+
+
+def test_preflight_rebuilds_the_edition_index_layout_from_its_books(tmp_path, monkeypatch):
+    """Sol, 2026-12-07: an emptied posting file, and line runs moved while the
+    token total stays, both passed the earlier checks."""
+    from homer_pipeline.preflight import WorkManifest, _validate_greek_editions
+
+    fx = _search_edition(tmp_path, monkeypatch)
+    editions.emit(fx["manifest"])
+    work = fx["work"]
+    search = work / "ed" / "ed" / "search"
+
+    def problems():
+        manifest = WorkManifest(
+            work_id="fixture",
+            path=tmp_path / "manifests" / "fixture.yaml",
+            data={"books": [{"n": 1}], "greek_editions": [fx["declaration"]]},
+        )
+        loaded = {
+            "book-01.json": json.loads((work / "book-01.json").read_text(encoding="utf-8")),
+            "manifest.json": json.loads((work / "manifest.json").read_text(encoding="utf-8")),
+        }
+        found: list = []
+        _validate_greek_editions(manifest, work, loaded, found)
+        return [m for _w, _f, m in found]
+
+    assert problems() == []
+    for name in ("greek_form.json", "greek_lemma.json"):
+        saved = (search / name).read_bytes()
+        (search / name).write_text("{}", encoding="utf-8")
+        assert problems(), f"an emptied {name} passed"
+        (search / name).write_bytes(saved)
+    assert problems() == []
+
+    saved = (search / "offsets.json").read_bytes()
+    offsets = json.loads(saved)
+    runs = offsets["segments"][0]["line_runs"]
+    moved = [i for i, (_n, c) in enumerate(runs) if c > 0][-1]
+    assert moved > 0
+    runs[moved - 1][1] += 1
+    runs[moved][1] -= 1
+    (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
+    assert any("line runs" in m for m in problems())
+    (search / "offsets.json").write_bytes(saved)
+
+
+def _two_book_edition(tmp_path):
+    """Two one-line books with their search files written in stage 6's
+    layout, under <tmp>/ed/two/."""
+    from homer_pipeline.preflight import _fresh_tokens
+
+    docs = [
+        {"book": b, "segments": [{"id": f"{b}:1", "greek": [
+            {"n": 1, "text": text, "tokens": _fresh_tokens(text)}]}],
+         "apparatus": {"scenes": [{"lines": [1, 1]}]}}
+        for b, text in ((1, "μῆνιν ἄειδε θεὰ"), (2, "ἄλλοι μέν ῥα θεοί"))
+    ]
+    d = tmp_path / "ed" / "two"
+    d.mkdir(parents=True)
+    _write_edition_search(d, docs)
+    return d / "search", docs
+
+
+def _edition_search_problems(tmp_path, docs) -> list[str]:
+    from homer_pipeline.preflight import _validate_edition_search
+
+    found: list = []
+    _validate_edition_search("fixture", "two", tmp_path / "ed", docs, found)
+    return [m for _w, _f, m in found]
+
+
+def test_preflight_checks_a_later_books_segment_base_and_bound(tmp_path):
+    """Sol, 2026-12-07 recheck: with one book, the segment bases were never
+    tested past the first, and book_bounds not at all."""
+    search, docs = _two_book_edition(tmp_path)
+    assert _edition_search_problems(tmp_path, docs) == []
+    saved = (search / "offsets.json").read_bytes()
+    good = json.loads(saved)
+    assert good["seg_base_offset"] == [0, 3] and good["book_bounds"][1] == {"book": 2, "start": 3}
+
+    for corrupt in (
+        lambda o: o["seg_base_offset"].__setitem__(1, 2),
+        lambda o: o["book_bounds"].__setitem__(1, {"book": 2, "start": 2}),
+        lambda o: o.pop("book_bounds"),
+    ):
+        offsets = json.loads(saved)
+        corrupt(offsets)
+        (search / "offsets.json").write_text(json.dumps(offsets), encoding="utf-8")
+        assert any("disagree with the edition's books" in m
+                   for m in _edition_search_problems(tmp_path, docs)), offsets
+    (search / "offsets.json").write_bytes(saved)
+    assert _edition_search_problems(tmp_path, docs) == []
+
+
+@pytest.mark.parametrize("lemma", [
+    {"mhnis": []},
+    {"mhnis": None},
+    {"mhnis": [[0, 9]]},
+    {"mhnis": [[0, "0"]]},
+    {"mhnis": [[5, 0]]},
+    [],
+])
+def test_preflight_rejects_a_malformed_edition_lemma_index(tmp_path, lemma):
+    """Sol, 2026-12-07 recheck: an empty posting list passed, and null raised
+    TypeError instead of a problem."""
+    search, docs = _two_book_edition(tmp_path)
+    (search / "greek_lemma.json").write_text(json.dumps(lemma), encoding="utf-8")
+    assert any("malformed" in m for m in _edition_search_problems(tmp_path, docs))
+
+
+def test_preflight_rebuilds_book_bounds_over_several_segments(tmp_path):
+    """Sol, 2026-12-07 second pass: one segment per book cannot tell a bound
+    per book from a bound per segment."""
+    from homer_pipeline.preflight import _fresh_tokens
+
+    def seg(sid, n, text):
+        return {"id": sid, "greek": [{"n": n, "text": text, "tokens": _fresh_tokens(text)}]}
+
+    docs = [
+        {"book": 1, "segments": [seg("1:1", 1, "μῆνιν"), seg("1:2", 2, "ἄειδε")],
+         "apparatus": {"scenes": [{"lines": [1, 2]}]}},
+        {"book": 2, "segments": [seg("2:1", 1, "θεὰ")], "apparatus": {"scenes": [{"lines": [1, 1]}]}},
+    ]
+    d = tmp_path / "ed" / "two"
+    d.mkdir(parents=True)
+    _write_edition_search(d, docs)
+    search = d / "search"
+    saved = json.loads((search / "offsets.json").read_text(encoding="utf-8"))
+    assert saved["seg_base_offset"] == [0, 1, 2]
+    assert [b["start"] for b in saved["book_bounds"]] == [0, 2]
+
+    def layout_problems():
+        # Only the layout message: the scene check reads one segment a book,
+        # which is all a Homer book has (segments are keyed book and column).
+        return [m for m in _edition_search_problems(tmp_path, docs) if "disagree with the edition's books" in m]
+
+    assert layout_problems() == []
+    per_segment = dict(saved, book_bounds=[{"book": 1, "start": 0}, {"book": 1, "start": 1}, {"book": 2, "start": 2}])
+    (search / "offsets.json").write_text(json.dumps(per_segment), encoding="utf-8")
+    assert layout_problems()
+
+
+def test_preflight_lemma_postings_follow_keys_not_surface_folds(tmp_path):
+    """Sol, 2026-12-07 second pass: stage 6 writes a lemma posting for any
+    keyed token, even one whose surface fold is empty (a lone accent keys as
+    '/'), and none for a token without a key."""
+    search, docs = _two_book_edition(tmp_path)
+    tokens = docs[0]["segments"][0]["greek"][0]["tokens"]
+    tokens[1]["k"] = "/"     # keyed, but folds to nothing: no form posting
+    tokens[2].pop("k")       # no key at all
+    d = tmp_path / "ed" / "two"
+    import shutil
+    shutil.rmtree(search)
+    _write_edition_search(d, docs)
+    from homer_pipeline.stage6_search import fold_lemma
+    assert fold_lemma("/") == ""
+    lemma = json.loads((search / "greek_lemma.json").read_text(encoding="utf-8"))
+
+    (search / "greek_lemma.json").write_text(json.dumps({**lemma, "aeidw": [[0, 1]]}), encoding="utf-8")
+    assert _edition_search_problems(tmp_path, docs) == []
+    (search / "greek_lemma.json").write_text(json.dumps({**lemma, "qea": [[0, 2]]}), encoding="utf-8")
+    assert any("malformed" in m for m in _edition_search_problems(tmp_path, docs))

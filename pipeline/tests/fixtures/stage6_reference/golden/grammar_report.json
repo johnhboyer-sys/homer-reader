@@ -1,0 +1,58 @@
+{
+ "offsets": {
+  "token_count": 5,
+  "segments": 1,
+  "round_trips_sampled": 3,
+  "lineation_unexpected": [],
+  "problems": [],
+  "ok": true
+ },
+ "grammar": {
+  "signatures": 5,
+  "width_bytes": 2,
+  "tokens": 5,
+  "semantic_offsets_sampled": 5,
+  "tokens_analysed": 3,
+  "tokens_unkeyed": 1,
+  "tokens_unanalysed": 1,
+  "ambiguity": {
+   "case": {
+    "tokens": 2,
+    "ambiguous": 0,
+    "rate": 0.0
+   },
+   "gender": {
+    "tokens": 2,
+    "ambiguous": 0,
+    "rate": 0.0
+   },
+   "mood": {
+    "tokens": 1,
+    "ambiguous": 1,
+    "rate": 1.0
+   },
+   "number": {
+    "tokens": 3,
+    "ambiguous": 0,
+    "rate": 0.0
+   },
+   "person": {
+    "tokens": 1,
+    "ambiguous": 1,
+    "rate": 1.0
+   },
+   "tense": {
+    "tokens": 1,
+    "ambiguous": 0,
+    "rate": 0.0
+   },
+   "voice": {
+    "tokens": 1,
+    "ambiguous": 0,
+    "rate": 0.0
+   }
+  },
+  "problems": [],
+  "ok": true
+ }
+}

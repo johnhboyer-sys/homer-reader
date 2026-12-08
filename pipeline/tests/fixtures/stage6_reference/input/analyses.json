@@ -1,0 +1,33 @@
+{
+ "mh=nis": [
+  {
+   "parse": "fem acc sg",
+   "lemma": "mh=nis",
+   "gloss": "wrath"
+  },
+  {
+   "parse": "fem nom sg",
+   "lemma": "mh=nis2",
+   "gloss": "wrath"
+  }
+ ],
+ "a)/eide": [
+  {
+   "parse": "pres imperat act 2nd sg",
+   "lemma": "a)ei/dw",
+   "gloss": "sing"
+  },
+  {
+   "parse": "pres ind act 1st sg",
+   "lemma": "a)oid/os",
+   "gloss": "singer"
+  }
+ ],
+ "hrws": [
+  {
+   "parse": "masc gen pl",
+   "lemma": "hrws",
+   "gloss": "hero"
+  }
+ ]
+}

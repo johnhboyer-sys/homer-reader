@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { search, searchPhraseVariants, shardName, type MatchMode, type SearchMode, type LangOp } from '../lib/search';
 
-// The corpus search shards (stage 9): every work's lexical indexes merged and
-// split by a word's first two letters. These tests build the shards from
-// per-work files by the stage's rule, then hold the reader to two things: it
-// fetches only the shards a query's words can fall in, and what it finds there
-// is exactly what the per-work files would have given.
+// Homer builds no corpus search shards. These tests keep the per-work indexes
+// the shard suite was written against, and hold the reader to two things: a
+// search never requests search-shards, and the per-work files still find what
+// they found when the two paths were compared. shardName stays, pinned to the
+// pipeline's shard_name by the shared fixture.
 
 type Postings = [number, number][];
 type Index = Record<string, Postings>;
@@ -116,8 +116,6 @@ afterEach(() => {
   failing = new Set();
 });
 
-const perWorkIndexes = () => requested.filter((p) => /\/search\/(english|greek)/.test(p));
-
 it('files a word under the shard stage 9 does', () => {
   const fixture = JSON.parse(readFileSync(
     resolve(__dirname, 'fixtures/search_shards.json'), 'utf-8',
@@ -125,85 +123,85 @@ it('files a word under the shard stage 9 does', () => {
   for (const { word, shard } of fixture.cases) expect(shardName(word), word).toBe(shard);
 });
 
-// Shards are memoised for the module, like every index, so the tests that
-// watch a shard being fetched come before the ones that load every shard.
+const noShards = () => expect(requested.filter((p) => p.includes('search-shards'))).toEqual([]);
+
+// Indexes are memoised for the module, so the test that watches a failed
+// fetch comes first, before that file has been cached.
 describe('what a query fetches', () => {
-  it('an English word: its one shard, and the meta of the works it stands in', async () => {
-    const { results } = await search('', 'happiness', 'all', 'all', 'and', ['A', 'B', 'iliad']);
-    expect(results.map((r) => [r.work, r.meta.id])).toEqual([['A', 'a1'], ['B', 'b1'], ['iliad', 'e2']]);
-    expect(requested.sort()).toEqual([
-      'A/search/meta.json', 'B/search/meta.json',
-      // Kosmos is not in the shards, so it is read from its own file.
-      'iliad/search/english-overlay-kosmos.json', 'iliad/search/meta.json',
-      'search-shards/english/ha.json', 'search-shards/index.json',
-    ]);
-  });
-
-  it('a Greek word: its one shard, and no meta for a work without it', async () => {
-    const { results } = await search('agaqos', '', 'all', 'all', 'and', ['A', 'B'], 'headword');
-    expect(results.map((r) => r.meta.id)).toEqual(['a3']);
-    expect(requested.sort()).toEqual(['search-shards/lemma/ag.json']);
-  });
-
-  it('a one-letter prefix: only that letter’s shards', async () => {
-    const { results } = await search('', 'g*', 'all', 'all', 'and', ['A', 'B']);
-    expect(results.map((r) => r.meta.id)).toEqual(['a2', 'a3', 'b2']);
-    const shards = requested.filter((p) => p.startsWith('search-shards/english/'));
-    expect(shards.length).toBeGreaterThan(0);
-    expect(shards.every((p) => p.startsWith('search-shards/english/g'))).toBe(true);
-    expect(perWorkIndexes()).toEqual([]);
-  });
-
-  it('a source the shards do not list is read from its own file', async () => {
-    const { results } = await search('', 'temperance', 'all', 'all', 'and', ['iliad']);
-    expect(results.map((r) => [r.meta.id, r.engHits])).toEqual([
-      ['e1', [{ translation: 'kosmos', positions: [4] }]],
-    ]);
-  });
-
-  it('a shard that fails to load fails the search rather than finding nothing, and is retried', async () => {
-    failing = new Set(['search-shards/english/zz.json']);
+  it('a per-work index that fails is retried, and no search reads a shard', async () => {
+    failing = new Set(['A/search/english.json', 'B/search/english.json']);
     await expect(search('', 'zzz', 'all', 'all', 'and', ['A', 'B'])).rejects.toThrow(/Could not load the search index/);
     failing = new Set();
     const { results } = await search('', 'zzz', 'all', 'all', 'and', ['A', 'B']);
     expect(results.map((r) => r.meta.id)).toEqual(['b2']);
+    noShards();
+    expect(requested).toContain('B/search/english.json');
   });
 
-  it('a translation beyond the primary is found in the shards and named', async () => {
+  it('a Greek word is read from each work’s own lemma index', async () => {
+    const { results } = await search('agaqos', '', 'all', 'all', 'and', ['A', 'B'], 'headword');
+    expect(results.map((r) => r.meta.id)).toEqual(['a3']);
+    expect(requested).toContain('A/search/greek_lemma.json');
+    expect(requested).toContain('B/search/greek_lemma.json');
+    expect(requested).not.toContain('B/search/meta.json');
+    noShards();
+  });
+
+  it('an English word is read from each work’s own English index', async () => {
+    const { results } = await search('', 'happiness', 'all', 'all', 'and', ['A', 'B', 'iliad']);
+    expect(results.map((r) => [r.work, r.meta.id])).toEqual([['A', 'a1'], ['B', 'b1'], ['iliad', 'e2']]);
+    expect(everRequested.has('A/search/english.json')).toBe(true);
+    expect(requested).toContain('iliad/search/english.json');
+    noShards();
+  });
+
+  it('a one-letter prefix is read from the per-work indexes', async () => {
+    const { results } = await search('', 'g*', 'all', 'all', 'and', ['A', 'B']);
+    expect(results.map((r) => r.meta.id)).toEqual(['a2', 'a3', 'b2']);
+    noShards();
+  });
+
+  it('a translation the old listing left out is still read from its own file', async () => {
+    const { results } = await search('', 'temperance', 'all', 'all', 'and', ['iliad']);
+    expect(results.map((r) => [r.meta.id, r.engHits])).toEqual([
+      ['e1', [{ translation: 'kosmos', positions: [4] }]],
+    ]);
+    noShards();
+  });
+
+  it('a translation beyond the primary is found in its own index and named', async () => {
     const { results } = await search('', 'virtue mean', 'all', 'all', 'and', ['iliad']);
     expect(results.map((r) => [r.meta.id, r.engHits])).toEqual([
       ['e2', [{ translation: 'pope', positions: [1, 2], units: [[1], [2]] }]], // units: Homer's allWordsJoin
     ]);
+    noShards();
   });
 
-  it('widened phrase variants read the lemma shards too', async () => {
+  it('widened phrase variants read the per-work lemma index', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
       const path = String(url).replace(/^\/data\//, '');
       requested.push(path);
       everRequested.add(path);
       if (path === 'lemma-map/y.json') return json({ yuxhs: ['yuxh'] });
       if (path === 'lemma-map/l.json') return json({ logou: ['logos'] });
-      if (path === 'search-shards/index.json') return json(SHARDS.index);
-      const shard = /^search-shards\/(.+)$/.exec(path);
-      if (shard && shard[1] in SHARDS.files) return json(SHARDS.files[shard[1]]);
-      if (path === 'A/search/meta.json') return json(A['meta.json']);
+      const own = /^([^/]+)\/search\/(.+)$/.exec(path);
+      if (own && WORKS[own[1]] && own[2] in WORKS[own[1]]) return json(WORKS[own[1]][own[2]]);
       return notFound();
     });
     const outcome = await searchPhraseVariants('yuxhs logou', ['A', 'B']);
     expect(outcome.results.map((r) => [r.work, r.meta.id, r.grkPositions])).toEqual([['A', 'a2', [0, 1]]]);
-    expect(perWorkIndexes()).toEqual([]);
+    expect(everRequested.has('A/search/greek_lemma.json')).toBe(true);
+    noShards();
   });
 
-  it('a leading * loads every shard of its stream', async () => {
+  it('a leading * reads the work’s own English index and no shard', async () => {
     await search('', '*ness', 'all', 'all', 'and', ['A']);
-    const listed = SHARDS.index.streams.english.shards.map((n) => `search-shards/english/${n}.json`);
-    // Some were cached by the tests above; none may be missing after this one.
-    expect(listed.filter((p) => !everRequested.has(p))).toEqual([]);
-    expect(listed.length).toBeGreaterThan(10);
+    expect(everRequested.has('A/search/english.json')).toBe(true);
+    expect([...everRequested].filter((p) => p.includes('search-shards'))).toEqual([]);
   });
 });
 
-describe('the shards find what the per-work files find', () => {
+describe('two copies of a work find the same hits', () => {
   const queries: [string, string, SearchMode, SearchMode, LangOp, MatchMode][] = [
     ['logos', '', 'all', 'all', 'and', 'lemma'],
     ['logou', '', 'all', 'all', 'and', 'form'],
