@@ -667,7 +667,7 @@ def _readings_line_problem(l: dict, d: str | None, ref: dict, unbracketed: bool)
 def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None, main_tokens: bool) -> str | None:
     """A whole edition's line against its source file's, and its mark against
     the main text's line (von der Mühll's Odyssey beside Murray's)."""
-    from .editions import whole_difference
+    from .editions import _ambiguous_marks, whole_difference
 
     if src is None:
         return "is not in the edition's source file"
@@ -681,6 +681,8 @@ def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None, mai
         return "tokens are not stage 3's tokens of its text"
     if d == "added":
         return None
+    if _ambiguous_marks(l.get("text", "")) or _ambiguous_marks(ref.get("text", "")):
+        return "has a ’ that may close a quotation or elide; the build stops on it"
     if d != whole_difference(l.get("text", ""), ref.get("text", "")):
         return "difference mark is not the one its words and the main text's give"
     if d is not None and (l.get("edition") or {}).get("reference") != ref.get("text"):

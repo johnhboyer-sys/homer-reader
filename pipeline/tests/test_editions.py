@@ -609,6 +609,18 @@ def test_preflight_rejects_a_whole_edition_missing_a_source_line(tmp_path):
                for m in _whole_emitted(tmp_path, source=src))
 
 
+def test_preflight_rejects_a_line_the_build_would_stop_on(tmp_path):
+    # Sol, 2026-12-07: preflight accepted a line whole_spine refuses (a ’ that
+    # may close a quotation or elide), so the two disagreed.
+    src = [("1", "‘α’ μοι’"), ("2", "[β ἔπερσε]"), ("3", "γ")]
+    lines = [{"n": 1, "text": "‘α’ μοι’", "edition": {"difference": "division", "reference": "α μοι"}},
+             {"n": 2, "text": "β ἔπερσε", "bracketed": True, "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+             {"n": 3, "text": "γ", "edition": {"difference": "added"}}]
+    assert editions.whole_difference("‘α’ μοι’", "α μοι") == "division"
+    assert any(m.startswith("1.1 has a ’ that may close a quotation or elide")
+               for m in _whole_emitted(tmp_path, lines, source=src))
+
+
 def test_preflight_rejects_whole_edition_tokens_that_stage_3_would_not_make(tmp_path):
     from homer_pipeline.preflight import _fresh_tokens
 
