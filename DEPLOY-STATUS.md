@@ -4,6 +4,42 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-08: the redesign; Greek editions; edition search, PRs #78–#92
+
+Worker `homer-reader` version `b8b4f782` (source: main `4ad806710`, tag `deploy/2026-12-08`). John:
+"Deploy". Full build in a fresh worktree off main: `PUBLIC_EDITIONS=1
+PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com npm run build:public`, then
+`npm run deploy:cloudflare:dry`, then `npm run deploy:cloudflare`. Data: 631 files to R2 (110 new,
+521 changed). `VERSION` stays `v6` (see the note below).
+
+**What shipped.**
+- **The redesign (PR #88).** New home, Start Here, poem pages and reader chrome; Chart Room
+  renamed Atlas; the Trojan Plain keys sit beside the map as HTML, the Pergamos and Ilios insets as maps
+  of their own. The home footer links the Plato, Aristotle and Greek Drama readers (#83); the
+  formulas page lists noun-epithet formulas only (#86).
+- **Greek editions (PRs #87, #89, #90, #92).** The editions switch is on. Iliad: Allen (default) and
+  Murray's Loeb Greek, with six TLG typing errors corrected and Murray's misprints listed. Odyssey:
+  von der Mühll beside any translation; Murray stays the default. The poem pages carry a Greek row.
+- **Edition search (PR #91).** Greek search reads per edition (port of greek-plays).
+- **Murray (PRs #84, #85).** Iliad Book 1's English is Murray's 1924 text from the page images,
+  replacing Perseus's anonymous modernised version. Odyssey Greek: 25 lines corrected to Murray's
+  page; 23.49 numbered as the vulgate.
+- **Portability (PRs #78–#81).** The Iliad Greek is read from the committed `corpus/greek/Iliad.tsv`;
+  deploys now tag and release.
+
+Gates: 4,686 pages · 0 broken of 441,491 links · preflight ok · dry run 4,686 pages = live sitemap.
+Live-verified: `/`, `/iliad/`, both Book 1s, `/search/`, `/lemma/zeus/`, `/maps/`, `/characters/` 200;
+the Iliad page names Allen, the Odyssey page von der Mühll; five R2 files (both Book 1s, `analyses.json`,
+the Murray and von der Mühll `edition.json`) byte-identical to the build.
+
+**Note: service-worker cache.** Data changed shape (`columns.json` splits at line gaps; new
+`ed/` files) and `VERSION` was not bumped. Online readers are unaffected: pages and data are
+network-first. An offline reader who has read a page since this deploy can pair the new code with a
+book cached before it. Bump `VERSION` to `v7` in the next deploy.
+
+Before and after clips for the announcement (20 pages × light/dark, both sites):
+`~/Screen Studio Projects/before …` and `after …`.
+
 ## Deploy — 2026-11-23: lexicon sort; lemma-accents review fixes, PR #75, #76
 
 Worker `homer-reader` version `7c433304` (source: main `24cee78df`). John: "Merge", then "Let's go".
