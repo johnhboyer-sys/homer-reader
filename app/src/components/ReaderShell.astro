@@ -116,9 +116,11 @@ const ssrEdition = ownEdition(work, navDefaultTransId ?? '');
 const ssrEditionPath = work.greekEditions?.find((e) => e.id === ssrEdition)?.path ?? '';
 // The footer names the Greek on screen: the SSR edition here, then whatever
 // Reader.svelte's edition-state event reports (the script after the footer).
+// Each credit carries its licence: an edition read whole from another source
+// (von der Mühll's Odyssey) is not under the work's greekSource licence.
 const greekCredits: Record<string, string> = Object.fromEntries((work.greekEditions ?? []).map((e, i, all) =>
-  [e.id, i === 0 ? e.short : `${e.short}, on ${all[0].short}`]));
-const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || work.greekSource.short;
+  [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`} (${work.greekSource.licence})`]));
+const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short} (${work.greekSource.licence})`;
 
 // The book's reading data, read at build time and handed to the Reader island so
 // the Greek + English text is server-rendered into the static HTML (crawlable +
@@ -1331,7 +1333,7 @@ const intro =
   )}
 
   <footer class="site-footer">
-    <span>Greek text: <span id="footer-greek" data-credits={JSON.stringify(greekCredits)}>{footerGreek}</span> ({work.greekSource.licence})</span>
+    <span>Greek text: <span id="footer-greek" data-credits={JSON.stringify(greekCredits)}>{footerGreek}</span></span>
     <span class="footer-sep" aria-hidden="true">·</span>
     <span>Translations: Murray, Butler, Pope (public domain); Kosmos Society (CC BY-NC-ND 3.0)</span>
     <span class="footer-sep" aria-hidden="true">·</span>

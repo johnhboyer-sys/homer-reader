@@ -9,9 +9,9 @@ const iliad: Work = {
   id: 'iliad', title: 'Iliad', abbr: 'Il.', author: 'Homer', books: 24, bookLabels: [],
   greekEdition: 'Allen', greekSource: { short: 'Allen 1931', full: 'Allen full.', licence: 'TLG' },
   greekEditions: [
-    { id: 'allen', short: 'Allen 1931', full: 'Allen full.', path: '' },
+    { id: 'allen', short: 'Allen 1931', full: 'Allen full.', path: '', editor: 'Allen', year: '1931' },
     { id: 'murray-loeb', short: 'Murray 1924–25', full: 'Murray readings.', path: 'ed/murray-loeb/', pairs: ['murray'],
-      cite: (b) => (b <= 12 ? 'Murray 1924' : 'Murray 1925') },
+      cite: (b) => (b <= 12 ? 'Murray 1924' : 'Murray 1925'), editor: 'Murray', year: '1924–25' },
   ],
   translations: [
     { id: 'murray', name: 'Murray', short: 'Murray', slot: 'english' },
@@ -126,7 +126,7 @@ describe('PUBLIC_EDITIONS flag', () => {
     expect(getWork('iliad')?.greekEditions).toBeUndefined();
     expect('greekEditions' in getWork('iliad')!).toBe(false);
   });
-  it('on: the Iliad carries Allen then Murray’s readings; the Odyssey none', async () => {
+  it('on: the Iliad carries Allen then Murray’s readings; the Odyssey Murray then von der Mühll', async () => {
     vi.stubEnv('PUBLIC_EDITIONS', '1');
     vi.resetModules();
     const { getWork } = await import('../lib/works');
@@ -138,7 +138,10 @@ describe('PUBLIC_EDITIONS flag', () => {
     expect(eds[1].full).toMatch(/^A\. T\. Murray’s readings \(Loeb, 1924–25\) on Allen’s text/);
     expect(eds[1].cite?.(12)).toBe('Murray 1924');
     expect(eds[1].cite?.(13)).toBe('Murray 1925');
-    expect(getWork('odyssey')?.greekEditions).toBeUndefined();
+    const od = getWork('odyssey')?.greekEditions ?? [];
+    expect(od.map((e) => e.id)).toEqual(['murray-loeb', 'von-der-muehll']);
+    expect(od.map((e) => e.pairs ?? [])).toEqual([[], []]);
+    expect(od[1].cite?.(1)).toBe('von der Mühll 1962');
   });
 });
 

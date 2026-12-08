@@ -14,8 +14,8 @@ describe('greekEditionNames', () => {
     const iliad = getWork('iliad')!;
     expect(greekEditionNames({ ...iliad, greekEditions: undefined })).toEqual([{ name: 'Allen', year: '1931' }]);
     const withEds: Work = { ...iliad, greekEditions: [
-      { id: 'allen', short: 'Allen 1931', full: '', path: '' },
-      { id: 'murray-loeb', short: 'Murray 1924–25', full: '', path: 'ed/murray-loeb/' },
+      { id: 'allen', short: 'Allen 1931', full: '', path: '', editor: 'Allen', year: '1931' },
+      { id: 'murray-loeb', short: 'Murray 1924–25', full: '', path: 'ed/murray-loeb/', editor: 'Murray', year: '1924–25' },
     ] };
     expect(greekEditionNames(withEds)).toEqual([{ name: 'Allen', year: '1931' }, { name: 'Murray', year: '1924–25' }]);
   });

@@ -229,6 +229,8 @@
   const greekEditions = workMeta?.greekEditions ?? [];
   const refEd = referenceEdition(workMeta);
   const editionMeta = (id: string | null) => greekEditions.find((e) => e.id === id) ?? null;
+  // The reference edition, which the difference notes name ("Allen reads: …").
+  const refMeta = editionMeta(refEd);
   let bookEd: string | null = greekEditions.length && activeBook ? (edition ?? refEd) : null;
   let ed: string | null = bookEd ?? refEd;
   $: shownEdition = editionMeta(bookEd);
@@ -569,6 +571,13 @@
     try { id = localStorage.getItem(ED_KEY); } catch {}
     return greekEditions.some((e) => e.id === id) ? id : null;
   }
+  // The bilingual picker offers the editions a pick can show there: those
+  // that fit beside the translation, and those that bring their own. An
+  // edition no translation follows (von der Mühll's Odyssey) is read in the
+  // Greek-only view, so it is not offered here, where picking it would
+  // change nothing.
+  $: bothEditions = greekEditions.filter((e) =>
+    fitsState(workMeta, { trans: edTrans, view: 'both' }, e.id) || !!e.pairs?.length);
   function onPickEdition(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
     // Beside a translation it cannot stand beside, the edition brings its
@@ -2194,7 +2203,7 @@
     if (line && open.includes(line.id)) line.querySelector<HTMLElement>('.ed-mark')?.focus();
   }
   const edMarkLabel = (line: GreekLine) =>
-    line.edition?.difference === 'added' ? 'Not in Allen’s text' : `Allen reads: ${line.edition?.reference ?? ''}`;
+    line.edition?.difference === 'added' ? `Not in ${refMeta?.editor}’s text` : `${refMeta?.editor} reads: ${line.edition?.reference ?? ''}`;
 
   // ── Live URL tracking (aquinas.cc style) ─────────────────────────────────
   // As the reader scrolls, rewrite the location hash to the Bekker citation at
@@ -3710,8 +3719,8 @@
           {/if}
           {#if edMark && edOpen[edLid]}
             <div class="ed-note" id={`${edLid}-ed`}>
-              {#if edMark.difference === 'added'}Not in Allen’s text.{:else}Allen (1931): <span lang="grc">{edMark.reference ?? ''}</span>{/if}
-              {#if edMark.note}<span class="ed-note-murray">Murray’s note: {edMark.note}</span>{/if}
+              {#if edMark.difference === 'added'}Not in {refMeta?.editor}’s text.{:else}{refMeta?.editor} ({refMeta?.year}): <span lang="grc">{edMark.reference ?? ''}</span>{/if}
+              {#if edMark.note}<span class="ed-note-murray">{shownEdition?.editor}’s note: {edMark.note}</span>{/if}
             </div>
           {/if}
         </div>
@@ -4108,9 +4117,9 @@
           <span class="rc-col-name">{citeShort(transById(compareLeft))}{@render licenceNote(transById(compareLeft))}</span>
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
-          {#if greekEditions.length > 1}
+          {#if bothEditions.length > 1}
             <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
-              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+              {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
             </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
@@ -4206,7 +4215,7 @@
     {/if}
     {#if hasEdMarks}
       <div class="verse-bracket-legend ed-legend">
-        <span aria-hidden="true">≠</span> Murray reads differently from Allen here; select it for Allen’s line.
+        <span aria-hidden="true">≠</span> {shownEdition?.editor} reads differently from {refMeta?.editor} here; select it for {refMeta?.editor}’s line.
       </div>
     {/if}
     {#if meterOn && epicVerse && !reading}

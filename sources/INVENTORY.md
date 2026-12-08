@@ -93,6 +93,46 @@ The `loeb-notes/notes-iliad.json` records for Book 1 belong to the Perseus
 markers and are no longer used (the stage 1 report lists them under
 `loeb_notes_superseded_by_book_source`).
 
+## cllg/ — CLLG FREED corpus @ 9fbca76 (text CC0; citation structure CC BY 4.0)
+
+| File | Content | Underlying edition | Status |
+|---|---|---|---|
+| tlg0012.tlg002.cllg-grc1.xml | Odyssey, Greek | P. von der Mühll, *Homeri Odyssea* (Basel: Helbing & Lichtenhahn, 1962); TLG 0012.002 | Greek text only, no apparatus criticus (John, 2026-12-07) |
+
+Source: https://gitlab.inria.fr/almanach/cllg/freed-corpus, commit
+`9fbca76986b2167246e4cb2e050c930108ae2c91`, path
+`data/tlg0012/tlg002/tlg0012.tlg002.cllg-grc1.xml`; sha256
+`8e92e38b66070eed09be3c4065f608d4cbe5fc8e1624a902d72a3b645d1001d4`
+(`pipeline/tests/test_cllg_odyssey.py` checks it). Vendored unchanged.
+
+Provenance: the Corpus Liberatum Linguae Graecae (CLLG; dir. Thibault
+Clérice; Inria, ALMAnaCH; funded by the Agence Nationale de la Recherche,
+ANR-24-RRII-0002) took the TLG E CD-ROM text through Diogenes (Peter Heslin)
+to TEI and cleaned it. CLLG distributes it under French law: the text of a
+critical edition is not protected by copyright (CA Paris, Pôle 5, 2e ch.,
+9 June 2017, no. 16/00005). The GitLab project carries no licence field; the
+file's own header releases the text under CC0 1.0 and its citation structure
+and metadata under CC BY 4.0. Credited on the Texts & Licences page and in
+the reader footer.
+
+John's rulings (2026-12-07): TLG provenance is not a copyright question for
+a Greek edition, and a Greek text served bare, without the editor's critical
+apparatus, is licit. Ship the text only; never an apparatus criticus.
+
+Checked against our own Diogenes export of TLG 0012.002 (2026-12-07): all
+12,110 verse lines of the 24 books, the same numbers, the same text after NFC
+and whitespace normalisation; CLLG writes the 24 book titles as `<head>`
+(the export: `<l n="t">`) and adds 456 bare `<pb/>` page breaks.
+`test_cllg_odyssey.py` re-runs the comparison wherever a local export exists
+(`build/export/`, never committed). Von der Mühll's square brackets (96 lines
+carry one; 12 runs span several lines) are in the text as characters; the
+build turns them into the reader's bracketed-line mark
+(`homer_pipeline/editions.py`, `whole_spine`).
+
+The build reads it as the Odyssey's second Greek edition (`manifests/Odyssey.yaml`,
+`greek_editions`, id `von-der-muehll`), beside Murray's 1919 text. Search and
+the indexes stay on Murray's text.
+
 ## dices/ — cwf2/dices @ main (code MIT; data CC-BY 4.0 via Borealis doi:10.5683/SP3/N8LS2Y)
 
 - speechdb.json — Django fixture dump, 4689 speeches, both epics, speaker/

@@ -242,7 +242,7 @@ _D = {"n": 4, "text": "d", "edition": {"difference": "unbracketed"}}
     ({"ed_lines": [{**_A, "edition": {"difference": "letters", "reference": "x"}}, _B, _C, _D]},
      "reference that is not the main text"),
     ({"ed_lines": [{**_A, "tokens": [{"t": "B", "o": 0}]}, _B, _C, _D]}, "tokens do not match"),
-    ({"record_changes": {"readings_sha256": "0" * 64}}, "readings changed since"),
+    ({"record_changes": {"readings_sha256": "0" * 64}}, "has changed since"),
     # Grok's read of 504dc6be5
     ({"ed_lines": [_A, _B, _C, {**_D, "text": "D"}]}, "differs from the main text but is not marked"),
 ])
@@ -274,8 +274,9 @@ def test_standalone_apparatus_reemits_the_editions(monkeypatch):
     cli.main(["apparatus", "--work", "Iliad"])
     assert calls == ["apparatus", "edition"]
     calls.clear()
+    # The Odyssey has von der Mühll's text since 2026-12-07.
     cli.main(["apparatus", "--work", "Odyssey"])
-    assert calls == ["apparatus"]
+    assert calls == ["apparatus", "edition"]
 
 
 def test_preflight_rejects_an_edition_line_without_tokens_when_the_main_text_has_them(tmp_path):
@@ -340,3 +341,236 @@ def test_emit_refuses_a_spine_built_from_other_readings(tmp_path, monkeypatch):
     editions.tokens_path("ed").write_text(json.dumps({"segments": []}), encoding="utf-8")
     with pytest.raises(ValueError, match="all --work"):
         editions.emit(manifest)
+
+
+# --- whole editions (`text`): von der Mühll's Odyssey ------------------------
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("[κοῦροι δὲ κρητῆρας ἐπεστέψαντο ποτοῖο.]", ("κοῦροι δὲ κρητῆρας ἐπεστέψαντο ποτοῖο.", True, True)),
+    ("[δαιτρὸς δὲ κρειῶν πίνακας παρέθηκεν ἀείρας", ("δαιτρὸς δὲ κρειῶν πίνακας παρέθηκεν ἀείρας", True, False)),
+    ("παντοίων, παρὰ δέ σφι τίθει χρύσεια κύπελλα.]", ("παντοίων, παρὰ δέ σφι τίθει χρύσεια κύπελλα.", False, True)),
+    ("[πόντον ἐπ' ἀτρύγετον δερκέσκετο δάκρυα λείβων].", ("πόντον ἐπ' ἀτρύγετον δερκέσκετο δάκρυα λείβων.", True, True)),
+    ("[ἀλλ' ἕπεο προτέρω, ἵνα τοι πὰρ ξείνια θείω.]\"", ("ἀλλ' ἕπεο προτέρω, ἵνα τοι πὰρ ξείνια θείω.\"", True, True)),
+    ("[’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·]", ("’κέκλυτέ μευ μύθων, κακά περ πάσχοντες ἑταῖροι·", True, True)),
+    ("ἄνδρα μοι ἔννεπε", ("ἄνδρα μοι ἔννεπε", False, False)),
+    ("[ἄνδρα]!", ("ἄνδρα!", True, True)),
+    ("«[ἄνδρα]»", ("«ἄνδρα»", True, True)),
+    ("—[ἄνδρα]", ("—ἄνδρα", True, True)),
+])
+def test_unbracket(line, expected):
+    assert editions._unbracket(line, "x") == expected
+
+
+@pytest.mark.parametrize("line", ["ἄνδρα [μοι] ἔννεπε", "ἄνδρα μοι] ἔννεπε", "[ἄνδρα] μοι ἔννεπε", "]ἄνδρα[", "ἄνδρα [μοι"])
+def test_a_bracket_inside_a_line_stops_the_build(line):
+    with pytest.raises(ValueError, match="inside the line"):
+        editions._unbracket(line, "x")
+
+
+def _tei(tmp_path, books: dict[int, list[tuple[str, str]]]):
+    body = "".join(f'<div type="book" n="{b}"><head>Τ</head>'
+                   + "".join(f'<l n="{n}">{t}<pb/></l>' for n, t in lines) + "</div>"
+                   for b, lines in books.items())
+    p = tmp_path / "e.xml"
+    p.write_text(f'<TEI xmlns="http://www.tei-c.org/ns/1.0"><text><body>{body}</body></text></TEI>', encoding="utf-8")
+    return p
+
+
+def test_read_whole_text_brackets_every_line_of_a_run(tmp_path):
+    p = _tei(tmp_path, {1: [("1", "α"), ("2", "[β"), ("3", "γ"), ("4", "δ.]"), ("5", "ε")]})
+    got = editions.read_whole_text(p)
+    assert [(n, v["bracketed"]) for n, v in got[1].items()] == [(1, False), (2, True), (3, True), (4, True), (5, False)]
+    assert got[1][4]["text"] == "δ."
+
+
+@pytest.mark.parametrize("lines, match", [
+    ([("1", "[α"), ("2", "β")], "never closes"),
+    ([("1", "α]")], "never opened"),
+    ([("1", "[α"), ("2", "[β]")], "opens inside the run"),
+    ([("1", "α"), ("1", "β")], "twice"),
+    ([("t", "α")], "numbered 't'"),
+    # An apparatus inside a verse line stops the build (Codex's review).
+    ([("1", "<app><lem>ἄνδρα</lem><rdg>ἄνδρες</rdg></app>")], "markup inside a verse line"),
+    ([("1", "ἄνδρα<note>x</note>")], "markup inside a verse line"),
+    ([("1", "ἄνδρα<pb>νόθος</pb> μοι")], "markup inside a verse line"),
+    ([("1", "λό<pb> </pb>γος")], "markup inside a verse line"),
+])
+def test_read_whole_text_fails_loudly(tmp_path, lines, match):
+    with pytest.raises(ValueError, match=match):
+        editions.read_whole_text(_tei(tmp_path, {1: lines}))
+
+
+@pytest.mark.parametrize("vdm, murray, expected", [
+    # Elision written ' against ʼ, quotation marks, capitals, punctuation, accents: no mark.
+    ("ἀλλ' οὐδ' ὧς ἑτάρους ἐρρύσατο, ἱέμενός περ·", "ἀλλʼ οὐδʼ ὣς ἑτάρους ἐρρύσατο, ἱέμενός περ·", None),
+    ("ἐκ τοῦ δ' οὔτ' Ὀδυσῆα\"", "ἐκ τοῦ δʼ οὔτʼ Ὀδυσῆα", None),
+    ("Ἄνδρα μοι ἔννεπε, Μοῦσα,", "ἄνδρα μοι ἔννεπε, μοῦσα,", None),
+    # Other letters: movable nu, another word (1.2, 11.390).
+    ("πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσε·", "πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν·", "letters"),
+    ("ἔγνω δ' αἶψ' ἐμὲ κεῖνος, ἐπεὶ ἴδεν ὀφθαλμοῖσι·", "ἔγνω δʼ αἶψʼ ἔμʼ ἐκεῖνος, ἐπεὶ πίεν αἷμα κελαινόν·", "letters"),
+    # Word division and elision only (1.26, 1.212); -οισ' against -οις.
+    ("ἔνθ' ὅ γε τέρπετο δαιτὶ", "ἔνθʼ ὅ γʼ ἐτέρπετο δαιτὶ", "division"),
+    ("ἐγὼν ἴδον οὔτ' ἐμὲ κεῖνος.\"", "ἐγὼν ἴδον οὔτʼ ἔμʼ ἐκεῖνος.", "division"),
+    ("ἐν μεγάροισ' ἔχεν", "ἐν μεγάροις ἔχεν", "division"),
+    # Codex's review of dbfa5bc43: capitals and other punctuation are no difference.
+    ("ΛΟΓΟΣ", "λόγος", None),
+    ("ἄνδρα!", "ἄνδρα.", None),
+    ("«ἄνδρα»", "ἄνδρα", None),
+    # Sol's recheck: a ’ that closes a ‘ is a quotation mark, not elision;
+    # one with no ‘ before it elides (Murray, 23.283 γήρα’ ὕπο).
+    ("‘λόγος’", "λόγος", None),
+    ("γήρα' ὕπο", "γήρα’ ὕπο", None),
+    # Sol's third read: nested quotations, and a quote mark touching a word.
+    ("‘ἔφη ‘λόγος’ μῦθος’", "ἔφη λόγος μῦθος", None),
+    ("ἔφη‘λόγος!’", "ἔφη λόγος", None),
+])
+def test_whole_difference(vdm, murray, expected):
+    assert editions.whole_difference(vdm, murray) == expected
+
+
+def _ref(lines):
+    return {"work": "w", "edition": "main", "segments": [
+        {"id": "1:1", "book": 1, "column": "1", "lines": [{"n": n, "text": t} for n, t in lines]}]}
+
+
+def test_whole_spine_marks_differences_adds_and_brackets():
+    ref = _ref([(1, "ἄνδρα μοι"), (2, "πλάγχθη ἔπερσεν"), (4, "δ")])
+    text = {1: {1: {"text": "Ἄνδρα μοι", "bracketed": False}, 2: {"text": "πλάγχθη ἔπερσε", "bracketed": True},
+                3: {"text": "γ", "bracketed": True}, 4: {"text": "δ", "bracketed": False}}}
+    sp = editions.whole_spine(ref, {"id": "e", "label": {"full": "E"}, "adds": [{"book": 1, "lines": [3]}]}, text)
+    assert sp["segments"][0]["lines"] == [
+        {"n": 1, "text": "Ἄνδρα μοι"},
+        {"n": 2, "text": "πλάγχθη ἔπερσε", "bracketed": True,
+         "edition": {"reference": "πλάγχθη ἔπερσεν", "difference": "letters"}},
+        {"n": 3, "text": "γ", "bracketed": True, "edition": {"difference": "added"}},
+        {"n": 4, "text": "δ"},
+    ]
+    assert sp["edition_id"] == "e" and sp["segments"][0]["id"] == "1:1"
+
+
+@pytest.mark.parametrize("text, adds, match", [
+    ({1: {1: {"text": "α", "bracketed": False}}}, [], "lacks the main text's lines"),
+    ({1: {1: {"text": "α", "bracketed": False}, 2: {"text": "β", "bracketed": False},
+          3: {"text": "γ", "bracketed": False}}}, [], "added verses"),
+    ({2: {}}, [], "books"),
+])
+def test_whole_spine_fails_loudly(text, adds, match):
+    with pytest.raises(ValueError, match=match):
+        editions.whole_spine(_ref([(1, "α"), (2, "β")]), {"id": "e", "label": {"full": "E"}, "adds": adds}, text)
+
+
+def _whole_emitted(tmp_path, ed_lines=None, source=None):
+    """A work dir with a whole edition 'vm' built from <tmp>/sources/e.xml."""
+    from homer_pipeline.preflight import WorkManifest
+
+    _tei(tmp_path, {1: source or [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ")]})
+    (tmp_path / "sources").mkdir()
+    (tmp_path / "e.xml").rename(tmp_path / "sources" / "e.xml")
+    main = {"segments": [{"id": "1:1", "greek": [{"n": 1, "text": "α μοι"}, {"n": 2, "text": "β ἔπερσεν"}],
+                          "english": {"text": "e"}}], "apparatus": {"scenes": [{"lines": [1, 2]}]}}
+    lines = ed_lines if ed_lines is not None else [
+        {"n": 1, "text": "Α μοι"},
+        {"n": 2, "text": "β ἔπερσε", "bracketed": True, "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+        {"n": 3, "text": "γ", "edition": {"difference": "added"}}]
+    ed = {"segments": [{"id": "1:1", "greek": lines, "english": {"text": "e"}}],
+          "apparatus": {"scenes": [{"lines": [1, 3]}]}}
+    d = tmp_path / "ed" / "vm"
+    d.mkdir(parents=True)
+    (d / "book-01.json").write_text(json.dumps(ed), encoding="utf-8")
+    (d / "scansion-01.json").write_text(json.dumps({"lines": {f"1.{n}": {} for n in (1, 2, 3)}}), encoding="utf-8")
+    marked: dict = {}
+    for l in lines:
+        if "edition" in l:
+            marked[l["edition"]["difference"]] = marked.get(l["edition"]["difference"], 0) + 1
+    (d / "edition.json").write_text(json.dumps({
+        "schema_version": "edition.v1", "id": "vm", "books": 1, "lines": len(lines), "marked": marked,
+        "readings_sha256": editions.readings_hash(tmp_path / "sources" / "e.xml")}), encoding="utf-8")
+    manifest = WorkManifest(work_id="fixture", path=tmp_path / "manifests" / "fixture.yaml", data={
+        "books": [{"n": 1}], "greek_editions": [{"id": "vm", "text": "e.xml", "adds": [{"book": 1, "lines": [3]}]}]})
+    loaded = {"book-01.json": main, "manifest.json": {"greekEditions": [{"id": "vm", "path": "ed/vm/"}]}}
+    problems: list = []
+    from homer_pipeline.preflight import _validate_greek_editions
+    _validate_greek_editions(manifest, tmp_path, loaded, problems)
+    return [m for _w, _f, m in problems]
+
+
+def test_preflight_accepts_a_whole_text_edition(tmp_path):
+    assert _whole_emitted(tmp_path) == []
+
+
+@pytest.mark.parametrize("lines, expect", [
+    ([{"n": 1, "text": "Α μοι"}, {"n": 2, "text": "β ἔπερσε", "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+      {"n": 3, "text": "γ", "edition": {"difference": "added"}}], "1.2 bracketing differs from its source file's"),
+    ([{"n": 1, "text": "Α μοι"}, {"n": 2, "text": "β ἔπερσε", "bracketed": True},
+      {"n": 3, "text": "γ", "edition": {"difference": "added"}}], "1.2 difference mark is not the one"),
+    ([{"n": 1, "text": "Α μοὶ"}, {"n": 2, "text": "β ἔπερσε", "bracketed": True, "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+      {"n": 3, "text": "γ", "edition": {"difference": "added"}}], "1.1 is not its source file's line"),
+    ([{"n": 1, "text": "Α μοι"}, {"n": 2, "text": "β ἔπερσε", "bracketed": True, "edition": {"difference": "letters", "reference": "x"}},
+      {"n": 3, "text": "γ", "edition": {"difference": "added"}}], "1.2 names a reference"),
+])
+def test_preflight_rejects_a_broken_whole_edition(tmp_path, lines, expect):
+    assert any(m.startswith(expect) for m in _whole_emitted(tmp_path, lines))
+
+
+def test_preflight_rejects_a_whole_edition_missing_a_source_line(tmp_path):
+    # The source has 1.4, which neither the emitted book nor the main text has.
+    src = [("1", "Α μοι"), ("2", "[β ἔπερσε]"), ("3", "γ"), ("4", "δ")]
+    assert any(m.startswith("lines differ from the edition's source file: missing [4]")
+               for m in _whole_emitted(tmp_path, source=src))
+
+
+def test_preflight_rejects_whole_edition_tokens_that_stage_3_would_not_make(tmp_path):
+    from homer_pipeline.preflight import _fresh_tokens
+
+    good = _fresh_tokens("Α μοι")
+    assert [t["t"] for t in good] == ["Α", "μοι"]
+    for tokens in (good[:1], [{**good[0], "k": "wrong"}, good[1]]):
+        lines = [{"n": 1, "text": "Α μοι", "tokens": tokens},
+                 {"n": 2, "text": "β ἔπερσε", "bracketed": True, "tokens": _fresh_tokens("β ἔπερσε"),
+                  "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+                 {"n": 3, "text": "γ", "tokens": _fresh_tokens("γ"), "edition": {"difference": "added"}}]
+        d = tmp_path / f"{len(tokens)}-{tokens[0]['k']}"
+        d.mkdir()
+        assert "1.1 tokens are not stage 3's tokens of its text" in _whole_emitted(d, lines)
+
+
+def test_preflight_checks_an_added_verses_tokens(tmp_path):
+    from homer_pipeline.preflight import _fresh_tokens
+
+    lines = [{"n": 1, "text": "Α μοι", "tokens": _fresh_tokens("Α μοι")},
+             {"n": 2, "text": "β ἔπερσε", "bracketed": True, "tokens": _fresh_tokens("β ἔπερσε"),
+              "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+             {"n": 3, "text": "γ", "tokens": [{"t": "γ", "o": 0, "k": "wrong"}], "edition": {"difference": "added"}}]
+    assert "1.3 tokens are not stage 3's tokens of its text" in _whole_emitted(tmp_path, lines)
+
+
+def test_preflight_rejects_an_edition_book_the_work_does_not_have(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions
+
+    manifest, loaded = _emitted(tmp_path)
+    (tmp_path / "ed" / "ed" / "book-25.json").write_text("{}", encoding="utf-8")
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, loaded, problems)
+    assert "book files the work does not have: ['book-25.json']" in [m for _w, _f, m in problems]
+
+
+def test_preflight_requires_tokens_on_an_added_verse_when_the_main_text_has_them(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions, _fresh_tokens
+
+    _whole_emitted(tmp_path)  # writes the source, the edition and its record
+    main = {"segments": [{"id": "1:1", "greek": [{"n": 1, "text": "α μοι", "tokens": _fresh_tokens("α μοι")},
+                                                {"n": 2, "text": "β ἔπερσεν", "tokens": _fresh_tokens("β ἔπερσεν")}],
+                          "english": {"text": "e"}}], "apparatus": {"scenes": [{"lines": [1, 2]}]}}
+    path = tmp_path / "ed" / "vm" / "book-01.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    for l in doc["segments"][0]["greek"]:
+        l["tokens"] = None if l["n"] == 3 else _fresh_tokens(l["text"])
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    from homer_pipeline.preflight import WorkManifest
+    manifest = WorkManifest(work_id="fixture", path=tmp_path / "manifests" / "fixture.yaml", data={
+        "books": [{"n": 1}], "greek_editions": [{"id": "vm", "text": "e.xml", "adds": [{"book": 1, "lines": [3]}]}]})
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, {"book-01.json": main, "manifest.json": {
+        "greekEditions": [{"id": "vm", "path": "ed/vm/"}]}}, problems)
+    assert "1.3 tokens are not stage 3's tokens of its text" in [m for _w, _f, m in problems]

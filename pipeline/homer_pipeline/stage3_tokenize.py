@@ -42,6 +42,17 @@ _STRIP = _PUNCT + _SIGLA
 
 
 _APOSTROPHES = "'’᾽ʼ"  # ', ’, ᾽ (koronis), ʼ
+# ’ at a word's START opens a quotation in the TLG's encoding (von der
+# Mühll's Odyssey: ’κέκλυτέ μευ μύθων, 10.189); its elision and prodelision
+# mark is the straight ' ('θελ', Il. 1.277), which stays.
+_OPEN_QUOTE = "’"
+_LEAD = _STRIP + _OPEN_QUOTE
+
+
+def _lead(raw: str) -> int:
+    """How many characters _clean strips from the front of a word: the
+    token's offset within it."""
+    return len(raw) - len(raw.lstrip(_LEAD))
 
 
 def _is_greek_letter(ch: str) -> bool:
@@ -63,7 +74,7 @@ def _clean(raw: str) -> tuple[str, bool]:
     """Strip punctuation/sigla from both edges; keep a trailing elision
     apostrophe. Returns (token, had_sigla)."""
     had_sigla = any(ch in _SIGLA for ch in raw)
-    token = raw.strip(_STRIP)
+    token = raw.strip(_STRIP).lstrip(_LEAD)
     # Inner sigla (rare: † within a corrupt word, <> around a supplement
     # inside a word) are removed too; the surface form keeps only letters
     # and apostrophes.
@@ -102,7 +113,9 @@ def tokenize(spine: dict) -> tuple[dict, list[dict], list[dict]]:
                     sigla_log.append({"ref": ref, "raw": raw, "kept": token})
                 if not token:
                     continue
-                entry = {"t": token, "o": m.start()}
+                # The token starts after what _clean stripped from the front
+                # (an opening quotation mark: "ὦ πάτερ, 24.373).
+                entry = {"t": token, "o": m.start() + _lead(raw)}
                 try:
                     entry["k"] = to_beta_key(token)
                 except ValueError as err:

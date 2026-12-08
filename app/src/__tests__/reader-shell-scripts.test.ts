@@ -26,7 +26,13 @@ beforeEach(() => {
 describe('footer Greek credit', () => {
   it('the static credit is the SSR edition, not always the work\'s main Greek source', () => {
     expect(shell).toMatch(/Greek text: <span id="footer-greek"[^>]*>\{footerGreek\}<\/span>/);
-    expect(shell).toMatch(/const footerGreek = \(ssrEdition && greekCredits\[ssrEdition\]\) \|\| work\.greekSource\.short;/);
+    expect(shell).toMatch(/const footerGreek = \(ssrEdition && greekCredits\[ssrEdition\]\) \|\| `\$\{work\.greekSource\.short\} \(\$\{work\.greekSource\.licence\}\)`;/);
+  });
+
+  it('each credit carries its own licence: an edition with a credit of its own (von der Mühll) is not under the work\'s', () => {
+    expect(shell).toMatch(/\[e\.id, e\.credit \?\? `\$\{i === 0 \? e\.short : `\$\{e\.short\}, on \$\{all\[0\]\.short\}`\} \(\$\{work\.greekSource\.licence\}\)`\]/);
+    // The licence is inside the swapped span, so it changes with the edition.
+    expect(shell).not.toMatch(/\{footerGreek\}<\/span> \(\{work\.greekSource\.licence\}\)/);
   });
 
   it('follows edition-state, and ignores an edition it has no credit for', () => {

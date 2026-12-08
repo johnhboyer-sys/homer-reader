@@ -86,3 +86,57 @@ def test_capitalized_token_falls_back_to_lowercase_when_no_capitalized_analysis(
 
 def test_capitalized_token_with_no_analysis_at_all_returns_none():
     assert s4.resolve_key("qzqzqz", True, {}) is None
+
+
+# ── a second Greek edition must not change the main text's analyses ────────
+#
+# Bug (found by the edition-search lane, 2026-12-07): stage 4 pooled von der
+# Mühll's tokens with Murray's before resolving keys, so a form that Murray
+# prints lowercase and von der Mühll capitalises (ἅρπυιαι / Ἅρπυιαι) took the
+# proper-name reading in Murray's own text too, and Murray's lemma index
+# changed. An edition may add analyses only for forms the main text lacks.
+
+def _doc(*tokens):
+    return {"segments": [{"id": "s1", "column": "1.", "lines": [
+        {"n": i + 1, "tokens": [{"t": t, "k": k}]} for i, (t, k) in enumerate(tokens)
+    ]}]}
+
+
+def _a(lemma):
+    return [{"lemma_id": 1, "form": lemma, "lemma": lemma, "gloss": "", "parse": ""}]
+
+
+_FOUND = {
+    "a(/rpuiai": _a("a(/rpuia"),
+    "*(/arpuiai": _a("*a(/rpuia"),
+    "nu/mfhs": _a("nu/mfh"),
+    "*nu/mfhs": _a("*nu/mfhs"),
+    "*)/artemis": _a("*)/artemis"),
+}
+
+
+def test_an_edition_does_not_change_how_the_main_text_resolves():
+    main = _doc(("ἅρπυιαι", "a(/rpuiai"), ("νύμφης", "nu/mfhs"))
+    edition = _doc(("Ἅρπυιαι", "a(/rpuiai"), ("Νύμφης", "nu/mfhs"))["segments"]
+    alone, _ = s4.resolve_texts(main, [], _FOUND, {})
+    beside, _ = s4.resolve_texts(main, edition, _FOUND, {})
+    assert alone == {"a(/rpuiai": "a(/rpuiai", "nu/mfhs": "nu/mfhs"}
+    assert beside == alone
+
+
+def test_an_edition_still_resolves_the_forms_the_main_text_lacks():
+    main = _doc(("ἅρπυιαι", "a(/rpuiai"))
+    edition = _doc(("Ἄρτεμις", "a)/rtemis"), ("ζζζ", "zzz"))["segments"]
+    resolved, unmatched = s4.resolve_texts(main, edition, _FOUND, {})
+    assert resolved == {"a(/rpuiai": "a(/rpuiai", "a)/rtemis": "*)/artemis"}
+    assert [u["key"] for u in unmatched] == ["zzz"]
+
+
+def test_the_scan_for_an_edition_cannot_widen_the_main_texts_lookup():
+    # The edition's capitalised form puts "*(/arpuiai" in the scan; Murray's
+    # lowercase form must still resolve only among its own variants.
+    main = _doc(("ἅρπυιαι", "a(/rpuiai"))
+    found = {"*(/arpuiai": _a("*a(/rpuia")}
+    alone, un_alone = s4.resolve_texts(main, [], found, {})
+    beside, un_beside = s4.resolve_texts(main, _doc(("Ἅρπυιαι", "a(/rpuiai"))["segments"], found, {})
+    assert (beside, un_beside) == (alone, un_alone)

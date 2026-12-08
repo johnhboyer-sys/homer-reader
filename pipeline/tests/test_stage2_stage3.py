@@ -1,4 +1,6 @@
 import json
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -89,8 +91,10 @@ def test_tokenize_records_offsets_boundaries_sigla_and_is_idempotent():
         {"t": "τῷ", "o": 0, "k": "tw=|"},
         {"t": "λόγος", "o": 3, "k": "lo/gos"},
     ]
+    # "†λόγος† ἀγαθός": the token starts after the obelus (it was once
+    # recorded at 0, the obelus's own offset).
     assert tokens["segments"][1]["lines"][1]["tokens"] == [
-        {"t": "λόγος", "o": 0, "k": "lo/gos"},
+        {"t": "λόγος", "o": 1, "k": "lo/gos"},
         {"t": "ἀγαθός", "o": 8, "k": "a)gaqo/s"},
     ]
     assert sigla_log == [{"ref": "1094b2", "raw": "†λόγος†", "kept": "λόγος"}]
@@ -146,3 +150,28 @@ def test_deterministic_stage2_stage3_smoke_matches_golden_fixture():
         (FIXTURES / "deterministic_stage2_stage3_golden.json").read_text(encoding="utf-8")
     )
     assert smoke == expected
+
+
+def _toks(text: str) -> list[dict]:
+    spine = {"work": "w", "segments": [{"id": "1:1", "book": 1, "column": "1", "lines": [{"n": 1, "text": text}]}]}
+    doc, _sigla, failures = tokenize(spine)
+    assert not failures
+    return doc["segments"][0]["lines"][0]["tokens"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    # Od. 24.373 and 10.189 as von der Mühll's text prints them (TLG encoding).
+    ('"ὦ πάτερ, ἦ', [("ὦ", 1), ("πάτερ", 3), ("ἦ", 10)]),
+    ("’κέκλυτέ μευ μύθων,", [("κέκλυτέ", 1), ("μευ", 9), ("μύθων", 13)]),
+    ("‘\"ἀλλ' ἄγε", [("ἀλλ'", 2), ("ἄγε", 7)]),
+])
+def test_a_token_after_an_opening_quotation_mark_starts_after_it(text, expected):
+    got = _toks(text)
+    assert [(t["t"], t["o"]) for t in got] == expected
+    assert all(text[t["o"]:t["o"] + len(t["t"])] == t["t"] for t in got)
+
+
+def test_prodelision_keeps_its_straight_apostrophe():
+    # Il. 1.277: 'θελ' is ἐθέλε with its first letter elided, not a quotation.
+    t = _toks("μήτε σὺ Πηλείδη 'θελ' ἐριζέμεναι βασιλῆϊ")[3]
+    assert t == {"t": "'θελ'", "o": 16, "k": t["k"]}
