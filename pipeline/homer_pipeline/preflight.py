@@ -392,7 +392,8 @@ def _validate_greek_editions(
     """Every Greek edition the manifest declares (`greek_editions`) is emitted
     whole under <work>/ed/<id>/ by the 'edition' stage: a book and a scansion
     file per book, each book holding the main text's lines plus the declared
-    added verses, an edition.json whose counts match the books, and an entry in
+    added verses, an edition.json whose counts match the books, a Greek-only
+    search index (the six files, no English index), and an entry in
     manifest.json. An ed/ folder no manifest declares fails too."""
     work = manifest.work_id
     declared = {e.get("id"): e for e in manifest.data.get("greek_editions") or [] if isinstance(e, dict)}
@@ -442,6 +443,7 @@ def _validate_greek_editions(
             problems.append((work, where, f"book files the work does not have: {extra_files[:5]}"))
         marked: dict[str, int] = {}
         books = lines = 0
+        ed_books: list[dict] = []
         for book in manifest.data.get("books", []):
             n = book.get("n") if isinstance(book, dict) else None
             main = loaded.get(f"book-{n:02d}.json") if isinstance(n, int) else None
@@ -454,6 +456,7 @@ def _validate_greek_editions(
             except Exception as exc:
                 problems.append((work, f"{where}/{name}", f"book or scansion missing or invalid: {exc}"))
                 continue
+            ed_books.append(doc)
             main_by_n = {l["n"]: l for s in main.get("segments", []) for l in s.get("greek", [])}
             main_tokens = any(l.get("tokens") for l in main_by_n.values())
             ed_lines = [l for s in doc.get("segments", []) for l in s.get("greek", [])]
@@ -513,6 +516,83 @@ def _validate_greek_editions(
             problems.append((work, f"{where}/edition.json",
                              f"counts {record.get('books')}/{record.get('lines')}/{record.get('marked')} "
                              f"do not match the books ({books}/{lines}/{marked})"))
+        _validate_edition_search(work, eid, ed_root, ed_books, problems)
+
+
+def _validate_edition_search(
+    work: str,
+    eid: str,
+    ed_root: Path,
+    ed_books: list[dict],
+    problems: list[Problem],
+) -> None:
+    """ed/<id>/search/ holds the six Greek index files and agrees with the
+    edition's books: token counts, one meta entry per segment in order, and
+    chapter_bounds at each scene's first token. An edition has no English index."""
+    from .stage6_search import GREEK_INDEX_FILES
+
+    where = f"ed/{eid}/search"
+    search = ed_root / eid / "search"
+    missing = [name for name in GREEK_INDEX_FILES if not (search / name).is_file()]
+    for name in missing:
+        problems.append((work, f"{where}/{name}", f"{where}/{name} is missing"))
+    if missing:
+        return
+
+    def load(name: str):
+        try:
+            return json.loads((search / name).read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append((work, f"{where}/{name}", f"invalid JSON: {exc}"))
+            return None
+
+    offsets = load("offsets.json")
+    grammar = load("grammar-dict.json")
+    meta = load("meta.json")
+    if not isinstance(offsets, dict) or not isinstance(grammar, dict) or not isinstance(meta, list):
+        return
+
+    n_tokens = 0
+    seg_ids: list = []
+    for doc in ed_books:
+        for seg in doc.get("segments") or []:
+            seg_ids.append(seg.get("id"))
+            for line in seg.get("greek") or []:
+                n_tokens += len(line.get("tokens") or [])
+    width = grammar.get("width")
+    size = (search / "grammar-col.bin").stat().st_size
+    if isinstance(width, int) and width > 0 and size % width == 0:
+        col_n = size // width
+    else:
+        col_n = None
+    off_n = offsets.get("token_count")
+    gram_n = grammar.get("token_count")
+    if off_n != n_tokens or gram_n != n_tokens or col_n != n_tokens:
+        problems.append((
+            work, f"{where}/offsets.json",
+            f"token_count {off_n} (grammar {gram_n}, column {col_n}) "
+            f"disagrees with the edition's {n_tokens} tokens",
+        ))
+    if [m.get("id") if isinstance(m, dict) else None for m in meta] != seg_ids:
+        problems.append((work, f"{where}/meta.json",
+                         "meta.json entries do not match the edition's segments in order"))
+        return
+    seg_idx = {str(m["id"]): i for i, m in enumerate(meta)}
+    scenes_of: dict = {}
+    seg_of_book: dict = {}
+    for doc in ed_books:
+        scenes_of[doc.get("book")] = [
+            f"{s['lines'][0]}-{s['lines'][1]}"
+            for s in ((doc.get("apparatus") or {}).get("scenes") or [])
+        ]
+        for seg in doc.get("segments") or []:
+            si = seg_idx.get(str(seg.get("id")))
+            if si is None:
+                continue
+            seg_of_book[doc.get("book")] = si
+    _check_scene_chapter_bounds(
+        work, f"{where}/offsets.json", offsets, scenes_of, seg_of_book, problems,
+    )
 
 
 def _readings_line_problem(l: dict, d: str | None, ref: dict, unbracketed: bool) -> str | None:
@@ -1347,6 +1427,57 @@ def _validate_apparatus(
     _validate_apparatus_vocab_emitted(manifest, data_dir, problems)
 
 
+def _check_scene_chapter_bounds(
+    work_id: str,
+    where: str,
+    offsets: dict,
+    scenes_of: dict,
+    seg_of_book: dict,
+    problems: list[Problem],
+) -> None:
+    """chapter_bounds increase strictly, name the book's scenes, and each
+    starts at the first token of its scene's first line."""
+    by_book: dict[int, list[dict]] = {}
+    for b in offsets.get("chapter_bounds") or []:
+        by_book.setdefault(b.get("book"), []).append(b)
+    segs = offsets.get("segments") or []
+    base = offsets.get("seg_base_offset") or []
+    for book, names in sorted(scenes_of.items()):
+        bounds = by_book.get(book) or []
+        if not bounds:
+            problems.append((work_id, where, f"book {book} has no scene bounds"))
+            continue
+        starts = [b["start"] for b in bounds]
+        if any(b <= a for a, b in zip(starts, starts[1:])):
+            problems.append((work_id, where, f"book {book}: scene bound starts do not increase"))
+        if [b["chapter"] for b in bounds] != names:
+            problems.append((work_id, where, f"book {book}: chapter_bounds do not match the book's scenes"))
+            continue
+        si = seg_of_book.get(book)
+        if si is None or si >= len(segs) or si >= len(base):
+            continue
+        for b in bounds:
+            local = b["start"] - base[si]
+            first = b["chapter"].split("-")[0]
+            line = None
+            for n, count in segs[si]["line_runs"]:
+                # A first line with no token: the scene starts where that
+                # line would (Codex review of e03973358).
+                if local < count or (local == 0 and count == 0 and str(n) == first):
+                    line = n
+                    break
+                local -= count
+            if str(line) != first:
+                problems.append((work_id, where, f"book {book}: bound {b['chapter']} starts at line {line}"))
+            elif local != 0:
+                # Inside the right line but past its first word: the
+                # words before the start would count in the scene before.
+                problems.append((
+                    work_id, where,
+                    f"book {book}: bound {b['chapter']} is not at the first word of line {line}",
+                ))
+
+
 def _validate_search_port(work_id: str, work_dir: Path, problems: list[Problem]) -> None:
     """The files the ported search reads (docs/search-port/PLAN.md): one
     English index per translation the books carry, each counting the same
@@ -1419,46 +1550,9 @@ def _validate_search_port(work_id: str, work_dir: Path, problems: list[Problem])
     # -- Scene bounds.
     offsets = load("offsets.json")
     if offsets is not None:
-        by_book: dict[int, list[dict]] = {}
-        for b in offsets.get("chapter_bounds") or []:
-            by_book.setdefault(b.get("book"), []).append(b)
-        segs = offsets.get("segments") or []
-        base = offsets.get("seg_base_offset") or []
-        for book, names in sorted(scenes_of.items()):
-            bounds = by_book.get(book) or []
-            if not bounds:
-                problems.append((work_id, "search/offsets.json", f"book {book} has no scene bounds"))
-                continue
-            starts = [b["start"] for b in bounds]
-            if any(b <= a for a, b in zip(starts, starts[1:])):
-                problems.append((work_id, "search/offsets.json",
-                                 f"book {book}: scene bound starts do not increase"))
-            if [b["chapter"] for b in bounds] != names:
-                problems.append((work_id, "search/offsets.json",
-                                 f"book {book}: chapter_bounds do not match the book's scenes"))
-                continue
-            si = seg_of_book.get(book)
-            if si is None or si >= len(segs) or si >= len(base):
-                continue
-            for b in bounds:
-                local = b["start"] - base[si]
-                first = b["chapter"].split("-")[0]
-                line = None
-                for n, count in segs[si]["line_runs"]:
-                    # A first line with no token: the scene starts where that
-                    # line would (Codex review of e03973358).
-                    if local < count or (local == 0 and count == 0 and str(n) == first):
-                        line = n
-                        break
-                    local -= count
-                if str(line) != first:
-                    problems.append((work_id, "search/offsets.json",
-                                     f"book {book}: bound {b['chapter']} starts at line {line}"))
-                elif local != 0:
-                    # Inside the right line but past its first word: the
-                    # words before the start would count in the scene before.
-                    problems.append((work_id, "search/offsets.json",
-                                     f"book {book}: bound {b['chapter']} is not at the first word of line {line}"))
+        _check_scene_chapter_bounds(
+            work_id, "search/offsets.json", offsets, scenes_of, seg_of_book, problems,
+        )
 
     # -- Where each scene starts in each translation's words.
     eng = load("eng-chapters.json")

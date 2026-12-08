@@ -1,0 +1,12 @@
+{
+ "greek_lemmata": 4,
+ "greek_forms": 4,
+ "english_terms": 6,
+ "chapter_bounds": 2,
+ "segments": 1,
+ "tokens": 5,
+ "signatures": 5,
+ "tokens_unanalysed": 1,
+ "ngram_form_tokens": 4,
+ "ngram_multi_lemma": 1
+}

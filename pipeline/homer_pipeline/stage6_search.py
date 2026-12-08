@@ -62,6 +62,11 @@ All of these are copied to build/dist/{work}/search/ by stage7. Stage 6 also
 writes a per-work n-gram fold-stream file to build/ngrams/{work}.json (NOT
 copied to dist by stage7 — it is cross-work scratch consumed by the separate
 stage8 phrase-index build).
+
+write_greek_index() builds the six Greek files for any tokens document.
+run() calls it for the reference text, then writes the English index, the
+n-gram stream and the reports. An edition's emit calls it alone and writes
+only those six files under ed/<id>/search/.
 """
 
 from __future__ import annotations
@@ -88,6 +93,17 @@ _FOLD = re.compile(r"[^a-z']")  # keep only base letters and apostrophe
 # The canonical scenes (apparatus_scenes.SCENES_DIR); a module constant so a
 # test can point it elsewhere.
 SCENES_DIR = REPO_ROOT / "apparatus" / "scenes"
+
+# The Greek half of the search index. An edition's ed/<id>/search/ holds
+# exactly these: no English index, no n-gram stream, no summary or report.
+GREEK_INDEX_FILES = (
+    "greek_lemma.json",
+    "greek_form.json",
+    "meta.json",
+    "offsets.json",
+    "grammar-dict.json",
+    "grammar-col.bin",
+)
 
 # -- The English word split -----------------------------------------------------
 # Ported verbatim from aristotle_pipeline.stage6_search at aristotle-reader
@@ -509,27 +525,29 @@ def _curated_entries(entries: list[dict], lemma_map: dict[str, list[str]]) -> li
     return filter_parses(enriched)
 
 
-def run(manifest: Manifest) -> Path:
-    tokens_doc = json.loads(
-        (BUILD_DIR / "stage3" / "tokens.json").read_text(encoding="utf-8")
-    )
-    key_map = json.loads(
-        (BUILD_DIR / "stage4" / "key_map.json").read_text(encoding="utf-8")
-    )
-    analyses = json.loads(
-        (BUILD_DIR / "stage4" / "analyses.json").read_text(encoding="utf-8")
-    )
-    english = json.loads(
-        (BUILD_DIR / "stage1" / "english_chunks.json").read_text(encoding="utf-8")
-    )
-    # Used only to curate the grammar signature (see _curated_entries above);
-    # absent on a stage6-only rerun predating stage5, in which case the
-    # signature falls back to Morpheus's raw analyses, unfiltered.
-    lemma_map_path = BUILD_DIR / "stage5" / "lemma_map.json"
-    lemma_map = (
-        json.loads(lemma_map_path.read_text(encoding="utf-8"))
-        if lemma_map_path.exists() else {}
-    )
+def write_greek_index(
+    tokens_doc: dict,
+    key_map: dict,
+    analyses: dict,
+    lemma_map: dict,
+    english: dict,
+    scene_books: list[dict],
+    *,
+    work_id: str,
+    out_dir: Path,
+    expected_line_gaps: list | None = None,
+) -> dict:
+    """The Greek half of the search index, for any tokens document.
+
+    Writes greek_lemma.json, greek_form.json, meta.json, offsets.json,
+    grammar-dict.json and grammar-col.bin into ``out_dir``. ``english`` is
+    the reference translation's chunks, so meta.json keeps that english_head
+    for the same segment ids. ``scene_books`` are the scenes offsets count
+    by. Raises, writing nothing, when the offset, grammar or stream check
+    fails. The file bytes are part of the reference build: run() stays
+    byte-identical.
+    """
+    out_dir = Path(out_dir)
 
     # Ordered segment list for index keys
     segments = tokens_doc["segments"]
@@ -598,20 +616,6 @@ def run(manifest: Manifest) -> Path:
     greek_lemma = _dedupe(lemma_posts)
     greek_form = _dedupe(form_posts)
 
-    # -- English inverted index -----------------------------------------------
-    # word -> [[seg_idx, word_pos], ...] in document order; word_pos counts
-    # every word of the segment's English as english_words() splits it
-    # (aristotle-reader 7ddd67b7ef, stage6_search.py:439-450).
-    eng_posts: dict[str, list] = defaultdict(list)
-    for seg in segments:
-        eng = eng_by_id.get(seg["id"])
-        if not eng:
-            continue
-        si = seg_idx[seg["id"]]
-        for pos, word in enumerate(english_words(eng["text"])):
-            eng_posts[word].append([si, pos])
-    english_idx = dict(eng_posts)
-
     # -- Segment metadata -----------------------------------------------------
     meta = []
     for seg in segments:
@@ -670,13 +674,6 @@ def run(manifest: Manifest) -> Path:
         if not book_bounds or book_bounds[-1]["book"] != seg["book"]:
             book_bounds.append({"book": seg["book"], "start": seg_base_offset[i]})
 
-    scenes_path = SCENES_DIR / f"{manifest.work_id}.json"
-    if not scenes_path.exists():
-        raise ValueError(
-            f"stage6: {scenes_path} is missing; the search counts hits by scene "
-            "and needs every book's scenes"
-        )
-    scene_books = json.loads(scenes_path.read_text(encoding="utf-8"))["books"]
     chapter_bounds = scene_chapter_bounds(scene_books, segments, seg_base_offset)
 
     offsets = {
@@ -731,7 +728,7 @@ def run(manifest: Manifest) -> Path:
                     for word in (a.get("parse") or "").replace("(", " ").replace(")", " ").split():
                         check_known_tag(
                             word,
-                            work_id=manifest.work_id,
+                            work_id=work_id,
                             surface=tok.get("t") or key,
                             key=key,
                         )
@@ -770,7 +767,7 @@ def run(manifest: Manifest) -> Path:
         form_stream, lemma_stream, greek_form, greek_lemma, seg_base_offset, token_count
     )
     offsets_check = check_offsets(
-        offsets, segments, manifest.data.get("expected_line_gaps") or []
+        offsets, segments, expected_line_gaps or []
     )
     grammar_check = check_grammar(
         grammar_dict, column, offsets, segments, key_map, analyses, _signature_fn
@@ -783,7 +780,6 @@ def run(manifest: Manifest) -> Path:
                 + "\n  ".join(check["problems"][:20])
             )
 
-    out_dir = BUILD_DIR / "stage6"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "offsets.json").write_text(
         json.dumps(offsets, ensure_ascii=False), encoding="utf-8"
@@ -794,6 +790,104 @@ def run(manifest: Manifest) -> Path:
     (out_dir / "grammar-col.bin").write_bytes(
         struct.pack(f"<{len(column)}{'I' if width == 4 else 'H'}", *column)
     )
+
+    (out_dir / "greek_lemma.json").write_text(
+        json.dumps(greek_lemma, ensure_ascii=False), encoding="utf-8"
+    )
+    (out_dir / "greek_form.json").write_text(
+        json.dumps(greek_form, ensure_ascii=False), encoding="utf-8"
+    )
+    (out_dir / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    return {
+        "greek_lemma": greek_lemma,
+        "greek_form": greek_form,
+        "meta": meta,
+        "offsets": offsets,
+        "token_count": token_count,
+        "book_bounds": book_bounds,
+        "chapter_bounds": chapter_bounds,
+        "form_stream": form_stream,
+        "lemma_stream": lemma_stream,
+        "seg_base_offset": seg_base_offset,
+        "offsets_check": offsets_check,
+        "grammar_check": grammar_check,
+        "streams_check": streams_check,
+    }
+
+
+def run(manifest: Manifest) -> Path:
+    tokens_doc = json.loads(
+        (BUILD_DIR / "stage3" / "tokens.json").read_text(encoding="utf-8")
+    )
+    key_map = json.loads(
+        (BUILD_DIR / "stage4" / "key_map.json").read_text(encoding="utf-8")
+    )
+    analyses = json.loads(
+        (BUILD_DIR / "stage4" / "analyses.json").read_text(encoding="utf-8")
+    )
+    english = json.loads(
+        (BUILD_DIR / "stage1" / "english_chunks.json").read_text(encoding="utf-8")
+    )
+    # Used only to curate the grammar signature (see _curated_entries above);
+    # absent on a stage6-only rerun predating stage5, in which case the
+    # signature falls back to Morpheus's raw analyses, unfiltered.
+    lemma_map_path = BUILD_DIR / "stage5" / "lemma_map.json"
+    lemma_map = (
+        json.loads(lemma_map_path.read_text(encoding="utf-8"))
+        if lemma_map_path.exists() else {}
+    )
+
+    scenes_path = SCENES_DIR / f"{manifest.work_id}.json"
+    if not scenes_path.exists():
+        raise ValueError(
+            f"stage6: {scenes_path} is missing; the search counts hits by scene "
+            "and needs every book's scenes"
+        )
+    scene_books = json.loads(scenes_path.read_text(encoding="utf-8"))["books"]
+
+    out_dir = BUILD_DIR / "stage6"
+    built = write_greek_index(
+        tokens_doc,
+        key_map,
+        analyses,
+        lemma_map,
+        english,
+        scene_books,
+        work_id=manifest.work_id,
+        out_dir=out_dir,
+        expected_line_gaps=manifest.data.get("expected_line_gaps") or [],
+    )
+    greek_lemma = built["greek_lemma"]
+    greek_form = built["greek_form"]
+    meta = built["meta"]
+    token_count = built["token_count"]
+    book_bounds = built["book_bounds"]
+    chapter_bounds = built["chapter_bounds"]
+    form_stream = built["form_stream"]
+    lemma_stream = built["lemma_stream"]
+    offsets_check = built["offsets_check"]
+    grammar_check = built["grammar_check"]
+    streams_check = built["streams_check"]
+
+    segments = tokens_doc["segments"]
+    seg_idx = {s["id"]: i for i, s in enumerate(segments)}
+    eng_by_id = {c["id"]: c for c in english["chunks"]}
+
+    # -- English inverted index -----------------------------------------------
+    # word -> [[seg_idx, word_pos], ...] in document order; word_pos counts
+    # every word of the segment's English as english_words() splits it
+    # (aristotle-reader 7ddd67b7ef, stage6_search.py:439-450).
+    eng_posts: dict[str, list] = defaultdict(list)
+    for seg in segments:
+        eng = eng_by_id.get(seg["id"])
+        if not eng:
+            continue
+        si = seg_idx[seg["id"]]
+        for pos, word in enumerate(english_words(eng["text"])):
+            eng_posts[word].append([si, pos])
+    english_idx = dict(eng_posts)
 
     # The n-gram source goes OUTSIDE build/stage6, which is per-work scratch and
     # is overwritten by the next work. The corpus n-gram pass is a separate
@@ -816,17 +910,8 @@ def run(manifest: Manifest) -> Path:
         ),
         encoding="utf-8",
     )
-    (out_dir / "greek_lemma.json").write_text(
-        json.dumps(greek_lemma, ensure_ascii=False), encoding="utf-8"
-    )
-    (out_dir / "greek_form.json").write_text(
-        json.dumps(greek_form, ensure_ascii=False), encoding="utf-8"
-    )
     (out_dir / "english.json").write_text(
         json.dumps(english_idx, ensure_ascii=False), encoding="utf-8"
-    )
-    (out_dir / "meta.json").write_text(
-        json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8"
     )
     summary = {
         "greek_lemmata": len(greek_lemma),

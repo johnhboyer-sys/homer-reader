@@ -1,0 +1,1 @@
+{"work": "refgold", "token_count": 5, "book_bounds": [{"book": 1, "start": 0}], "chapter_bounds": [{"book": 1, "chapter": "1-2", "start": 0, "accuracy": "exact"}, {"book": 1, "chapter": "4-4", "start": 4, "accuracy": "exact"}], "form": ["mhnin", "aeide", null, "tis", "hrwwn"], "lemma": [["mhnis"], ["aeidw", "aoidos"], null, null, ["hrws"]]}

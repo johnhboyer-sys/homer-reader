@@ -22,9 +22,12 @@ The build uses this module three times:
 - the ``edition`` stage (``emit``), after the apparatus steps, copies each
   finished book of the main text to ``<work>/ed/<id>/book-NN.json`` with the
   edition's Greek lines in place of the main text's, writes the edition's own
-  scansion, and ``edition.json``.
+  scansion and ``edition.json``, and a Greek-only search index at
+  ``<work>/ed/<id>/search/`` (the six Greek files stage 6 builds, counted by
+  this edition's own scenes, added verses included).
 
-Search, lemma pages, repetitions and the other indexes stay on the main text.
+Lemma pages, repetitions, the English indexes and the other indexes stay on
+the main text.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ import copy
 import hashlib
 import json
 import re
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -444,12 +448,25 @@ def _scenes_cover(doc: dict, added: set[int], where: str) -> None:
         before[0]["lines"] = [before[0]["lines"][0], n]
 
 
+def _greek_index_inputs() -> dict:
+    """Stage 4/5 and the reference English, shared by every edition's index."""
+    lemma_path = BUILD_DIR / "stage5" / "lemma_map.json"
+    return {
+        "key_map": json.loads((BUILD_DIR / "stage4" / "key_map.json").read_text(encoding="utf-8")),
+        "analyses": json.loads((BUILD_DIR / "stage4" / "analyses.json").read_text(encoding="utf-8")),
+        "english": json.loads((BUILD_DIR / "stage1" / "english_chunks.json").read_text(encoding="utf-8")),
+        "lemma_map": json.loads(lemma_path.read_text(encoding="utf-8")) if lemma_path.exists() else {},
+    }
+
+
 def emit(manifest: Manifest) -> list[dict]:
     """The edition stage: write <work>/ed/<id>/ from the finished main books."""
     from .apparatus_scansion import scan_line
+    from .stage6_search import write_greek_index
 
     dist = BUILD_DIR / "dist" / manifest.work_id
     out = []
+    index_inputs = None
     for edition in declared(manifest):
         eid = edition["id"]
         if not spine_path(eid).exists():
@@ -463,12 +480,16 @@ def emit(manifest: Manifest) -> list[dict]:
         tok_by_seg = {s["id"]: {l["n"]: l["tokens"] for l in s["lines"]} for s in tokens["segments"]}
         target = dist / "ed" / eid
         if target.exists():
-            for old in target.iterdir():
-                old.unlink()
+            for old in list(target.iterdir()):
+                if old.is_dir():
+                    shutil.rmtree(old)
+                else:
+                    old.unlink()
         target.mkdir(parents=True, exist_ok=True)
 
         n_books = n_lines = 0
         marked: dict[str, int] = {}
+        scene_books: list[dict] = []
         for seg in spine["segments"]:
             book_path = dist / f"book-{seg['book']:02d}.json"
             doc = json.loads(book_path.read_text(encoding="utf-8"))
@@ -482,6 +503,10 @@ def emit(manifest: Manifest) -> list[dict]:
             out_seg["greek"] = [_line_entry(l, tok_by_seg[seg["id"]][l["n"]]) for l in seg["lines"]]
             _scenes_cover(doc, added, f"{eid}: book {seg['book']}")
             (target / book_path.name).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+            scene_books.append({
+                "book": seg["book"],
+                "scenes": (doc.get("apparatus") or {}).get("scenes") or [],
+            })
 
             scansion = {f"{seg['book']}.{l['n']}": scan_line([t["t"] for t in tok_by_seg[seg["id"]][l["n"]]])
                         for l in seg["lines"]}
@@ -495,6 +520,20 @@ def emit(manifest: Manifest) -> list[dict]:
             for l in seg["lines"]:
                 if "edition" in l:
                     marked[l["edition"]["difference"]] = marked.get(l["edition"]["difference"], 0) + 1
+
+        if index_inputs is None:
+            index_inputs = _greek_index_inputs()
+        write_greek_index(
+            tokens,
+            index_inputs["key_map"],
+            index_inputs["analyses"],
+            index_inputs["lemma_map"],
+            index_inputs["english"],
+            scene_books,
+            work_id=manifest.work_id,
+            out_dir=target / "search",
+            expected_line_gaps=manifest.data.get("expected_line_gaps") or [],
+        )
 
         record = edition_record(edition, n_books, n_lines, marked)
         (target / "edition.json").write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")

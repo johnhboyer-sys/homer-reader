@@ -1,0 +1,10 @@
+{
+ "work_id": "refgold",
+ "expected_line_gaps": [
+  {
+   "book": 1,
+   "after": 2,
+   "next": 4
+  }
+ ]
+}

@@ -62,6 +62,9 @@ import { AUTHENTIC_IDS, HAS_SPEAKERS, getWork } from './works';
 //   spo      1 = words inside any speech. The old page wrote so=1, which
 //            clashes with the sort order above: so=1 still reads as spo=1
 //            (1 is no sort), and is never written
+//   ed       the Greek edition a Greek-only search reads where a poem holds
+//            it (works.ts greekEditions); absent = each poem's main text.
+//            Written only with a Greek or proximity search, as in greek-plays
 //   gr       read only: the old page's one-book grammar search, "case:gen,
 //            number:pl". With no c, it reads as a lone grammar term (c=g:...)
 
@@ -127,6 +130,7 @@ export interface UrlSearch {
   pageSize: PageSize;      // hits per results page
   book: number | null;     // Homer: one book of the one poem searched
   speech: SpeechFilter | null; // Homer: words inside speeches, or one speaker's
+  ed: string | null;       // the Greek edition searched; null = each poem's main text
 }
 
 /** Homer's speech filter: inside any speech, or one speaker's lines. */
@@ -144,7 +148,7 @@ export const emptyUrlSearch = (allWorks: string[]): UrlSearch => ({
   grk: '', eng: '', grkMode: 'all', engMode: 'all', matchMode: 'lemma',
   accent: false, punctuation: false, caseExact: false, langOp: DEFAULT_LANG_OP, engForms: true, works: [...allWorks], trans: null, workFilter: null,
   lemmas: [], xforms: [], xphrases: [], combo: null, speaker: null, view: 'page', facets: {},
-  context: '3', sort: 'page', pageSize: '40', book: null, speech: null,
+  context: '3', sort: 'page', pageSize: '40', book: null, speech: null, ed: null,
 });
 
 const MODES: SearchMode[] = ['all', 'any', 'phrase'];
@@ -289,6 +293,7 @@ export function encodeSearchUrl(s: UrlSearch, allWorks: string[]): string {
       if (s.xphrases.length) put('xp', s.xphrases.join(','));
     }
   }
+  if (s.ed && (combo || s.lemmas.length || grk)) put('ed', s.ed);
   if (combo && s.trans) put('t', s.trans);
   if (combo && s.xforms.length) put('xf', s.xforms.join(','));
   if (!out.length) return '';
@@ -342,6 +347,7 @@ export function decodeSearchUrl(search: string | URLSearchParams, allWorks: stri
   s.caseExact = false;   // cs is ignored: case never matters
   s.engForms = p.get('ef') !== '0';
   s.trans = p.get('t') || null;
+  s.ed = (p.get('ed') ?? '').trim() || null;
   const wf = p.get('wf');
   s.workFilter = wf && allWorks.includes(wf) ? wf : null;
   s.lemmas = list(p.get('l'));

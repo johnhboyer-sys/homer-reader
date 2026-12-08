@@ -40,6 +40,7 @@
     type Reading,
     type SearchOutcome,
     pool,
+    edKey,
     resolveHeadwordKeys,
     corpusHeadwordDeps,
     type HeadwordKeyDeps,
@@ -208,6 +209,7 @@
     order: number;     // chapter position within the book, for sorting
     title?: string;    // the scene's summary, where the book has one
     draft?: boolean;   // the scene apparatus is AI-drafted, pending review
+    ed?: string;       // the Greek edition these hits were read from
     instances: Instance[];
   }
 
@@ -1058,8 +1060,10 @@
     const eng = new Map<string, EngChapters | null>();
     const failed: string[] = [];
     const english = new Set(results.filter(r => r.engMatch).map(r => r.work));
+    const edOf = new Map<string, string | undefined>();
+    for (const r of results) if (!edOf.has(r.work)) edOf.set(r.work, r.ed);
     await Promise.all([...new Set(results.map(r => r.work))].map(async work => {
-      const [o, e] = await Promise.allSettled([loadOffsets(work), english.has(work) ? loadEngChapters(work) : Promise.resolve({})]);
+      const [o, e] = await Promise.allSettled([loadOffsets(edKey(work, edOf.get(work))), english.has(work) ? loadEngChapters(work) : Promise.resolve({})]);
       offsets.set(work, o.status === 'fulfilled' ? o.value : null);
       eng.set(work, e.status === 'fulfilled' ? e.value : null);
       if (o.status === 'rejected' || e.status === 'rejected') failed.push(work);
@@ -1157,6 +1161,9 @@
     }));
     if (run !== rowsRun) return;
     for (const b of rowBooks) {
+      // An edition has no row table of its own; the reference table would
+      // count the wrong scenes once the edition adds a verse.
+      if (b.results.some(r => r.ed)) continue;
       const { work, meta } = b.results[0];
       const book: TableBook | undefined = tables.get(work)?.books[String(meta.book)];
       const outline = outlines.get(work);
@@ -1624,11 +1631,11 @@
     if (!ctx.grkAccentTerms.length && !ctx.grkCaseTerms.length) return results;
     const pass = (tok: string) => (!ctx.grkAccentTerms.length || accentTokenMatch(tok, ctx.grkAccentTerms))
       && (!ctx.grkCaseTerms.length || caseTokenMatch(tok, ctx.grkCaseTerms));
-    const pairs = [...new Set(results.filter(r => r.grkMatch).map(r => `${r.work}:${r.meta.book}`))];
+    const pairs = [...new Set(results.filter(r => r.grkMatch).map(r => `${r.work}:${r.meta.book}:${r.ed ?? ''}`))];
     const segs = new Map<string, Segment>();
     await pool(pairs, 8, async pair => {
-      const [w, b] = pair.split(':');
-      try { for (const s of (await fetchBook(w, Number(b))).segments) segs.set(`${w}:${s.id}`, s); }
+      const [w, b, ed] = pair.split(':');
+      try { for (const s of (await fetchBook(w, Number(b), editionPath(w, ed))).segments) segs.set(`${w}:${s.id}`, s); }
       catch (err) { console.warn(`search: book failed for ${pair} —`, err); }
     });
     return results.flatMap(r => {
@@ -2383,7 +2390,10 @@
     if (!filter || !results.length) return results;
     if (!(await ensureSpeechData())) throw new Error('The speeches did not load, so the speech filter could not be applied. Try again.');
     const works = [...new Set(results.map(r => r.work))];
-    const offsets = new Map(await Promise.all(works.map(async w => [w, await loadOffsets(w)] as const)));
+    const offsets = new Map(await Promise.all(works.map(async w => {
+      const ed = results.find(r => r.work === w)?.ed;
+      return [w, await loadOffsets(edKey(w, ed))] as const;
+    })));
     const segIdx = new Map(works.map(w => [w, new Map(offsets.get(w)!.segments.map((sg, i) => [`${sg.book}:${sg.column}`, i]))]));
     const segs = new Map<string, Segment>();
     const pairs = [...new Set(results.filter(r => r.engHits?.length).map(r => `${r.work}:${r.meta.book}`))];
@@ -2666,7 +2676,8 @@
     for (const g of groups) {
       let sec = sections.get(g.work);
       if (!sec) {
-        sec = { key: `page:${g.work}`, work: g.work, groups: [{ key: `page:${g.work}`, label: title(g.work), instances: [], runs: [] }] };
+        const short = g.ed ? getWork(g.work)?.greekEditions?.find(e => e.id === g.ed)?.short : undefined;
+        sec = { key: `page:${g.work}`, work: g.work, groups: [{ key: `page:${g.work}`, label: short ? `${title(g.work)} · ${short}` : title(g.work), instances: [], runs: [] }] };
         sections.set(g.work, sec);
       }
       const vg = sec.groups[0];
@@ -2907,10 +2918,17 @@
     // of a grammatical or proximity search — not whatever begins like the
     // typed text. The `loc=` value composes through the work's citation
     // scheme: "17a" for Stephanus, which has no user-facing lines.
-    return (work: string, book: number, column: string, line: number, trans?: string, hits?: number[]) =>
-      `${BASE_URL}${workPath(work, book)}?${base}${base ? '&' : ''}`
-      + `${trans ? `trans=${encodeURIComponent(trans)}&` : ''}`
-      + `${hits?.length ? `hlt=${column}:${hits.join(',')}&` : ''}loc=${formatLocValue(work, column, line)}`;
+    return (work: string, book: number, column: string, line: number, trans?: string, hits?: number[], ed?: string) => {
+      // An edition with a paired translation opens beside it. One without is
+      // honoured only in the Greek view (loadEdition).
+      const edition = ed ? getWork(work)?.greekEditions?.find(e => e.id === ed) : undefined;
+      const edQs = !edition ? ''
+        : edition.pairs?.length ? `ed=${encodeURIComponent(edition.id)}&`
+        : `ed=${encodeURIComponent(edition.id)}&view=greek&`;
+      return `${BASE_URL}${workPath(work, book)}?${base}${base ? '&' : ''}`
+        + `${trans ? `trans=${encodeURIComponent(trans)}&` : ''}`
+        + `${hits?.length ? `hlt=${column}:${hits.join(',')}&` : ''}${edQs}loc=${formatLocValue(work, column, line)}`;
+    };
   }
 
   // `clipped` with only `words` marked: the words' places in the text the
@@ -2947,6 +2965,8 @@
     perHit = false,
   ): Promise<{ groups: ChapterGroup[]; failed: string[]; segs: Map<string, Segment> }> {
     const textContext = context;
+    const edOfWork = new Map<string, string>();
+    for (const r of results) if (r.ed && !edOfWork.has(r.work)) edOfWork.set(r.work, r.ed);
     const wbPairs = [...new Set(results.map(r => `${r.work}:${r.meta.book}`))];
     const workSet = [...new Set(results.map(r => r.work))];
     const failed: string[] = [];
@@ -2972,7 +2992,7 @@
       if (!outline) { failed.push(pair); return; }
       const chapters = outline[String(b)] ?? [];
       try {
-        const data = await fetchBook(w, b);
+        const data = await fetchBook(w, b, editionPath(w, edOfWork.get(w)));
         for (const s of data.segments) segMap.set(`${w}:${s.id}`, s);
         books.set(pair, data);
         lookups.set(pair, chapterLookup(data, chapters));
@@ -3019,7 +3039,7 @@
       const key = `${work}:${book}:${ch.chapter}`;
       let g = gmap.get(key);
       if (!g) {
-        g = { work, book, chapter: ch.chapter, order: ch.order, ...sceneOf(work, book, ch.chapter), instances: [] };
+        g = { work, book, chapter: ch.chapter, order: ch.order, ed: edOfWork.get(work), ...sceneOf(work, book, ch.chapter), instances: [] };
         gmap.set(key, g);
       }
       g.instances.push(inst);
@@ -3098,7 +3118,7 @@
           const inst: Instance = { lang: 'grk', work: r.work, book: r.meta.book, seg: r.meta.id, surface, form: greekFold(surface ?? ''), group: formKey(spelling), spellings: [spelling], column: seg.column, line, sub, ref: formatCite(r.work, seg.column, line, sub), html: windows?.length
             ? greekKwic(r.work, seg, kept, greekReach, [own[0], own[own.length - 1]], after)
             : greekKwic(r.work, seg, [pos], greekReach),
-            toks: own, grkHits: 1, jumpUrl: jumpFor(r.work, r.meta.book, seg.column, line, undefined, kept) + (sub ? sub : ''), held, speaker, unit, at: pos, ch: places.grk(r, pos) };
+            toks: own, grkHits: 1, jumpUrl: jumpFor(r.work, r.meta.book, seg.column, line, undefined, kept, r.ed) + (sub ? sub : ''), held, speaker, unit, at: pos, ch: places.grk(r, pos) };
           // Drawn by whole lines, a window runs on to its last word's line;
           // a window that runs on into the next section keeps its words.
           const last = own[own.length - 1];
@@ -3508,7 +3528,7 @@
         const toks = held.flatMap(inst => inst.toks ?? [inst.at!]).sort((a, b) => a - b);
         return {
           lang: held.length ? 'grk' : 'eng', work, book, column, line, ref: formatCite(work, column),
-          html: whole.greek, jumpUrl: toks.length ? jumpFor(work, book, column, line, undefined, toks) : whole.rows[0]?.jumpUrl ?? jumpFor(work, book, column, line),
+          html: whole.greek, jumpUrl: toks.length ? jumpFor(work, book, column, line, undefined, toks, edOfWork.get(work)) : whole.rows[0]?.jumpUrl ?? jumpFor(work, book, column, line, undefined, undefined, edOfWork.get(work)),
           rows: whole.rows.length ? whole.rows : undefined, pairEnglish: whole.pair, whole, isSection: true,
           toks, grkHits: held.reduce((n, inst) => n + (inst.grkHits ?? 0), 0), seg: seg.id, at: toks[0] ?? 0, surface: held[0]?.surface, form: held[0]?.form,
           group: held[0]?.group, spellings: held.flatMap(inst => inst.spellings ?? []),
@@ -3607,6 +3627,34 @@
   // "any inflection" results are not: they are a step taken from a search,
   // and the URL keeps the search they were taken from.
   const WORK_IDS = WORKS.map(w => w.id);
+  // One row per non-reference edition. The poem is named when the edition's
+  // own short label does not already name it.
+  const editionChoices: { id: string; label: string }[] = [];
+  {
+    const seen = new Set<string>();
+    for (const w of WORKS) {
+      for (const e of (w.greekEditions ?? []).slice(1)) {
+        if (!e.path || seen.has(e.id)) continue;
+        seen.add(e.id);
+        const owners = WORKS.filter(o => (o.greekEditions ?? []).slice(1).some(x => x.id === e.id));
+        const unnamed = owners.filter(o => !e.short.includes(o.title));
+        editionChoices.push({
+          id: e.id,
+          label: unnamed.length ? `${unnamed.map(o => o.title).join(', ')} · ${e.short}` : e.short,
+        });
+      }
+    }
+  }
+  let greekEd = '';
+  function editionPath(work: string, ed?: string): string {
+    if (!ed) return '';
+    return getWork(work)?.greekEditions?.find(e => e.id === ed)?.path ?? '';
+  }
+  // The address's ed=, if this site offers that edition (search-url.ts).
+  function editionFromLocation(search = ''): string {
+    const id = decodeSearchUrl(search, WORK_IDS).ed;
+    return id && editionChoices.some(e => e.id === id) ? id : '';
+  }
   let lastSearch: UrlSearch | null = null;   // the submitted search, as written
 
   function currentSearch(): UrlSearch {
@@ -3627,6 +3675,7 @@
       pageSize,
       book: selectedWorks.size === 1 ? bookChoice : null,
       speech,
+      ed: greekEd || null,
     };
   }
 
@@ -3712,6 +3761,7 @@
     pageSize = s.pageSize;
     speakerMode = (SPEAKERS ? s.speaker?.mode : null) ?? 'anyone';
     speakerNames = new Set(SPEAKERS ? s.speaker?.names ?? [] : []);
+    greekEd = editionFromLocation(window.location.search);
     // A filter arriving in the address bar is shown, not hidden in a shut panel.
     if (SPEAKERS && s.speaker) speakerOpen = true;
   }
@@ -3730,6 +3780,7 @@
   async function searchFromUrl() {
     popup = null;
     closeSugg();
+    greekEd = editionFromLocation(window.location.search);
     const s = decodeSearchUrl(window.location.search, WORK_IDS);
     const load = ++urlLoad;
     // A link may spell a lemma whose index uses a different headword key.
@@ -3832,6 +3883,7 @@
     phoneQuery = window.matchMedia?.(PHONE);
     phoneQuery?.addEventListener?.('change', onPhone);
     const s = decodeSearchUrl(window.location.search, WORK_IDS);
+    greekEd = editionFromLocation(window.location.search);
     if (hasSearch(s)) searchFromUrl();
     else showTry = true;
   });
@@ -3949,8 +4001,9 @@
         grkPhrase: !comboActive && !soloLemmaActive && !runningText && grkMode === 'phrase',
         speaker: speakerFilter,
       };
+      const chosenEd = greekEd || null;
       const { results: found, failedWorks: failed, approximateTurns: approximate, approximateChapters: chaptersApproximate, unsearchedTranslations, unresolvedTerms, unnarrowed } = comboActive
-        ? await searchCombo(comboSearchSlots, comboOptions, works)
+        ? await searchCombo(comboSearchSlots, comboOptions, works, chosenEd)
         // Picked headwords are OR-ed: choosing two spellings of one word, or two
         // homonyms, asks for either, never for both in the same passage.
         // 'headword', not 'lemma': the picks ARE the headword keys. Under
@@ -3958,10 +4011,10 @@
         // every headword that spelling can belong to — ἤν back to εἰμί and ὅς —
         // which is exactly what the picker exists to rule out.
         : soloLemmaActive
-          ? await search(soloLemma.picked.join(' '), engQuery, 'any', engMode, 'or', works, 'headword', engForms, speakerFilter)
+          ? await search(soloLemma.picked.join(' '), engQuery, 'any', engMode, 'or', works, 'headword', engForms, speakerFilter, chosenEd)
           : runningText
             ? await searchText(works, run)
-            : await search(grkQuery, engQuery, grkMode, engMode, 'or', works, matchMode === 'text' ? 'lemma' : matchMode, engForms, speakerFilter);
+            : await search(grkQuery, engQuery, grkMode, engMode, 'or', works, matchMode === 'text' ? 'lemma' : matchMode, engForms, speakerFilter, chosenEd);
       if (run !== searchRun) return;
       // Accents and case exact, the book, and the speech filter: applied
       // before anything counts the results.
@@ -5031,6 +5084,16 @@
           </div>
         </div>
 {/if}
+        {#if editionChoices.length}
+          <label class="edition-pick">Greek text to search
+            <select aria-label="Greek text to search" value={greekEd} on:change={(e) => (greekEd = e.currentTarget.value)}>
+              <option value="">Each poem's main text</option>
+              {#each editionChoices as ed (ed.id)}
+                <option value={ed.id}>{ed.label}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
       </div>
       {#if lang === 'both'}          <details class="opt join" on:toggle={closeOtherOpts}>
             <summary><span class="sr-only">Hits match </span><b>{OP_LABEL[langOp]}{@render caret()}</b></summary>

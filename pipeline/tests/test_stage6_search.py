@@ -422,3 +422,74 @@ def test_merge_search_checks_folds_new_sections_into_an_existing_report():
     )
     assert set(report["checks"]) == {"columns", "offsets", "grammar", "ngram_streams"}
     assert report["ok"] is False  # one failing section fails the whole report
+
+
+_STAGE6_OUT = (
+    "greek_lemma.json",
+    "greek_form.json",
+    "meta.json",
+    "offsets.json",
+    "grammar-dict.json",
+    "grammar-col.bin",
+    "english.json",
+    "summary.json",
+    "grammar_report.json",
+)
+
+
+def test_reference_search_output_is_byte_identical(tmp_path, monkeypatch):
+    """run() and write_greek_index() match the bytes the unmodified stage6
+    wrote for this fixture (tests/fixtures/stage6_reference/golden)."""
+    import json
+
+    import homer_pipeline.config as config
+    import homer_pipeline.stage6_search as stage6
+    from homer_pipeline.config import Manifest
+    from homer_pipeline.stage6_search import write_greek_index
+
+    fixture = Path(__file__).resolve().parent / "fixtures" / "stage6_reference"
+    inputs = json.loads((fixture / "input" / "manifest.json").read_text(encoding="utf-8"))
+    tokens = json.loads((fixture / "input" / "tokens.json").read_text(encoding="utf-8"))
+    key_map = json.loads((fixture / "input" / "key_map.json").read_text(encoding="utf-8"))
+    analyses = json.loads((fixture / "input" / "analyses.json").read_text(encoding="utf-8"))
+    english = json.loads((fixture / "input" / "english_chunks.json").read_text(encoding="utf-8"))
+    lemma_map = json.loads((fixture / "input" / "lemma_map.json").read_text(encoding="utf-8"))
+    scenes = json.loads((fixture / "input" / "scenes.json").read_text(encoding="utf-8"))
+
+    build = tmp_path / "build"
+    for name, doc in (
+        ("stage3/tokens.json", tokens),
+        ("stage4/key_map.json", key_map),
+        ("stage4/analyses.json", analyses),
+        ("stage1/english_chunks.json", english),
+        ("stage5/lemma_map.json", lemma_map),
+    ):
+        path = build / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    (scenes_dir / "refgold.json").write_text(json.dumps(scenes, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(stage6, "BUILD_DIR", build)
+    monkeypatch.setattr(stage6, "SCENES_DIR", scenes_dir)
+    monkeypatch.setattr(config, "BUILD_DIR", build)
+
+    manifest = Manifest(
+        {"work": {"id": inputs["work_id"]}, "expected_line_gaps": inputs["expected_line_gaps"]},
+        tmp_path / "manifests" / "refgold.yaml",
+    )
+    out = stage6.run(manifest)
+    golden = fixture / "golden"
+    for name in _STAGE6_OUT:
+        assert (out / name).read_bytes() == (golden / name).read_bytes(), name
+    assert (build / "ngrams" / "refgold.json").read_bytes() == (golden / "ngram.json").read_bytes()
+
+    direct = tmp_path / "direct"
+    write_greek_index(
+        tokens, key_map, analyses, lemma_map, english, scenes["books"],
+        work_id=inputs["work_id"],
+        out_dir=direct,
+        expected_line_gaps=inputs["expected_line_gaps"],
+    )
+    for name in _STAGE6_OUT[:6]:
+        assert (direct / name).read_bytes() == (golden / name).read_bytes(), name

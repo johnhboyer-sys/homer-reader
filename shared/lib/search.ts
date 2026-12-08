@@ -28,7 +28,33 @@ const DEFAULT_ROOT = import.meta.env.PUBLIC_DATA_ROOT
   : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/data`;
 const ROOT = () =>
   (globalThis as { __ARISTOTLE_DATA_ROOT__?: string }).__ARISTOTLE_DATA_ROOT__ ?? DEFAULT_ROOT;
-const searchBase = (work: string) => `${ROOT()}/${work}/search`;
+
+/** The edition a Greek-only query searches, or undefined for the reference.
+ * The reference is a work's first edition (its path is empty). A work that
+ * does not list the id, and a query that also has English, stay on it. */
+export function greekEditionOf(
+  work: string, ed: string | null | undefined, english: boolean,
+): string | undefined {
+  if (!ed || english) return undefined;
+  const eds = getWork(work)?.greekEditions;
+  if (!eds?.length) return undefined;
+  const found = eds.find(e => e.id === ed);
+  if (!found || found === eds[0] || !found.path) return undefined;
+  return found.id;
+}
+
+/** Index key. An edition is `<work>@<id>` so its memo never meets the reference. */
+export function edKey(work: string, ed?: string | null): string {
+  const id = greekEditionOf(work, ed, false);
+  return id ? `${work}@${id}` : work;
+}
+
+// The reference (no edition, or the first) keeps `<work>/search/`. Any other
+// edition's files sit under its own path: `<work>/<path>search/`.
+const searchBase = (work: string, ed?: string) => {
+  const path = ed ? (getWork(work)?.greekEditions?.find(e => e.id === ed)?.path ?? '') : '';
+  return `${ROOT()}/${work}/${path}search`;
+};
 
 // -- Data types -----------------------------------------------------------
 
@@ -98,8 +124,8 @@ export type MatchMode = 'lemma' | 'form' | 'headword';
 // actually needs it. This keeps the request burst small, which matters on
 // Safari/WebKit, where a large simultaneous fetch burst can drop a request with
 // "TypeError: Load failed" and (via Promise.all) sink the whole search. The
-// lexical search reads the corpus shards instead (see below) and falls back to
-// these files only for what the shards do not hold.
+// lexical search reads each work's own files. An edition key (`<work>@<id>`)
+// reads the same files under that edition's path.
 
 // Each loader memoises through lib/memo.ts, which evicts a rejection so a
 // transient drop can be retried — a rejected promise must NOT stay cached
@@ -109,11 +135,16 @@ export type MatchMode = 'lemma' | 'form' | 'headword';
 // prefix (so a path could not collide with a work called "lemma-map") and now
 // does not.
 
-// A per-work index is keyed `<work>/<file>`, the same string the error message
-// quotes; the search directory sits between the two in the URL.
+// A per-work index is keyed `<work>/<file>`, or `<work>@<edition>/<file>`.
+// The search directory sits between the two in the URL.
 const searchUrl = (key: string) => {
-  const at = key.indexOf('/');
-  return `${searchBase(key.slice(0, at))}/${key.slice(at + 1)}`;
+  const slash = key.indexOf('/');
+  const head = key.slice(0, slash);
+  const file = key.slice(slash + 1);
+  const at = head.indexOf('@');
+  const work = at < 0 ? head : head.slice(0, at);
+  const ed = at < 0 ? undefined : head.slice(at + 1);
+  return `${searchBase(work, ed)}/${file}`;
 };
 
 const _index = memoAsyncBy<string, unknown>(key =>
@@ -853,6 +884,9 @@ export interface EngHit { translation: string; positions: number[]; matches?: nu
 
 export interface SearchResult {
   work: string;           // which work this hit belongs to
+  // Set when the hit was read from a non-reference Greek edition. Absent on
+  // the reference, and on any hit from a query that also searched English.
+  ed?: string;
   meta: SegMeta;
   grkMatch: boolean;
   engMatch: boolean;      // true iff engHits is non-empty
@@ -1032,6 +1066,9 @@ export interface SearchOutcome {
   // precision the source does not have.
   approximateChapters?: string[];
   approximateTurns?: string[];
+  // Works that hold the chosen edition but were searched in their reference
+  // text, because the query also has English. An edition has no English index.
+  mainText?: string[];
 }
 
 // Positions of a single term across segments: seg_idx → [token positions].
@@ -1192,23 +1229,9 @@ function greekGroups(
 
 interface WorkOutcome { results: SearchResult[]; unsearched: string[] }
 
-// -- Corpus search shards ---------------------------------------------------
-//
-// Stage 9 merges every work's lexical indexes into one set per stream, split
-// by a word's first two letters: {word: {source: postings}}. A query fetches
-// only the shards its words can fall in — "justice" is one shard, where it
-// used to be every work's english.json — and the postings are the per-work
-// ones unchanged, so the matching here runs on them as it always did.
-// index.json lists each stream's shards and sources: the work for Greek,
-// "<work>/<slot>" for English. A source it does not list (a corpus built
-// before the shards, or a translation the desktop app imported) is read from
-// the work's own file, as is everything when the shards are absent.
-
-type Stream = 'lemma' | 'form' | 'english';
-interface ShardListing { streams: Partial<Record<Stream, { shards: string[]; sources: Record<string, string> }>> }
-type Shard = Record<string, Record<string, [number, number][]>>;
-// One query's part of a stream: every key its terms match -> source -> postings.
-type Slice = Map<string, Record<string, [number, number][]>>;
+// Homer builds no corpus search shards. Indexes are each work's own files
+// (an edition's, under its path). shardName stays: a shared fixture pins it
+// to the pipeline's shard_name, for a corpus that does build shards.
 
 /** The shard a word is filed under. Mirror of stage9's shard_name(); a shared
  * fixture pins the two, since a word looked up under another name than it was
@@ -1222,70 +1245,10 @@ export function shardName(word: string): string {
   return out;
 }
 
-// The shards a pattern can match in. An exact word is in one; a pattern's
-// literal prefix fixes as many of the two letters as it has itself, so hap*
-// is one shard, h* every h-shard, and *ness all of them.
-function shardsFor(pattern: CompiledPattern, listed: string[]): string[] {
-  const literal = 'exact' in pattern ? pattern.exact : pattern.prefix;
-  const fixed = 'exact' in pattern ? 2 : Math.min(literal.length, 2);
-  const want = shardName(literal).slice(0, fixed);
-  return listed.filter(name => name.slice(0, fixed) === want);
-}
-
-// A pattern with no literal prefix (*ικος, (λ|τ).*) could be in any shard.
-// Rather than fetch them all, it is matched over the stream's vocabulary — every
-// key, read once — and only the shards its words are filed under are fetched.
-// vocab.json lists the form keys; a stream it has no list for, or a corpus
-// built without it, reads every shard as before.
-interface Vocab { forms?: string[]; lemmas?: string[] }
-const VOCAB_LIST: Partial<Record<Stream, keyof Vocab>> = { form: 'forms', lemma: 'lemmas' };
-async function vocabKeys(stream: Stream): Promise<string[] | null> {
-  const list = VOCAB_LIST[stream];
-  if (!list) return null;
-  const vocab = await loadShared<Vocab>('search-shards/vocab.json').catch(() => null);
-  return vocab?.[list] ?? null;
-}
-
-async function shardSlice(stream: Stream, listed: string[], patterns: CompiledPattern[]): Promise<Slice> {
-  const open = patterns.filter(p => !('exact' in p) && !p.prefix);
-  const vocab = open.length ? await vocabKeys(stream) : null;
-  const names = [...new Set(patterns.flatMap(p => {
-    if (!vocab || 'exact' in p || p.prefix) return shardsFor(p, listed);
-    return vocab.filter(key => p.test(key)).map(shardName).filter(name => listed.includes(name));
-  }))];
-  const shards = await pool(names, 8, name => loadShared<Shard>(`search-shards/${stream}/${name}.json`));
-  const slice: Slice = new Map();
-  for (const shard of shards) {
-    for (const key of Object.keys(shard)) {
-      if (patterns.some(p => ('exact' in p ? p.exact === key : p.test(key)))) slice.set(key, shard[key]);
-    }
-  }
-  return slice;
-}
-
-/** The accented spellings of each folded form key, commonest first, from the
- * accents shards (filed by shardName, as the form shards are). For display
- * only: a key the shards do not hold, a shard that does not load, or a corpus
- * without the shard listing leaves the key out, and the caller prints the
- * fold. Each shard is read once. */
-export async function formAccents(keys: string[]): Promise<Map<string, string[]>> {
-  const out = new Map<string, string[]>();
-  if (!keys.length) return out;
-  const listing = await loadShared<ShardListing>('search-shards/index.json').catch(() => null);
-  // Aristotle: this corpus has no accents stream; asking for its shards
-  // only logs 404s, so a listing without one leaves every key folded.
-  if (!listing || !(listing as { streams?: Record<string, unknown> }).streams?.accents) return out;
-  const byShard = new Map<string, string[]>();
-  for (const key of keys) {
-    const name = shardName(key);
-    (byShard.get(name) ?? byShard.set(name, []).get(name)!).push(key);
-  }
-  await pool([...byShard], 8, async ([name, inShard]) => {
-    const shard = await loadShared<Record<string, string[]>>(`search-shards/accents/${name}.json`).catch(() => null);
-    if (!shard) return;
-    for (const key of inShard) if (Object.hasOwn(shard, key) && shard[key].length) out.set(key, shard[key]);
-  });
-  return out;
+/** Accented spellings of folded form keys. Homer builds no accents shards,
+ * so this is empty and the caller prints the fold. */
+export async function formAccents(_keys: string[]): Promise<Map<string, string[]>> {
+  return new Map();
 }
 
 // Where one query's lexical indexes come from. Each per-work index it hands
@@ -1297,34 +1260,14 @@ interface QueryIndexes {
   english(work: string, t: Pick<TranslationRef, 'id' | 'slot'>): Promise<EngIndex>;
 }
 
-function queryIndexes(greekStream: 'lemma' | 'form', grkTerms: string[], engTerms: string[]): QueryIndexes {
-  // Without a listing every index is read from its work, exactly as before
-  // the shards existed.
-  const listing = loadShared<ShardListing>('search-shards/index.json').catch(() => null);
-  const slices = new Map<Stream, Promise<Slice>>();
-  const index = async (
-    stream: Stream, source: string, terms: string[], fold: (s: string) => string,
-    work: string, file: string,
-  ): Promise<Record<string, [number, number][]>> => {
-    const entry = (await listing)?.streams?.[stream];
-    if (!entry || !Object.hasOwn(entry.sources, source)) return loadIndex(work, file);
-    let slice = slices.get(stream);
-    if (!slice) {
-      const patterns = terms.map(t => compilePattern(t, fold)).filter(p => p !== null);
-      slice = shardSlice(stream, entry.shards, patterns);
-      slices.set(stream, slice);
-    }
-    const idx: Record<string, [number, number][]> = Object.create(null);
-    for (const [key, bySource] of await slice) {
-      if (Object.hasOwn(bySource, source)) idx[key] = bySource[source];
-    }
-    return idx;
-  };
+function queryIndexes(greekStream: 'lemma' | 'form', _grkTerms: string[], _engTerms: string[]): QueryIndexes {
+  // Homer builds no corpus shards. Every index is the work's own file, and
+  // `work` may be an edition key (`<work>@<id>`), whose files sit under that
+  // edition's path.
+  const greekFile = greekStream === 'form' ? 'greek_form.json' : 'greek_lemma.json';
   return {
-    greek: work => index(greekStream, work, grkTerms, greekFold, work,
-      greekStream === 'form' ? 'greek_form.json' : 'greek_lemma.json'),
-    english: (work, t) => index('english', `${work}/${englishIndexSlot(t)}`,
-      engTerms.map(englishTerm), englishFold, work, englishIndexFile(t)),
+    greek: work => loadIndex(work, greekFile),
+    english: (work, t) => loadIndex(work, englishIndexFile(t)),
   };
 }
 
@@ -2590,6 +2533,7 @@ export async function searchCombo(
   slots: ComboSlot[],
   opts: ComboOptions,
   works: string[],
+  ed?: string | null,
 ): Promise<SearchOutcome> {
   const groups = comboGroups(slots, slotUsable);
   // Grammar alone (ruling 3, John, 2026-11-10; this replaces "grammar is a
@@ -2624,7 +2568,10 @@ export async function searchCombo(
   const budget: StepBudget = { left: COMBO_STEP_BUDGET };
   const perWork = await pool(works, 8, async w => {
     try {
-      return await comboSearchWork(w, groups, bounded, seen, budget);
+      const useEd = greekEditionOf(w, ed, false);
+      const results = await comboSearchWork(edKey(w, useEd), groups, bounded, seen, budget);
+      if (useEd) for (const r of results) { r.work = w; r.ed = useEd; }
+      return results;
     } catch (err) {
       // Too many placements is the search's answer, not one work's failure:
       // the whole search stops and says so, never a short count.
@@ -2646,7 +2593,7 @@ export async function searchCombo(
   if (bounded.unit === 'chapter' || bounded.crossChapter === false) {
     const approximateChapters: string[] = [];
     for (const w of works) {
-      try { if ((await loadOffsets(w)).chapter_bounds?.some(c => c.accuracy !== 'exact' && c.start !== 0)) approximateChapters.push(w); } catch {}
+      try { if ((await loadOffsets(edKey(w, greekEditionOf(w, ed, false)))).chapter_bounds?.some(c => c.accuracy !== 'exact' && c.start !== 0)) approximateChapters.push(w); } catch {}
     }
     return { results: perWork.flat(), failedWorks, approximateChapters };
   }
@@ -2654,7 +2601,7 @@ export async function searchCombo(
     for (const w of works) {
       if (failedWorks.includes(w)) continue;
       try {
-        const offsets = await loadOffsets(w);   // already cached
+        const offsets = await loadOffsets(edKey(w, greekEditionOf(w, ed, false)));   // already cached
         if ((offsets.turn_bounds ?? []).some(t => t.accuracy !== 'exact' && t.start !== 0)) {
           approximateTurns.push(w);
         }
@@ -2662,6 +2609,17 @@ export async function searchCombo(
     }
   }
   return { results: perWork.flat(), failedWorks, approximateTurns };
+}
+
+/** Near/combo against one Greek edition. A work that does not list it is
+ * searched in its reference text. */
+export function searchComboInEdition(
+  slots: ComboSlot[],
+  opts: ComboOptions,
+  works: string[],
+  ed?: string | null,
+): Promise<SearchOutcome> {
+  return searchCombo(slots, opts, works, ed);
 }
 
 // The keys a typed word's accents leave of its spelling's headwords
@@ -2778,7 +2736,8 @@ export async function greekHitForms(
 ): Promise<HitForms> {
   const out: HitForms = { byResult: new Map(), headwords: new Map(), failedWorks: [] };
   const failed = new Set<string>();
-  const works = [...new Set(results.filter(r => r.grkMatch && r.grkPositions.length).map(r => r.work))];
+  const keyOf = (r: SearchResult) => edKey(r.work, r.ed);
+  const works = [...new Set(results.filter(r => r.grkMatch && r.grkPositions.length).map(keyOf))];
   const typed = grkQuery.trim().split(/\s+/).filter(Boolean);
   if (!works.length || !typed.length) return out;
 
@@ -2818,10 +2777,10 @@ export async function greekHitForms(
       // Whole or not at all, as greekHitGrammar reads a work.
       const own = new Map<string, string[]>();
       for (const r of results) {
-        if (r.work !== w || !r.grkMatch) continue;
+        if (keyOf(r) !== w || !r.grkMatch) continue;
         const si = segIndex.get(r.meta.id);
         if (si === undefined) throw new Error(`${w}: segment ${r.meta.id} is not in its index`);
-        own.set(`${w}:${r.meta.id}`, r.grkPositions.map(pos => at.get(`${si}:${pos}`) ?? ''));
+        own.set(`${r.work}:${r.meta.id}`, r.grkPositions.map(pos => at.get(`${si}:${pos}`) ?? ''));
       }
       for (const [key, forms] of own) out.byResult.set(key, forms);
     } catch (err) {
@@ -2829,7 +2788,7 @@ export async function greekHitForms(
       failed.add(w);
     }
   });
-  out.failedWorks = works.filter(w => failed.has(w));
+  out.failedWorks = works.filter(w => failed.has(w)).map(w => w.split('@')[0]);
   return out;
 }
 
@@ -2853,7 +2812,8 @@ export interface HitGrammar {
 export async function greekHitGrammar(results: SearchResult[]): Promise<HitGrammar> {
   const out: HitGrammar = { byResult: new Map(), failedWorks: [] };
   const failed = new Set<string>();
-  const works = [...new Set(results.filter(r => r.grkMatch && r.grkPositions.length).map(r => r.work))];
+  const keyOf = (r: SearchResult) => edKey(r.work, r.ed);
+  const works = [...new Set(results.filter(r => r.grkMatch && r.grkPositions.length).map(keyOf))];
   await pool(works, 8, async w => {
     try {
       const [dict, offsets, meta, buffer] = await Promise.all([
@@ -2874,11 +2834,11 @@ export async function greekHitGrammar(results: SearchResult[]): Promise<HitGramm
       // narrowed and partly not, with nothing to say so.
       const own = new Map<string, Reading[][]>();
       for (const r of results) {
-        if (r.work !== w || !r.grkMatch) continue;
+        if (keyOf(r) !== w || !r.grkMatch) continue;
         const si = segIndex.get(r.meta.id);
         if (si === undefined) throw new Error(`${w}: segment ${r.meta.id} is not in its index`);
         const base = offsets.seg_base_offset[si];
-        own.set(`${w}:${r.meta.id}`, r.grkPositions.map(pos => dict.sigs[column[base + pos]] ?? []));
+        own.set(`${r.work}:${r.meta.id}`, r.grkPositions.map(pos => dict.sigs[column[base + pos]] ?? []));
       }
       for (const [key, readings] of own) out.byResult.set(key, readings);
     } catch (err) {
@@ -2886,14 +2846,15 @@ export async function greekHitGrammar(results: SearchResult[]): Promise<HitGramm
       failed.add(w);
     }
   });
-  out.failedWorks = works.filter(w => failed.has(w));
+  out.failedWorks = works.filter(w => failed.has(w)).map(w => w.split('@')[0]);
   return out;
 }
 
 // Unified search across one or more works. `matchMode` chooses the Greek index
 // (lemma = all forms of a headword, form = the exact inflected token);
 // `engForms` lets each English word match its plural and possessive forms;
-// `speaker` holds the hits to one voice (see SpeakerFilter).
+// `speaker` holds the hits to one voice (see SpeakerFilter). `ed` searches
+// that Greek edition where the work lists it and the query has no English.
 export async function search(
   grkQuery: string,
   engQuery: string,
@@ -2904,6 +2865,7 @@ export async function search(
   matchMode: MatchMode = 'lemma',
   engForms = false,
   speaker?: SpeakerFilter,
+  ed?: string | null,
 ): Promise<SearchOutcome> {
   if (!grkQuery.trim() && !engQuery.trim()) return { results: [], failedWorks: [] };
   if (!works.length) return { results: [], failedWorks: [] };
@@ -2933,11 +2895,15 @@ export async function search(
   // search.
   const failedWorks: string[] = [];
   const unsearchedTranslations: { work: string; translation: string }[] = [];
+  const hasEnglish = engUnits.length > 0;
+  const mainText = hasEnglish ? works.filter(w => greekEditionOf(w, ed, false)) : [];
   const perWork = await pool(works, 8, async w => {
     try {
+      const useEd = greekEditionOf(w, ed, hasEnglish);
       const { results, unsearched } =
-        await searchWork(w, grkTerms, engUnits, grkMode, engMode, langOp, indexes, engForms, speaker);
+        await searchWork(edKey(w, useEd), grkTerms, engUnits, grkMode, engMode, langOp, indexes, engForms, speaker);
       for (const translation of unsearched) unsearchedTranslations.push({ work: w, translation });
+      if (useEd) for (const r of results) { r.work = w; r.ed = useEd; }
       return results;
     } catch (err) {
       console.warn(`search: skipping ${w} —`, err);
@@ -2959,6 +2925,7 @@ export async function search(
     failedWorks,
     ...(unsearchedTranslations.length ? { unsearchedTranslations } : {}),
     ...(unresolvedTerms.length ? { unresolvedTerms } : {}),
+    ...(mainText.length ? { mainText } : {}),
   };
 }
 
@@ -3014,6 +2981,7 @@ async function grammarSearchWork(work: string, query: GrammarQuery): Promise<Sea
 export async function searchGrammar(
   query: GrammarQuery,
   works: string[],
+  ed?: string | null,
 ): Promise<SearchOutcome> {
   if (!Object.keys(query).length || !works.length) {
     return { results: [], failedWorks: [] };
@@ -3021,7 +2989,10 @@ export async function searchGrammar(
   const failedWorks: string[] = [];
   const perWork = await pool(works, 8, async w => {
     try {
-      return await grammarSearchWork(w, query);
+      const useEd = greekEditionOf(w, ed, false);
+      const results = await grammarSearchWork(edKey(w, useEd), query);
+      if (useEd) for (const r of results) { r.work = w; r.ed = useEd; }
+      return results;
     } catch (err) {
       console.warn(`searchGrammar: skipping ${w} —`, err);
       failedWorks.push(w);
