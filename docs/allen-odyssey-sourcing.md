@@ -14,6 +14,28 @@ only), all six files md5-checked against archive.org:
 `homerioperarecog0{3,4}homeuoft_jp2.zip` (88.8 MB, 254 images; 83.7 MB, 240
 images), `_hocr.html` (12.4 MB, 12.1 MB) and `_djvu.txt` (0.7 MB each).
 
+## Where it stands (2026-12-07, evening): PARKED
+
+John, 16:28: "I'm not doing vlm on this right now." 16:29: "Allen can wait til
+later." No model has read the page images, and no transcription has started.
+
+- **Downloaded and verified:** the Toronto files listed above (page images,
+  hOCR, OCR text), md5-checked against archive.org; both image zips pass
+  `unzip -t` after the 2026-12-07 crash.
+- **Made locally:** `research-cache/allen-odyssey/png-book13-vol4/`, Book 13
+  (vol. IV images 0009–0024, Od. 13.1–440) converted losslessly from JP2 to
+  PNG, 16 pages at 1676 × 2716, for John to try in History Genie.
+- **Checked on the images:** the vol. IV verso (1958 printing of the 1919
+  second edition) and Od. 13.1–13 (13.4 prints ἵκευ).
+- **John is testing:** the UConn PDFs (links in the table above) in History
+  Genie.
+- **Waits on John:** the UConn JP2 download (about 290 MB); any page-image
+  reading by a model (the Method below, Book 13 pilot first); Allen as a
+  second edition or as the Odyssey's main Greek.
+- **Not done:** the page map script; checking whether Allen brackets any
+  lines; the 23.48 citation in `manifests/Odyssey.yaml` still says "1908"
+  for what is the 1958 printing of the 1919 edition.
+
 ## The edition
 
 T. W. Allen, *Homeri Opera*, Oxford Classical Texts (Oxford: Clarendon Press).
