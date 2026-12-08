@@ -239,40 +239,30 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
     return out
 
 
-def _close_quotes(text: str, elide: frozenset = frozenset()) -> str:
+def _close_quotes(text: str) -> str:
     """The line with each ‘ and the ’ that closes it made spaces (so the
     words they touch stay apart), nested quotations counted. A ’ with no ‘
     open before it stays: Murray's Perseus text elides with it once
-    (γήρα’ ὕπο, 23.283). So does a ’ whose index is in `elide`."""
+    (γήρα’ ὕπο, 23.283)."""
     out, depth = [], 0
-    for i, ch in enumerate(text):
+    for ch in text:
         if ch == "‘":
             depth += 1
             ch = " "
-        elif ch == "’" and depth and i not in elide:
+        elif ch == "’" and depth:
             depth -= 1
             ch = " "
         out.append(ch)
     return "".join(out)
 
 
-def _open_elisions(text: str) -> list[int]:
-    """Each ’ after a letter with a ‘ before it in the line: it may close a
-    quotation or elide, and nothing in the line can tell which (a quotation
-    may run on to the next verse). Not after a written final ς: an elided
-    word keeps a medial σ (μεγάροισ’), so a ’ after ς closes."""
-    opened = text.find("‘")
-    return [i for i, ch in enumerate(text)
-            if ch == "’" and 0 <= opened < i and text[i - 1].isalpha() and text[i - 1] != "ς"]
-
-
-def _fold(text: str, elide: frozenset = frozenset()) -> list[str]:
+def _fold(text: str) -> list[str]:
     """A line's words as two encodings of the same words share them: every
     elision mark written ', no accents, breathings or capitals, final ς as σ,
     and nothing but letters and elision marks. The Perseus Odyssey elides
     with ʼ (U+02BC), the TLG with '; a ' that does not follow a letter is a
     quotation mark."""
-    s = _close_quotes(unicodedata.normalize("NFC", text), elide)
+    s = _close_quotes(unicodedata.normalize("NFC", text))
     s = re.sub(r"[ʼ’᾿᾽]", "'", s)
     s = unicodedata.normalize("NFD", s)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace("ς", "σ")
@@ -290,41 +280,21 @@ def whole_difference(edition: str, reference: str) -> str | None:
     a, b = _fold(edition), _fold(reference)
     if "".join(a).replace("'", "") != "".join(b).replace("'", ""):
         return "letters"
-    if a == b:
-        return None
-    # A ’ inside an open quotation may elide: no mark if some reading agrees.
-    refs = [_fold(reference, r) for r in _readings(reference)]
-    if any(_fold(edition, e) in refs for e in _readings(edition)):
-        return None
-    return "division"
+    if a != b:
+        return "division"
+    return None
 
 
-def _readings(text: str) -> list[frozenset]:
-    """Each way to read the line's ambiguous ’ (_open_elisions) as elision,
-    up to ten of them (past that, the plain reading only). A reading in which
-    a ’ after punctuation (ἔβη!’) closes no quotation is dropped: such a mark
-    can only close one."""
-    text = unicodedata.normalize("NFC", text)
-    amb = _open_elisions(text)
-    if len(amb) > 10:
-        return [frozenset()]
-    subsets = (frozenset(i for j, i in enumerate(amb) if m >> j & 1) for m in range(1 << len(amb)))
-    return [frozenset()] + [e for e in subsets if e and _closes_all(text, e)]
-
-
-def _closes_all(text: str, elide: frozenset) -> bool:
-    """Whether, reading the ’ in `elide` as elision, every ’ after
-    punctuation closes an open quotation."""
-    depth = 0
-    for i, ch in enumerate(text):
-        if ch == "‘":
-            depth += 1
-        elif ch == "’" and i not in elide:
-            if depth:
-                depth -= 1
-            elif i and not text[i - 1].isalpha() and not text[i - 1].isspace():
-                return False
-    return True
+def _ambiguous_marks(text: str) -> list[int]:
+    """Each ’ after a letter with a ‘ before it in the line: it may close a
+    quotation or elide, and nothing in the line can tell which (a quotation
+    may run on to the next verse). Not after a written final ς: an elided
+    word keeps a medial σ (μεγάροισ’), so a ’ after ς closes. No line of
+    either Odyssey text has one; whole_spine stops on any (Sol, 2026-12-07:
+    every rule that guessed was defeated by a constructed line)."""
+    opened = text.find("‘")
+    return [i for i, ch in enumerate(text)
+            if ch == "’" and 0 <= opened < i and text[i - 1].isalpha() and text[i - 1] != "ς"]
 
 
 def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]) -> dict:
@@ -354,6 +324,9 @@ def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]
             if ref is None:
                 found_adds.add((book, n))
                 line["edition"] = {"difference": "added"}
+            elif _ambiguous_marks(src["text"]) or _ambiguous_marks(ref["text"]):
+                raise ValueError(f"{eid}: {book}.{n}: a ’ after a letter inside a quotation may close it or "
+                                 "elide, and the build cannot tell which; decide this line by hand")
             elif d := whole_difference(src["text"], ref["text"]):
                 line["edition"] = {"reference": ref["text"], "difference": d}
             lines.append(line)
