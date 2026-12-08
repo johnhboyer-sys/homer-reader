@@ -117,28 +117,9 @@ def resolve_key(
     )
 
 
-def run(manifest: Manifest) -> Path:
-    tokens_doc = json.loads(
-        (BUILD_DIR / "stage3" / "tokens.json").read_text(encoding="utf-8")
-    )
-    # The forms of any Greek edition beside the main text (editions.py) are
-    # looked up too, so analyses.json covers every text the reader shows.
-    from . import editions
-
-    extra = editions.extra_segments(manifest, tokens_doc)
-    needed, freq, samples = collect_needed_keys({**tokens_doc, "segments": tokens_doc["segments"] + extra})
-    analyses_path = manifest.diogenes_data() / "greek-analyses.txt"
-    found = scan_analyses(analyses_path, needed)
-
-    # Hand-reviewed overrides for forms Morpheus doesn't know (letter
-    # labels in the Book V proportions, odd compounds).
-    patch_path = manifest.path.parent / f"{manifest.work_id}-analyses-patch.json"
-    patches: dict[str, list] = {}
-    if patch_path.exists():
-        patches = json.loads(patch_path.read_text(encoding="utf-8"))
-        found.update({k: v for k, v in patches.items() if v})
-
-    # Resolve each token key to the first variant with an analysis.
+def _resolve(freq: Counter, samples: dict, found: dict) -> tuple[dict, list]:
+    """Each token key to the first variant with an analysis, and the keys
+    with none (the patch slots)."""
     resolved: dict[str, str] = {}
     unmatched: list[dict] = []
     for key, count in freq.most_common():
@@ -155,6 +136,52 @@ def run(manifest: Manifest) -> Path:
                     "analyses": [],  # patch slot: fill by hand to override
                 }
             )
+    return resolved, unmatched
+
+
+def resolve_texts(
+    tokens_doc: dict, extra: list[dict], found: dict, patches: dict
+) -> tuple[dict, list]:
+    """Resolve the main text's keys exactly as if no edition existed, then the
+    keys only an edition has (editions.extra_segments). An edition never
+    changes the main text's analyses: a form both texts print takes the main
+    text's reading, even where the edition capitalises it, and the main text
+    looks only among its own variants, not those the edition's forms added
+    to the scan. `found` is the scan for both; `patches` override it."""
+    needed, freq, samples = collect_needed_keys(tokens_doc)
+    main_found = {k: v for k, v in found.items() if k in needed}
+    main_found.update({k: v for k, v in patches.items() if v})
+    resolved, unmatched = _resolve(freq, samples, main_found)
+
+    _, x_freq, x_samples = collect_needed_keys({"segments": extra})
+    only = Counter({k: n for k, n in x_freq.items() if k not in freq})
+    x_found = {**found, **{k: v for k, v in patches.items() if v}}
+    x_resolved, x_unmatched = _resolve(only, x_samples, x_found)
+    return {**resolved, **x_resolved}, unmatched + x_unmatched
+
+
+def run(manifest: Manifest) -> Path:
+    tokens_doc = json.loads(
+        (BUILD_DIR / "stage3" / "tokens.json").read_text(encoding="utf-8")
+    )
+    # The forms of any Greek edition beside the main text (editions.py) are
+    # looked up too, so analyses.json covers every text the reader shows.
+    from . import editions
+
+    extra = editions.extra_segments(manifest, tokens_doc)
+    needed, freq, _ = collect_needed_keys({**tokens_doc, "segments": tokens_doc["segments"] + extra})
+    analyses_path = manifest.diogenes_data() / "greek-analyses.txt"
+    found = scan_analyses(analyses_path, needed)
+
+    # Hand-reviewed overrides for forms Morpheus doesn't know (letter
+    # labels in the Book V proportions, odd compounds).
+    patch_path = manifest.path.parent / f"{manifest.work_id}-analyses-patch.json"
+    patches: dict[str, list] = {}
+    if patch_path.exists():
+        patches = json.loads(patch_path.read_text(encoding="utf-8"))
+    found.update({k: v for k, v in patches.items() if v})
+
+    resolved, unmatched = resolve_texts(tokens_doc, extra, found, patches)
 
     analyses_out = {v: found[v] for v in sorted(set(resolved.values()))}
     out_dir = BUILD_DIR / "stage4"
