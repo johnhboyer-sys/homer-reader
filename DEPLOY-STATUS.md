@@ -10,7 +10,7 @@ Worker `homer-reader` version `b8b4f782` (source: main `4ad806710`, tag `deploy/
 "Deploy". Full build in a fresh worktree off main: `PUBLIC_EDITIONS=1
 PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com npm run build:public`, then
 `npm run deploy:cloudflare:dry`, then `npm run deploy:cloudflare`. Data: 631 files to R2 (110 new,
-521 changed). `VERSION` stays `v6` (see the note below).
+521 changed). `VERSION` stayed `v6`; a second deploy the same day bumped it to `v7` (below).
 
 **What shipped.**
 - **The redesign (PR #88).** New home, Start Here, poem pages and reader chrome; Chart Room
@@ -35,7 +35,8 @@ the Murray and von der Mühll `edition.json`) byte-identical to the build.
 **Note: service-worker cache.** Data changed shape (`columns.json` splits at line gaps; new
 `ed/` files) and `VERSION` was not bumped. Online readers are unaffected: pages and data are
 network-first. An offline reader who has read a page since this deploy can pair the new code with a
-book cached before it. Bump `VERSION` to `v7` in the next deploy.
+book cached before it. John: "Bump it". `VERSION` is `v7` (PR #93), redeployed app-only the same
+day over live's data; the new worker drops the `v6` caches on activate.
 
 Before and after clips for the announcement (20 pages × light/dark, both sites):
 `~/Screen Studio Projects/before …` and `after …`.
