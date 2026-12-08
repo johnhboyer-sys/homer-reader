@@ -332,6 +332,8 @@
   --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
   --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
   --hero-canvas-points: 0.8;       /* strength of stars and fires */
+  --hero-canvas-dawn:   1;         /* strength of the glow on the horizon */
+  --hero-canvas-shade:  #17121C;   /* the figures' bodies, in front of the ground */
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
@@ -498,6 +500,8 @@
   --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
   --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
   --hero-canvas-points: 1;         /* strength of stars and fires */
+  --hero-canvas-dawn:   0.6;       /* strength of the glow on the horizon */
+  --hero-canvas-shade:  #0B0910;   /* the figures' bodies, in front of the ground */
   color-scheme:   dark;
 
   --surface-sunk: #120C18;
