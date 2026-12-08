@@ -434,6 +434,12 @@ def _validate_greek_editions(
                              f"built from another file: {source.name} has "
                              f"changed since (re-run the edition stage)"))
         adds = {(a["book"], n) for a in edition.get("adds") or [] for n in a["lines"]}
+        # Only the work's books: an extra book file would be served unchecked.
+        want_files = {f"book-{b['n']:02d}.json" for b in manifest.data.get("books", [])
+                      if isinstance(b, dict) and isinstance(b.get("n"), int)}
+        extra_files = sorted(p.name for p in (ed_root / eid).glob("book-*.json") if p.name not in want_files)
+        if extra_files:
+            problems.append((work, where, f"book files the work does not have: {extra_files[:5]}"))
         marked: dict[str, int] = {}
         books = lines = 0
         for book in manifest.data.get("books", []):
@@ -535,14 +541,14 @@ def _whole_line_problem(l: dict, d: str | None, ref: dict, src: dict | None) -> 
         return "is not its source file's line"
     if bool(l.get("bracketed")) != src["bracketed"]:
         return "bracketing differs from its source file's"
+    if l.get("tokens") is not None and l["tokens"] != _fresh_tokens(l.get("text", "")):
+        return "tokens are not stage 3's tokens of its text"
     if d == "added":
         return None
     if d != whole_difference(l.get("text", ""), ref.get("text", "")):
         return "difference mark is not the one its words and the main text's give"
     if d is not None and (l.get("edition") or {}).get("reference") != ref.get("text"):
         return "names a reference that is not the main text's line"
-    if l.get("tokens") is not None and l["tokens"] != _fresh_tokens(l.get("text", "")):
-        return "tokens are not stage 3's tokens of its text"
     return None
 
 

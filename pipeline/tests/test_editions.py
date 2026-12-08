@@ -356,6 +356,7 @@ def test_emit_refuses_a_spine_built_from_other_readings(tmp_path, monkeypatch):
     ("ἄνδρα μοι ἔννεπε", ("ἄνδρα μοι ἔννεπε", False, False)),
     ("[ἄνδρα]!", ("ἄνδρα!", True, True)),
     ("«[ἄνδρα]»", ("«ἄνδρα»", True, True)),
+    ("—[ἄνδρα]", ("—ἄνδρα", True, True)),
 ])
 def test_unbracket(line, expected):
     assert editions._unbracket(line, "x") == expected
@@ -392,6 +393,7 @@ def test_read_whole_text_brackets_every_line_of_a_run(tmp_path):
     # An apparatus inside a verse line stops the build (Codex's review).
     ([("1", "<app><lem>ἄνδρα</lem><rdg>ἄνδρες</rdg></app>")], "markup inside a verse line"),
     ([("1", "ἄνδρα<note>x</note>")], "markup inside a verse line"),
+    ([("1", "ἄνδρα<pb>νόθος</pb> μοι")], "markup inside a verse line"),
 ])
 def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     with pytest.raises(ValueError, match=match):
@@ -414,6 +416,10 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     ("ΛΟΓΟΣ", "λόγος", None),
     ("ἄνδρα!", "ἄνδρα.", None),
     ("«ἄνδρα»", "ἄνδρα", None),
+    # Sol's recheck: a ’ that closes a ‘ is a quotation mark, not elision;
+    # one with no ‘ before it elides (Murray, 23.283 γήρα’ ὕπο).
+    ("‘λόγος’", "λόγος", None),
+    ("γήρα' ὕπο", "γήρα’ ὕπο", None),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected
@@ -523,3 +529,23 @@ def test_preflight_rejects_whole_edition_tokens_that_stage_3_would_not_make(tmp_
         d = tmp_path / f"{len(tokens)}-{tokens[0]['k']}"
         d.mkdir()
         assert "1.1 tokens are not stage 3's tokens of its text" in _whole_emitted(d, lines)
+
+
+def test_preflight_checks_an_added_verses_tokens(tmp_path):
+    from homer_pipeline.preflight import _fresh_tokens
+
+    lines = [{"n": 1, "text": "Α μοι", "tokens": _fresh_tokens("Α μοι")},
+             {"n": 2, "text": "β ἔπερσε", "bracketed": True, "tokens": _fresh_tokens("β ἔπερσε"),
+              "edition": {"difference": "letters", "reference": "β ἔπερσεν"}},
+             {"n": 3, "text": "γ", "tokens": [{"t": "γ", "o": 0, "k": "wrong"}], "edition": {"difference": "added"}}]
+    assert "1.3 tokens are not stage 3's tokens of its text" in _whole_emitted(tmp_path, lines)
+
+
+def test_preflight_rejects_an_edition_book_the_work_does_not_have(tmp_path):
+    from homer_pipeline.preflight import _validate_greek_editions
+
+    manifest, loaded = _emitted(tmp_path)
+    (tmp_path / "ed" / "ed" / "book-25.json").write_text("{}", encoding="utf-8")
+    problems: list = []
+    _validate_greek_editions(manifest, tmp_path, loaded, problems)
+    assert "book files the work does not have: ['book-25.json']" in [m for _w, _f, m in problems]

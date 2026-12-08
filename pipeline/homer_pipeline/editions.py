@@ -162,7 +162,7 @@ def edition_spine(reference: dict, edition: dict, readings: list[dict]) -> dict:
 # What may stand between a bracket and its line's edge: quotation marks
 # (opening ’ and ", as the TLG writes them) and closing punctuation (5.84
 # "[… λείβων].", 5.91 "[… θείω.]"").
-_BEFORE_OPEN = set("\"“‘’'᾿ʼ« ")
+_BEFORE_OPEN = set("\"“‘’'᾿ʼ«— ")
 _AFTER_CLOSE = set("\"”’'᾿ʼ».,·;;:!— ")
 
 
@@ -206,9 +206,10 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
             # Bare text only: a verse line holds its words and page breaks,
             # never an apparatus (<app>, <rdg>, <note>) or other markup
             # whose words would run into the verse.
-            inner = {etree.QName(c).localname for c in el.iter() if c is not el and isinstance(c.tag, str)}
-            if inner - {"pb"}:
-                raise ValueError(f"{path.name}: {book}.{el.get('n')}: markup inside a verse line: {sorted(inner)}")
+            inner = [c for c in el.iter() if c is not el and isinstance(c.tag, str)]
+            if any(etree.QName(c).localname != "pb" or (c.text or "").strip() or len(c) for c in inner):
+                raise ValueError(f"{path.name}: {book}.{el.get('n')}: markup inside a verse line: "
+                                 f"{sorted({etree.QName(c).localname for c in inner})}")
             n_attr = el.get("n") or ""
             if not n_attr.isdigit():
                 raise ValueError(f"{path.name}: {book}: a verse line numbered {n_attr!r}")
@@ -234,13 +235,29 @@ def read_whole_text(path: Path) -> dict[int, dict[int, dict]]:
     return out
 
 
+def _close_quotes(text: str) -> str:
+    """The line with a ‘ and the ’ that closes it dropped. A ’ with no ‘
+    open before it stays: Murray's Perseus text elides with it once
+    (γήρα’ ὕπο, 23.283)."""
+    out, open_ = [], False
+    for ch in text:
+        if ch == "‘":
+            open_ = True
+            continue
+        if ch == "’" and open_:
+            open_ = False
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def _fold(text: str) -> list[str]:
     """A line's words as two encodings of the same words share them: every
     elision mark written ', no accents, breathings or capitals, final ς as σ,
     and nothing but letters and elision marks. The Perseus Odyssey elides
     with ʼ (U+02BC), the TLG with '; a ' that does not follow a letter is a
     quotation mark."""
-    s = unicodedata.normalize("NFC", text)
+    s = _close_quotes(unicodedata.normalize("NFC", text))
     s = re.sub(r"[ʼ’᾿᾽]", "'", s)
     s = unicodedata.normalize("NFD", s)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace("ς", "σ")
