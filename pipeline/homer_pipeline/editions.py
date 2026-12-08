@@ -301,11 +301,30 @@ def whole_difference(edition: str, reference: str) -> str | None:
 
 def _readings(text: str) -> list[frozenset]:
     """Each way to read the line's ambiguous ’ (_open_elisions) as elision,
-    up to four of them; past that, the plain reading only."""
-    amb = _open_elisions(unicodedata.normalize("NFC", text))
-    if len(amb) > 4:
+    up to ten of them (past that, the plain reading only). A reading in which
+    a ’ after punctuation (ἔβη!’) closes no quotation is dropped: such a mark
+    can only close one."""
+    text = unicodedata.normalize("NFC", text)
+    amb = _open_elisions(text)
+    if len(amb) > 10:
         return [frozenset()]
-    return [frozenset(i for j, i in enumerate(amb) if m >> j & 1) for m in range(1 << len(amb))]
+    subsets = (frozenset(i for j, i in enumerate(amb) if m >> j & 1) for m in range(1 << len(amb)))
+    return [frozenset()] + [e for e in subsets if e and _closes_all(text, e)]
+
+
+def _closes_all(text: str, elide: frozenset) -> bool:
+    """Whether, reading the ’ in `elide` as elision, every ’ after
+    punctuation closes an open quotation."""
+    depth = 0
+    for i, ch in enumerate(text):
+        if ch == "‘":
+            depth += 1
+        elif ch == "’" and i not in elide:
+            if depth:
+                depth -= 1
+            elif i and not text[i - 1].isalpha() and not text[i - 1].isspace():
+                return False
+    return True
 
 
 def whole_spine(reference: dict, edition: dict, text: dict[int, dict[int, dict]]) -> dict:

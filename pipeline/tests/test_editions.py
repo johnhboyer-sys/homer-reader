@@ -504,6 +504,11 @@ def test_read_whole_text_fails_loudly(tmp_path, lines, match):
     # first.
     ("‘μεγάροις’ ἔνι", "μεγάροισʼ ἔνι", "division"),
     ("‘ἔφη γήρα’ ὕπο δ’ ἔβη!’", "ἔφη γήρα' ὕπο δ' ἔβη", None),
+    # Sol's sixth read: a reading in which a ’ after punctuation closes
+    # nothing is no reading (here it would hide ἔν’ against ἐν); and five
+    # ambiguous marks are still all tried.
+    ("‘γήρα’ ὕπο δ’ ἔν’ οἴκῳ!’", "γήραʼ ὕπο δʼ ἐν οἴκῳ", "division"),
+    ("‘γήρα’ ὕπο.’ δ’ ἔβη οὐδ’ ἔφυ ἀλλ’ ἔβα οὔτ’ ἔμενεν", "γήραʼ ὕπο δʼ ἔβη οὐδʼ ἔφυ ἀλλʼ ἔβα οὔτʼ ἔμενεν", None),
 ])
 def test_whole_difference(vdm, murray, expected):
     assert editions.whole_difference(vdm, murray) == expected
