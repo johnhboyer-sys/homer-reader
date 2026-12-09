@@ -1035,72 +1035,6 @@ I19_BIER_FOOT_RULING = [(227.5, 465.5), (236, 465.5), (236.5, 477.5), (239, 479.
 I19_BOX = [(90.5, 475.5), (117, 475.5), (115.5, 478), (114, 482), (113, 486), (111.5, 489), (110, 492), (108.5, 495),
            (106, 498), (103, 501), (101, 506), (90.5, 506)]
 
-# The gods enter the battle (Iliad 20).
-# Inside the arc of the left goddess's veil, between it and her back.
-I20_VEIL = [(28, 48), (95, 48), (95, 128), (115, 150), (40, 185), (18, 150)]
-# The ruled cloud above the warrior's crest, the shield and the bearded god's arm.
-I20_CLOUD = [(232, 0), (418, 0), (418, 37), (408, 39), (402, 41), (396, 44), (390, 46), (384, 48.5), (380, 51),
-             (376, 53.5), (371, 56.5), (367, 59), (363.5, 62), (360, 65), (358, 69), (357, 73), (356, 77), (355.5, 81),
-             (355.5, 90.5), (352, 90.5), (348, 89.5), (336, 89.5), (332, 92), (328, 91.5), (324, 92.5), (320, 92.5),
-             (316, 94.5), (312, 97.5), (304, 99.5), (298, 99.5), (288, 101), (287, 70), (288, 55), (281, 36), (260, 33),
-             (240, 34), (232, 30)]
-# Between the bearded god's arm and his side, ruled.
-I20_ARMGAP = [(377, 78.5), (386, 77.5), (391, 77.5), (390, 84), (388.5, 90), (387, 96.5), (376, 96.5), (375.5, 90),
-              (376.5, 84)]
-# Inside the bow: above the arrow (held a few px off the string, which the hole would otherwise eat); below the
-# bow arm.
-I20_BOW_TOP = [(739, 12), (786, 60), (786, 122), (690, 100), (680, 85), (690, 52), (703, 44), (720, 29), (733, 18)]
-I20_BOW_LOW = [(715, 132), (782, 132), (782, 145), (735, 202), (722, 202)]
-# The ruled ground: left, under the back foot (round the toes); the block between the legs.
-I20_GROUND_L = [(15, 378), (141, 378), (141, 382), (141, 386), (138.5, 390), (137.5, 394), (136.5, 398), (135.5, 402),
-                (136, 406.5), (143, 406.5), (143.5, 402.5), (145.5, 400.5), (147.5, 398), (149.5, 396), (150, 393),
-                (151, 390), (154, 386), (157.5, 382), (160, 378), (236, 378), (236, 355), (270, 355), (270, 370),
-                (295, 370), (301, 384), (313, 398), (320, 410), (324, 420), (336, 431), (348, 441), (350, 443), (15, 443)]
-# The warrior's back foot, where it reaches into the ruled ground: filled out to its contours.
-I20_TOES = [(143, 382), (154, 382), (150, 390), (147, 396), (143, 402), (139, 404), (138.5, 398), (140, 390)]
-# Between the front shin and the sandalled leg, below the hem.
-I20_GROUND_M = [(318, 315.5), (371, 315.5), (371, 325), (376, 345), (384, 361), (384, 368), (385, 380), (382, 396), (380, 430),
-                (368, 432), (357, 422), (349, 408), (341, 388), (332, 368), (324, 339), (321, 320), (319, 316.5)]
-# The ruled and hatched shadow left of the god's striding leg, below the hanging cloth.
-I20_SHADE = [(386, 366), (388, 368.5), (388, 380), (386.5, 394), (382, 394), (385, 380)]
-# The hatched end of cloth hanging behind the youth's near leg, below his far leg: solid, its hatching rubbed out.
-I20_CLOTH = [(376, 312), (400, 311), (402.5, 316), (402, 323), (399.5, 330), (396, 338), (392.5, 347), (390.5, 355),
-             (389.5, 363), (388, 364.5), (385, 361), (383, 356), (381.5, 351), (378, 345.5), (374.5, 340), (372.5, 333),
-             (373.5, 325), (375.5, 315)]
-I20_CLOTH_HATCH = [(377, 314), (399, 313), (401, 316.5), (400.5, 323), (398, 329.5), (394.5, 337.5), (391, 346.5),
-                   (389, 355), (388, 361.5), (386, 358.5), (384.5, 355), (383, 350), (379.5, 344.5), (376, 339),
-                   (374, 333), (375, 325), (377, 316)]
-# The youth's far leg, hatched, reaching back behind the warrior's knee from his hip: solid inside its wavy upper
-# contour, its rising contour to the hip, the near leg (x 400) and its lower line (y 311-313); its ruling rubbed out.
-I20_FAR_LEG = [(307.5, 301), (315, 299.5), (325, 297), (335, 293.5), (340, 291), (350, 291), (360, 292.5), (366, 292.5),
-               (371, 290.5), (374.5, 286.5), (381, 276.5), (389, 263.5), (395.5, 254), (398.5, 250.5), (398.5, 310),
-               (310, 310), (308, 306)]
-I20_FAR_LEG_RULING = [(309, 302.5), (315, 301.5), (325, 299), (335, 295.5), (340, 293), (350, 293), (360, 294.5),
-                      (367, 294.5), (373, 292), (376.5, 287.5), (383, 277.5), (391, 264.5), (397.5, 254.5),
-                      (397.5, 310), (310, 310), (309, 306)]
-# The hatched rhombus between the warrior's side and the rim of his shield.
-I20_RHOMB = [(297, 213), (304, 224), (291, 239), (287, 227)]
-# Under the central goddess's hem, left of her foot.
-I20_GROUND_C = [(411, 382), (414, 384), (430, 387), (450, 394), (463, 399), (465, 418), (411, 418)]
-# Ruled shading right of her drapery, and right of the staff.
-I20_FAINT = [[(510, 356), (550, 356), (550, 395), (492, 395), (500, 380)],
-             [(502, 132), (585, 132), (585, 152), (502, 152)],   # fine strokes in the central goddess's veil
-             [(603, 206), (629, 206), (682, 266), (603, 266)], [(641, 206), (700, 206), (700, 266), (694, 266)]]   # each side of the staff
-# The ruled sky crossed by the long staff: the ruling goes, the staff stays whole.
-I20_STAFF_SKY = [(603, 206), (700, 206), (700, 266), (603, 266)]
-# The right-hand group: under the runner's outstretched leg; the cloud they stand on (its right half is
-# dashed: filled along its scallops).
-I20_UNDER_LEG = [(869, 360), (880, 362), (890, 367), (896, 374), (896, 380), (870, 379), (868, 370)]
-# The runner's outstretched leg runs off the plate's edge, and his back leg is outlined faintly: fill both.
-I20_RUN_LEG = [(858, 346), (866, 348), (876, 350), (884, 354), (891, 358), (899, 362), (899, 371), (895, 368), (890, 364),
-               (883, 361), (876, 358), (868, 355), (860, 353)]
-I20_BACK_LEG = [(840, 358), (852, 351), (858, 362), (862, 374), (862, 386), (856, 386), (849, 374), (840, 364)]
-I20_CLOUD_R = [(812, 398), (826, 394), (832, 388), (836, 382), (842, 380), (850, 382), (856, 388), (859, 393), (863, 389),
-               (868, 385), (876, 383.5), (884, 386.5), (887, 392), (886, 398), (880, 400), (876, 402), (874, 408), (868, 411),
-               (860, 413), (852, 412), (846, 407), (842, 403), (836, 404), (812, 408)]
-# A dashed puff of cloud behind the runner holds no one: it goes.
-I20_PUFF = [(864, 300), (900, 300), (900, 350), (885, 347), (870, 340), (863, 328)]
-
 
 # Sleep and Death bear Sarpedon home (Iliad 16).
 # The plate's frame rule at the left.
@@ -4365,6 +4299,147 @@ I01A_RIGHT = [(361, 0), (900, 0), (900, 423), (341.5, 423), (341.5, 404), (346.5
               (329, 288), (328, 278), (324.5, 266), (322.5, 262), (322.5, 242), (322, 238.5), (307, 238.5), (308.5, 233),
               (309.5, 228), (310, 222), (310.5, 212), (361, 212)]
 
+# The gods enter the battle (Iliad 20).
+# Inside the arc of the left goddess's veil, between it and her back.
+I20_VEIL = [(28, 48), (95, 48), (95, 128), (115, 150), (40, 185), (18, 150)]
+# The ruled cloud above the warrior's crest, the shield and the bearded god's arm.
+I20_CLOUD = [(232, 0), (418, 0), (418, 37), (408, 39), (402, 41), (396, 44), (390, 46), (384, 48.5), (380, 51),
+             (376, 53.5), (371, 56.5), (367, 59), (363.5, 62), (360, 65), (358, 69), (357, 73), (356, 77), (355.5, 81),
+             (355.5, 90.5), (352, 90.5), (348, 89.5), (336, 89.5), (332, 92), (328, 91.5), (324, 92.5), (320, 92.5),
+             (316, 94.5), (312, 97.5), (304, 99.5), (298, 99.5), (288, 101), (287, 70), (288, 55), (281, 36), (260, 33),
+             (240, 34), (232, 30)]
+# Between the bearded god's arm and his side, ruled.
+I20_ARMGAP = [(377, 78.5), (386, 77.5), (391, 77.5), (390, 84), (388.5, 90), (387, 96.5), (376, 96.5), (375.5, 90),
+              (376.5, 84)]
+# Inside the bow: above the arrow (held a few px off the string, which the hole would otherwise eat); below the
+# bow arm.
+I20_BOW_TOP = [(739, 12), (786, 60), (786, 122), (690, 100), (680, 85), (690, 52), (703, 44), (720, 29), (733, 18)]
+I20_BOW_LOW = [(715, 132), (782, 132), (782, 145), (735, 202), (722, 202)]
+# The ruled ground: left, under the back foot (round the toes); the block between the legs.
+I20_GROUND_L = [(15, 378), (141, 378), (141, 382), (141, 386), (138.5, 390), (137.5, 394), (136.5, 398), (135.5, 402),
+                (136, 406.5), (143, 406.5), (143.5, 402.5), (145.5, 400.5), (147.5, 398), (149.5, 396), (150, 393),
+                (151, 390), (154, 386), (157.5, 382), (160, 378), (236, 378), (236, 355), (270, 355), (270, 370),
+                (295, 370), (301, 384), (313, 398), (320, 410), (324, 420), (336, 431), (348, 441), (350, 443), (15, 443)]
+# The warrior's back foot, where it reaches into the ruled ground: filled out to its contours.
+I20_TOES = [(143, 382), (154, 382), (150, 390), (147, 396), (143, 402), (139, 404), (138.5, 398), (140, 390)]
+# Between the front shin and the sandalled leg, below the hem.
+I20_GROUND_M = [(318, 315.5), (371, 315.5), (371, 325), (376, 345), (384, 361), (384, 368), (385, 380), (382, 396), (380, 430),
+                (368, 432), (357, 422), (349, 408), (341, 388), (332, 368), (324, 339), (321, 320), (319, 316.5)]
+# The ruled and hatched shadow left of the god's striding leg, below the hanging cloth.
+I20_SHADE = [(386, 366), (388, 368.5), (388, 380), (386.5, 394), (382, 394), (385, 380)]
+# The hatched end of cloth hanging behind the youth's near leg, below his far leg: solid, its fold lines and
+# hatching kept.
+I20_CLOTH = [(376, 312), (400, 311), (402.5, 316), (402, 323), (399.5, 330), (396, 338), (392.5, 347), (390.5, 355),
+             (389.5, 363), (388, 364.5), (385, 361), (383, 356), (381.5, 351), (378, 345.5), (374.5, 340), (372.5, 333),
+             (373.5, 325), (375.5, 315)]
+# The youth's far leg, hatched, reaching back behind the warrior's knee from his hip: solid inside its wavy upper
+# contour, its rising contour to the hip, the near leg (x 400) and its lower line (y 311-313); its ruling kept.
+I20_FAR_LEG = [(307.5, 301), (315, 299.5), (325, 297), (335, 293.5), (340, 291), (350, 291), (360, 292.5), (366, 292.5),
+               (371, 290.5), (374.5, 286.5), (381, 276.5), (389, 263.5), (395.5, 254), (398.5, 250.5), (398.5, 310),
+               (310, 310), (308, 306)]
+# Under the central goddess's hem, left of her foot.
+I20_GROUND_C = [(411, 382), (414, 384), (430, 387), (450, 394), (463, 399), (465, 418), (411, 418)]
+# Ruled shading right of her drapery, and right of the staff. (The fine strokes that shade the central goddess's
+# veil stay: a shaded part keeps its hatching.)
+I20_FAINT = [[(510, 356), (550, 356), (550, 395), (492, 395), (500, 380)],
+             [(603, 206), (629, 206), (682, 266), (603, 266)], [(641, 206), (700, 206), (700, 266), (694, 266)]]   # each side of the staff
+# The ruled sky crossed by the long staff: the ruling goes, the staff stays whole.
+I20_STAFF_SKY = [(603, 206), (700, 206), (700, 266), (603, 266)]
+# The right-hand group: under the runner's outstretched leg; the cloud they stand on (its right half is
+# dashed: filled along its scallops).
+I20_UNDER_LEG = [(869, 360), (880, 362), (890, 367), (896, 374), (896, 380), (870, 379), (868, 370)]
+# The runner's outstretched leg runs off the plate's edge, and his back leg is outlined faintly: fill both.
+I20_RUN_LEG = [(858, 346), (866, 348), (876, 350), (884, 354), (891, 358), (899, 362), (899, 371), (895, 368), (890, 364),
+               (883, 361), (876, 358), (868, 355), (860, 353)]
+I20_BACK_LEG = [(840, 358), (852, 351), (858, 362), (862, 374), (862, 386), (856, 386), (849, 374), (840, 364)]
+I20_CLOUD_R = [(812, 398), (826, 394), (832, 388), (836, 382), (842, 380), (850, 382), (856, 388), (859, 393), (863, 389),
+               (868, 385), (876, 383.5), (884, 386.5), (887, 392), (886, 398), (880, 400), (876, 402), (874, 408), (868, 411),
+               (860, 413), (852, 412), (846, 407), (842, 403), (836, 404), (812, 408)]
+# A dashed puff of cloud behind the runner holds no one: it goes.
+I20_PUFF = [(864, 300), (900, 300), (900, 350), (885, 347), (870, 340), (863, 328)]
+# The owner's marks (seventh pass). Gaps of field shut in among the figures: opened by a flood that stops at the
+# engraved lines and may not leave its outline ('holes'), or by hand where the gap is a sliver ('open').
+# Above the left goddess's spear, under her veil, behind her back.
+I20_VEIL_TOP = [(55, 44), (112, 40), (112, 52), (92, 76), (58, 60)]
+# Her spear between that gap and the field below it: the two floods would take it with them, so it comes back as
+# drawn.
+I20_SPEAR_KEEP = [(39.3, 54.3), (50.7, 51.7), (104.7, 78.7), (97.3, 83.3)]
+# Where the spear meets her back it passes too close to her body to show as a loose line: solid there, its
+# lines cut through it.
+I20_SPEAR_END = [(83.5, 68.4), (92.5, 72.9), (91.5, 80.1), (82.5, 75.6)]
+# Behind the warrior's helmet: between his hair, the raised cheek-piece and the spear.
+I20_NAPE = [(213, 116), (239, 115), (239, 143), (213, 143)]
+# Among the hair strands at his back.
+I20_STRANDS = [(192, 166), (203, 164), (207, 172), (207, 192), (199, 192), (193, 178)]
+# Between the warrior's side and the rim of his shield, above the hatched corner.
+I20_RIM_GAP = [(281.5, 187), (286, 187.5), (300, 211), (290, 213), (283, 224), (281.5, 224)]
+# Under the shield: round the hanging cloth ends, down to the youth's far leg.
+I20_UNDER_SHIELD = [(292, 236), (306, 232), (330, 228), (360, 225), (398, 211), (398, 249), (395, 252), (388, 262),
+                    (380, 275), (373, 285), (370, 289), (360, 291), (340, 289.5), (325, 295.5), (309, 299.5), (300, 278),
+                    (292, 252)]
+# Under the archer's bow arm, above her veil.
+I20_UNDER_ARM = [(672, 111), (690, 116), (712, 123), (730, 130), (742, 130), (742, 136), (716, 134), (705, 134.5),
+                 (690, 139.5), (679, 142), (666, 137), (670, 120)]
+# Right of the runner's companion's leg, under the runner's back leg, above the cloud.
+I20_LEG_GAP = [(833, 356), (838, 358), (856, 374), (857, 384), (850, 386), (845, 381.5), (836, 379), (833, 378.5)]
+# Under the line below the bearded god's spear, above the central goddess's head, left of the staff.
+I20_UNDER_SPEAR = [(472, 95), (474.6, 94.3), (476, 93.6), (492, 93.6), (493, 94.6), (499.5, 95), (500.5, 94), (503, 93.4),
+                   (506, 92.4), (518, 92.3), (519.5, 93.5), (520.5, 94.5), (521.5, 95.5), (522, 97), (522, 99.3),
+                   (513, 99.3), (512.5, 98.4), (505.5, 98.4), (503.5, 99.3), (495, 99.3), (494.5, 98.4), (480, 98.4),
+                   (479.5, 99.4), (471.5, 99.4), (471.5, 95.5)]
+# Between his beard and the blade's edge, down to his hand.
+I20_BEARD_GAP = [(483, 63.5), (490.5, 63.5), (490, 65), (488, 66), (486, 67), (485, 68), (483, 69), (483, 72), (482, 73),
+                 (482, 76), (481, 77.5), (480, 79), (479, 80.5), (479, 81), (478, 82), (477, 83), (476, 84.4),
+                 (475, 85.5), (466.5, 85.5), (467, 82), (470, 81), (471, 80), (473, 79), (474, 78), (475, 77), (476, 76),
+                 (477, 74), (477, 73), (478, 72), (478, 69), (479, 68), (480, 67), (481, 66), (482, 65)]
+# Between the youth's thigh and the goddess's drapery behind him.
+I20_THIGH_GAP = [(447, 244), (456, 232), (459, 234), (460, 254), (446, 254)]
+# Under the warrior's chin, and the sliver between his face and the shield rim.
+I20_CHIN = [(277.5, 132.5), (282, 132.5), (281, 134.5), (280, 136.5), (279, 138), (278.6, 141.5), (270.6, 141.5),
+            (270.6, 137.5), (271.5, 135.5), (273, 134.3), (276.5, 133.5)]
+# Under the archer's chin, above her arrow (open to the field on the right).
+I20_ARCHER_CHIN = [(670.5, 86.5), (679, 86), (681, 85), (684, 84.5), (692, 84.5), (692, 95.5), (688, 95), (683, 94),
+                   (678, 92.5), (674.5, 91.3), (671, 90), (670, 88.5)]
+# Each side of her bowstring where it runs from her hand up behind her hair.
+I20_STRING_L = [(639.5, 70.5), (644.5, 70.5), (645.6, 72.4), (644.8, 74), (643.5, 75.4), (642.6, 76.2), (641.5, 75),
+                (640.5, 73)]
+I20_STRING_R = [(650, 74.2), (652.5, 74.2), (654.3, 75.3), (654.3, 76.5), (653.3, 77.5), (652.3, 78.5), (651.3, 79.5),
+                (649.6, 80.4), (645.4, 80.4), (644.3, 79.5), (644.3, 78.4), (646.3, 77.4), (647.4, 76.4), (648.3, 75.4),
+                (649.3, 74.5)]
+# Between the warrior's back thigh and the hanging end below his kilt, open to the field below.
+I20_TASSEL_GAP = [(268, 310.5), (270, 311), (271, 312), (272, 313), (273, 314), (274, 315), (275, 316), (274, 317), (274, 318),
+                  (273, 319), (272, 320), (271, 321), (269, 322), (268, 323), (269, 324), (269, 325), (268, 326),
+                  (268, 327), (267, 328), (266, 329), (266, 330), (265, 331), (265, 332), (264, 333), (264, 339),
+                  (257, 339), (257, 337), (258, 335), (259, 333), (260, 331), (261, 329), (262, 327), (263, 325),
+                  (264, 322), (265, 320), (266, 316), (267, 313), (268, 311)]
+# The stubs of the ground ruling left along the warrior's front shin and heel, and right of the shin: rubbed out up
+# to its contour.
+I20_SHIN_L = [(296, 366), (299, 370), (301, 372), (302, 374), (304, 376), (306, 378), (307, 380), (308, 382), (309, 384),
+              (311, 386), (312, 388), (313, 390), (314.5, 392), (316, 394), (317.5, 396), (319, 398), (321, 400.5),
+              (322, 402), (323.5, 404), (325, 406), (325.5, 408), (326, 410), (326, 412), (325, 414), (324.5, 416),
+              (324, 419), (324, 422.5), (329, 424.4), (334, 424.6), (335, 426), (336, 428), (337, 429), (338, 430),
+              (339, 431), (340, 432.5), (341.5, 434), (343, 435), (344.5, 436.5), (346, 438), (348, 439), (350, 440),
+              (352, 441), (355, 442), (355, 443), (340, 443), (330, 434), (318, 422), (314, 411), (308, 400),
+              (296, 386), (290, 372)]
+I20_SHIN_R = [(331, 366), (333, 372), (333.5, 376), (334.5, 380), (336.5, 384), (337.5, 388), (338.5, 392), (339.5, 394.5),
+              (340.5, 397.5), (342.5, 401), (345, 405), (346, 407.5), (350, 408), (372, 408), (372, 366)]
+# The archer's bowstring between the slivers each side of it (I20_STRING_L, I20_STRING_R): a thin solid strip. Where it lies close to her hand or her hair its ink
+# is lifted, so the strip shows pale (a line that close to a body is cut dark into it); in the middle, clear of
+# both, the ink itself stays and shows pale.
+I20_STRING = [(649.8, 75.4), (643.3, 79.9), (640.7, 76.1), (647.2, 71.6)]
+I20_STRING_INK = [[(640.7, 76.1), (644.5, 73.5), (644.5, 78.6), (643.3, 79.9)],
+                  [(644.5, 73.4), (647.2, 71.6), (649.2, 74.5), (644.5, 74.5)]]
+# The same stubs each side of the youth's sandalled foot.
+I20_SANDAL_L = [(378, 387), (390, 389), (390, 397.5), (389, 400.5), (388, 401.5), (387, 402.5), (386, 403.5), (385, 404.5),
+                (384, 406.5), (383, 407.5), (383.5, 408.5), (384, 409.5), (385, 410.5), (386, 411.5), (386.5, 413),
+                (387, 414.5), (388, 415.5), (388.5, 417), (389.5, 419.5), (390, 423.5), (391, 427), (379, 430)]
+I20_SANDAL_R = [(407.3, 392.5), (415, 392.5), (415, 412.5), (410.3, 412.5), (410.3, 411.2), (408.2, 410.5), (408, 404.5),
+                (407.3, 400)]
+# The hatched corner between the warrior's side and his shield rim: solid, its hatching kept.
+I20_RHOMB_FILL = [(288, 213), (296, 210), (307, 221), (306, 232), (301, 238), (292, 233), (285, 224)]
+# The row of ships along the foot of the plate runs off its bottom edge: shut it there for the flood.
+I20_SHIPS_EDGE = [(636, 442), (899, 442), (899, 418)]
+
 PLATES = {
     'odyssey-book-22': {
         'src': 'app/public/art/flaxman/odyssey-book-22.png',
@@ -4569,16 +4644,6 @@ PLATES = {
         'erase': [I19_BIER_RULING, I19_BIER_GAP_RULING, I19_BIER_FOOT_RULING] + I19_LEGS_RULING,
         'open': [I19_SHADOW_RIGHT, I19_SHADOW_GAP, I19_HEEL_GAP],
         'fill': [I19_BIER, I19_BIER_GAP, I19_STOOL, I19_THETIS, I19_BIER_FOOT, I19_BOX, I19_LEGS, I19_KNEE],
-    },
-    'iliad-book-20': {
-        'src': 'app/public/art/flaxman/iliad-book-20.png',
-        'holes': [((55, 110), I20_VEIL), ((740, 60), I20_BOW_TOP), ((750, 150), I20_BOW_LOW)],
-        'open': [I20_CLOUD, I20_ARMGAP, I20_RHOMB, I20_SHADE, I20_UNDER_LEG],
-        'fill': [I20_CLOUD_R, I20_RUN_LEG, I20_BACK_LEG, I20_TOES, I20_FAR_LEG, I20_CLOTH],
-        'erase': [I20_PUFF, I20_GROUND_L, I20_GROUND_M, I20_GROUND_C, I20_FAR_LEG_RULING, I20_CLOTH_HATCH, (368, 433, 384, 443), (376, 368, 389, 398),
-                  [(488, 402), (498, 388), (503, 378), (530, 378), (530, 402)]],
-        'faint': I20_FAINT,
-        'unrule': [I20_STAFF_SKY],
     },
     'iliad-book-16': {
         'src': 'app/public/art/flaxman/iliad-book-16.png',
@@ -5026,6 +5091,22 @@ PLATES = {
         'fill': I01A_BLOCK + [I01A_STAND_LEGS, I01A_PLUME, I01A_STOOL, I01A_HELMET_BACK, I01A_SHOULDER_L,
                               I01A_SHOULDER_R, I01A_RIM],
         'crop': (40, 40, 362, 416),
+    },
+    'iliad-book-20': {
+        'src': 'app/public/art/flaxman/iliad-book-20.png',
+        'holes': [((55, 110), I20_VEIL), ((740, 60), I20_BOW_TOP), ((750, 150), I20_BOW_LOW),
+                  ((86, 60), I20_VEIL_TOP), ((226, 128), I20_NAPE), ((199, 176), I20_STRANDS), ((287, 203), I20_RIM_GAP),
+                  ((302, 254), I20_UNDER_SHIELD), ((342, 279), I20_UNDER_SHIELD), ((690, 128), I20_UNDER_ARM),
+                  ((842, 372), I20_LEG_GAP), ((452, 248), I20_THIGH_GAP)],
+        'open': [I20_CLOUD, I20_ARMGAP, I20_SHADE, I20_UNDER_LEG, I20_CHIN, I20_ARCHER_CHIN, I20_STRING_L, I20_STRING_R,
+                 I20_UNDER_SPEAR, I20_BEARD_GAP, I20_TASSEL_GAP],
+        'fill': [I20_CLOUD_R, I20_RUN_LEG, I20_BACK_LEG, I20_TOES, I20_FAR_LEG, I20_CLOTH, I20_RHOMB_FILL, I20_STRING, I20_SPEAR_END],
+        'erase': [I20_PUFF, I20_GROUND_L, I20_GROUND_M, I20_GROUND_C, I20_SHIN_L, I20_SHIN_R, I20_SANDAL_L, I20_SANDAL_R, (368, 433, 384, 443), (376, 368, 389, 398),
+                  [(488, 402), (498, 388), (503, 378), (530, 378), (530, 402)]] + I20_STRING_INK,
+        'close': [I20_SHIPS_EDGE],
+        'keep': [I20_SPEAR_KEEP],
+        'faint': I20_FAINT,
+        'unrule': [I20_STAFF_SKY],
     },
 }
 
