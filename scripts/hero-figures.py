@@ -2978,6 +2978,9 @@ I09_ARM = [(257, 176), (264, 174), (276, 174), (290, 169), (298, 167), (306, 164
 # Ajax defends the ships from fire (Iliad 15).
 # The ship: the deck under Ajax, and the stern's hull below its post. The hull runs down to the fallen man's
 # back and knee; its left side below the deck has no line, so it carries on the deck's end (x 318).
+# The left Trojan's flank, between his reaching forearm and the line of his waist: plain in the engraving, and his
+# belt below it is this wide, so it is body.
+I15_FLANK = [(98, 120), (104, 116), (160, 136), (152, 151), (98, 154)]
 I15_DECK = [(0, 256), (318, 256), (318, 298), (20, 298), (20, 304), (0, 304)]
 # Dirt on the paper in and under the plank's left end.
 I15_DECK_DIRT = [(0, 299, 14, 303), (0, 306, 16, 308)]
@@ -3849,7 +3852,7 @@ PLATES = {
         'unrule': [I15_THIN_LINES, I15_GROUND, I15_FLOOR_L],
         'open': I15_SKY + I15_GAPS + [I15_UNDER_FOOT, I15_UNDER_CHIN] + I15_UNDER_HAND,
         'erase': [I15_CLOAK_IN, I15_CLOAK[1], I15_UNDER_FINGERS, I15_CLOAK_TIP] + I15_DECK_DIRT,
-        'fill': [I15_DECK, I15_HULL, I15_DRAPE, I15_FOREARM, I15_ARM, I15_FAR_LEG] + I15_CLOAK,
+        'fill': [I15_DECK, I15_HULL, I15_DRAPE, I15_FOREARM, I15_ARM, I15_FAR_LEG, I15_FLANK] + I15_CLOAK,
     },
     'iliad-book-04': {
         'src': 'app/public/art/flaxman/iliad-book-04.png',
