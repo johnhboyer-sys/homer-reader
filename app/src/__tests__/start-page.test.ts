@@ -20,7 +20,14 @@ const template = page
 // The reader route: one file whose getStaticPaths emits /<work>/book/1..books.
 const bookRoute = path.join(pages, '[work]/book/[n].astro');
 const bookRouteSrc = existsSync(bookRoute) ? readFileSync(bookRoute, 'utf-8') : '';
-const bookRouteEmitsEveryBook = /export function getStaticPaths\(\) \{\s*return WORKS\.flatMap\(\(w\) =>\s*Array\.from\(\{ length: w\.books \}, \(_, i\) => \(\{\s*params: \{ work: w\.id, n: String\(i \+ 1\) \}/.test(bookRouteSrc);
+// The whole function, verbatim: nothing may filter or replace what it returns.
+const bookRouteEmitsEveryBook = bookRouteSrc.includes(`export function getStaticPaths() {
+  return WORKS.flatMap((w) =>
+    Array.from({ length: w.books }, (_, i) => ({
+      params: { work: w.id, n: String(i + 1) },
+    })),
+  );
+}`);
 
 /** Whether a site path (no base) is served by a page in src/pages. */
 function routeExists(p: string): boolean {
@@ -120,7 +127,7 @@ describe('contrast, both themes', () => {
   const BLOCKS = { light: block(':root {'), dark: block(':root[data-theme="dark"] {') };
   // Exactly one declaration per token per block: a later one would win in the browser.
   const decl = (name: string, theme: 'light' | 'dark') => {
-    const all = [...BLOCKS[theme].matchAll(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'gm'))];
+    const all = [...BLOCKS[theme].matchAll(new RegExp(`^\\s*${name}\\s*:\\s*([^;\\n]+);?`, 'gm'))];
     expect(all.length, `${name} declarations in the ${theme} block`).toBe(1);
     return all[0][1].trim();
   };
@@ -158,6 +165,23 @@ describe('contrast, both themes', () => {
       expect(ratio(token('--text', theme), ground)).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+// The built page, when a build is present (CI's app job runs no build; the
+// build job's link check covers it there). Skips loudly when there is none.
+describe('the built page', () => {
+  const built = path.resolve(process.cwd(), 'dist/start/index.html');
+  it('has the four paths, seven steps, a filled texts table and the site index', (ctx) => {
+    if (!existsSync(built)) { console.warn('start-page: no dist/start/index.html; built-page checks skipped'); ctx.skip(); }
+    const html = readFileSync(built, 'utf-8');
+    for (const p of PATHS) expect(html, p.who).toContain(`>${p.who}</h2>`);
+    for (const st of PATHS.flatMap((p) => p.stops)) expect(html, st.title).toContain(`${st.title}</a>`);
+    expect(html.match(/class="st-step"/g)?.length).toBe(7);
+    const rows = [...html.matchAll(/<tr[^>]*>\s*<th scope="row"[^>]*>(\w+)<\/th>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul><\/td>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul>/g)];
+    expect(rows.map((m) => m[1])).toEqual(['Iliad', 'Odyssey']);
+    for (const m of rows) expect((m[3].match(/<li/g) ?? []).length, `${m[1]} translations`).toBe(4);
+    expect(html).toContain('aria-label="Site index"');
+  });
 });
 
 describe('the opening sample', () => {
