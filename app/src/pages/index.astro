@@ -739,6 +739,11 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       .star-side { display: none; }
       .hero { height: clamp(31rem, 52svh, 36rem); }
     }
+    /* Side by side on a tablet the Odyssey's first line takes two rows and the
+       Iliad's one. Hold room for the longer so the two buttons line up. */
+    @media (min-width: 761px) and (max-width: 999px) {
+      .epic-epigraph { min-height: 6.25rem; }
+    }
     @media (max-width: 760px) {
       /* Stacked: each poem is its own small picture, sky over a strip of its
          ground, and both fit in the first screen of a phone. */
