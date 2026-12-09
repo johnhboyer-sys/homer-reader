@@ -295,30 +295,6 @@ I11_STEM_G = [(489, 533), (494, 532), (500, 537), (508, 542), (512, 544), (511, 
 # The sky and sea ruled over the ships.
 I11_SEA = [(0, 440), (900, 440), (900, 617), (0, 617)]
 
-# Achilles' tent (Iliad 1): everything right of the shield goes (Patroclus, Briseis, the heralds).
-I01A_ERASE_RIGHT = [(361, 0), (900, 0), (900, 423), (346, 423), (349, 405), (357, 375), (361, 330)]
-# The wall shading under his stretched leg, either side of the stand's pole.
-I01A_UNDER_LEG = [[(114, 388.5), (119, 383), (123.5, 379.5), (123.5, 392.5), (112, 392.5)],
-             [(130.5, 373.5), (145, 363), (142, 377), (138.5, 386), (137, 392.5), (130.5, 392.5)]]
-# Between the hanging cloth and his calf; behind the calf to the seat's leg; the seat's leg to the shield.
-I01A_CALF_FRONT = [(181, 353), (184, 357), (191, 372), (189.5, 386), (181.5, 386.5)]
-I01A_CALF_BACK = [(220.5, 322), (226.5, 322), (226.5, 395), (197, 395), (207, 384.5), (219, 376), (220.5, 368), (220, 352)]
-I01A_POST_SHIELD = [(239.5, 323), (242, 326), (246, 336), (246, 350), (245, 365), (246, 383), (248.5, 396), (239.5, 396)]
-# The cloak hanging from the armour stand: solid, its ruling taken out either side of its long double fold.
-I01A_CLOAK = [(98.5, 262), (140, 262), (142, 295), (133, 320), (122, 345), (112, 350), (106, 333), (101, 310)]
-I01A_CLOAK_RULING = [[(99.5, 264), (102, 264), (108.5, 284), (111.5, 284), (117, 264), (119.5, 264), (121, 284), (124, 310),
-                 (123.5, 333), (119.5, 345), (112.5, 345), (108, 333), (102.5, 310), (100.5, 290)],
-                [(122.5, 263), (136.5, 264), (137.5, 274), (137.5, 288), (139, 293), (139.5, 300), (138.5, 305), (134, 320), (132, 328), (128.5, 334),
-                 (127.5, 325), (127.5, 310), (128.5, 300), (126.5, 290)]]
-# The wall behind the sword and the shield, ruled lighter than the contours.
-I01A_WALL_RIGHT = [(310, 205), (361, 205), (361, 330), (357, 375), (350, 408), (341, 408), (351, 380), (356, 350),
-              (351, 312), (340, 296), (328, 280), (321, 266), (321, 239), (310, 239)]
-# Two ruled blocks either side of the sword (the far end of the couch): solid, their ruling taken out.
-I01A_BLOCKS = [[(303, 240), (320, 240), (317.5, 264.5), (309, 264.5)],
-          [(290.5, 265), (299.5, 265), (300.5, 289.5), (289.5, 289.5)]]
-I01A_BLOCK_RULING = [[(304, 241.5), (318.5, 241.5), (317, 263.5), (310.5, 263.5)],
-                [(292, 267), (297.5, 267), (298.5, 287.5), (291.5, 287.5)]]
-
 
 # The vault of heaven: a ruled arc (a circle, centre (456, 486.6), radius 493.4) that shuts the sky in; it goes
 # except where it passes behind Hermes' hair, the sceptre's head and Athena's crest.
@@ -354,58 +330,6 @@ O04_UNDER_R = [(682, 482), (773, 482), (773, 526), (769, 539), (814, 539), (814,
                (849.5, 538), (900, 536), (900, 571), (560, 571), (567, 568.5), (577, 565.5), (592, 562.5), (624, 558),
                (616, 550), (621.5, 545), (628, 540), (639.5, 530), (649.5, 520), (657.5, 510), (666.5, 500), (675.5, 490)]
 O04_LEGS = [(803.5, 482), (814, 482), (814, 539), (803.5, 539)]
-
-
-# Briseis led from the tent of Achilles (Iliad 1).
-I01_WALL = [(95, 215), (600, 215), (600, 404), (95, 404)]   # the ruled wall (hatch: its strokes do not stop a hole)
-# The column of the armour stand: its ruling goes, it stays solid.
-I01_COLUMN = [(101, 264), (138, 264), (139, 285), (140, 300), (134, 318), (128, 330), (121, 343), (115, 352), (112, 350),
-              (108, 330), (104, 310), (101, 290)]
-# Between the armour stand and Achilles' knee.
-I01_KNEE = [(140, 258), (166, 258), (166, 290), (150, 315), (142, 325), (138, 300)]
-# Under the stool: between the drapery and the far leg; a pocket under the calf.
-I01_Z2 = [(181, 357), (188, 357), (191, 368), (188, 383), (180, 383), (180, 368)]
-I01_Z1 = [(131.5, 377), (140, 377), (140.5, 391), (131.5, 391)]
-# The dark block behind the sword (part of the seat): solid.
-I01_BLOCK = [[(304, 241), (320, 241), (318, 262), (306, 263)], [(291, 266), (297, 266), (299, 290), (290, 290)]]
-# The wall between the sword and shield and Patroclus.
-I01_W1 = [(313, 222), (318, 236), (322.5, 242), (322.5, 262), (324.5, 266), (328, 278), (329, 288), (333, 294),
-          (334.5, 300), (340.5, 306), (345.5, 312), (349.5, 318), (352.5, 324), (354.5, 330), (356.5, 336), (357.5, 342),
-          (358.5, 348), (359.5, 354), (358.5, 360), (360.5, 366), (357.5, 372), (355.5, 378), (353.5, 384), (350.5, 390),
-          (346.5, 396), (341.5, 404), (350.5, 404), (355.5, 396), (357.5, 390), (359.5, 384), (360.5, 378), (362.5, 372),
-          (364.5, 366), (366.5, 360), (367.5, 354), (368.5, 348), (371.5, 342), (376.5, 336), (378.5, 330), (375.5, 324),
-          (372.5, 318), (372.5, 312), (368.5, 306), (370.5, 300), (367.5, 294), (367.5, 288), (368.5, 282), (369.5, 276),
-          (366.5, 270), (363.5, 264), (363.5, 258), (361.5, 252), (361.5, 240), (362.5, 234), (362.5, 222)]
-# Between Patroclus' legs.
-I01_LEGS_P = [(394, 363), (392.5, 366), (389.5, 371), (386, 376), (383.5, 381), (380, 386), (377.5, 391), (375.5, 398),
-              (375, 404), (406, 404), (405, 398), (403, 391), (401.5, 386), (399.5, 381), (398.5, 376), (397.5, 371),
-              (396.5, 366)]
-# Between Patroclus' pointing forearm and Briseis, under his hand.
-I01_ARM_GAP = [(459.5, 170.5), (457.5, 180), (460, 190), (459.5, 200), (460.5, 206), (467.5, 206), (468.5, 200), (469.5, 190),
-               (471.5, 180), (473, 171), (470, 170.5)]
-# The wall between Patroclus and Briseis, and the strip above it between his hanging cloak and her arm.
-I01_W2_TOP = [(456.5, 232), (466, 232), (466.5, 245), (468.5, 256), (468, 266), (457, 266), (456.5, 245)]
-I01_W2 = [(443.5, 264), (442.5, 270), (433.5, 276), (433.5, 288), (432.5, 294), (432.5, 300), (431.5, 306), (430.5, 312),
-          (430.5, 324), (427.5, 330), (426.5, 336), (426.5, 366), (425.5, 372), (425.5, 396), (428.5, 404), (466.5, 404),
-          (469.5, 396), (471.5, 390), (471.5, 384), (474.5, 378), (476.5, 372), (478.5, 366), (480.5, 360), (483.5, 354),
-          (481.5, 348), (474.5, 342), (471.5, 336), (472.5, 330), (473.5, 324), (473.5, 318), (474.5, 312), (475.5, 306),
-          (475.5, 288), (473.5, 282), (471.5, 276), (471.5, 270), (470.5, 264)]
-# Between Briseis' skirt and the first herald's far leg.
-I01_BH1 = [(554.5, 351), (554.5, 357), (553.5, 363), (552.5, 369), (550.5, 375), (550.5, 381), (549.5, 387), (548.5, 393),
-           (548.5, 404), (568.5, 404), (568.5, 399), (574.5, 393), (575.5, 387), (577.5, 381), (578.5, 375), (575.5, 369),
-           (575.5, 363), (567.5, 357), (563.5, 351)]
-# The stippled shadow on the first herald's far leg.
-I01_FAR_LEG = [(584, 380), (596, 384), (589, 396), (592, 406), (575, 406), (573, 398), (578, 388)]
-# The second herald: between his legs; between his cloak, his front leg and the staff.
-I01_LEGS_H2 = [(728, 350), (770, 330), (765, 404), (735, 404)]
-I01_STAFF = [(785, 180), (816, 180), (817, 200), (828, 250), (840, 300), (852, 350), (859, 380), (864, 400), (864, 404),
-             (822, 404), (815, 401), (805, 396), (790, 391), (775, 388), (772, 372), (769, 345), (768, 335), (772, 322), (785, 300)]
-# The second herald's staff beside that hole, solid (the hole would thin it to two lines).
-I01_STAFF_BAR = [(814.5, 185), (817.5, 200), (829, 250), (840.5, 300), (852.5, 350), (859.5, 380), (864.5, 400), (865, 404),
-                 (872, 404), (872, 400), (867, 380), (860, 350), (848, 300), (837, 250), (825, 200), (822, 185)]
-# The floor: its ruling goes; a plain strip stays under the feet, and the dais under Achilles' stool stays solid.
-I01_GROUND = [(252, 404), (870, 404), (870, 415), (252, 415)]
-I01_DAIS = [(30, 389), (252, 389), (252, 415), (30, 415)]
 
 
 # Circe and Odysseus (Odyssey 10).
@@ -2819,6 +2743,124 @@ O09_ARM = [(478.5, 236), (518, 236), (518, 292), (490, 300), (470, 315), (455, 3
 O09_FLOOR_LEGS = [(146.5, 533), (160, 538.5), (168, 544), (166.5, 551), (177.5, 551.5), (179.5, 551), (179.5, 563.5),
                   (197, 564), (199, 566), (199.5, 574.5), (166, 574.5), (161, 572), (156, 569), (150, 566), (146.5, 562)]
 
+# Briseis led from the tent of Achilles (Iliad 1).
+I01_WALL = [(95, 215), (600, 215), (600, 404), (95, 404)]   # the ruled wall (hatch: its strokes do not stop a hole)
+# The armour stand's two tapering legs under the cuirass, ruled dark: solid, their ruling taken off (the
+# outline steers round the knee mark) so the knee mark and the line between the legs stay. The fill runs to the shin and knee in front of them.
+I01_STAND_LEGS = [(100.5, 264), (140, 264), (140, 295), (147, 300), (142, 310), (137, 320), (131, 332), (125, 341),
+                  (119.5, 349), (116, 353), (113.5, 350), (110.5, 340), (107, 330), (104.5, 320), (102.5, 310), (101, 300),
+                  (99.5, 280)]
+I01_STAND_RULING = [(101.5, 266), (102, 266), (107.5, 288), (112.5, 288), (119.5, 266), (139, 266), (139, 300), (125, 340),
+                    (116, 350), (112, 340), (103, 305), (100.5, 280)]
+# The helmet's plume on the stand: a fan of fine feathers, too faint to stand as lines; kept as one solid fan
+# out to the feather tips, its edge toothed where the feathers end.
+I01_PLUME = [(112, 94), (104, 92), (96, 89), (89, 85), (87, 80), (94, 75.5), (94, 68), (100, 64.5), (101, 55), (106.5, 56),
+             (111, 49), (117, 52), (121, 47.5), (125, 54), (128, 61), (134, 55), (141, 50.5), (147.5, 50), (149, 56),
+             (155, 59), (153, 66), (158, 72), (164, 77), (166, 83), (160, 89), (152, 93), (143, 97), (130, 93), (120, 92)]
+# The ruled wall seen under the chair and the stretched leg: either side of the stand's pole, between the
+# hanging cloth and the far foot, behind the far foot to the chair's leg, and from the leg to the shield.
+I01_UNDER = [[(111.5, 391.5), (119, 382.5), (122.5, 378), (122.5, 391.5)],
+             [(132, 391.5), (132, 374), (145.5, 360.5), (146.3, 361.5), (146.3, 375.8), (141, 376.3), (140.7, 384.2),
+              (138, 384.6), (138, 391.5)],
+             [(178.5, 347.5), (180.5, 348), (186, 357), (191.5, 366), (192.5, 372), (191.5, 379), (188, 386), (183, 388.5),
+              (178.5, 389)],
+             [(219.5, 321.5), (225.5, 321.5), (226.5, 327), (227.3, 330), (227.3, 391.5), (198, 391.5), (201, 388.5),
+              (210, 382), (217, 377.5), (219, 374), (219.5, 368)],
+             [(239, 331), (243.5, 329), (245, 335), (246, 350), (247, 365), (248.5, 378), (250, 386), (250, 395.3),
+              (238.8, 395.3)]]
+# Achilles' footstool: solid, to its own contours, on past the chair's leg to the shield; the faint dotted edge
+# across its top goes, the toes and the chair's foot stay drawn on it. Its two ends are ruled dark and stay solid:
+# both are ruled too densely to unrule, so their ruling is rubbed out (the near end's edge line stays).
+I01_STOOL = [(26, 392.5), (228, 392.5), (238, 396), (256, 397.5), (265, 401), (271, 405), (277, 410), (284, 415.5),
+             (230, 415.5), (180, 418.5), (128, 420.5), (100, 423), (80, 423), (52, 418), (26, 412.5)]
+I01_STOOL_END = (26, 393, 32, 412)
+I01_STOOL_SHADE = [(249, 398), (256, 398.5), (264, 401.5), (270, 405.5), (276, 410.5), (282, 414.5), (249, 414.5)]
+# The dark blocks behind the sword (part of the seat): ruled too densely to unrule; solid, their ruling rubbed out.
+I01_BLOCK = [[(304, 241.5), (320.5, 241.5), (319.5, 252), (318, 264), (307, 264.5)],
+             [(290.5, 267), (298, 267), (299.5, 289), (290, 289)]]
+# The wall between the sword and shield and Patroclus.
+I01_W1 = [(310.5, 212), (310, 222), (309.5, 228), (308.5, 233), (307, 238.5), (322, 238.5), (322.5, 242), (322.5, 262), (324.5, 266), (328, 278), (329, 288), (333, 294),
+          (334.5, 300), (340.5, 306), (345.5, 312), (349.5, 318), (352.5, 324), (354.5, 330), (356.5, 336), (357.5, 342),
+          (358.5, 348), (359.5, 354), (358.5, 360), (360.5, 366), (357.5, 372), (355.5, 378), (353.5, 384), (350.5, 390),
+          (346.5, 396), (341.5, 404), (350.5, 404), (355.5, 396), (357.5, 390), (359.5, 384), (360.5, 378), (362.5, 372),
+          (364.5, 366), (366.5, 360), (367.5, 354), (368.5, 348), (371.5, 342), (376.5, 336), (378.5, 330), (375.5, 324),
+          (372.5, 318), (372.5, 312), (368.5, 306), (370.5, 300), (367.5, 294), (367.5, 288), (368.5, 282), (369.5, 276),
+          (366.5, 270), (363.5, 264), (363.5, 258), (361.5, 252), (361.5, 240), (362.5, 234), (362.5, 222)]
+# Between Patroclus' legs.
+I01_LEGS_P = [(394, 363), (392.5, 366), (389.5, 371), (386, 376), (383.5, 381), (380, 386), (377.5, 391), (375.5, 398),
+              (375, 404), (406, 404), (405, 398), (403, 391), (401.5, 386), (399.5, 381), (398.5, 376), (397.5, 371),
+              (396.5, 366)]
+# Between Patroclus' pointing forearm and Briseis, under his hand.
+I01_ARM_GAP = [(459.5, 170.5), (457.5, 180), (460, 190), (459.5, 200), (460.5, 206), (467.5, 206), (468.5, 200), (469.5, 190),
+               (471.5, 180), (473, 171), (470, 170.5)]
+# The wall between Patroclus and Briseis, and the strip above it between his hanging cloak and her arm.
+I01_W2_TOP = [(456.5, 232), (466, 232), (466.5, 245), (468.5, 256), (468, 266), (457, 266), (456.5, 245)]
+I01_W2 = [(443.5, 264), (442.5, 270), (433.5, 276), (433.5, 288), (432.5, 294), (432.5, 300), (431.5, 306), (430.5, 312),
+          (430.5, 324), (427.5, 330), (426.5, 336), (426.5, 366), (425.5, 372), (425.5, 396), (428.5, 404), (466.5, 404),
+          (469.5, 396), (471.5, 390), (471.5, 384), (474.5, 378), (476.5, 372), (478.5, 366), (480.5, 360), (483.5, 354),
+          (481.5, 348), (474.5, 342), (471.5, 336), (472.5, 330), (473.5, 324), (473.5, 318), (474.5, 312), (475.5, 306),
+          (475.5, 288), (473.5, 282), (471.5, 276), (471.5, 270), (470.5, 264)]
+# Between Briseis' skirt and the first herald's far leg.
+I01_BH1 = [(554.5, 351), (554.5, 357), (553.5, 363), (552.5, 369), (550.5, 375), (550.5, 381), (549.5, 387), (548.5, 393),
+           (548.5, 404), (568.5, 404), (568.5, 399), (574.5, 393), (575.5, 387), (577.5, 381), (578.5, 375), (575.5, 369),
+           (575.5, 363), (567.5, 357), (563.5, 351)]
+# The stippled shadow on the first herald's far leg.
+I01_FAR_LEG = [(584, 380), (596, 384), (589, 396), (592, 406), (575, 406), (573, 398), (578, 388)]
+# The second herald: between his legs; between his cloak, his front leg and the staff.
+I01_LEGS_H2 = [(728, 350), (770, 330), (765, 404), (735, 404)]
+I01_STAFF = [(785, 180), (816, 180), (817, 200), (828, 250), (840, 300), (852, 350), (859, 380), (864, 400), (864, 404),
+             (794, 404), (786, 399.5), (778, 395), (773, 391), (772, 372), (769, 345), (768, 335), (772, 322), (785, 300)]
+# The second herald's staff beside that hole, solid (the hole would thin it to two lines).
+I01_STAFF_BAR = [(814.5, 185), (817.5, 200), (829, 250), (840.5, 300), (852.5, 350), (859.5, 380), (864.5, 400), (865, 404),
+                 (872, 404), (872, 400), (867, 380), (860, 350), (848, 300), (837, 250), (825, 200), (822, 185)]
+# The floor: its ruling goes; a plain strip stays under the feet.
+I01_GROUND = [(252, 404), (870, 404), (870, 415), (252, 415)]
+
+# Achilles' tent (Iliad 1): Achilles alone, cut from the Iliad 1 plate. His side of the plate takes the plate's
+# own shapes (iliad-book-01), so he looks the same on the card as at the head of the book.
+# The armour stand's two tapering legs under the cuirass, ruled dark: solid, their ruling taken off (the
+# outline steers round the knee mark) so the knee mark and the line between the legs stay.
+I01A_STAND_LEGS = [(100.5, 264), (140, 264), (140, 295), (147, 300), (142, 310), (137, 320), (131, 332), (125, 341),
+                   (119.5, 349), (116, 353), (113.5, 350), (110.5, 340), (107, 330), (104.5, 320), (102.5, 310), (101, 300),
+                   (99.5, 280)]
+I01A_STAND_RULING = [(101.5, 266), (102, 266), (107.5, 288), (112.5, 288), (119.5, 266), (139, 266), (139, 300), (125, 340),
+                     (116, 350), (112, 340), (103, 305), (100.5, 280)]
+# The helmet's plume on the stand: a fan of fine feathers, too faint to stand as lines; kept as one solid fan
+# out to the feather tips, its edge toothed where the feathers end.
+I01A_PLUME = [(112, 94), (104, 92), (96, 89), (89, 85), (87, 80), (94, 75.5), (94, 68), (100, 64.5), (101, 55), (106.5, 56),
+              (111, 49), (117, 52), (121, 47.5), (125, 54), (128, 61), (134, 55), (141, 50.5), (147.5, 50), (149, 56),
+              (155, 59), (153, 66), (158, 72), (164, 77), (166, 83), (160, 89), (152, 93), (143, 97), (130, 93), (120, 92)]
+# The ruled wall seen under the chair and the stretched leg: either side of the stand's pole, between the
+# hanging cloth and the far foot, behind the far foot to the chair's leg, and from the leg to the shield.
+I01A_UNDER = [[(111.5, 391.5), (119, 382.5), (122.5, 378), (122.5, 391.5)],
+              [(132, 391.5), (132, 374), (145.5, 360.5), (146.3, 361.5), (146.3, 375.8), (141, 376.3), (140.7, 384.2),
+               (138, 384.6), (138, 391.5)],
+              [(178.5, 347.5), (180.5, 348), (186, 357), (191.5, 366), (192.5, 372), (191.5, 379), (188, 386), (183, 388.5),
+               (178.5, 389)],
+              [(219.5, 321.5), (225.5, 321.5), (226.5, 327), (227.3, 330), (227.3, 391.5), (198, 391.5), (201, 388.5),
+               (210, 382), (217, 377.5), (219, 374), (219.5, 368)],
+              [(239, 331), (243.5, 329), (245, 335), (246, 350), (247, 365), (248.5, 378), (250, 386), (250, 395.3),
+               (238.8, 395.3)]]
+# His footstool: solid, to its own contours, on past the chair's leg to the shield; the faint dotted edge
+# across its top goes, the toes and the chair's foot stay drawn on it. Its two ends are ruled dark and stay solid:
+# both are ruled too densely to unrule, so their ruling is rubbed out.
+I01A_STOOL = [(26, 392.5), (228, 392.5), (238, 396), (256, 397.5), (265, 401), (271, 405), (277, 410), (284, 415.5),
+              (230, 415.5), (180, 418.5), (128, 420.5), (100, 423), (80, 423), (52, 418), (26, 412.5)]
+I01A_STOOL_END = (26, 393, 32, 412)
+I01A_STOOL_SHADE = [(249, 398), (256, 398.5), (264, 401.5), (270, 405.5), (276, 410.5), (282, 414.5), (249, 414.5)]
+# The floor under the shield: its ruling goes; a plain strip stays, as on the plate.
+I01A_GROUND = [(252, 404), (362, 404), (362, 415), (252, 415)]
+# The dark blocks behind the sword (part of the seat): ruled too densely to unrule; solid, their ruling rubbed out.
+I01A_BLOCK = [[(304, 241.5), (320.5, 241.5), (319.5, 252), (318, 264), (307, 264.5)],
+              [(290.5, 267), (298, 267), (299.5, 289), (290, 289)]]
+# Everything right of the sword and the shield goes: the ruled wall, Patroclus, Briseis, the heralds. The
+# outline hugs the sword and the shield's rim (the plate's own opening there, carried to the edge).
+I01A_RIGHT = [(361, 0), (900, 0), (900, 423), (341.5, 423), (341.5, 404), (346.5, 396), (350.5, 390), (353.5, 384),
+              (355.5, 378), (357.5, 372), (360.5, 366), (358.5, 360), (359.5, 354), (358.5, 348), (357.5, 342),
+              (356.5, 336), (354.5, 330), (352.5, 324), (349.5, 318), (345.5, 312), (340.5, 306), (334.5, 300), (333, 294),
+              (329, 288), (328, 278), (324.5, 266), (322.5, 262), (322.5, 242), (322, 238.5), (307, 238.5), (308.5, 233),
+              (309.5, 228), (310, 222), (310.5, 212), (361, 212)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2872,14 +2914,6 @@ PLATES = {
         'crop': (25, 0, 900, 617),
         'hatch': [I11_SEA],
         'holes': [((x, 470), I11_SEA) for x in (60, 200, 400, 560)],
-    },
-    'iliad-achilles': {
-        'src': 'app/public/art/flaxman/iliad-book-01.png',
-        'erase': [I01A_ERASE_RIGHT, (0, 0, 40, 423), (30, 404, 100, 423)] + I01A_BLOCK_RULING + I01A_CLOAK_RULING,   # the plate's frame and a step
-        'fill': I01A_BLOCKS + [I01A_CLOAK],
-        'open': I01A_UNDER_LEG + [I01A_CALF_FRONT, I01A_CALF_BACK, I01A_POST_SHIELD],
-        'faint': [I01A_WALL_RIGHT],
-        'crop': (40, 40, 362, 416),
     },
     'odyssey-book-22': {
         'src': 'app/public/art/flaxman/odyssey-book-22.png',
@@ -2952,18 +2986,6 @@ PLATES = {
         'src': 'app/public/art/flaxman/odyssey-book-04.png',
         'open': [O04_FLOOR_W, O04_FLOOR_E, O04_UNDER_L, O04_UNDER_R, O04_LEGS],
         'fill': [O04_DRAPE_END],
-    },
-    'iliad-book-01': {
-        'src': 'app/public/art/flaxman/iliad-book-01.png',
-        # the plate's frame; the floor's ruling and the dais's face
-        'erase': [(0, 0, 900, 3), (22, 0, 30, 423), (870, 0, 878, 385), (873, 385, 880, 423),
-                  (30, 393, 252, 423), (252, 404, 873, 423), I01_COLUMN] + I01_BLOCK,
-        'faint': [I01_FAR_LEG],
-        'hatch': [I01_WALL],
-        'close': [[(30, 415), (30, 393), (252, 393), (252, 404), (872, 404)]],
-        'holes': [((150, 280), I01_KNEE), ((750, 380), I01_LEGS_H2), ((825, 300), I01_STAFF)],
-        'open': [I01_Z1, I01_Z2, I01_W1, I01_LEGS_P, I01_ARM_GAP, I01_W2_TOP, I01_W2, I01_BH1],
-        'fill': I01_BLOCK + [I01_COLUMN, I01_STAFF_BAR, I01_DAIS, I01_GROUND],
     },
     'odyssey-book-10': {
         'src': 'app/public/art/flaxman/odyssey-book-10.png',
@@ -3346,6 +3368,30 @@ PLATES = {
         'unrule': [O09_ARM_SHADE],
         'open': [O09_RIGHT, O09_UNDER_KNEE, O09_UNDER_BOWL, O09_FLOOR_LEGS, O09_CREVICE, O09_KNOT],
         'fill': O09_EDGE + [O09_ARM],
+    },
+    'iliad-book-01': {
+        'src': 'app/public/art/flaxman/iliad-book-01.png',
+        # the plate's frame; the floor's ruling
+        'erase': [(0, 0, 900, 3), (14, 0, 30, 392), (14, 392, 27, 423), (870, 0, 878, 385), (873, 385, 880, 423),
+                  (252, 404, 873, 423), I01_STOOL_END, I01_STOOL_SHADE] + I01_BLOCK,
+        'faint': [I01_FAR_LEG, I01_STOOL, I01_STAND_RULING],
+        'unrule': [I01_STAND_RULING],
+        'hatch': [I01_WALL],
+        'close': [[(252, 404), (872, 404)]],
+        'holes': [((750, 380), I01_LEGS_H2), ((825, 300), I01_STAFF)],
+        'open': I01_UNDER + [I01_W1, I01_LEGS_P, I01_ARM_GAP, I01_W2_TOP, I01_W2, I01_BH1],
+        'fill': I01_BLOCK + [I01_STAND_LEGS, I01_PLUME, I01_STAFF_BAR, I01_STOOL, I01_GROUND],
+    },
+    'iliad-achilles': {
+        'src': 'app/public/art/flaxman/iliad-book-01.png',
+        # the plate's frame and margin; the floor's ruling; the stool's ends and the seat's blocks
+        'erase': [(0, 0, 40, 423), (252, 404, 362, 423), I01A_STOOL_END, I01A_STOOL_SHADE] + I01A_BLOCK,
+        'close': [[(252, 404), (362, 404)]],   # the shield's foot, where the floor's ruling comes off
+        'faint': [I01A_STOOL, I01A_STAND_RULING],
+        'unrule': [I01A_STAND_RULING],
+        'open': I01A_UNDER + [I01A_RIGHT],
+        'fill': I01A_BLOCK + [I01A_STAND_LEGS, I01A_PLUME, I01A_STOOL, I01A_GROUND],
+        'crop': (40, 40, 362, 416),
     },
 }
 
