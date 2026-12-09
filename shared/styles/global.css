@@ -322,18 +322,40 @@
   --hero-odyssey-deep:  #286082;   /* sea light, outer */
   --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
   --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
-  /* The home page's canvas: one sky behind both poems. The only night hero
-     that differs by theme: dusk here, deep night in the dark theme. */
-  --hero-canvas-stops:  #33222E 0%, #2A2439 34%, #212B48 66%, #243459 100%;
-  --hero-canvas-fire:   #D6782C;   /* firelight on the plain, the Iliad's side */
-  --hero-canvas-moon:   #8CBEF0;   /* cool light over the water, the Odyssey's side */
-  --hero-canvas-accent: #E4B3AA;   /* the Greek names, focus, the button's hover */
-  --hero-canvas-line:   #C17067;   /* the strong horizon line */
-  --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
-  --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
-  --hero-canvas-points: 0.8;       /* strength of stars and fires */
-  --hero-canvas-dawn:   1;         /* strength of the glow on the horizon */
-  --hero-canvas-shade:  #17121C;   /* the figures' bodies, in front of the ground */
+  /* The home page's canvas: one landscape behind both poems, the plain of
+     Troy and the sea. The only hero that differs by theme: dawn here, night
+     in the dark theme. */
+  --hero-canvas-night:  0;         /* 0 by day, 1 by night: shows sun or moon, stars, fires */
+  --hero-canvas-sky-0:  #AEBBD6;   /* the sky, zenith to horizon */
+  --hero-canvas-sky-1:  #CDC3D6;
+  --hero-canvas-sky-2:  #EBC7BE;
+  --hero-canvas-sky-3:  #F8DDBD;
+  --hero-canvas-haze-warm: transparent;   /* firelight in the air over the plain */
+  --hero-canvas-haze-cool: #FFEBBE;       /* the sky round the sun, or the moon */
+  --hero-canvas-ink:    #2B2233;   /* titles, first lines, the button */
+  --hero-canvas-ink-soft: #473C4E; /* the English under each first line */
+  --hero-canvas-accent: #7A2E24;   /* the Greek names, focus, the button's hover */
+  --hero-canvas-horizon: #FFF6E4;  /* the line where sea meets sky */
+  --hero-canvas-land-0: #E3C69E;   /* the plain, far */
+  --hero-canvas-land-1: #D2AC7E;   /* and near */
+  --hero-canvas-sea-0:  #93B4CE;   /* the water, far */
+  --hero-canvas-sea-1:  #557FA6;   /* and near */
+  --hero-canvas-verse-land-0: #96765A;   /* the Iliad's verses, far */
+  --hero-canvas-verse-land-1: #4A2F1F;   /* and near */
+  --hero-canvas-verse-sea-0:  #E6EFF6;   /* the Odyssey's verses */
+  --hero-canvas-verse-sea-1:  #FFFFFF;   /* and where the light lies on the water */
+  /* Flaxman's figures. By day black-figure: dark bodies, the line in the
+     ground's colour. By night red-figure: bodies in clay or moonlight, the
+     line dark, so they stand out of the dark. */
+  --hero-canvas-figure: #1B1420;       /* bodies on the plain */
+  --hero-canvas-figure-sea: #1B1420;   /* and on the water */
+  --hero-canvas-plate-warm: #F2DCBA;   /* the engraved line, on the plain */
+  --hero-canvas-plate-cool: #E6EFF6;   /* and on the water */
+  --hero-canvas-rock:   #86746A;   /* the Sirens' rock: its face */
+  --hero-canvas-rock-top: #DCCBA8; /* and its top */
+  --hero-canvas-sun:    #FFF4D2;
+  --hero-canvas-moon:   #8CBEF0;   /* cool light over the water */
+  --hero-canvas-fire:   #D6782C;   /* the watchfires on the plain */
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
@@ -490,18 +512,35 @@
   --hero-odyssey-deep:  #286082;   /* sea light, outer */
   --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
   --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
-  /* The home page's canvas: one sky behind both poems. The only night hero
-     that differs by theme: deep night here, dusk in the light theme. */
-  --hero-canvas-stops:  #1C1219 0%, #161423 36%, #101B2F 68%, #11233C 100%;
-  --hero-canvas-fire:   #D6782C;   /* firelight on the plain, the Iliad's side */
-  --hero-canvas-moon:   #8CBEF0;   /* cool light over the water, the Odyssey's side */
-  --hero-canvas-accent: #E4B3AA;   /* the Greek names, focus, the button's hover */
-  --hero-canvas-line:   #C17067;   /* the strong horizon line */
-  --hero-canvas-plate-warm: #EAD9CB;   /* Flaxman's line, the Iliad's plate */
-  --hero-canvas-plate-cool: #D3DEEA;   /* and the Odyssey's */
-  --hero-canvas-points: 1;         /* strength of stars and fires */
-  --hero-canvas-dawn:   0.6;       /* strength of the glow on the horizon */
-  --hero-canvas-shade:  #0B0910;   /* the figures' bodies, in front of the ground */
+  /* The home page's canvas, by night (see the light block). */
+  --hero-canvas-night:  1;
+  --hero-canvas-sky-0:  #100E19;
+  --hero-canvas-sky-1:  #171424;
+  --hero-canvas-sky-2:  #201A2D;
+  --hero-canvas-sky-3:  #2D2333;
+  --hero-canvas-haze-warm: #D6782C;
+  --hero-canvas-haze-cool: #8CBEF0;
+  --hero-canvas-ink:    #F6F0E4;
+  --hero-canvas-ink-soft: #DDD3C5;
+  --hero-canvas-accent: #E4B3AA;
+  --hero-canvas-horizon: #C89A8E;
+  --hero-canvas-land-0: #3A2A2E;
+  --hero-canvas-land-1: #21171C;
+  --hero-canvas-sea-0:  #22375A;
+  --hero-canvas-sea-1:  #111E34;
+  --hero-canvas-verse-land-0: #E69A5E;
+  --hero-canvas-verse-land-1: #DCC8B4;
+  --hero-canvas-verse-sea-0:  #A9BDD6;
+  --hero-canvas-verse-sea-1:  #DCEAF8;
+  --hero-canvas-figure: #C08860;
+  --hero-canvas-figure-sea: #A3B7D2;
+  --hero-canvas-plate-warm: #22151A;
+  --hero-canvas-plate-cool: #0F1A2D;
+  --hero-canvas-rock:   #161C2B;
+  --hero-canvas-rock-top: #36405C;
+  --hero-canvas-sun:    #FFF4D2;
+  --hero-canvas-moon:   #8CBEF0;
+  --hero-canvas-fire:   #D6782C;
   color-scheme:   dark;
 
   --surface-sunk: #120C18;

@@ -2,7 +2,7 @@
 // The claims that matter: the Greek is never altered, cut or reordered, and
 // the rows recede the way the drawing says they do.
 import { describe, it, expect } from 'vitest';
-import { verseLandscape, horizonPath, type LandscapeSpec } from '../lib/verse-landscape';
+import { verseLandscape, horizonPath, landPath, shoreline, type LandscapeSpec } from '../lib/verse-landscape';
 
 const WIDE: LandscapeSpec = { width: 1600, height: 640, horizon: 400, rows: 20, terrain: 'both', farSize: 3.8, nearSize: 12.5, bleed: 300 };
 const iliad = Array.from({ length: 400 }, (_, i) => `μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος ${i}`);
@@ -87,3 +87,42 @@ describe('horizonPath', () => {
     expect(Math.abs(pts[pts.length - 1][1] - 400)).toBeLessThan(3);
   });
 });
+
+describe('the land under the verses', () => {
+  const rows = verseLandscape(WIDE, iliad, odyssey);
+  const nums = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+  it('has its shore in the gap each row leaves between the poems', () => {
+    const shore = shoreline(WIDE);
+    expect(shore).toHaveLength(rows.length);
+    rows.forEach((row, i) => {
+      const land = nums(row.land!.d);
+      const sea = nums(row.sea!.d);
+      expect(shore[i][0]).toBeGreaterThan(land[land.length - 2]);
+      expect(shore[i][0]).toBeLessThan(sea[0]);
+    });
+  });
+
+  it('is one closed shape from the left edge to the shore, bottom edge to horizon', () => {
+    const d = landPath(WIDE);
+    expect(d.startsWith('M-300 640')).toBe(true);
+    expect(d.endsWith('Z')).toBe(true);
+    const n = nums(d);
+    const xs = n.filter((_, i) => i % 2 === 0);
+    const ys = n.filter((_, i) => i % 2 === 1);
+    expect(Math.max(...xs)).toBeLessThan(900);          // stops at the shore
+    expect(Math.max(...ys)).toBe(640);
+    expect(Math.min(...ys)).toBeLessThan(330);          // over the ridge
+  });
+
+  it('runs the full width where there is no sea, over hills set by the spec', () => {
+    const strip: LandscapeSpec = { width: 880, height: 96, horizon: 0, rows: 9, terrain: 'land', farSize: 3.4, nearSize: 8.6, bleed: 20, hills: [[300, 90, 0.25]] };
+    const n = nums(landPath(strip));
+    const pts = n.reduce<[number, number][]>((a, v, i) => (i % 2 ? (a[a.length - 1][1] = v, a) : [...a, [v, 0]]), []);
+    expect(Math.max(...pts.map((q) => q[0]))).toBe(900);
+    const top = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+    expect(top[1]).toBeLessThan(-20);                   // a quarter of 96, less the fall-off
+    expect(Math.abs(top[0] - 300)).toBeLessThanOrEqual(20);
+  });
+});
+

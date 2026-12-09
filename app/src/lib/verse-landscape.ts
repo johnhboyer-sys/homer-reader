@@ -25,6 +25,9 @@ export interface LandscapeSpec {
   nearSize: number;
   /** How far the rows run past each side of the viewBox. */
   bleed: number;
+  /** The hills behind the plain, each [centre x, half-width, rise as a share
+      of the height]. Left out: a ridge off the left edge and a foothill. */
+  hills?: [number, number, number][];
 }
 
 export interface Half {
@@ -69,9 +72,10 @@ const swellOf = (depth: number, nearSize: number) => {
 const shoreOf = (index: number, depth: number) =>
   70 * Math.sin(depth * 3.4 + 0.5) - 30 * depth + 7 * Math.sin(index * 12.9898);
 
-/** The hills behind the plain: a ridge off the left edge and a foothill. */
-const hill = (x: number, height: number) =>
-  height * (0.135 * Math.exp(-(((x + 60) / 250) ** 2)) + 0.04 * Math.exp(-(((x - 350) / 120) ** 2)));
+const HILLS: [number, number, number][] = [[-60, 250, 0.135], [350, 120, 0.04]];
+/** How far the hills behind the plain rise at x. */
+const hill = (x: number, spec: LandscapeSpec) =>
+  spec.height * (spec.hills ?? HILLS).reduce((sum, [at, half, rise]) => sum + rise * Math.exp(-(((x - at) / half) ** 2)), 0);
 
 /** Baseline y and type size of each row, horizon first. Size grows by a fixed
     ratio from row to row, and each row sits one line of its own size below
@@ -93,7 +97,7 @@ function ladder(spec: LandscapeSpec): { y: number; size: number }[] {
 
 /** y of a row at x: flat-ish land to the left, swell to the right. */
 function rowY(spec: LandscapeSpec, index: number, base: number, depth: number, x: number): number {
-  const { width, height, terrain } = spec;
+  const { width, terrain } = spec;
   const { amp, wave } = swellOf(depth, spec.nearSize);
   // Each row is a little out of step with the one behind it, so the crests
   // line up as fronts running slantwise over the water and no two rows cross.
@@ -103,17 +107,18 @@ function rowY(spec: LandscapeSpec, index: number, base: number, depth: number, x
   const swell = -amp * (Math.cos(theta) + 0.3 * Math.cos(2 * theta)) + 0.3 * amp;
   const mid = width / 2 + (terrain === 'both' ? shoreOf(index, depth) : 0);
   const ground = 0.2 * amp * Math.sin((2 * Math.PI * x) / (wave * 2.6) + phase);
-  const rise = -Math.pow(1 - depth, 2.4) * hill(x, height);
+  const rise = -Math.pow(1 - depth, 2.4) * hill(x, spec);
   const sea = terrain === 'sea' ? 1 : terrain === 'land' ? 0 : smooth(mid - 60, mid + 150, x);
   return base + sea * swell + (1 - sea) * (ground + rise);
 }
+
+const f = (n: number) => String(Math.round(n * 10) / 10);
 
 /** A smooth path through the row's samples from x0 to x1. */
 function pathData(spec: LandscapeSpec, index: number, base: number, depth: number, x0: number, x1: number, step: number): string {
   const pts: [number, number][] = [];
   for (let x = x0; x < x1 - step / 2; x += step) pts.push([x, rowY(spec, index, base, depth, x)]);
   pts.push([x1, rowY(spec, index, base, depth, x1)]);
-  const f = (n: number) => String(Math.round(n * 10) / 10);
   let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [x, y] = pts[i];
@@ -121,6 +126,37 @@ function pathData(spec: LandscapeSpec, index: number, base: number, depth: numbe
   }
   const last = pts[pts.length - 1];
   return `${d}L${f(last[0])} ${f(last[1])}`;
+}
+
+/** Where each row of a 'both' landscape meets the water, horizon first: the
+    middle of the gap between the Iliad's last letter and the Odyssey's first. */
+export function shoreline(spec: LandscapeSpec): [number, number][] {
+  const steps = ladder(spec);
+  const y0 = steps[0].y;
+  const span = steps[spec.rows - 1].y - y0 || 1;
+  return steps.map(({ y }, i) => {
+    const depth = (y - y0) / span;
+    const x = spec.width / 2 + shoreOf(i, depth);
+    return [x, rowY(spec, i, y, depth, x)];
+  });
+}
+
+/**
+ * The land as a closed shape, to fill under the verses: along the horizon
+ * from the left, over the hills, then down the shore to the bottom edge. A
+ * 'land' landscape has no shore and runs the full width. ('sea' has no land.)
+ */
+export function landPath(spec: LandscapeSpec): string {
+  const { width, height, horizon, bleed, terrain } = spec;
+  const shore = terrain === 'both' ? shoreline(spec) : [];
+  const end = shore.length ? shore[0][0] : width + bleed;
+  let d = `M${f(-bleed)} ${f(height)}`;
+  for (let x = -bleed; x < end; x += 20) d += `L${f(x)} ${f(rowY(spec, 0, horizon, 0, x))}`;
+  d += `L${f(end)} ${f(rowY(spec, 0, horizon, 0, end))}`;
+  for (const [x, y] of shore) d += `L${f(x)} ${f(y)}`;
+  if (shore.length) d += `L${f(shore[shore.length - 1][0])} ${f(height)}`;
+  else d += `L${f(end)} ${f(height)}`;
+  return `${d}Z`;
 }
 
 /** Whole verses from `from` on, enough to overrun `length` at `fontSize`. */
