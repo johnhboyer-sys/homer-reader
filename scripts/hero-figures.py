@@ -5712,11 +5712,15 @@ for name, cfg in PLATES.items():
     flesh = np.array(as_img(shrink(body, 1)).filter(ImageFilter.GaussianBlur(0.8)), dtype=float)
     figure = np.maximum(flesh * (1 - line / 255.0) * near, line * ~near) * grow(keep, 1)
     # THIN outlines: a spear shaft or a sword's point where it crosses the field, too narrow to hold as a body
-    # (nothing under 7 px wide does). Solid for its whole width, the two engraved edges included.
-    shaft = Image.new('L', (alpha.shape[1], alpha.shape[0]), 0)
-    for poly in cfg.get('thin', ()):
-        ImageDraw.Draw(shaft).polygon(poly, fill=255, outline=255)
-    figure = np.maximum(figure, np.array(shaft.filter(ImageFilter.GaussianBlur(0.5)), dtype=float))
+    # (nothing under 7 px wide does). Solid for its whole width, the two engraved edges included. Drawn at four
+    # times the size and brought down, so a slanting edge comes out straight and not in steps.
+    if 'thin' in cfg:
+        shaft = Image.new('L', (alpha.shape[1] * 4, alpha.shape[0] * 4), 0)
+        for poly in cfg['thin']:
+            big = [(x * 4 + 2, y * 4 + 2) for x, y in poly]
+            ImageDraw.Draw(shaft).polygon(big, fill=255)
+            ImageDraw.Draw(shaft).line(big + big[:1], fill=255, width=4, joint='curve')   # half a pixel out, each side
+        figure = np.maximum(figure, np.array(shaft.resize((alpha.shape[1], alpha.shape[0]), Image.BOX), dtype=float))
     x0, y0, x1, y1 = cfg.get('crop', (0, 0, alpha.shape[1], alpha.shape[0]))
     figure = figure[y0:y1, x0:x1]
     if 'fade' in cfg:
