@@ -1795,6 +1795,73 @@ I19_THETIS = [(44, 178), (50, 170), (56, 163), (63, 160), (75, 159), (90, 156), 
 # the footstool under Achilles' foot
 I19_STOOL = [(471, 471), (628, 471), (628, 506), (471, 506)]
 
+# The gods enter the battle (Iliad 20).
+# Inside the arc of the left goddess's veil, between it and her back.
+I20_VEIL = [(28, 48), (95, 48), (95, 128), (115, 150), (40, 185), (18, 150)]
+# The ruled cloud above the warrior's crest, the shield and the bearded god's arm.
+I20_CLOUD = [(232, 0), (418, 0), (418, 34), (400, 35), (380, 42), (362, 56), (357, 66), (356, 80), (356, 89), (340, 89),
+             (320, 91), (300, 96), (288, 101), (287, 70), (288, 55), (281, 36), (260, 33), (240, 34), (232, 30)]
+# Between the bearded god's arm and his side, ruled.
+I20_ARMGAP = [(377.5, 76), (388, 74), (385, 98), (380, 101), (374.5, 97)]
+# Inside the bow: above the arrow; below the bow arm.
+I20_BOW_TOP = [(742, 2), (786, 60), (786, 122), (690, 100), (680, 85), (685, 40)]
+I20_BOW_LOW = [(715, 132), (782, 132), (782, 145), (735, 202), (722, 202)]
+# The ruled ground: left, under the back foot (round the toes); the block between the legs.
+I20_GROUND_L = [(15, 378), (134, 378), (134, 412), (149, 412), (159, 378), (236, 378), (236, 355), (270, 355), (270, 370),
+                (295, 370), (301, 384), (313, 398), (320, 410), (324, 420), (336, 431), (348, 441), (350, 443), (15, 443)]
+# Between the front shin and the sandalled leg, below the hem.
+I20_GROUND_M = [(314, 302), (372, 302), (371, 325), (376, 345), (384, 361), (384, 368), (385, 380), (382, 396), (380, 430),
+                (368, 432), (357, 422), (349, 408), (341, 388), (332, 368), (324, 339), (321, 320), (320, 312), (314, 309)]
+# The ruled and hatched shadow left of the god's striding leg, below the hanging cloth.
+I20_SHADE = [(372, 290), (376, 287), (395, 258), (394, 290), (395, 305), (396, 322), (393, 333), (388, 345), (385, 356),
+             (386, 394), (380, 394), (380, 368), (376, 345), (370, 325), (369, 300)]
+# The hatched rhombus between the warrior's side and the rim of his shield.
+I20_RHOMB = [(297, 213), (304, 224), (291, 239), (287, 227)]
+# Under the central goddess's hem, left of her foot.
+I20_GROUND_C = [(413, 384), (430, 387), (450, 394), (463, 399), (465, 418), (413, 418)]
+# Ruled shading right of her drapery, and right of the staff.
+I20_FAINT = [[(510, 356), (550, 356), (550, 395), (492, 395), (500, 380)],
+             [(603, 206), (700, 206), (700, 266), (603, 266)],
+             [(502, 132), (585, 132), (585, 152), (502, 152)]]   # fine strokes in the central goddess's veil
+# The right-hand group: under the runner's outstretched leg; the cloud they stand on (its right half is
+# dashed); the dashed puff of cloud behind the runner.
+I20_UNDER_LEG = [(869, 360), (880, 362), (890, 367), (896, 374), (896, 380), (870, 379), (868, 370)]
+# The runner's outstretched leg runs off the plate's edge, and his back leg is outlined faintly: fill both.
+I20_RUN_LEG = [(858, 346), (866, 348), (876, 350), (884, 354), (891, 358), (899, 362), (899, 371), (895, 368), (890, 364),
+               (883, 361), (876, 358), (868, 355), (860, 353)]
+I20_BACK_LEG = [(840, 358), (852, 351), (858, 362), (862, 374), (862, 386), (856, 386), (849, 374), (840, 364)]
+I20_CLOUD_R = [(812, 398), (826, 392), (835, 384), (842, 382), (850, 386), (858, 388), (868, 384), (878, 385), (884, 392),
+               (884, 398), (872, 397), (866, 404), (860, 408), (852, 410), (846, 406), (838, 402), (812, 408)]
+I20_PUFF = [(868, 306), (880, 302), (892, 306), (900, 310), (900, 330), (890, 336), (878, 336), (868, 330), (864, 320)]
+
+# Achilles and the river Scamander (Iliad 21).
+# Between Achilles' raised sword arm, the blade, his face and his shoulder (a rim of body kept round the black plume).
+I21_SWORD_ARM = [(402, 52), (434, 50), (434, 86), (448, 94), (458, 105), (456, 140), (440, 146), (402, 135)]
+# Between Achilles' legs, down to the back of the man lying under them.
+I21_LEGS = [(452, 351), (478, 351), (512, 380), (538, 398), (528, 434), (530, 458), (512, 462), (503, 446), (474, 425),
+            (437, 416), (400, 426), (419, 392)]
+# Right of his right leg: under the shield, round the reaching arm, down to the arm of the man on his back.
+I21_RIGHT_LEG = [(506, 212), (550, 212), (560, 235), (640, 262), (645, 276), (648, 305), (653, 318), (652, 345), (653, 380), (656, 400),
+                 (660, 420), (664, 440), (660, 462), (650, 474), (600, 484), (555, 478), (570, 420), (582, 390), (560, 360),
+                 (540, 330), (506, 300)]
+# The ruled sky right of the raised foot, above the swell of spray behind the second man; the swell itself
+# (outlined, kept solid); the ruled strip between it and his leg.
+I21_SKY = [(738, 195), (900, 195), (900, 282), (893, 276), (881, 268), (866, 263), (850, 260), (840, 256), (828, 258),
+           (820, 263), (800, 268), (784, 275), (770, 285), (766, 290), (730, 290), (728, 284), (732, 276), (737, 266),
+           (742, 258), (748, 253), (754, 248), (758, 240), (750, 230), (745, 222), (738, 205)]
+I21_SWELL = [(772, 290), (784, 279), (800, 272), (820, 267), (828, 262), (840, 260), (850, 264), (866, 267), (879, 272),
+             (891, 280), (894, 287), (886, 299), (873, 311), (860, 316), (833, 312), (800, 310), (776, 310), (770, 300)]
+I21_UNDER_SWELL = [(775, 317), (800, 315), (835, 317), (858, 318), (840, 323), (805, 328), (780, 333), (775, 325)]
+# The ruled strip under the second man's outstretched legs.
+I21_UNDER_LEGS = [(832, 362), (868, 350), (899, 347), (899, 380), (832, 380)]
+# The hatched sliver between the shield's rim and the raised shin.
+I21_RIM_GAP = [(722, 221), (711, 238), (697, 250), (684, 258), (694, 261), (702, 264), (708, 254), (714, 241), (721, 226)]
+# The ruled shadow between the drowning man's arm and Achilles' left shin: background.
+I21_SHADOW = [(296, 432), (303, 430), (316, 427), (330, 420), (349, 418), (352, 424), (346, 430), (340, 446), (335, 458),
+              (331, 468), (328, 478), (326, 488), (318, 488), (308, 482), (296, 470)]
+# The ruling inside the shaded shape under that shin (kept as a solid shape).
+I21_SHADE_B = [(362, 486), (368, 472), (372, 466), (386, 470), (400, 482), (415, 492), (417, 508), (380, 505), (355, 502)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2136,6 +2203,22 @@ PLATES = {
         'erase': [I19_BIER_RULING, I19_BIER_GAP_RULING],
         'open': [I19_SHADOW_RIGHT, I19_SHADOW_GAP],
         'fill': [I19_BIER, I19_BIER_GAP, I19_STOOL, I19_THETIS],
+    },
+    'iliad-book-20': {
+        'src': 'app/public/art/flaxman/iliad-book-20.png',
+        'holes': [((55, 110), I20_VEIL), ((740, 60), I20_BOW_TOP), ((750, 150), I20_BOW_LOW)],
+        'open': [I20_CLOUD, I20_ARMGAP, I20_RHOMB, I20_SHADE, I20_UNDER_LEG],
+        'fill': [I20_CLOUD_R, I20_PUFF, I20_RUN_LEG, I20_BACK_LEG],
+        'erase': [I20_GROUND_L, I20_GROUND_M, I20_GROUND_C, (368, 433, 384, 443), (376, 368, 389, 398),
+                  [(488, 402), (498, 388), (503, 378), (530, 378), (530, 402)]],
+        'faint': I20_FAINT,
+    },
+    'iliad-book-21': {
+        'src': 'app/public/art/flaxman/iliad-book-21.png',
+        'holes': [((425, 95), I21_SWORD_ARM), ((470, 390), I21_LEGS), ((615, 400), I21_RIGHT_LEG)],
+        'open': [I21_SHADOW, I21_RIM_GAP, I21_SKY, I21_UNDER_SWELL, I21_UNDER_LEGS],
+        'fill': [I21_SWELL],
+        'erase': [I21_SHADE_B],
     },
 }
 
