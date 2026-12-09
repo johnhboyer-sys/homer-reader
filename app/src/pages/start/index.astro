@@ -1,38 +1,63 @@
 ---
-// The Start Here funnel (PROMPT.md Phase 5, lines 156-168): a dedicated,
-// linkable/shareable landing page for the three doors the homepage hero also
-// offers directly. The homepage's doors point straight at their destinations
-// (no reason to make an in-site visitor click through an extra page); this
-// page exists as the funnel's own stable URL for OUTSIDE links — SEO pages,
-// social, outreach — per CLAUDE.md "the tie-in is structural (Start Here
-// funnel + SEO pages)". Same simple-header + <main> pattern as
-// genealogies/maps/attribution/support (this is a reference/wayfinding page,
-// not a ReaderShell page).
+// Start Here: the site's onboarding page (John, 2026-12-08: "it's basically a
+// way to intro users and onboard them"; he chose the guided tour with the
+// paths by kind of reader in place of the three doors). A stable URL for
+// OUTSIDE links (SEO pages, social, outreach) per CLAUDE.md "the tie-in is
+// structural (Start Here funnel + SEO pages)". Order: the title band, four
+// paths in, a seven-step tour of the reader, then every page on the site.
+// The paths and the texts table are data (lib/start-guide.ts); the tour's
+// small pictures are drawn from the site's tokens, aria-hidden, with the
+// step's own text saying what they show. Same simple-header + <main>
+// pattern as the other reference pages, not a ReaderShell page.
+import { readFileSync } from 'node:fs';
 import ThemeInit from '../../components/ThemeInit.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import DoorCards from '../../components/DoorCards.astro';
 import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
-import { workPath } from '@shared/lib/works';
+import { excerptBeforeCf, greekRuns } from '../../lib/lex-sample';
+import { PATHS, textsRow, openingSample, splitFirstWord } from '../../lib/start-guide';
+import { POEMS, GROUPS, SEARCH } from '../../lib/site-nav';
+import { WORKS, workPath } from '@shared/lib/works';
 import '@shared/styles/global.css';
 import '../../styles/edition-pages.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const iliad1 = `${base}${workPath('iliad', 1)}`;
+// Scholar view with the Greek on screen, whatever view the reader last saved.
+const iliad1Scholar = `${iliad1}?mode=scholar&view=both`;
+const odyssey9Reading = `${base}${workPath('odyssey', 9)}?mode=reading`;
 
-// The three doors are the shared DoorCards component (labels + copy canonical
-// there, unified with the homepage — punch-list #10). Only the destinations
-// differ per surface.
-const doorHrefs: [string, string, string] = [
-  `${base}${workPath('odyssey', 9)}?mode=reading`,
-  `${base}${workPath('iliad', 1)}?mode=scholar`,
-  `${base}/maps/`,
-];
+// The tour's first picture: Il. 1.1-2 and the start of the default
+// translation, read from the built book as the home page reads it. Left out,
+// with a warning, if the book lacks either line (start-guide.ts).
+const opening = openingSample(JSON.parse(readFileSync('public/data/iliad/book-01.json', 'utf-8')));
+if (!opening) console.warn('start: Il. 1.1-2 not found in book-01.json; the opening sample is left out');
+const [word1, rest1] = opening ? splitFirstWord(opening.lines[0].text) : ['', ''];
+
+// The parse card's lexicon entry: Cunliffe on μῆνις, as the home page shows it.
+let menisRuns: { greek: boolean; text: string }[] = [];
+try {
+  const menis = (JSON.parse(readFileSync('public/data/cunliffe/m.json', 'utf-8')) as Record<string, { html?: string }>)['mh=nis'];
+  if (menis?.html) menisRuns = greekRuns(excerptBeforeCf(menis.html));
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+  console.warn('start: no public/data/cunliffe/m.json; the lexicon sample is left out');
+}
+
+const texts = WORKS.map(textsRow);
+const hasEditions = texts.some((r) => r.greek.length > 1);
+
+const sitemap = [
+  { label: 'Read', items: [...POEMS, SEARCH] },
+  ...GROUPS,
+].map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: `${base}${i.path}` })) }));
 
 const pageTitle = 'Start Here — The Homer Reader';
 const metaDescription =
-  'Three ways into the Homer Reader: begin in the middle of the action with the Odyssey, ' +
-  'read along in the Greek with parse popups, or start with the maps — free, no account required.';
+  'How to read Homer on the Homer Reader: four ways to begin, and a ten-minute tour of the ' +
+  'Greek beside the English, click-to-parse with LSJ and Cunliffe, search, the maps and the ' +
+  'language pages. Free, no account required.';
 const canonical = Astro.site ? new URL(`${base}/start/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = {
@@ -82,7 +107,7 @@ const jsonLd = {
       position: relative;
       max-width: 82rem;
       margin: 0 auto;
-      padding: clamp(2.5rem, 10vh, 6.5rem) var(--space-5) clamp(2.5rem, 9vh, 6rem);
+      padding: clamp(2rem, 7vh, 4.5rem) var(--space-5) clamp(2rem, 6vh, 4rem);
     }
     .start-eyebrow { font-family: var(--font-greek); font-size: 0.875rem; letter-spacing: 0.34em; color: var(--hero-ink-soft); margin: 0 0 1rem; }
     .start-eyebrow span + span { margin-left: 1.25rem; }
@@ -130,20 +155,98 @@ const jsonLd = {
     }
     /* The text keeps to the wine field. */
     @media (min-width: 901px) { .start-hero-inner { padding-right: 40vw; } }
-    /* Door-card styles live in the shared DoorCards.astro component (#10);
-       this page only sets the column they sit in. */
-    .start-body { padding-bottom: var(--space-7); }
-    /* On this page the three doors are the whole body, so they run a size up
-       from the home page's. */
-    .start-body :global(.door-label) { font-size: var(--step-3); }
-    .start-body :global(.door-body) { font-size: 1.25rem; max-width: 26rem; }
-    .start-body :global(.door-go) { font-size: 1rem; }
-    @media (max-width: 760px) { .start-body :global(.door-label) { font-size: var(--step-2); } .start-body :global(.door-body) { font-size: 1.125rem; } }
     @media (max-width: 900px) {
       .start-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
       /* Stacked, as on the home page: the sea field under the wine. */
       .start-art { position: relative; display: block; width: 100%; height: 10rem; border-left: 0; }
       .start-art::after { inset: 1.25rem var(--space-4) 0; }
+    }
+
+    /* Shared type for the body sections. */
+    .st-kicker { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--accent); margin-bottom: 0.5rem; }
+    .st-h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; color: var(--text); }
+    .st-h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; color: var(--text); margin-bottom: 0.5rem; }
+    .st-p { font-size: 1.125rem; line-height: 1.55; color: var(--text-mid); margin-bottom: 0.75rem; max-width: 34rem; }
+    .st-p strong { color: var(--text); font-weight: 600; }
+    .st-go { font: 600 0.9375rem/1.2 var(--font-ui); text-decoration: none; }
+    .st-go:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    .st-new { display: inline-block; font: 700 0.6875rem/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); padding: 0.2rem 0.4rem; border-radius: var(--radius-1); vertical-align: 0.15em; margin-left: 0.35rem; }
+    kbd.st-key { font: 600 0.8125rem/1 var(--font-ui); color: var(--text); background: var(--col-bg); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0.15rem 0.4rem; }
+
+    /* ── Four paths in ── */
+    .st-paths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6) 0; }
+    .st-path { border-top: 2px solid var(--text); padding-top: var(--space-4); }
+    .st-who { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; color: var(--text); }
+    .st-why { font-style: italic; font-size: 1.0625rem; color: var(--text-mid); margin: 0.35rem 0 var(--space-4); }
+    .st-stops { list-style: none; padding: 0; counter-reset: stop; display: grid; gap: var(--space-3); }
+    .st-stops li { counter-increment: stop; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); }
+    .st-stops li::before { content: counter(stop); font: 600 0.875rem/1.6 var(--font-ui); color: var(--accent); }
+    .st-stops a { font-size: 1.0625rem; line-height: 1.35; font-weight: 600; color: var(--text); text-decoration: none; }
+    .st-stops a:hover { color: var(--accent); text-decoration: underline; }
+    .st-stops span { display: block; font: 0.875rem/1.4 var(--font-ui); color: var(--text-mid); margin-top: 0.15rem; }
+
+    /* ── The tour ── */
+    .st-tour { padding-top: var(--space-6); border-top: 1px solid var(--border); }
+    .st-tour > .st-h2 { margin-bottom: var(--space-4); }
+    .st-step { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-5); align-items: start; padding: var(--space-6) 0; border-top: 1px solid var(--border); }
+    .st-num { font-family: var(--font-display); font-size: var(--step-4); line-height: 1; color: var(--accent); }
+    /* The pictures: small parts of the reader, drawn with its own tokens. */
+    .st-fig { margin: 0; background: var(--col-bg); border: 1px solid var(--border); border-radius: var(--radius-2); padding: var(--space-4); box-shadow: var(--shadow-1); }
+    /* The Greek lines, then the English: side by side on a wide screen,
+       stacked on a phone, in the same order in the source. */
+    .st-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 1rem; align-items: start; }
+    .st-open.solo { grid-template-columns: minmax(0, 1fr); }
+    .st-lines { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.25rem 0.75rem; align-items: baseline; }
+    .st-lines .n { font: 0.75rem/1 var(--font-ui); color: var(--text-mid); text-align: right; }
+    .st-lines .gk { font-family: var(--font-greek); font-size: 1.0625rem; line-height: 1.5; color: var(--text); }
+    .st-open .en { font-size: 0.9375rem; line-height: 1.45; color: var(--text-mid); }
+    .st-tok { background: var(--greek-active); border-radius: 3px; padding: 0 0.15em; outline: 1px solid var(--accent); }
+    .st-pop { margin-top: var(--space-3); background: var(--popup-bg); border: 1px solid var(--border); border-radius: var(--radius-2); box-shadow: var(--shadow-2); padding: var(--space-3) var(--space-4); max-width: 24rem; }
+    .st-pop .lem { font-family: var(--font-greek); font-size: 1.25rem; color: var(--text); }
+    .st-pop .morph { font: 0.875rem/1.4 var(--font-ui); color: var(--text-mid); margin: 0.25rem 0 0.5rem; }
+    .st-pop .def { font-size: 0.9375rem; line-height: 1.45; color: var(--text); margin-top: 0.6rem; }
+    .st-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .st-tabs span { font: 600 0.8125rem/1 var(--font-ui); padding: 0.4rem 0.65rem; border-radius: var(--radius-pill); color: var(--text-mid); background: var(--surface-sunk); }
+    .st-tabs span.on { color: var(--on-accent); background: var(--accent); }
+    .st-seg { display: inline-flex; background: var(--surface-sunk); border-radius: var(--radius-pill); padding: 3px; }
+    .st-seg span { font: 600 0.9375rem/1 var(--font-ui); padding: 0.55rem 1rem; border-radius: var(--radius-pill); color: var(--text-mid); }
+    .st-seg span.on { background: var(--col-bg); color: var(--text); box-shadow: var(--shadow-1); }
+    .st-goto { display: flex; align-items: center; gap: 0.6rem; background: var(--input-bg); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0.6rem 0.9rem; font: 0.9375rem/1 var(--font-ui); color: var(--text-mid); max-width: 24rem; }
+    .st-goto b { color: var(--text); font-weight: 600; }
+    .st-goto kbd { margin-left: auto; }
+    .st-list { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; gap: 0.35rem; }
+    .st-list li { font: 0.9375rem/1.35 var(--font-ui); color: var(--text-mid); }
+    .st-list li b { color: var(--text); font-weight: 600; }
+    .st-list li b[lang="grc"] { font-family: var(--font-greek); font-weight: 400; font-size: 1.0625rem; }
+    .st-tiers { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+    .st-texts { width: 100%; border-collapse: collapse; font: 0.9375rem/1.35 var(--font-ui); color: var(--text); }
+    .st-texts caption { text-align: left; font-weight: 600; color: var(--text-mid); font-size: 0.8125rem; padding-bottom: 0.5rem; }
+    .st-texts th { text-align: left; font-weight: 600; color: var(--text-mid); font-size: 0.8125rem; padding: 0 0.75rem 0.4rem 0; border-bottom: 1px solid var(--border); }
+    .st-texts tbody th { color: var(--text); font-size: 0.9375rem; white-space: nowrap; }
+    .st-texts td, .st-texts tbody th { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .st-texts ul { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
+    .st-texts .yr { color: var(--text-mid); }
+
+    /* ── Every page ── */
+    .st-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6) 0 0; border-top: 2px solid var(--text); }
+    .st-index h2 { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--text); margin-bottom: 0.5rem; }
+    .st-index ul { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+    .st-index a { font-size: 1.0625rem; }
+
+    @media (max-width: 1100px) { .st-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .st-step { grid-template-columns: 2.5rem minmax(0, 1fr); }
+      .st-step > .st-fig { grid-column: 2; }
+      .st-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .st-paths { grid-template-columns: minmax(0, 1fr); }
+      .st-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5) 0; }
+      .st-step > .st-fig { grid-column: 1; }
+      .st-num { font-size: var(--step-3); }
+      .st-open { grid-template-columns: minmax(0, 1fr); }
+      .st-lines { grid-template-columns: 1.25rem minmax(0, 1fr); }
+      .st-open .en { padding-left: calc(1.25rem + 0.75rem); }
     }
   </style>
   <Pwa />
@@ -157,15 +260,170 @@ const jsonLd = {
         <p class="start-eyebrow" lang="grc" aria-hidden="true"><span>ΙΛΙΑΣ</span><span>ΟΔΥΣΣΕΙΑ</span></p>
         <h1>Start Here</h1>
         <p class="start-intro">
-          Three ways into the Iliad and the Odyssey, depending on what you want
-          first &mdash; the story, the Greek, or the geography. All three are
-          free, with no account required.
+          New to the site? Pick one of the four paths below, or take the
+          ten-minute tour of how the reader works: the Greek beside the
+          English, a dictionary a click away, the maps and the indexes.
+          All of it free, with no account.
         </p>
       </div>
       <span class="start-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-mentor-figure-480.webp');--art-2x:url('${base}/art/hero/odyssey-mentor-figure.webp')`}></span>
     </section>
-    <div class="pg start-body">
-      <DoorCards hrefs={doorHrefs} />
+
+    <div class="pg">
+      <section class="st-paths" aria-label="Four ways to begin">
+        {PATHS.map((p) => (
+          <div class="st-path">
+            <h2 class="st-who">{p.who}</h2>
+            <p class="st-why">{p.why}</p>
+            <ol class="st-stops">
+              {p.stops.map((s) => <li><div><a href={`${base}${s.path}`}>{s.title}</a><span>{s.gloss}</span></div></li>)}
+            </ol>
+          </div>
+        ))}
+      </section>
+
+      <section class="st-tour" aria-labelledby="st-tour-h">
+        <p class="st-kicker">The tour</p>
+        <h2 class="st-h2" id="st-tour-h">Your first ten minutes</h2>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">1</span>
+          <div>
+            <h3 class="st-h3">Open a book</h3>
+            <p class="st-p">Each poem has 24 books. The Greek and the English sit side by side, and the Greek carries the line numbers scholars cite.</p>
+            <a class="st-go" href={iliad1}>Open Iliad 1 →</a>
+          </div>
+          {opening && (
+            <figure class="st-fig">
+              <figcaption class="sr-only">{opening.english ? 'Iliad 1.1–2, the Greek beside the start of the English:' : 'Iliad 1.1–2 in Greek:'}</figcaption>
+              <div class:list={['st-open', { solo: !opening.english }]}>
+                <div class="st-lines">
+                  {opening.lines.map((l) => <><span class="n">{l.n}</span><span class="gk" lang="grc">{l.text}</span></>)}
+                </div>
+                {opening.english && <p class="en">{opening.english}</p>}
+              </div>
+            </figure>
+          )}
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">2</span>
+          <div>
+            <h3 class="st-h3">Choose how to read</h3>
+            <p class="st-p"><strong>Scholar view</strong> sets the Greek and English side by side, with notes and line numbers. <strong>Reading Mode</strong> is one column of English, scene by scene, for reading the story through.</p>
+            <p class="st-p">Press <kbd class="st-key">r</kbd> to switch. In Reading Mode, <kbd class="st-key">←</kbd> and <kbd class="st-key">→</kbd> move between scenes.</p>
+            <a class="st-go" href={odyssey9Reading}>Try Reading Mode in Odyssey 9 →</a>
+          </div>
+          <figure class="st-fig">
+            <div class="st-seg" aria-hidden="true"><span class="on">Scholar</span><span>Reader</span></div>
+            <ul class="st-list"><li><b>Scholar</b> · Greek and English, notes, optional scansion</li><li><b>Reading Mode</b> · one translation, one scene at a time</li></ul>
+          </figure>
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">3</span>
+          <div>
+            <h3 class="st-h3">Click any Greek word</h3>
+            <p class="st-p">Click a Greek word to open its card, without leaving the page: its dictionary form and grammar, a short meaning, and the entries in <strong>LSJ</strong> and in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect, as far as each covers the word.</p>
+            <a class="st-go" href={`${iliad1Scholar}&loc=1.1`}>Try it on <span lang="grc">μῆνιν</span> →</a>
+          </div>
+          <figure class="st-fig">
+            <figcaption class="sr-only">The card for <span lang="grc">μῆνιν</span>, the first word of the Iliad:</figcaption>
+            {opening && <div class="st-lines" aria-hidden="true"><span class="n">{opening.lines[0].n}</span><span class="gk" lang="grc"><span class="st-tok">{word1}</span>{rest1}</span></div>}
+            <div class="st-pop">
+              <div class="lem" lang="grc">μῆνις, ἡ</div>
+              <div class="morph">noun · feminine accusative singular</div>
+              <div class="st-tabs" aria-hidden="true"><span>LSJ</span><span class="on">Cunliffe</span></div>
+              {menisRuns.length > 0 && (
+                <p class="def">{menisRuns.map((r) => (r.greek ? <span lang="grc">{r.text}</span> : r.text))}</p>
+              )}
+            </div>
+          </figure>
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">4</span>
+          <div>
+            <h3 class="st-h3">Pick your texts</h3>
+            {hasEditions ? (
+              <p class="st-p">Two Greek editions of each poem and four English translations, chosen in the reader’s settings. Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
+            ) : (
+              <p class="st-p">The Greek of each poem and four English translations, chosen in the reader’s settings.</p>
+            )}
+            <a class="st-go" href={`${base}/attribution`}>Where the texts come from →</a>
+          </div>
+          <div class="st-fig">
+            <table class="st-texts">
+              <caption>The texts</caption>
+              <thead><tr><th scope="col">Poem</th><th scope="col">Greek</th><th scope="col">English</th></tr></thead>
+              <tbody>
+                {texts.map((r) => (
+                  <tr>
+                    <th scope="row">{r.work}</th>
+                    <td><ul>{r.greek.map((g) => <li>{g.label}{g.isNew && <span class="st-new">New</span>}</li>)}</ul></td>
+                    <td><ul>{r.english.map((e) => <li>{e.name} <span class="yr">{e.year}</span></li>)}</ul></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">5</span>
+          <div>
+            <h3 class="st-h3">Find anything</h3>
+            <p class="st-p"><strong>Go to</strong>, in the bar on every page, takes a line, a book, a place, a person or a Greek word; <kbd class="st-key">⌘K</kbd> or <kbd class="st-key">Ctrl K</kbd> opens it. <strong>Search</strong> covers both poems in Greek and English, and the <strong>Advanced search</strong> guide shows how to find every form of a word, or words by their grammar.</p>
+            <a class="st-go" href={`${base}/search`}>Open search →</a>
+          </div>
+          <figure class="st-fig">
+            <figcaption class="sr-only">What Go to finds for three kinds of entry:</figcaption>
+            <div class="st-goto" aria-hidden="true"><b>Go to</b> 6.237, Ithaca, μῆνις <kbd class="st-key">⌘K</kbd></div>
+            <ul class="st-list"><li><b>6.237</b> · a line, in the Iliad or the Odyssey</li><li><b>Ithaca</b> · a place</li><li><b lang="grc">μῆνις</b> · a word, with its lexicon page</li></ul>
+          </figure>
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">6</span>
+          <div>
+            <h3 class="st-h3">Follow the story</h3>
+            <p class="st-p">Each book is split into scenes, with a one-line summary in the margin. The <strong>maps</strong> plot the places the poems name, graded by how sure each identification is, and list those with no fixed site. The <strong>timeline</strong> counts the days; <strong>characters</strong> and <strong>genealogies</strong> keep the people straight.</p>
+            <a class="st-go" href={`${base}/maps/`}>Open the Atlas →</a>
+          </div>
+          <figure class="st-fig">
+            <figcaption class="sr-only">The four grades of certainty, and three reference pages:</figcaption>
+            <div class="st-tiers">
+              <span class="pg-tier" data-certainty="certain">certain</span>
+              <span class="pg-tier" data-certainty="traditional">traditional</span>
+              <span class="pg-tier" data-certainty="speculative">speculative</span>
+              <span class="pg-tier" data-certainty="mythical">mythical</span>
+            </div>
+            <ul class="st-list"><li><b>Maps</b> · the Troad, the Trojan Plain, Greece, the wanderings</li><li><b>Timeline</b> · the poems’ days, book by book</li><li><b>Genealogies</b> · the houses of Troy and Greece</li></ul>
+          </figure>
+        </div>
+
+        <div class="st-step">
+          <span class="st-num" aria-hidden="true">7</span>
+          <div>
+            <h3 class="st-h3">Study the language</h3>
+            <p class="st-p">Homer’s Greek is built from repeated parts. The language pages list each book’s <strong>vocabulary</strong>, the <strong>formulas</strong>, the <strong>repetitions</strong> of whole lines, recurring <strong>phrases</strong>, and <strong>lexicon</strong> pages for selected Greek headwords.</p>
+            <a class="st-go" href={`${base}/vocabulary/`}>Start with a book’s vocabulary →</a>
+          </div>
+          <figure class="st-fig">
+            <figcaption class="sr-only">Three formulas:</figcaption>
+            <ul class="st-list" style="margin-top: 0"><li><b lang="grc">ῥοδοδάκτυλος Ἠώς</b> · rosy-fingered Dawn</li><li><b lang="grc">πόδας ὠκὺς Ἀχιλλεύς</b> · swift-footed Achilles</li><li><b lang="grc">γλαυκῶπις Ἀθήνη</b> · flashing-eyed Athena</li></ul>
+          </figure>
+        </div>
+      </section>
+
+      <nav class="st-index" aria-label="Site index">
+        {sitemap.map((g) => (
+          <div>
+            <h2>{g.label}</h2>
+            <ul>{g.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
     </div>
   </main>
   <SiteFooter />
