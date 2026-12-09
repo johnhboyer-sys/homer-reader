@@ -478,6 +478,8 @@
   --hero-ink-soft:      #DDD3C5;   /* Greek names, meta lines */
   --hero-figure-iliad:   #E6BFA6;
   --hero-figure-odyssey: #BFD5E4;
+  /* Small, on the dark page: the figures' own tints. The dark fields would
+     not show against it. */
   --figure-iliad:        var(--hero-figure-iliad);
   --figure-odyssey:      var(--hero-figure-odyssey);
   color-scheme:   dark;
