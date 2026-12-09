@@ -1632,62 +1632,6 @@ O19_FAR_SHIN = [(553, 322), (560, 338), (564, 350), (560, 362), (555, 372), (553
                 (534, 462), (540, 466), (550, 468), (554, 476), (554, 483), (509, 483), (509, 380), (512, 362), (522, 350),
                 (536, 338), (546, 328)]
 
-# Odysseus laid asleep on Ithaca (Odyssey 13).
-# The plate's frame: a ruled line down the left edge, leaning.
-O13_FRAME = [(8, 0), (14, 0), (4.5, 440), (4.3, 475), (4, 531), (0, 531), (0, 420)]
-# The second Phaeacian, behind the first, drawn in ruling only: solid, its ruling off.
-# His far leg, left of the first man's calf; his legs between the first man's legs; his arm and his head.
-O13_SLEG = [(74, 330), (81.5, 340), (88, 350), (89.5, 360), (87.5, 370), (85, 382), (77, 395), (72, 402),
-            (66.5, 420), (64.5, 432), (63.5, 450), (63, 470), (58.5, 480), (56, 488), (54.5, 495), (30, 497),
-            (10, 478), (4.5, 466), (9, 452), (25, 428), (35, 405), (45, 385), (55, 365), (68, 340)]
-O13_SMID = [(107, 256), (130, 256), (150, 262), (172, 262), (172.5, 300), (173, 330), (175, 370), (181, 398),
-            (176, 405), (166, 404), (160, 412), (158, 440), (157, 470), (150, 484), (144, 484), (141, 460),
-            (138, 420), (136, 390), (138, 372), (142, 364), (137, 350), (130, 330), (122, 308), (113, 283), (106, 265)]
-O13_SARM = [(222, 252.5), (246, 252.5), (247, 280), (247, 305), (255, 322), (266, 345), (278, 362), (292, 375),
-            (300, 388), (288, 394), (276, 380), (265, 378), (258, 372), (252, 360), (245, 345), (238, 330),
-            (229, 317), (225, 303), (222, 285), (220, 268)]
-O13_SHEAD = [(287, 186), (292, 184), (296, 196), (298, 210), (298, 230), (297, 244), (290, 249), (279, 247),
-             (277, 236), (276, 212), (286, 207)]
-# The second man's hair beside the first man's head, outside the part erased.
-O13_HAIR = [(281, 189), (287, 187), (287, 208), (279, 209)]
-# Ruling left in the hair below the first man's ear and on the second man's back above the first man's.
-O13_HAIR_RULING = [[(255, 226), (280, 222), (286, 236), (286, 252), (255, 256)],
-                   [(190, 177), (212, 177), (226, 184), (226, 192), (200, 189)]]
-# The first man's far calf, between the second man's leg and his own near leg: its outline is broken.
-O13_CALF = [(86, 338), (96, 348), (102, 362), (98, 400), (98, 425), (107, 460), (111, 482), (68, 482), (68.5, 470),
-            (71, 420), (77, 402), (89, 382), (94, 360), (90, 349)]
-# The ruled sea: above the sleeping man, left of the hanging robe; between the second sailor's arm and leg;
-# between that leg and the stand of gifts.
-O13_SEA_L = [(366, 392), (400, 384), (440, 366), (497, 366), (500, 384), (500.5, 430), (499, 434), (490, 434.5),
-             (475, 433.5), (460, 432), (445, 431.5), (427, 429.5), (400, 429), (380, 431), (366, 433)]
-O13_ARM_GAP = [(637.5, 296), (650, 295), (666, 288), (660, 305), (653, 322), (645.5, 340), (640, 357), (637.5, 365)]
-O13_ARM_LOW = [(635, 378), (648, 378), (648, 462), (623, 462), (622.5, 450), (623, 422), (629, 400), (634, 385)]
-O13_SEA_R = [(729, 329), (749, 356), (761, 377), (724, 378), (724, 385), (723, 400), (722, 452), (684, 453),
-             (682, 420), (680.5, 390), (686, 376), (693, 368), (703, 356), (715, 343), (724, 332)]
-# The ruled ground: under the feet at the left, and under the gifts at the right.
-O13_GROUND = [[(17, 496), (58, 497), (60, 501.5), (113, 501.5), (113, 515), (17, 515)],
-              [(188, 502), (212, 502), (240, 505), (262, 512.5), (272, 515), (272, 518), (188, 518)],
-              (213, 499, 233, 502),
-              [(732, 491), (860, 491), (860, 503), (856, 503), (850, 507), (850, 516), (730, 516), (730, 497)],
-              (895, 465, 900, 512), (836, 487, 861, 493),
-              [(892, 480), (895, 480), (895, 514), (878, 514), (881, 510), (885, 501), (889.5, 491), (892, 484)]]
-# The gifts piled under the second sailor's leg (stand, mask, jug, vase): one solid object; the ground
-# rule under them goes. Under the bowl's rim, left of its foot, the ruled sea opens.
-O13_GIFTS = [(724, 452), (724, 381), (760, 380), (787, 404), (812, 426), (828, 440), (830, 455), (830, 475),
-             (825, 488), (725, 488)]
-O13_UNDER_BOWL = [(683, 466), (700, 468), (716, 470), (719, 476), (719, 486.5), (683, 486.5)]
-# The sailor's back foot: the ground rule runs into its outline.
-O13_FOOT = [(867, 472), (878, 465), (887, 468), (888, 482), (886, 495), (880, 505), (872, 514), (858, 516), (855, 511),
-            (863, 503), (865, 492)]
-# Between the vase and the sailor's heel, above the one ground line kept.
-O13_HEEL_GAP = [(832, 445), (850, 445), (866, 462), (868, 488), (830, 490)]
-# The sea ruled across the lower half of the hanging robe and the old man's skirt: the robe kept solid,
-# its ruling (with the folds and the border pattern it runs through) off.
-O13_ROBE = [(507.5, 377), (516, 366), (540, 359), (555, 350), (560, 323), (586, 321), (586.5, 366), (586.5, 415),
-            (583.5, 428), (581, 440), (578, 446), (560, 445.5), (540, 442), (507.5, 442)]
-# The ruled sea between the old man's skirt and the second sailor's arm.
-O13_SKIRT_GAP = [(596, 321), (600, 321), (603, 333), (601.5, 343), (599.5, 350), (599.5, 428), (597.5, 436),
-                 (595.5, 447), (586.5, 447), (587.5, 436), (590.5, 421), (594.5, 412), (594, 350), (593, 335)]
 
 # Odysseus and Eumaeus (Odyssey 14).
 # The stone Odysseus sits on: an object, solid. Its right face is ruled in five upright lines: the four
@@ -1899,25 +1843,6 @@ O20_HARPY = [(643, 66), (651, 59), (657, 52), (668, 46), (685, 43), (695, 42), (
 # Ruled shading right of the feet, out to the plate's edge.
 O20_FLOOR = [(654, 455), (900, 455), (900, 513), (660, 513), (656, 495), (654, 480)]
 
-# Penelope carries the great bow to the suitors (Odyssey 21).
-# The first maid's back, from her shoulder to her hip: its outline is too faint to hold a flood.
-O21_BACK = [(274, 415), (285, 400), (300, 405), (330, 440), (340, 560), (330, 640), (290, 650), (271, 648),
-            (273, 630), (275, 600), (276, 560), (276, 545), (274, 520), (275, 500), (271, 480), (271, 455), (272, 430)]
-# The fold of her chiton that trails on the ground behind her.
-O21_TRAIN = [(221, 802), (228, 796), (274, 798), (276, 856), (266, 856), (254, 849), (244, 843), (232, 838),
-             (216, 836), (213, 830), (216, 816)]
-# The ruled floor lines behind her heel, left of that fold.
-O21_GROUND = [(55, 826), (212, 826), (212, 839), (232, 841), (244, 846), (254, 852), (262, 857), (266, 860),
-              (266, 866), (55, 866)]
-# Penelope's neck and the hand that holds her veil to her face.
-O21_NECK = [(752, 216), (760, 215), (770, 217), (785, 216), (795, 218), (803, 226), (806, 238), (800, 250),
-            (785, 252), (760, 250), (752, 245)]
-# The ruled floor: left of the first maid; between the second maid's front leg and Penelope.
-O21_FLOOR_L = [(0, 580), (266, 580), (264, 650), (248, 700), (234, 750), (222, 795), (0, 795)]
-O21_FLOOR_M = [(580, 600), (668, 600), (645, 660), (628, 710), (612, 760), (600, 785), (558, 785), (561, 750), (569, 700),
-               (575, 650)]
-# Darker ruled strokes left on the second maid's shin.
-O21_SHIN = [(566, 688), (585, 688), (585, 770), (555, 770), (555, 755), (559, 725), (563, 700)]
 
 # Penelope and Odysseus (Odyssey 23).
 # The ruled wall between the couple and the women, and over the maid's skirt.
@@ -2442,6 +2367,114 @@ I13_LEFT_OF_FOOT = [(330, 430), (352, 400), (362, 398), (382, 405), (360, 425), 
 I13_SPRAY = [(398, 335), (420, 335), (438, 350), (443, 372), (440, 398), (440, 414), (452, 424), (466, 434), (464, 437),
              (348, 437), (346, 434), (362, 426), (376, 418), (385, 410), (378, 400), (368, 395), (366, 370), (378, 350)]
 
+# Penelope carries the great bow to the suitors (Odyssey 21).
+# The first maid's face, neck and the hair under her band: the profile is too faint to hold a flood.
+O21_FACE = [(302.5, 201), (302, 214), (300, 224), (297.5, 229.5), (305, 236), (326, 241), (337, 237), (339.5, 234),
+            (340, 227), (342, 224.5), (357, 224), (358.5, 222), (359.5, 213), (361, 209), (364, 207.5), (368, 205.5),
+            (369.5, 203), (369.5, 186), (369, 170), (366, 164), (355, 160), (330, 165), (300, 175), (292, 185),
+            (290, 195), (291.5, 205), (301.5, 202)]
+# The first maid's back, from her shoulder to her hip: its outline is too faint to hold a flood.
+O21_BACK = [(274, 415), (285, 400), (300, 405), (330, 440), (340, 560), (330, 640), (290, 650), (271, 648),
+            (271.5, 630), (272, 600), (272, 560), (273, 545), (274, 520), (275, 500), (271, 480), (271, 455), (272, 430)]
+# Her robe's back edge down to the trailing fold: the floor ruling runs into it.
+O21_BACK_LOW = [(271.5, 600), (270.5, 617), (268.5, 627), (267.5, 637), (264, 664), (260.5, 677), (252.5, 694),
+                (243.5, 707), (237.5, 724), (232.5, 744), (229.5, 764), (226, 781), (223.5, 789), (221.5, 797),
+                (245, 797), (265, 760), (285, 700), (290, 650), (285, 600)]
+# The fold of her chiton that trails on the ground behind her.
+O21_TRAIN = [(221, 802), (228, 796), (274, 798), (276, 856), (266, 856), (254, 849), (244, 843), (232, 838),
+             (212, 836), (210.5, 830), (211, 824), (214, 816), (219, 806)]
+# The ruled floor lines behind her heel, left of that fold.
+O21_GROUND = [(55, 826), (212, 826), (212, 838), (232, 840), (244, 845), (254, 851), (262, 856), (266, 859),
+              (266, 866), (55, 866)]
+# Penelope's neck and the hand that holds her veil to her face.
+O21_NECK = [(752, 216), (760, 215), (770, 217), (785, 216), (795, 218), (803, 226), (806, 238), (800, 250),
+            (785, 252), (760, 250), (752, 245)]
+# The casket's right foot and the corner of its base above it.
+O21_CASKET_FOOT = [(600, 331), (609, 331), (612, 334), (614, 337), (616, 341), (617, 345), (613, 348.5), (608, 346),
+                   (604, 341), (600, 339)]
+# The ruled floor: left of the first maid; between the second maid's front leg and Penelope. Kept a few px off
+# the faint contours; the strokes that reach those contours come off by UNRULE, which keeps the contours.
+O21_FLOOR_L = [(0, 580), (262, 580), (262, 640), (258, 664), (254, 677), (247, 694), (238, 707), (232, 724),
+               (227, 744), (224, 764), (220, 781), (216, 795), (0, 795)]
+O21_BACK_RULE = [(240, 600), (276, 600), (274, 640), (270, 664), (266, 680), (258, 698), (249, 711), (243, 728),
+                 (238, 746), (235, 766), (231, 783), (228, 797), (205, 797), (205, 600)]
+O21_FLOOR_M = [(580, 600), (668, 600), (652, 660), (640, 705), (630, 735), (620, 760), (612, 785), (549, 785),
+               (551, 774), (555, 751), (560, 721), (565, 677), (572, 620)]
+O21_GAP_RULE = [(555, 640), (680, 640), (660, 680), (648, 710), (638, 735), (628, 760), (620, 785), (550, 785)]
+# Under the second maid's robe and front foot: the floor ruling below its top stroke, which stays as her ground.
+O21_UNDER_FOOT = [(486, 809.5), (597, 809.5), (597, 826), (486, 826)]
+
+# Odysseus laid asleep on Ithaca (Odyssey 13).
+# The plate's frame: a ruled line down the left edge, leaning.
+O13_FRAME = [(8, 0), (14, 0), (4.5, 440), (4.3, 475), (4, 531), (0, 531), (0, 420)]
+# The first sailor's shadow, ruled on the wall behind him: background, opened with its outlines.
+# Left of his rear leg (its outline runs off the plate's foot).
+O13_SHADOW_L = [(0, 328), (71, 331), (88, 347), (89, 362), (83, 374), (75.5, 389), (67.5, 403), (65.5, 422), (63.5, 444),
+                (63.5, 464), (57.5, 487), (55, 496), (50, 500), (0, 500)]
+# Between his near leg and his arm, down to the cloth in his hands.
+O13_BETWEEN = [(102.5, 256), (108.5, 270), (115.5, 284), (121.5, 301), (128.5, 320), (134.5, 336), (138.5, 348),
+               (139.5, 362), (138.5, 380), (138.5, 400), (138.5, 440), (139, 462), (140.5, 471), (143.5, 462), (147.5, 452),
+               (150.5, 440), (153.5, 428), (156, 424), (158, 423), (163.5, 415), (169, 408), (176.5, 402), (184, 402.5),
+               (186, 400), (183.5, 380),
+               (180, 368), (174.5, 358), (174, 330), (174, 300), (174, 270), (174, 262), (160, 260), (141, 256.5),
+               (125, 251.5), (110, 250.5), (104, 252)]
+# Right of his arm, from his chin down behind the sleeper's head.
+O13_ARM_SHADOW = [(224, 251), (246, 251), (247.5, 280), (247, 310), (251, 320), (264, 337), (274, 350), (284, 363),
+                  (292, 373), (302, 386), (301.5, 394), (297, 396.5), (289, 398.5), (281, 401), (278, 400),
+                  (278, 393), (273, 387), (268, 382), (262, 380), (258, 381), (251.5, 365.5), (245.5, 350.5), (238, 335.5), (227, 313), (226, 305), (224.5, 280), (224, 262)]
+# Behind his head.
+O13_HEAD_SHADOW = [(283, 177), (297, 181), (304, 190), (308, 205), (309, 225), (308, 240), (304, 250), (296, 253),
+                   (285, 252), (281, 247), (280, 238), (279, 230), (276.5, 226), (279.5, 213), (285.5, 199), (283.5, 189), (282.5, 185), (281.5, 181)]
+# The ruling across his beard, below the shadow's edge: shading on him, so it stays solid.
+O13_BEARD = [(258, 237), (276, 228), (281, 232), (282, 246), (284, 252), (280, 257), (258, 257)]
+# Ruling left in the hair below the first man's ear and on the wall above his back.
+O13_HAIR_RULING = [[(255, 226), (280, 222), (286, 236), (286, 252), (255, 256)],
+                   [(190, 177), (212, 177), (226, 184), (226, 192), (200, 189)]]
+# The first sailor's rear calf and foot, behind his near leg: the shadow's erasing takes part of its outline.
+O13_CALF = [(75, 333), (91, 349), (91, 364), (85, 375), (77, 391), (69.5, 405), (67.5, 422), (65.5, 444), (65.5, 464),
+            (61, 484), (60, 490), (60.5, 501), (110, 501), (113, 476), (105, 448), (97, 430), (99, 404), (103, 364),
+            (93, 349), (80, 335)]
+# The ruled sea: above the sleeping man, left of the hanging robe; between the second sailor's arm and leg;
+# between that leg and the stand of gifts.
+O13_SEA_L = [(366, 392), (400, 384), (440, 366), (499, 366), (503, 377), (503.5, 384), (503.5, 430), (501.5, 434), (490, 434.5),
+             (475, 433.5), (460, 432), (445, 431.5), (427, 429.5), (400, 429), (380, 431), (366, 433)]
+O13_ARM_GAP = [(637.5, 296), (650, 295), (666, 288), (660, 305), (653, 322), (645.5, 340), (640, 357), (637.5, 365)]
+O13_ARM_LOW = [(634.5, 376), (637.5, 376), (641, 401), (644, 431), (647.5, 462), (623, 462.5), (622, 450), (622.5, 431),
+               (628, 405), (632.5, 385)]
+O13_SEA_R = [(729, 329), (749, 356), (761, 377), (724, 378), (724, 385), (723, 400), (722, 452), (678, 453.5),
+             (678.5, 450), (680.5, 440), (683.5, 430), (686, 420), (685.5, 412), (682.5, 405), (681, 399), (679, 390),
+             (677.5, 382), (679, 377), (684, 372), (693, 368), (703, 356), (715, 343), (724, 332)]
+# Ruling stubs left on the second sailor's front shin, beside the sea opened right of it.
+O13_SHIN_RULE = [(676, 372), (690, 372), (690, 455), (676, 455)]
+# The ruled ground: under the feet at the left, and under the gifts at the right.
+O13_GROUND = [[(17, 496), (58, 497), (60, 501.5), (113, 501.5), (113, 515), (17, 515)],
+              [(188, 502), (212, 502), (240, 505), (262, 512.5), (272, 515), (272, 518), (188, 518)],
+              (213, 499, 233, 502),
+              [(732, 491), (860, 491), (860, 503), (856, 503), (850, 507), (850, 516), (730, 516), (730, 497)],
+              (895, 465, 900, 512), (836, 487, 861, 493),
+              [(892, 480), (895, 480), (895, 514), (878, 514), (881, 510), (885, 501), (889.5, 491), (892, 484)]]
+# The gifts piled under the second sailor's leg (stand, mask, jug, vase): one solid object; the ground
+# rule under them goes. Under the bowl's rim, left of its foot, the ruled sea opens.
+O13_GIFTS = [(724, 452), (724, 381), (760, 380), (787, 404), (812, 426), (828, 440), (830, 455), (830, 475),
+             (825, 488), (725, 488)]
+O13_UNDER_BOWL = [(675.5, 468), (700, 467.5), (701, 470.5), (706, 473), (712, 473.5), (718.5, 474), (718.5, 486),
+                  (708, 487.5), (700, 486.5), (684, 485), (676, 483)]
+# The sailor's back foot: the ground rule runs into its outline.
+O13_FOOT = [(867, 472), (878, 465), (887, 468), (888, 482), (886, 495), (880, 505), (872, 514), (858, 516), (855, 511),
+            (863, 503), (865, 492)]
+# Between the vase and the sailor's heel, above the one ground line kept.
+O13_HEEL_GAP = [(832, 445), (850, 445), (866, 462), (868, 488), (830, 490)]
+# The end of the sheet, by the gifts: the ground ruling erased there took its outline.
+O13_CLOTH_TIP = [(726, 500), (736, 503.5), (740, 507), (744, 510), (747.5, 513), (751, 515.5), (754, 517), (750, 519.5),
+                 (744, 521), (736, 523), (728, 525), (718, 527.5), (705, 529), (705, 505)]
+# The sea ruled across the lower half of the hanging robe and the old man's skirt: the robe kept solid,
+# its ruling off, its folds and border pattern kept.
+O13_ROBE = [(507.5, 377), (516, 366), (540, 359), (555, 350), (560, 323), (586, 321), (586.5, 366), (586.5, 415),
+            (583.5, 428), (581, 440), (578, 446), (560, 445.5), (540, 442), (507.5, 442)]
+# The ruled sea between the old man's skirt and the second sailor's arm.
+O13_SKIRT_GAP = [(596, 321), (600, 321), (603, 333), (601.5, 343), (599.5, 350), (599.5, 428), (597.5, 436),
+                 (595.5, 447), (586.5, 447), (587.5, 436), (590.5, 421), (594.5, 412), (594, 350), (593, 335)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2770,14 +2803,6 @@ PLATES = {
                   (537, 467, 550, 480),   # the shadow on Odysseus' far foot
                   O19_BACK_RULE],
     },
-    'odyssey-book-13': {
-        'src': 'app/public/art/flaxman/odyssey-book-13.png',
-        'erase': [O13_FRAME, O13_SLEG, O13_SMID, O13_SARM, O13_SHEAD, O13_ROBE] + O13_GROUND,
-        'fill': [O13_SLEG, O13_SMID, O13_SARM, O13_SHEAD, O13_CALF, O13_ROBE, O13_GIFTS, O13_FOOT, O13_HAIR],
-        'faint': O13_HAIR_RULING,
-        'open': [O13_SEA_L, O13_ARM_GAP, O13_ARM_LOW, O13_SEA_R, O13_SKIRT_GAP, O13_UNDER_BOWL],
-        'holes': [((852, 478), O13_HEEL_GAP)],
-    },
     'odyssey-book-14': {
         'src': 'app/public/art/flaxman/odyssey-book-14.png',
         'erase': O14_SEAT_RULING + O14_GROUND + O14_SEA + [O14_STICK_IN],
@@ -2807,12 +2832,6 @@ PLATES = {
                   O20_SKY_TOP, O20_FLOOR, O20_HEM_SHADE],
         'open': [O20_SKY_LEFT],
         'fill': [O20_WING_L, O20_WING_R, O20_HEM_SHADE, O20_HARPY, O20_CLOUD],
-    },
-    'odyssey-book-21': {
-        'src': 'app/public/art/flaxman/odyssey-book-21.png',
-        'faint': [O21_FLOOR_L, O21_FLOOR_M],
-        'erase': [O21_GROUND, O21_SHIN, (484, 810, 598, 819)],   # last: the inner lines of the floor under the feet
-        'fill': [O21_BACK, O21_TRAIN, O21_NECK],
     },
     'odyssey-book-23': {
         'src': 'app/public/art/flaxman/odyssey-book-23.png',
@@ -2920,6 +2939,25 @@ PLATES = {
         'fill': [I13_FISH_TOP, I13_FISH_B, I13_FISH_C, I13_FISH_JAWS, I13_FISH_LEFT, I13_DOLPHIN, I13_TAIL, I13_SPRAY],
         'close': [[(436, 412), (457, 398)],   # the third horse's hind leg, open at the hoof
                   [(343, 437), (371, 409)]],   # the foot's left edge, which its ruling held
+    },
+    'odyssey-book-21': {
+        'src': 'app/public/art/flaxman/odyssey-book-21.png',
+        'faint': [O21_FLOOR_L, O21_FLOOR_M],
+        'unrule': [O21_BACK_RULE, O21_GAP_RULE],
+        'erase': [O21_GROUND, (262, 858, 269, 866)],   # and the end of a floor line at her hem
+        'open': [O21_UNDER_FOOT],
+        'close': [[(482, 808), (524, 808), (599, 808)]],   # that top stroke shuts her robe for the flood
+        'fill': [O21_BACK, O21_BACK_LOW, O21_TRAIN, O21_NECK, O21_FACE, O21_CASKET_FOOT],
+    },
+    'odyssey-book-13': {
+        'src': 'app/public/art/flaxman/odyssey-book-13.png',
+        'erase': [O13_FRAME, O13_SHADOW_L] + O13_GROUND,
+        'unrule': [O13_ROBE, O13_BEARD, O13_SHIN_RULE],
+        'fill': [O13_CALF, O13_ROBE, O13_GIFTS, O13_FOOT, O13_CLOTH_TIP],
+        'faint': O13_HAIR_RULING,
+        'open': [O13_BETWEEN, O13_ARM_SHADOW, O13_HEAD_SHADOW, O13_SEA_L, O13_ARM_GAP, O13_ARM_LOW, O13_SEA_R,
+                 O13_SKIRT_GAP, O13_UNDER_BOWL],
+        'holes': [((852, 478), O13_HEEL_GAP)],
     },
 }
 
