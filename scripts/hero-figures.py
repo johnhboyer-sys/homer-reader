@@ -1,17 +1,14 @@
-"""The home page hero's two figure groups, cut from Flaxman's line plates.
+"""The hero figure groups, cut from Flaxman's line plates.
 
-The hero (app/src/pages/index.astro) stands a group from each poem on a ground
-set in verse: the duel of Hector and Ajax (Iliad 7) on the plain, the Sirens
-and Odysseus' ship (Odyssey 12) on the water. A line drawing is see-through,
-so the verses would run across the figures. This writes, per plate:
-
-  home-<poem>.webp            the engraved line (the plate's own ink)
-  home-<poem>-fill.webp       the figures' bodies, to lay under the line
-  home-odyssey-rock.webp      the Sirens' rock, whole, to lay under both
-  home-odyssey-rock-top.webp  its top, the flowered meadow of Od. 12.159
-
-each also at 480 px wide for phones. All are alpha masks; the page gives them
-their colours.
+The home page hero (app/src/pages/index.astro) is two flat fields of colour,
+wine for the Iliad and sea for the Odyssey, with a group from each poem set on
+its field as a solid shape: the duel of Hector and Ajax (Iliad 7), the Sirens
+and Odysseus' ship (Odyssey 12). A line drawing has no body, so this writes,
+per plate, home-<poem>-figure.webp: the figures as solid shapes, the engraved
+lines inside them cut clean through so the field shows as the line, and every
+loose line of the plate (staffs, the shore, flowers, the ship) kept as it is.
+Each is also written at 480 px wide for phones. They are alpha masks; the page
+gives them their colour.
 
 Method for the bodies: thicken the ink a little to close hairline gaps, flood
 the outside from the border, keep what the flood cannot reach. That also keeps
@@ -19,12 +16,11 @@ background the figures shut in between them, so each plate lists HOLES: a
 point in such a gap, flooded out to the engraved lines, with an optional
 outline the flood may not leave (the lines have breaks). HATCH outlines mark
 Flaxman's ruled ground shading under the duel: inside them the ruled strokes
-do not stop a flood, and whatever ink a hole swallows comes off the line too,
-since the verses are the ground here. ERASE boxes and SHORE take off ink
-outright: Flaxman's shore line runs on to the ship, and the rock has its own
-edge. The rock is drawn here, not traced: MEADOW is its top, and the face
-below is the same outline dropped by FACE pixels. It reaches past the plate's
-left and bottom edges, so the Odyssey's masks are all padded by PAD.
+do not stop a flood, and whatever ink a hole swallows comes off the plate too.
+ERASE boxes take off ink outright. Ink that touches no body is plate dirt and
+is dropped, except below LOOSE, where the Sirens' flowers and bones lie apart
+on the shore; there a mark goes only if it is smaller than SPECK pixels. FADE lets the Sirens' plate run out softly at its sides, where
+the scan's frame cuts the shore and the ship.
 
 Needs Pillow and numpy; neither is a build dependency, and the output is
 committed. Run from the repo root:
@@ -38,6 +34,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 
 OUT = 'app/public/art/hero'
 RADIUS = 3
+SPECK = 30
 
 # Outlines are in the plate's own pixels (900 wide).
 GAP = [(214, 203), (246, 203), (246, 177), (262, 177), (292, 180), (296, 240), (302, 262), (300, 272),
@@ -81,17 +78,10 @@ PLATES = {
         'holes': [((232, 200), BETWEEN), ((325, 150), PIPER), ((370, 215), LAP)],
         # the far shore, a ruled line out to the ship; a skull the plate's edge cuts in half
         'erase': [(602, 349, 712, 358), (0, 392, 62, 470)],
-        'shore': [(283, 470), (282, 455), (290, 442), (307, 445), (350, 455), (400, 465), (415, 462), (410, 448),
-                  (420, 439), (440, 438), (473, 448), (517, 458), (540, 458), (565, 448), (562, 437), (583, 432),
-                  (640, 438), (703, 435), (730, 427), (733, 419)],
-        'meadow': [(-34, 336), (-26, 292), (-4, 262), (40, 252), (110, 246), (560, 332), (626, 350), (650, 368),
-                   (644, 390), (618, 404), (606, 428), (584, 446), (552, 450), (520, 462), (478, 456), (452, 440),
-                   (424, 446), (410, 466), (380, 470), (340, 458), (306, 452), (290, 462), (280, 482), (240, 494),
-                   (190, 488), (150, 502), (80, 498), (30, 488), (-8, 492), (-30, 462), (-24, 420), (-38, 380)],
+        'loose': 150,
+        'fade': (30, 20),
     },
 }
-PAD = (40, 44)     # left, bottom: room for the rock beyond the plate
-FACE = 24          # height of the rock's face
 
 
 def runs(mask: np.ndarray, length: int, axis: int) -> np.ndarray:
@@ -124,18 +114,14 @@ def outline(shape, poly) -> np.ndarray:
     return np.array(im) > 0
 
 
-def cut(alpha: np.ndarray, hatch, holes, erase, shore=()):
-    """(line, fill): the plate's ink without the ground shading, and the figures' bodies."""
+def cut(alpha: np.ndarray, hatch, holes, erase):
+    """(line, body): the plate's ink without the ground shading, and the figures' bodies."""
     h, w = alpha.shape
     ink = alpha > 40
     pad = 3 * RADIUS + 4
     rubbed = np.zeros_like(ink)
     for x0, y0, x1, y1 in erase:
         rubbed[y0:y1, x0:x1] = True
-    if shore:
-        band = Image.new('L', (w, h), 0)
-        ImageDraw.Draw(band).line(list(shore), fill=255, width=13, joint='curve')
-        rubbed |= np.array(band) > 0
     big = np.zeros((h + 2 * pad, w + 2 * pad), dtype=bool)
     big[pad:pad + h, pad:pad + w] = ink
     # Round dilation: blur, then keep anything the ink reached.
@@ -169,28 +155,40 @@ def cut(alpha: np.ndarray, hatch, holes, erase, shore=()):
     swallowed = shrink(grow(gone, 4), 4) | rubbed
     line = alpha.copy()
     line[swallowed] = 0
-    fill = (inside & ~grow(swallowed, 1)) | (line > 40)
-    return line, fill
+    return line, inside & ~grow(swallowed, 1)
 
 
-def rock(size, poly):
-    """(whole, top): the rock and its top, as masks on the padded canvas."""
-    def shape(dy):
-        im = Image.new('L', size, 0)
-        ImageDraw.Draw(im).polygon([(x + PAD[0], y + dy) for x, y in poly], fill=255)
-        # Soften the hand-drawn corners into a shoreline.
-        return np.array(im.filter(ImageFilter.GaussianBlur(3))) > 127
-    top = shape(0)
-    whole = top.copy()
-    for dy in range(1, FACE + 1):
-        whole[dy:] |= top[:-dy]
-    soft = lambda m: as_img(m).filter(ImageFilter.GaussianBlur(1.0))
-    return soft(whole), soft(top)
+def attached(ink: np.ndarray, seed: np.ndarray) -> np.ndarray:
+    """The ink joined to `seed` through ink."""
+    kept = seed & ink
+    while True:
+        more = grow(kept, 2) & ink
+        if (more == kept).all():
+            return kept
+        kept = more
 
 
-def padded(im: Image.Image) -> Image.Image:
-    out = Image.new('L', (im.width + PAD[0], im.height + PAD[1]), 0)
-    out.paste(im, (PAD[0], 0))
+def marks(ink: np.ndarray, least: int) -> np.ndarray:
+    """The ink in joined marks of at least `least` pixels."""
+    h, w = ink.shape
+    seen = np.zeros_like(ink)
+    out = np.zeros_like(ink)
+    for y0, x0 in zip(*np.nonzero(ink)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        todo, mark = [(y0, x0)], []
+        while todo:
+            y, x = todo.pop()
+            mark.append((y, x))
+            for ny in range(max(y - 1, 0), min(y + 2, h)):
+                for nx in range(max(x - 1, 0), min(x + 2, w)):
+                    if ink[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        todo.append((ny, nx))
+        if len(mark) >= least:
+            ys, xs = zip(*mark)
+            out[ys, xs] = True
     return out
 
 
@@ -206,24 +204,29 @@ def save(mask: Image.Image, name: str, quality=62):
 preview = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
 for poem, cfg in PLATES.items():
     alpha = np.array(Image.open(cfg['src']).convert('RGBA'))[..., 3]
-    ink, body = cut(alpha, cfg['hatch'], cfg['holes'], cfg['erase'], cfg.get('shore', ()))
-    line = Image.fromarray(ink)
-    fill = as_img(body).filter(ImageFilter.GaussianBlur(1.0))
-    whole = top = None
-    if 'meadow' in cfg:
-        line, fill = padded(line), padded(fill)
-        whole, top = rock(line.size, cfg['meadow'])
-        save(whole, f'home-{poem}-rock')
-        save(top, f'home-{poem}-rock-top')
-    save(line, f'home-{poem}', quality=72)
-    save(fill, f'home-{poem}-fill')
+    line, body = cut(alpha, cfg['hatch'], cfg['holes'], cfg['erase'])
+    ink = line > 40
+    solid = shrink(body, 3)                      # the bodies without the loose lines
+    keep = attached(ink | body, solid)
+    if 'loose' in cfg:
+        below = np.zeros_like(ink)
+        below[cfg['loose']:] = True
+        keep |= marks(ink & below, SPECK)
+    near = grow(solid, 4)                        # a body and the contour round it
+    flesh = np.array(as_img(shrink(body, 1)).filter(ImageFilter.GaussianBlur(0.8)), dtype=float)
+    figure = np.maximum(flesh * (1 - line / 255.0) * near, line * ~near) * grow(keep, 1)
+    if 'fade' in cfg:
+        left, right = cfg['fade']
+        ramp = np.ones(alpha.shape[1])
+        ramp[:left] = np.linspace(0, 1, left)
+        ramp[-right:] = np.linspace(1, 0, right)
+        figure = figure * ramp
+    figure = Image.fromarray(figure.astype('uint8'))
+    save(figure, f'home-{poem}-figure', quality=74)
     if preview:
-        w, h = line.size
-        p = Image.new('RGB', (w, h), (70, 110, 190))
-        if whole:
-            p.paste((120, 104, 96), mask=whole)
-            p.paste((214, 190, 150), mask=top)
-        p.paste((12, 10, 18), mask=fill)
-        p.paste((250, 240, 220), mask=line)
+        w, h = figure.size
+        field = {'iliad': (98, 28, 53), 'odyssey': (34, 86, 122)}[poem]
+        p = Image.new('RGB', (w, h), field)
+        p.paste((246, 240, 228), mask=figure)
         p.save(f'{preview}/{poem}.png')
         p.resize((w * 2, h * 2), Image.LANCZOS).save(f'{preview}/{poem}-2x.png')

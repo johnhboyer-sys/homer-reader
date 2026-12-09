@@ -16,7 +16,6 @@ import DoorCards from '../components/DoorCards.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import { dayStrip } from '../lib/day-strip';
 import { excerptBeforeCf, greekRuns } from '../lib/lex-sample';
-import { verseLandscape, landPath, shoreline, type LandscapeSpec } from '../lib/verse-landscape';
 import '@shared/styles/global.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -117,59 +116,11 @@ const placesHref = `${base}/places/`;
 const vocabularyHref = `${base}/vocabulary/`;
 const formulasHref = `${base}/formulas/`;
 const repetitionsHref = `${base}/repetitions/`;
-// ── The hero's ground: the plain and the sea, set in the poems' own verses
-// (lib/verse-landscape.ts). Line 1 of each poem is its epigraph in the sky;
-// the ground takes the poem up from line 2 in the nearest row and runs it away
-// to the horizon.
-const versesOf = (b: HomeBook) => b.segments.flatMap((s) => s.greek.map((l) => l.text)).slice(1);
-const iliadVerses = versesOf(iliadBook1);
-const odysseyVerses = versesOf(odysseyBook1);
-const WIDE: LandscapeSpec = { width: 1600, height: 640, horizon: 400, rows: 20, terrain: 'both', farSize: 3.8, nearSize: 12.5, bleed: 300 };
-const wideRows = verseLandscape(WIDE, iliadVerses, odysseyVerses);
-const wideLand = landPath(WIDE);
-const wideShore = shoreline(WIDE)[0][0];
-const rowOpacity = (depth: number) => (0.34 + 0.52 * depth).toFixed(2);
-// On a phone the poems stack, so each has its own strip of ground: the same
-// verses, set smaller, the plain under the Iliad and the swell under the
-// Odyssey. A phone shows the middle 390 or so of the strip's 880 units, so the
-// plain's hills stand there, either side of the figures.
-const STRIP = { width: 880, height: 96, horizon: 0, rows: 9, farSize: 3.4, nearSize: 8.6, bleed: 20 };
-const landStrip: LandscapeSpec = { ...STRIP, terrain: 'land', hills: [[318, 96, 0.3], [596, 70, 0.15]] };
-const seaStrip: LandscapeSpec = { ...STRIP, terrain: 'sea' };
-const iliadStrip = verseLandscape(landStrip, iliadVerses, []);
-const odysseyStrip = verseLandscape(seaStrip, [], odysseyVerses);
-
-// ── The hero's sky and fires. x is per cent of each poem's side of the
-// canvas; sizes in px; periods and offsets in seconds. A star's y is per cent
-// of the side's height. No star sits behind the words: a point in a letter
-// reads as dirt. The top strip's stars are placed in rem, above the first line
-// of type whatever the canvas's height; those below keep to the margins, and
-// show only on the wide canvas.
-// Il. 8.553-65 sets the Trojans' watchfires on the plain under the stars. They
-// burn far off, in the first rows under the horizon, where a fire is a point:
-// the figures stand in front, and a fire at their feet would be the size of a
-// sandal. A fire's y is its distance below the horizon, as a share of the
-// ground's height.
-type Point = { x: number; y: number; s: number; dur: number; delay: number };
-const pt = (x: number, y: number, s: number, dur: number, delay: number): Point => ({ x, y, s, dur, delay });
-const iliadStars: Point[] = [
-  pt(7, 6, 2.6, 21, 4), pt(24, 4, 2.2, 26, 11), pt(61, 3, 3, 17, 2), pt(86, 7, 2.4, 23, 8),
-  pt(5, 24, 2.2, 19, 13), pt(14, 41, 2, 28, 6), pt(91, 19, 2.6, 24, 9), pt(95, 38, 2, 30, 15),
-];
-const odysseyStars: Point[] = [
-  pt(9, 5, 2.6, 24, 9), pt(33, 3, 3.2, 16, 3), pt(52, 6, 2.2, 22, 12), pt(71, 4, 2.8, 19, 6),
-  pt(4, 20, 2.4, 27, 14), pt(11, 36, 2, 21, 10), pt(96, 44, 2.2, 25, 7), pt(16, 52, 2, 23, 2),
-];
-const fires: Point[] = [
-  pt(5, 0.05, 2.2, 23, 3), pt(12, 0.1, 2.8, 31, 10), pt(18, 0.04, 2, 19, 1), pt(26, 0.13, 3.2, 27, 14),
-  pt(33, 0.06, 2.4, 25, 8), pt(41, 0.1, 2.8, 22, 7), pt(48, 0.04, 2.2, 28, 11), pt(56, 0.14, 3.4, 24, 5),
-  pt(63, 0.07, 2.4, 19, 18), pt(70, 0.11, 3, 17, 9), pt(77, 0.05, 2.2, 26, 4), pt(84, 0.09, 2.6, 21, 12),
-  pt(90, 0.04, 2, 29, 6), pt(95, 0.12, 2.8, 20, 15),
-];
-const TOP_STRIP = 8;
-const starStyle = (p: Point) =>
-  `left:${p.x}%;top:${p.y <= TOP_STRIP ? `${p.y * 0.25}rem` : `${p.y}%`};--s:${p.s}px;--dur:${p.dur}s;--delay:-${p.delay}s`;
-const fireStyle = (p: Point) => `left:${p.x}%;--d:${p.y};--s:${p.s}px;--dur:${p.dur}s;--delay:-${p.delay}s`;
+// ── The hero. Line 1 of each poem is its epigraph; behind the figures the
+// poem runs on from line 2, verse after verse, as a ground of text.
+const runOn = (b: HomeBook) => b.segments.flatMap((s) => s.greek.map((l) => l.text)).slice(1, 81).join('\u2003');
+const iliadRunOn = runOn(iliadBook1);
+const odysseyRunOn = runOn(odysseyBook1);
 // Flaxman's figures, cut to masks by scripts/hero-figures.py: a small file for
 // phones (--m) and the full one (--m2).
 const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m2:url('${base}/art/hero/${name}.webp')`;
@@ -211,70 +162,11 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
   <SiteHeader />
 
   <section class="hero" aria-label="The two epics">
-    <!-- One canvas, two sides: the plain of Troy and the sea, at dawn in the
-         light theme and by night in the dark. Below the horizon the ground is
-         the poems themselves: the Iliad's verses lie on the plain to the left,
-         the Odyssey's roll as swell to the right, and a shore runs between.
-         Decoration only: the text is the same Greek the reader opens to. -->
-    <div class="ground" aria-hidden="true" lang="grc">
-      <svg class="ground-layer" viewBox="0 400 1600 240">
-        <defs>
-          <linearGradient id="hero-sea-fill" x1="0" y1="0" x2="0" y2="1"><stop class="gs-0" offset="0" /><stop class="gs-1" offset="1" /></linearGradient>
-          <linearGradient id="hero-land-fill" x1="0" y1="0" x2="0" y2="1"><stop class="gl-0" offset="0.2" /><stop class="gl-1" offset="1" /></linearGradient>
-        </defs>
-        <rect x="-300" y="399.6" width="2200" height="241" fill="url(#hero-sea-fill)" />
-        <path class="horizon-line" d={`M${wideShore} 400H1900`} />
-        <path d={wideLand} fill="url(#hero-land-fill)" />
-      </svg>
-      <div class="verses">
-        <svg class="ground-layer ground-land" viewBox="0 400 1600 240">
-          <defs>
-            <linearGradient id="hero-land-light" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="640">
-              <stop class="land-0" offset="0" /><stop class="land-1" offset="0.7" />
-            </linearGradient>
-            {wideRows.map((r, i) => <path id={`hl${i}`} d={r.land!.d} />)}
-          </defs>
-          {wideRows.map((r, i) => (
-            <text font-size={r.fontSize} fill="url(#hero-land-light)" fill-opacity={rowOpacity(r.depth)} text-anchor="end"><textPath href={`#hl${i}`} startOffset="100%">{r.land!.text}</textPath></text>
-          ))}
-        </svg>
-        <!-- The sea in three sheets of interleaved rows, each on its own slow
-             drift, so neighbouring lines slide against each other. -->
-        <div class="ground-sea">
-          {[0, 1, 2].map((k) => (
-            <svg class={`ground-layer sea-sheet sea-sheet-${k}`} viewBox="0 400 1600 240">
-              <defs>
-                <linearGradient id={`hero-sea-light-${k}`} gradientUnits="userSpaceOnUse" x1="814" y1="0" x2="1160" y2="0">
-                  <stop class="sea-0" offset="0" /><stop class="sea-1" offset="1" />
-                </linearGradient>
-                {wideRows.map((r, i) => i % 3 === k && <path id={`hs${i}`} d={r.sea!.d} />)}
-              </defs>
-              {wideRows.map((r, i) => i % 3 === k && (
-                <text font-size={r.fontSize} fill={`url(#hero-sea-light-${k})`} fill-opacity={rowOpacity(r.depth)}><textPath href={`#hs${i}`}>{r.sea!.text}</textPath></text>
-              ))}
-            </svg>
-          ))}
-        </div>
-      </div>
-    </div>
-
+    <!-- Two fields of flat colour, wine and sea. On each: the poem's name in
+         Greek and English, its first line, one way in, and a group of
+         Flaxman's figures as solid shapes. Each side is one link to Book 1. -->
     <a class="epic epic-iliad" href={iliadBook1Href} aria-label="Read the Iliad, beginning at Book 1">
-      <svg class="strip strip-land" viewBox="0 0 880 96" aria-hidden="true" lang="grc">
-        <defs>
-          <linearGradient id="hero-strip-land" x1="0" y1="0" x2="0" y2="1"><stop class="gl-0" offset="0.2" /><stop class="gl-1" offset="1" /></linearGradient>
-          {iliadStrip.map((r, i) => <path id={`sl${i}`} d={r.land!.d} />)}
-        </defs>
-        <path d={landPath(landStrip)} fill="url(#hero-strip-land)" />
-        {iliadStrip.map((r, i) => (
-          <text font-size={r.fontSize} fill-opacity={rowOpacity(r.depth)} text-anchor="end"><textPath href={`#sl${i}`} startOffset="100%">{r.land!.text}</textPath></text>
-        ))}
-      </svg>
-      <span class="epic-sky" aria-hidden="true">
-        {iliadStars.map((p) => <span class={p.y > TOP_STRIP ? 'star star-side' : 'star'} style={starStyle(p)} />)}
-      </span>
-      <span class="epic-fires" aria-hidden="true">
-        {fires.map((p) => <span class="fire" style={fireStyle(p)} />)}
-      </span>
+      <span class="epic-verses" aria-hidden="true" lang="grc"><span>{iliadRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΙΛΙΑΣ</span>
       <h2 class="epic-title">The Iliad</h2>
       <span class="epic-epigraph">
@@ -282,32 +174,13 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
         <span class="gloss">Sing, goddess, the wrath of Peleus&rsquo; son Achilles</span>
       </span>
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <!-- The duel of Hector and Ajax (Il. 7.244-282), which the heralds part at
-           nightfall. A filled shape under Flaxman's line makes the figures solid,
-           as on a black-figure vase, so the verses do not run through them. -->
-      <span class="epic-art" aria-hidden="true">
-        <span class="art-body" style={mask('home-iliad-fill')}></span>
-        <span class="art-line" style={mask('home-iliad')}></span>
-      </span>
+      <!-- The duel of Hector and Ajax, which the heralds part at nightfall
+           (Il. 7.244-282). -->
+      <span class="epic-art" aria-hidden="true" style={mask('home-iliad-figure')}></span>
     </a>
 
     <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
-      <svg class="strip strip-sea" viewBox="0 0 880 96" aria-hidden="true" lang="grc">
-        <defs>
-          <linearGradient id="hero-strip-sea" x1="0" y1="0" x2="0" y2="1"><stop class="gs-0" offset="0" /><stop class="gs-1" offset="1" /></linearGradient>
-          {odysseyStrip.map((r, i) => <path id={`ss${i}`} d={r.sea!.d} />)}
-        </defs>
-        <rect x="-20" y="-0.4" width="920" height="97" fill="url(#hero-strip-sea)" />
-        <path class="horizon-line" d="M-20 0H900" />
-        {odysseyStrip.map((r, i) => (
-          <text font-size={r.fontSize} fill-opacity={rowOpacity(r.depth)}><textPath href={`#ss${i}`}>{r.sea!.text}</textPath></text>
-        ))}
-      </svg>
-      <span class="epic-sky" aria-hidden="true">
-        {odysseyStars.map((p) => <span class={p.y > TOP_STRIP ? 'star star-side' : 'star'} style={starStyle(p)} />)}
-        <span class="sun"></span>
-        <span class="moon"></span>
-      </span>
+      <span class="epic-verses" aria-hidden="true" lang="grc"><span>{odysseyRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΟΔΥΣΣΕΙΑ</span>
       <h2 class="epic-title">The Odyssey</h2>
       <span class="epic-epigraph">
@@ -315,15 +188,9 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
         <span class="gloss">Tell me, Muse, of the man of many turns, who wandered far</span>
       </span>
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <!-- The Sirens and Odysseus' ship (Od. 12.165-200). They sit in a flowered
-           meadow with men's bones about them (12.45-46, 159): here, a rock in
-           the sea with the meadow on its top. -->
-      <span class="epic-art" aria-hidden="true">
-        <span class="art-rock" style={mask('home-odyssey-rock')}></span>
-        <span class="art-top" style={mask('home-odyssey-rock-top')}></span>
-        <span class="art-body" style={mask('home-odyssey-fill')}></span>
-        <span class="art-line" style={mask('home-odyssey')}></span>
-      </span>
+      <!-- The Sirens in their flowered meadow, men's bones about them, and
+           Odysseus' ship coming on (Od. 12.45-46, 158-200). -->
+      <span class="epic-art" aria-hidden="true" style={mask('home-odyssey-figure')}></span>
     </a>
   </section>
 
@@ -393,19 +260,6 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
     <SiteFooter />
   </div>
 
-  <!-- Day into night. The theme button cross-fades the whole page (a view
-       transition, ThemeToggle.astro). Here it runs long enough to watch: dawn
-       dissolves into night while the moon comes up out of the sea, and back
-       again with the sun. -->
-  <style is:global>
-    @media (prefers-reduced-motion: no-preference) {
-      ::view-transition-old(root), ::view-transition-new(root) {
-        animation-duration: 1.5s;
-        animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
-      }
-    }
-  </style>
-
   <style>
     /* ================= layout shell ================= */
     .wrap {
@@ -415,229 +269,93 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
     }
 
     /* ================= HERO =================
-       One canvas with two sides, and one picture on it: the plain of Troy and
-       the sea. The light theme is dawn, the dark theme night. Under the
-       horizon the ground is the poems' own Greek: the Iliad's verses lie on
-       the plain to the left, rising to hills; the Odyssey's roll as swell to
-       the right; a shore runs between. Flaxman's figures stand on that ground
-       as dark shapes with an engraved line, as on a black-figure vase. Each
-       poem's title page is set in the sky above: its name in Greek and
-       English, its first line, one way in. Nothing runs behind a word.
+       Two fields of flat colour side by side: wine for the Iliad, sea for the
+       Odyssey. On each, the poem's title page (its name in Greek and English,
+       its first line, one way in) over a group of Flaxman's figures, set as
+       solid pale shapes the way his designs sit on Wedgwood's coloured
+       jasper. Behind the figures the poem runs on from its second line in
+       the field's own colour, a shade lighter. Nothing here has depth: the
+       figures are flat, so the ground is too.
+       By day the fields are full colour and the figures bone; by night the
+       fields go nearly black and the figures take a warm and a cool tint.
        Taller than a banner, shorter than the screen: the next section shows
-       below it on a laptop.
-       Layers, back to front: the sky (this box's background); stars, sun and
-       moon (.epic-sky); the ground, which hides a sun or moon below the
-       horizon (.ground); the watchfires; the words and the figures.
-       Colours are --hero-canvas-* tokens (shared/styles/global.css), one set
-       for each theme. */
+       below it on a laptop. Colours are --hero-canvas-* tokens
+       (shared/styles/global.css), one set for each theme. */
     .hero {
-      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      /* On a very wide window the canvas grows with the width, so the ground
-         (drawn 2200 units wide to a 640-unit height) still reaches both edges. */
-      height: max(clamp(34rem, 68svh, 42rem), min(100vw / 3.4, 86svh));
-      overflow: hidden;
-      isolation: isolate;
-      /* Where the horizon is, and how tall the ground under it. */
-      --horizon: 62.5%;
-      --ground: 37.5%;
-      /* The sun's and the moon's centre, measured from the right edge of the Odyssey's side. */
-      --moon-x: clamp(3.25rem, 9%, 7rem);
-      color: var(--hero-canvas-ink);
-      background:
-        radial-gradient(ellipse 46% 26% at 22% var(--horizon), color-mix(in srgb, var(--hero-canvas-haze-warm) 26%, transparent), transparent 72%),
-        linear-gradient(180deg, var(--hero-canvas-sky-0) 0%, var(--hero-canvas-sky-1) 24%, var(--hero-canvas-sky-2) 46%, var(--hero-canvas-sky-3) var(--horizon));
+      height: clamp(34rem, 68svh, 42rem);
     }
 
-    /* ---- the ground: the plain and the sea, set in verse ----
-       Every layer is the same box: the strip below the horizon, as wide as
-       its height needs (the drawing is 1600 x 240), centred. So the drawing
-       keeps one scale at every screen width and the horizon always sits at
-       62.5% of the canvas. What is drawn above the strip (the far hills) and
-       past its sides shows through overflow. */
-    .ground {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      user-select: none;
-      font-family: var(--font-greek);
-    }
-    .verses { position: absolute; inset: 0; }
-    .ground-layer {
-      position: absolute;
-      left: 50%;
-      bottom: 0;
-      height: 37.5%;
-      aspect-ratio: 20 / 3;
-      translate: -50% 0;
-      overflow: visible;
-    }
-    .gl-0 { stop-color: var(--hero-canvas-land-0); }
-    .gl-1 { stop-color: var(--hero-canvas-land-1); }
-    .gs-0 { stop-color: var(--hero-canvas-sea-0); }
-    .gs-1 { stop-color: var(--hero-canvas-sea-1); }
-    .horizon-line { fill: none; stroke: var(--hero-canvas-horizon); stroke-width: 0.9; opacity: 0.7; }
-    .land-0 { stop-color: var(--hero-canvas-verse-land-0); }
-    .land-1 { stop-color: var(--hero-canvas-verse-land-1); }
-    .sea-0 { stop-color: var(--hero-canvas-verse-sea-0); }
-    .sea-1 { stop-color: var(--hero-canvas-verse-sea-1); }
-    /* The sea is the right half; its sheets hang from the canvas's middle.
-       The mask is the light's path on the water: full strength under the sun
-       or the moon, dimmer to either side. */
-    .ground-sea {
-      position: absolute;
-      inset: 0 0 0 50%;
-      -webkit-mask-image: linear-gradient(to left,
-        color-mix(in srgb, #000 62%, transparent) 0,
-        #000 var(--moon-x),
-        color-mix(in srgb, #000 50%, transparent) calc(var(--moon-x) + 15%),
-        color-mix(in srgb, #000 62%, transparent) 100%);
-      mask-image: linear-gradient(to left,
-        color-mix(in srgb, #000 62%, transparent) 0,
-        #000 var(--moon-x),
-        color-mix(in srgb, #000 50%, transparent) calc(var(--moon-x) + 15%),
-        color-mix(in srgb, #000 62%, transparent) 100%);
-    }
-    .sea-sheet { left: 0; }
-    /* A phone's strips (shown below, where the poems stack). */
-    .strip { display: none; }
-    .strip-land text { fill: var(--hero-canvas-verse-land-1); }
-    .strip-sea text { fill: var(--hero-canvas-verse-sea-0); }
-    @media (prefers-reduced-motion: no-preference) {
-      /* The verses are written in from the left, across both poems. */
-      .verses {
-        -webkit-mask-image: linear-gradient(100deg, #000 0, #000 42%, transparent 58%);
-        mask-image: linear-gradient(100deg, #000 0, #000 42%, transparent 58%);
-        -webkit-mask-size: 340% 100%;
-        mask-size: 340% 100%;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-        animation: ground-in 3s cubic-bezier(0.3, 0.5, 0.2, 1) 0.2s both;
-      }
-      /* Then the sea moves, each sheet on its own period. */
-      .sea-sheet { will-change: transform; }
-      .sea-sheet-0 { animation: swell-0 19s ease-in-out infinite alternate; }
-      .sea-sheet-1 { animation: swell-1 23s ease-in-out infinite alternate; }
-      .sea-sheet-2 { animation: swell-2 29s ease-in-out infinite alternate; }
-    }
-    @keyframes ground-in {
-      from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-      to   { -webkit-mask-position: 0 0; mask-position: 0 0; }
-    }
-    /* The side under the pointer comes up a little. */
-    @media (hover: hover) {
-      .ground-land, .ground-sea { transition: opacity 0.5s ease; opacity: 0.9; }
-      .hero:has(.epic-iliad:hover) .ground-land,
-      .hero:has(.epic-odyssey:hover) .ground-sea { opacity: 1; }
-    }
-    @keyframes swell-0 { from { transform: translate3d(-7px, -1px, 0); }  to { transform: translate3d(7px, 1.5px, 0); } }
-    @keyframes swell-1 { from { transform: translate3d(6px, 1.5px, 0); }  to { transform: translate3d(-8px, -1.5px, 0); } }
-    @keyframes swell-2 { from { transform: translate3d(-4px, 1px, 0); }   to { transform: translate3d(9px, -2px, 0); } }
-
-    /* ---- a poem's side of the canvas ----
-       No stacking context of its own: its sky goes behind the ground and its
-       words in front. */
+    /* ---- a poem's field ---- */
     .epic {
+      /* How tall the figures stand. */
+      --art: min(48%, 20rem);
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-width: 0;
       padding: clamp(2rem, 5.2vh, 3rem) var(--space-5) 0;
+      overflow: hidden;
       color: var(--hero-canvas-ink);
       text-align: center;
       text-decoration: none;
+      /* A little deeper at the top, behind the title. */
+      background: linear-gradient(180deg, color-mix(in srgb, var(--field) 88%, black) 0%, var(--field) 52%);
     }
-    .epic-greek-sub, .epic-title, .epic-epigraph, .epic-cta, .epic-art { position: relative; z-index: 2; }
+    .epic-iliad { --field: var(--hero-canvas-wine); --figure: var(--hero-canvas-figure-iliad); }
+    .epic-odyssey { --field: var(--hero-canvas-sea); --figure: var(--hero-canvas-figure-odyssey); }
+    /* A hairline where the two fields meet. */
+    .epic-odyssey::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: color-mix(in srgb, var(--hero-canvas-ink) 24%, transparent);
+    }
+    .epic-greek-sub, .epic-title, .epic-epigraph, .epic-cta, .epic-art { position: relative; }
     .epic:focus-visible { outline: none; }
     .epic:focus-visible::after {
       content: "";
       position: absolute;
       inset: 3px;
-      z-index: 3;
-      border: 3px solid var(--hero-canvas-accent);
+      border: 3px solid var(--hero-canvas-ink);
       pointer-events: none;
     }
 
-    /* ---- stars, sun and moon: behind the ground ---- */
-    .epic-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-    .star {
-      --base: 0.5; --peak: 0.95;
+    /* ---- the poem, running on behind the figures ----
+       Decoration: the same words are one click away, to be read. It fills the
+       strip the figures stand in and fades out upward before the button. */
+    .epic-verses {
       position: absolute;
-      width: var(--s);
-      height: var(--s);
-      border-radius: 50%;
-      opacity: calc(var(--base) * var(--hero-canvas-night));
-      background: var(--hero-canvas-ink);
-      box-shadow: 0 0 8px 2px color-mix(in srgb, var(--hero-canvas-moon) 40%, transparent);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--art) + 3rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 var(--space-5) 0.25rem;
+      overflow: hidden;
+      font-family: var(--font-greek);
+      font-size: 0.8125rem;
+      line-height: 2;
+      text-align: justify;
+      color: color-mix(in srgb, var(--hero-canvas-ink) 15%, transparent);
+      -webkit-mask-image: linear-gradient(to top, #000 38%, transparent);
+      mask-image: linear-gradient(to top, #000 38%, transparent);
+      pointer-events: none;
+      user-select: none;
+      transition: color 0.4s ease;
     }
-    /* The sun stands half out of the sea at dawn; the moon is high by night.
-       Each comes up from under the horizon when its theme begins, on load or
-       at a switch, and the ground in front hides it until it clears. */
-    .sun, .moon {
-      position: absolute;
-      right: var(--moon-x);
-      translate: 50% -50%;
-      border-radius: 50%;
-    }
-    .sun {
-      top: calc(var(--horizon) + 0.25rem);
-      width: 3.5rem;
-      height: 3.5rem;
-      opacity: calc(1 - var(--hero-canvas-night));
-      background: var(--hero-canvas-sun);
-      box-shadow:
-        0 0 2.5rem 1rem color-mix(in srgb, var(--hero-canvas-haze-cool) 70%, transparent),
-        0 0 9rem 5rem color-mix(in srgb, var(--hero-canvas-haze-cool) 34%, transparent);
-    }
-    .moon {
-      top: 10%;
-      width: 1.375rem;
-      height: 1.375rem;
-      opacity: var(--hero-canvas-night);
-      background: color-mix(in srgb, var(--hero-canvas-moon) 26%, var(--hero-canvas-ink));
-      box-shadow:
-        0 0 20px 5px color-mix(in srgb, var(--hero-canvas-haze-cool) 34%, transparent),
-        0 0 72px 26px color-mix(in srgb, var(--hero-canvas-haze-cool) 13%, transparent);
-    }
-
-    /* ---- the watchfires: far off on the plain, in front of the ground ---- */
-    .epic-fires { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-    .fire {
-      --base: 0.72; --peak: 1;
-      position: absolute;
-      top: calc(var(--horizon) + var(--d) * var(--ground));
-      width: var(--s);
-      height: var(--s);
-      border-radius: 50%;
-      opacity: calc(var(--base) * var(--hero-canvas-night));
-      background: color-mix(in srgb, var(--hero-canvas-fire) 35%, var(--hero-canvas-sun));
-      box-shadow:
-        0 0 calc(var(--s) * 1.6) calc(var(--s) * 0.5) color-mix(in srgb, var(--hero-canvas-fire) 80%, transparent),
-        0 calc(var(--s) * 0.5) calc(var(--s) * 7) calc(var(--s) * 2.6) color-mix(in srgb, var(--hero-canvas-fire) 30%, transparent);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      :global(:root:not([data-theme="dark"])) .sun { animation: sun-up 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; }
-      :global(:root[data-theme="dark"]) .moon { animation: moon-up 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; }
-    }
-    @keyframes sun-up { from { top: calc(var(--horizon) + 2.25rem); } }
-    @keyframes moon-up { from { top: calc(var(--horizon) + 1.25rem); } }
-    @media (prefers-reduced-motion: no-preference) {
-      .star { animation: twinkle var(--dur) ease-in-out var(--delay) infinite; }
-      .fire { animation: flicker var(--dur) ease-in-out var(--delay) infinite; }
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: calc(var(--base) * var(--hero-canvas-night)); }
-      50%      { opacity: calc(var(--peak) * var(--hero-canvas-night)); }
-    }
-    @keyframes flicker {
-      0%, 100% { opacity: calc(var(--base) * var(--hero-canvas-night)); }
-      22%      { opacity: calc((var(--base) + 0.1) * var(--hero-canvas-night)); }
-      46%      { opacity: calc((var(--base) - 0.14) * var(--hero-canvas-night)); }
-      68%      { opacity: calc(var(--peak) * var(--hero-canvas-night)); }
-      85%      { opacity: calc((var(--base) + 0.12) * var(--hero-canvas-night)); }
+    /* The last row of a justified block is short. Drop it under the edge, so
+       the row that shows is a full one. */
+    .epic-verses span { margin-bottom: -2em; }
+    @media (hover: hover) {
+      .epic:hover .epic-verses { color: color-mix(in srgb, var(--hero-canvas-ink) 24%, transparent); }
     }
 
     /* ---- the title page ---- */
@@ -646,7 +364,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-size: clamp(0.875rem, 1.1vw, 1.0625rem);
       letter-spacing: 0.42em;
       margin-right: -0.42em;
-      color: var(--hero-canvas-accent);
+      color: var(--hero-canvas-ink-soft);
     }
     .epic-title {
       margin: 0.5rem 0 0;
@@ -689,55 +407,46 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       text-transform: uppercase;
       letter-spacing: 0.12em;
       white-space: nowrap;
-      transition: background-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .epic-cta svg { transition: transform 0.15s ease; }
     .epic:hover .epic-cta {
-      border-color: var(--hero-canvas-accent);
-      background: color-mix(in srgb, var(--hero-canvas-accent) 12%, transparent);
+      border-color: var(--hero-canvas-ink);
+      background: color-mix(in srgb, var(--hero-canvas-ink) 12%, transparent);
     }
     .epic:hover .epic-cta svg { transform: translateX(3px); }
 
-    /* ---- Flaxman's figures, standing on the ground ----
-       Layers cut by masks (scripts/hero-figures.py): the body, a dark filled
-       shape that hides the verses behind it as a body would, then the
-       engraved line. Under the Sirens, their rock and its top. */
+    /* ---- Flaxman's figures ----
+       One mask a plate (scripts/hero-figures.py): the bodies solid, the
+       engraved lines inside them cut through, so the field is the line. */
     .epic-art {
       display: block;
       width: 100%;
-      height: min(44%, 18.5rem);
+      height: var(--art);
       margin-top: auto;
-    }
-    .epic-art span {
-      position: absolute;
-      inset: 0;
+      background: var(--figure);
       -webkit-mask: var(--m) center bottom / contain no-repeat;
       mask: var(--m) center bottom / contain no-repeat;
     }
-    .art-body { background: var(--hero-canvas-figure); }
-    .epic-odyssey .art-body { background: var(--hero-canvas-figure-sea); }
-    .art-line { background: var(--hero-canvas-plate-warm); opacity: 0.94; }
-    .epic-odyssey .art-line { background: var(--hero-canvas-plate-cool); }
-    .art-rock { background: var(--hero-canvas-rock); }
-    .art-top { background: var(--hero-canvas-rock-top); }
     @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
-      .epic-art span { -webkit-mask-image: var(--m2); mask-image: var(--m2); }
+      .epic-art { -webkit-mask-image: var(--m2); mask-image: var(--m2); }
     }
+    /* One arrival: the figures come up onto their fields, the text behind them. */
     @media (prefers-reduced-motion: no-preference) {
-      /* Each group comes up as the verses reach it. */
-      .epic-art { animation: plate-in 1.4s ease-out 0.7s backwards; }
-      .epic-odyssey .epic-art { animation-delay: 1.5s; }
+      .epic-art { animation: figures-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards; }
+      .epic-verses { animation: verses-in 1.6s ease-out 0.35s backwards; }
     }
-    @keyframes plate-in { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes figures-in { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes verses-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
-      .epic-cta, .epic-cta svg, .ground-land, .ground-sea { transition: none; }
+      .epic-cta, .epic-cta svg, .epic-verses { transition: none; }
     }
 
-    /* Narrower than this the words reach the margins, where the side stars
-       are, and a tall tablet screen would open a gap above the figures. */
+    /* On a tall tablet screen the full height would open a gap above the figures. */
     @media (max-width: 999px) {
-      .star-side { display: none; }
       .hero { height: clamp(31rem, 52svh, 36rem); }
+      .epic { --art: min(44%, 16rem); }
+      .epic-verses { height: calc(var(--art) + 1.25rem); }
     }
     /* Side by side on a tablet the Odyssey's first line takes two rows and the
        Iliad's one. Hold room for the longer so the two buttons line up. */
@@ -745,51 +454,19 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       .epic-epigraph { min-height: 6.25rem; }
     }
     @media (max-width: 760px) {
-      /* Stacked: each poem is its own small picture, sky over a strip of its
-         ground, and both fit in the first screen of a phone. */
-      .hero {
-        grid-template-columns: 1fr;
-        height: auto;
-        --horizon: calc(100% - 6rem);
-        --ground: 6rem;
-        --moon-x: 2.75rem;
-        background: none;
-      }
-      .epic {
-        background:
-          linear-gradient(180deg, var(--hero-canvas-sky-0) 0%, var(--hero-canvas-sky-1) 34%, var(--hero-canvas-sky-2) 62%, var(--hero-canvas-sky-3) var(--horizon));
-      }
-      .epic-iliad {
-        background:
-          radial-gradient(ellipse 80% 22% at 40% var(--horizon), color-mix(in srgb, var(--hero-canvas-haze-warm) 26%, transparent), transparent 72%),
-          linear-gradient(180deg, var(--hero-canvas-sky-0) 0%, var(--hero-canvas-sky-1) 34%, var(--hero-canvas-sky-2) 62%, var(--hero-canvas-sky-3) var(--horizon));
-      }
-      .ground { display: none; }
-      .strip {
-        display: block;
-        position: absolute;
-        z-index: 1;
-        left: 50%;
-        bottom: 0;
-        height: 6rem;
-        aspect-ratio: 55 / 6;
-        translate: -50% 0;
-        overflow: visible;
-        pointer-events: none;
-        user-select: none;
-        font-family: var(--font-greek);
-      }
-      .sun { width: 2.5rem; height: 2.5rem; }
-      .moon { top: 1.75rem; width: 1rem; height: 1rem; }
-      .epic { padding: 1.75rem var(--space-4) 0; overflow: hidden; }
+      /* Stacked: one field over the other, and both fit in the first screen
+         of a phone. */
+      .hero { grid-template-columns: 1fr; height: auto; }
+      .epic { --art: 9rem; padding: 1.75rem var(--space-4) 0; }
+      .epic-odyssey::before { display: none; }
       .epic-greek-sub { font-size: 0.75rem; }
       .epic-title { font-size: 2.75rem; margin-top: 0.375rem; }
       .epic-epigraph { margin-top: 0.75rem; }
       .epic-epigraph .gk { font-size: 1.1875rem; }
       .epic-epigraph .gloss { font-size: 0.9375rem; }
       .epic-cta { margin-top: 1rem; }
-      .epic-art { height: 8rem; margin-top: 1rem; }
-      .star, .fire { scale: 0.8; }
+      .epic-art { margin-top: 1.25rem; }
+      .epic-verses { height: calc(var(--art) + 0.75rem); padding: 0 var(--space-4) 0.25rem; font-size: 0.75rem; }
     }
     @media (max-width: 760px) {
       /* Page text on the header's and the hero's left edge. */
