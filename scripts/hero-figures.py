@@ -1414,70 +1414,6 @@ I20_CLOUD_R = [(812, 398), (826, 394), (832, 388), (836, 382), (842, 380), (850,
 I20_PUFF = [(864, 300), (900, 300), (900, 350), (885, 347), (870, 340), (863, 328)]
 
 
-# Poseidon drives his sea-chariot (Iliad 13).
-# The ruled sky behind Poseidon and the two right-hand horses.
-I13_SKY = [(470, 55), (700, 55), (700, 245), (600, 245), (600, 215), (470, 215)]
-# The sky under the reins, between the third horse's chest and the fourth horse's mane.
-I13_UNDER_REINS = [(589, 213), (638, 207), (641, 216), (639, 229), (604, 231.5), (601.5, 234), (603, 238.5),
-                   (645, 236.5), (647, 242), (644, 249), (613, 266), (604, 255), (598, 243), (593, 233), (591, 223)]
-# Between the second horse's mane and the trident's shaft, above the chariot's post.
-I13_SHAFT = [(325, 90), (352, 90), (352, 168), (325, 168)]
-# The sea creatures' heads, faintly drawn: the top one at the right (and three more below), one at the bottom left;
-# the dolphin.
-I13_FISH_TOP = [(788, 215), (797, 205), (812, 200), (825, 197), (840, 195), (850, 198), (853, 205), (846, 211), (832, 214),
-                (815, 218), (800, 222), (790, 224)]
-# The two heads below it, facing apart: the left one's mouth at 763, the right one's teeth at 860.
-I13_FISH_B = [(764, 245), (770, 238), (780, 233), (790, 229), (798, 228), (803, 236), (803, 248), (790, 250), (776, 250),
-              (766, 248)]
-I13_FISH_C = [(812, 236), (816, 231), (825, 229), (835, 229), (845, 231), (852, 228), (858, 229), (860, 235), (852, 238),
-              (856, 244), (850, 248), (840, 250), (828, 248), (815, 244)]
-# The field between the heads: under the top one, between the two below, and under the right one's jaw.
-I13_FISH_GAPS = [[(806, 220), (815, 222), (825, 221), (835, 219), (845, 216), (853, 213), (858, 214), (858, 225),
-                  (850, 226), (840, 228), (830, 226), (820, 227), (812, 231), (806, 231)],
-                 [(804, 231), (810, 233), (810, 246), (804, 249)],
-                 [(828, 252), (840, 252), (850, 250), (857, 249), (855, 255), (850, 260), (845, 262), (838, 258)]]
-I13_FISH_JAWS = [(852, 256), (862, 253), (878, 254), (888, 258), (892, 265), (888, 270), (875, 272), (862, 277), (855, 280),
-                 (851, 270)]
-I13_FISH_LEFT = [(54, 343), (57, 335), (64, 330), (75, 324), (88, 321), (98, 323), (100, 340), (100, 358), (80, 361),
-                 (65, 358), (55, 352)]
-I13_DOLPHIN = [(718, 410), (724, 406), (735, 403), (742, 398), (748, 391), (760, 388), (780, 385.5), (798, 385), (805, 390),
-               (812, 396), (822, 401), (832, 405), (838, 410), (845, 418), (850, 429), (830, 431), (810, 431), (790, 430),
-               (775, 428), (760, 427), (740, 426), (728, 421), (720, 415)]
-# The fourth horse's fish tail, from its rump along the waves to its tip; past its shaded root its top follows the
-# tail's own upper line, not the belly above it.
-I13_TAIL = [(612, 375), (650, 368), (664, 366), (666, 375), (668, 386), (680, 391), (702, 379), (720, 374), (736, 371),
-            (746, 368), (770, 362), (780, 360), (800, 360), (820, 362), (845, 365), (855, 367), (845, 366.5), (820, 364.5), (800, 363.5),
-            (780, 366), (760, 372), (740, 378), (720, 386), (700, 393), (690, 400), (660, 410), (625, 413), (608, 405),
-            (604, 390)]
-# The ruling on the spray's flared foot under the chariot, and on the fourth horse's tail: the ruling goes, both
-# stay solid with their outlines.
-I13_FOOT = [(352, 437), (380, 419), (445, 419), (470, 437)]
-I13_TAIL_SHADE = [(646, 372), (697, 360), (700, 398), (650, 402)]
-# The field under the fourth horse's belly, down to the top of its tail, back to the shaded root of the tail.
-I13_UNDER_BELLY = [(668, 363), (690, 355), (700, 353), (710, 349), (720, 345), (740, 336), (760, 328), (760, 360),
-                   (735, 368), (720, 371.5), (702, 375), (684, 386), (670, 385), (668, 375)]
-# Between the third horse's two raised forelegs, and under the nearer one's hoof down to the fourth horse's belly.
-I13_BETWEEN_HOOVES = [(633, 296), (641, 293), (649, 303), (658, 311), (664, 319), (665, 327), (660, 333), (657, 341),
-                      (660, 347), (674, 354), (650, 361), (630, 365), (616, 368), (616, 355), (617, 345), (617, 333),
-                      (624, 337), (627, 348), (635, 355), (646, 359), (652, 357), (652, 346), (649, 338), (645, 328),
-                      (641, 315), (635, 304), (630, 297)]
-# The fourth horse's forelegs: the point of the field between them, and the strip between the upper one and the
-# sea creature's head above it.
-I13_BETWEEN_FORELEGS = [[(791, 283), (800, 277), (806, 275.5), (816, 275.5), (816, 306), (810, 302.5), (800, 293.5)],
-                        [(776, 252), (790, 252), (802, 251), (802, 252.5), (790, 258), (780, 262.5), (776, 262)]]
-# The second horse's far hind leg, netted and ruled in shadow: the level ruling off, the net's curves kept.
-I13_FAR_HIND = [(316, 352), (330, 352), (343, 378), (352, 396), (349, 404), (335, 408), (318, 412), (300, 412),
-                (296, 404), (311, 399), (313, 375)]
-# The second horse's near hind leg below the fetlock, slanting down to its hoof on the ground line: it had gone
-# to the field.
-I13_HIND_HOOF = [(356, 397), (374, 393), (374, 397), (372, 407), (364, 418), (352, 428), (343, 433), (323, 434),
-                 (329, 428), (345, 414)]
-# Between the spray's foot and the netted weed left of it.
-I13_LEFT_OF_FOOT = [(330, 430), (352, 400), (362, 398), (382, 405), (360, 425), (345, 437)]
-# The spray the chariot rides on, down to the edges of its foot.
-I13_SPRAY = [(398, 335), (420, 335), (438, 350), (443, 372), (440, 398), (440, 414), (452, 424), (466, 434), (464, 437),
-             (348, 437), (346, 434), (362, 426), (376, 418), (385, 410), (378, 400), (368, 395), (366, 370), (378, 350)]
-
 # Sleep and Death bear Sarpedon home (Iliad 16).
 # The plate's frame rule at the left.
 I16_FRAME = (19, 0, 27, 537)
@@ -4237,6 +4173,105 @@ I10_SPEAR_GAP = [(761, 372), (766, 372), (767, 400), (767, 430), (767, 455), (76
 I10_ELDER_RULED = [[(837, 418), (851, 418), (852, 428), (852, 440), (838, 441), (837, 430)],
                    [(875, 406), (882, 404), (883, 420), (884, 440), (884, 456), (876, 456), (875, 440)]]
 
+# Poseidon drives his sea-chariot (Iliad 13).
+# The ruled sky behind Poseidon and the two right-hand horses.
+I13_SKY = [(470, 55), (700, 55), (700, 245), (600, 245), (600, 215), (470, 215)]
+# The sky between the third horse's chest and the fourth horse's mane, above and below the rein that runs to
+# the chest; the chest's contour and the rein's end are kept.
+I13_UNDER_REINS = [[(586, 213), (589, 212.5), (638, 207), (641, 216), (639, 229), (605, 232), (600, 232),
+                    (596, 229.5), (590, 225), (587.5, 221)],
+                   [(605, 239.5), (645, 236.5), (647, 242), (644, 249), (614, 266), (612.5, 258), (609.5, 249),
+                    (606, 242)]]
+# Between the second horse's mane and the trident's shaft, above the chariot's post.
+I13_SHAFT = [(325, 90), (352, 90), (352, 168), (325, 168)]
+# The sea creatures' heads, faintly drawn: the top one at the right (and three more below), one at the bottom left;
+# the dolphin.
+I13_FISH_TOP = [(788, 215), (797, 205), (812, 200), (825, 197), (840, 195), (850, 198), (853, 205), (846, 211), (832, 214),
+                (815, 218), (800, 222), (790, 224)]
+# The two heads below it, facing apart: the left one's mouth at 763, the right one's teeth at 860.
+I13_FISH_B = [(764, 245), (770, 238), (780, 233), (790, 229), (798, 228), (803, 236), (803, 248), (790, 250), (776, 250),
+              (766, 248)]
+I13_FISH_C = [(812, 236), (816, 231), (825, 229), (835, 229), (845, 231), (852, 228), (858, 229), (860, 235), (852, 238),
+              (856, 244), (850, 248), (840, 250), (828, 248), (815, 244)]
+# The field between the heads: under the top one, between the two below, and under the right one's jaw.
+I13_FISH_GAPS = [[(806, 220), (815, 222), (825, 221), (835, 219), (845, 216), (853, 213), (858, 214), (858, 225),
+                  (850, 226), (840, 228), (830, 226), (820, 227), (812, 231), (806, 231)],
+                 [(804, 231), (810, 233), (810, 246), (804, 249)],
+                 [(828, 252), (840, 252), (850, 250), (857, 249), (855, 255), (850, 260), (845, 262), (838, 258)]]
+I13_FISH_JAWS = [(852, 256), (862, 253), (878, 254), (888, 258), (892, 265), (888, 270), (875, 272), (862, 277), (855, 280),
+                 (851, 270)]
+I13_FISH_LEFT = [(54, 343), (57, 335), (64, 330), (75, 324), (88, 321), (98, 323), (100, 340), (100, 358), (80, 361),
+                 (65, 358), (55, 352)]
+I13_DOLPHIN = [(718, 410), (724, 406), (735, 403), (742, 398), (748, 391), (760, 388), (780, 385.5), (798, 385), (805, 390),
+               (812, 396), (822, 401), (832, 405), (838, 410), (845, 418), (850, 429), (830, 431), (810, 431), (790, 430),
+               (775, 428), (760, 427), (740, 426), (728, 421), (720, 415)]
+# The fourth horse's fish tail, from its rump along the waves to its tip; past its shaded root its top follows the
+# tail's own upper line, not the belly above it.
+I13_TAIL = [(634, 369.5), (650, 368), (664, 366), (666, 375), (668, 386), (680, 391), (702, 379), (720, 374), (736, 371),
+            (746, 368), (770, 362), (780, 360), (800, 360), (820, 362), (845, 365), (855, 367), (845, 366.5), (820, 364.5), (800, 363.5),
+            (780, 366), (760, 372), (740, 378), (720, 386), (700, 393), (690, 400), (660, 410), (625, 417), (621, 415.5),
+            (635, 410), (650, 405), (648, 397), (646.5, 386), (643, 376)]
+# The ruling on the spray's flared foot under the chariot, and on the fourth horse's tail: the ruling goes, both
+# stay solid with their outlines.
+I13_FOOT = [(352, 437), (380, 419), (445, 419), (470, 437)]
+I13_TAIL_SHADE = [(646, 372), (697, 360), (700, 398), (650, 402)]
+# The field under the fourth horse's belly, down to the top of its tail, back to the shaded root of the tail.
+I13_UNDER_BELLY = [(668, 363), (690, 355), (700, 353), (710, 349), (720, 345), (740, 336), (760, 328), (760, 360),
+                   (735, 368), (720, 371.5), (702, 375), (684, 386), (670, 385), (668, 375)]
+# Under the third horse's raised hooves, down to the fourth horse's belly.
+I13_BETWEEN_HOOVES = [(661, 335), (657, 341), (660, 347), (674, 354), (650, 361), (630, 365), (616, 368), (616, 355),
+                      (617, 345), (617, 333), (624, 337), (627, 348), (635, 355), (646, 359), (652, 357), (652, 346),
+                      (653, 341)]
+# The fourth horse's forelegs: the point of the field between them, and the strip between the upper one and the
+# sea creature's head above it.
+I13_BETWEEN_FORELEGS = [[(791, 283), (800, 277), (806, 275.5), (816, 275.5), (816, 306), (810, 302.5), (800, 293.5)],
+                        [(776, 252), (790, 252), (802, 251), (802, 252.5), (790, 258), (780, 262.5), (776, 262)]]
+# The second horse's far hind leg, netted and ruled in shadow: the level ruling off, the net's curves kept.
+I13_FAR_HIND = [(316, 352), (330, 352), (343, 378), (352, 396), (349, 404), (335, 408), (318, 412), (300, 412),
+                (296, 404), (311, 399), (313, 375)]
+# The second horse's near hind leg below the fetlock, slanting down to its hoof on the ground line: it had gone
+# to the field.
+I13_HIND_HOOF = [(356, 397), (374, 393), (374, 397), (372, 407), (364, 418), (352, 428), (343, 433), (323, 434),
+                 (329, 428), (345, 414)]
+# Between the spray's foot and the netted weed left of it.
+I13_LEFT_OF_FOOT = [(330, 430), (352, 400), (362, 398), (382, 405), (360, 425), (345, 437)]
+# The spray the chariot rides on, down to the edges of its foot.
+I13_SPRAY = [(398, 335), (420, 335), (438, 350), (443, 372), (440, 398), (440, 414), (452, 424), (466, 434), (464, 437),
+             (348, 437), (346, 434), (362, 426), (376, 418), (385, 410), (378, 400), (368, 395), (366, 370), (378, 350)]
+# The second horse's two near hind legs under its belly, each bending at the hock and running down-left to its
+# hoof: the nearer from the belly at 224-279 to a hoof at (200-224, 412-418), the other from 290-318 to the wave's
+# curl at (261, 415).
+I13_LEG_A = [(222, 319), (280, 341), (278, 347), (270, 361.5), (266.5, 368), (267, 380), (270, 392), (265, 399),
+             (258, 405), (240, 411.5), (224, 417), (214, 418.5), (204, 416), (202, 413), (210, 408), (238.5, 391),
+             (244.5, 383), (244, 380.5), (229, 358), (225, 348), (222, 330), (222, 325)]
+I13_LEG_B = [(290, 344), (330, 349), (324, 369), (316, 380), (314, 382), (312, 395), (310, 403.8), (297, 406), (288.7, 407),
+             (275, 412), (266, 416), (262, 418), (261.5, 412), (263, 406), (266, 399), (270, 395), (277, 395.5),
+             (287, 388), (289.5, 386), (290.5, 370), (291, 348)]
+# The field between the third horse's hind leg and the fourth horse's: left of the fish tail's shaded root,
+# under the tail's top line.
+I13_BEHIND_LEG = [(613.5, 374), (632, 372), (639.5, 378), (643, 387), (644.5, 398), (645, 400.5), (632, 406.5),
+                  (620, 411.5), (609, 406.5), (603, 400.5), (603.5, 393), (608.5, 383)]
+# The field between the netted fin under the third horse and the fourth horse's hind leg.
+I13_BESIDE_FIN = [(567, 376), (576, 383), (576.5, 390), (573.5, 403), (571, 411), (568, 414.5), (557.8, 410),
+                  (545, 405.5), (543, 404), (547, 400), (555, 394), (559, 388), (565, 381.5)]
+# The third horse's far raised foreleg below the knee, lying beside the near one: solid, not a gap.
+I13_FAR_FORELEG = [(626, 294.5), (634, 293.5), (640, 290), (652, 298), (662, 307), (667, 314), (668, 326.5),
+                   (667, 333), (660, 336), (652, 342), (648, 343), (644, 332), (640.5, 321.5), (636, 311),
+                   (628.5, 305.5), (624.5, 297)]
+# Between the spray's right edge and the third horse's near hind hoof, down to the foot's upper line: solid.
+I13_BESIDE_SPRAY = [(441.5, 398), (452, 398), (457, 404), (459, 410), (466, 415), (474, 419.5), (480, 422.5),
+                    (477, 429), (475, 435), (466, 434), (452, 428), (441, 422.5)]
+# Between the second horse's mane, the reins above and below, and the chariot's post.
+I13_BY_POST = [(307, 205), (313, 203), (318, 205.5), (324, 208.5), (330, 212), (333.5, 214), (333.5, 226),
+               (329, 224.5), (322, 223.5), (316, 222.5), (311, 219.5), (308, 218.5), (304, 217), (303.5, 213),
+               (305, 209)]
+# The sky between Poseidon's left arm and his body (ruled), and the scrap under the forearm by the mane.
+I13_ARM_GAPS = [[(472.5, 120), (485.5, 133.5), (482.5, 140), (477.5, 150), (473, 156.5), (471, 156.5), (471, 135)],
+                [(486, 164.5), (495.5, 158.5), (496.5, 159), (496.5, 165), (490, 165.3)]]
+# The ribbed wedge of field between those two legs.
+I13_BETWEEN_HIND = [(280, 347), (288, 348.5), (286.5, 385), (276, 393), (272, 391), (267.5, 380), (267, 369),
+                    (270.5, 363)]
+
 PLATES = {
     # The other heroes' plates, one each.
     'iliad-book-22': {
@@ -4481,20 +4516,6 @@ PLATES = {
                   [(488, 402), (498, 388), (503, 378), (530, 378), (530, 402)]],
         'faint': I20_FAINT,
         'unrule': [I20_STAFF_SKY],
-    },
-    'iliad-book-13': {
-        'src': 'app/public/art/flaxman/iliad-book-13.png',
-        'erase': [(0, 442, 900, 456)],   # the plate's border rule and caption
-        'faint': [I13_SKY],
-        'unrule': [I13_FOOT, I13_TAIL_SHADE, I13_FAR_HIND],
-        'open': [I13_UNDER_REINS, I13_UNDER_BELLY, I13_BETWEEN_HOOVES] + I13_FISH_GAPS + I13_BETWEEN_FORELEGS,
-        'holes': [((338, 135), I13_SHAFT),
-                  ((328, 205), [(318, 174), (341, 174), (341, 216), (318, 230)]),   # between the mane and the post
-                  ((355, 418), I13_LEFT_OF_FOOT), ((500, 425), None)],   # the field either side of the spray's foot
-        'fill': [I13_FISH_TOP, I13_FISH_B, I13_FISH_C, I13_FISH_JAWS, I13_FISH_LEFT, I13_DOLPHIN, I13_TAIL, I13_SPRAY,
-                 I13_HIND_HOOF],
-        'close': [[(436, 412), (457, 398)],   # the third horse's hind leg, open at the hoof
-                  [(343, 437), (371, 409)]],   # the foot's left edge, which its ruling held
     },
     'iliad-book-16': {
         'src': 'app/public/art/flaxman/iliad-book-16.png',
@@ -4888,6 +4909,24 @@ PLATES = {
                   ((437, 422), [(383, 318), (452, 318), (462, 455), (383, 455)]),     # right of the man's front leg
                   ((318, 340), [(300, 322), (345, 322), (345, 350), (312, 372), (300, 372)])]   # between his legs
                  + I10_ELDER_HOLES + I10_LEG_HOLES + I10_HEAD_HOLES,
+    },
+    'iliad-book-13': {
+        'src': 'app/public/art/flaxman/iliad-book-13.png',
+        'erase': [(0, 442, 900, 456)],   # the plate's border rule and caption
+        'faint': [I13_SKY],
+        'unrule': [I13_FOOT, I13_TAIL_SHADE, I13_FAR_HIND],
+        'open': I13_UNDER_REINS + I13_ARM_GAPS + [I13_BY_POST, I13_UNDER_BELLY, I13_BETWEEN_HOOVES, I13_BETWEEN_HIND, I13_BEHIND_LEG,
+                 I13_BESIDE_FIN] + I13_FISH_GAPS
+                + I13_BETWEEN_FORELEGS,
+        'holes': [((338, 135), I13_SHAFT),
+                  ((328, 205), [(318, 174), (341, 174), (341, 216), (318, 230)]),   # between the mane and the post
+                  ((355, 418), I13_LEFT_OF_FOOT),   # the field left of the spray's foot
+                  ((320, 240), [(297, 226), (337, 232), (338, 258), (297, 234)])],   # under the reins, by the post
+        'fill': [I13_FISH_TOP, I13_FISH_B, I13_FISH_C, I13_FISH_JAWS, I13_FISH_LEFT, I13_DOLPHIN, I13_TAIL, I13_SPRAY,
+                 I13_HIND_HOOF, I13_LEG_A, I13_LEG_B, I13_FAR_FORELEG,
+                 I13_BESIDE_SPRAY],
+        'close': [[(436, 412), (457, 398)],   # the third horse's hind leg, open at the hoof
+                  [(343, 437), (371, 409)]],   # the foot's left edge, which its ruling held
     },
 }
 
