@@ -2387,7 +2387,8 @@ O24_GATE = [(745, 252), (762, 252), (762, 384), (700, 392), (696, 370), (700, 34
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
-        'erase': [(188, 497, 320, 515)],   # the last ruled lines, too close together to pick out
+        # the last ruled lines, too close together to pick out; the ruled strip beside Hector's rear foot, and the line that edges it
+        'erase': [(188, 497, 320, 515), [(173, 483), (179, 483), (182, 497), (184, 505), (184, 515), (168, 515), (170, 500), (171, 490)]],
         'hatch': [GAP, STEP, HEM, UNDER_AJAX],
         'holes': [((400, 120), None),        # under the crossed staffs
                   ((225, 330), GAP),         # between the herald and Hector
@@ -2396,6 +2397,8 @@ PLATES = {
                   ((460, 440), UNDER_AJAX),
                   ((510, 130), CROOK),       # inside Ajax's raised arm
                   ((400, 340), UNDER_SHIELDS)],
+        # the feet run off the plate: its bottom edge shuts them, but for the two gaps of floor
+        'close': [[(0, 514), (166, 514)], [(181, 514), (642, 514)], [(688, 514), (899, 514)]],
     },
     'odyssey-book-12': {
         'src': 'app/public/art/flaxman/odyssey-book-12.png',
