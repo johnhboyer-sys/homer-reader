@@ -1760,97 +1760,6 @@ I14_DIRT = [(25, 368, 31, 372), (582, 376, 587, 380), (574, 378, 583, 384), (213
     (109, 834, 113, 838), (135, 835, 142, 841), (115, 858, 119, 862), (124, 870, 129, 875), (224, 875, 228, 880),
     (173, 881, 177, 885), (593, 893, 598, 897)]
 
-# Achilles and the river Scamander (Iliad 21).
-# Between Achilles' raised sword arm, the blade, his face and his shoulder (a rim of body kept round the black plume,
-# following the plume's own edge).
-# The black shadow under the crest's lower edge: rubbed out to its outline, so the crest stays whole against
-# the field instead of dissolving into it.
-I21_CREST_SHADE = [(440, 63), (446, 64), (452, 68), (456, 71), (462, 73.5), (466, 75.5), (469.5, 78.5), (470.5, 81.5), (469, 83.3), (464, 83.3), (460, 82.6),
-                   (452, 81.3), (442, 80.8), (439.5, 78), (439.5, 70)]
-I21_SWORD_ARM = [(402, 52), (436, 51), (436, 60), (435, 66), (434.5, 74), (434.5, 80), (435.5, 83.5), (438, 85.5), (442, 86.3),
-                 (452, 86.3), (460, 87.3), (466, 89), (470, 93), (472, 97), (462, 104), (456, 140), (440, 146), (402, 135)]
-# Between Achilles' legs, down to the back of the man crouching under them and the thigh of the man on his back.
-I21_LEGS = [(452, 346), (482, 345), (509, 365), (529, 378.5), (546, 393), (539.5, 417), (536.5, 437), (533.5, 460),
-            (534, 488), (520, 486), (512, 477), (506, 469), (502, 461), (492.5, 447), (483, 437.5), (458, 428),
-            (437, 425), (400, 429), (417, 392)]
-# Right of his right leg: under the shield, round the reaching arm, down to the arm of the man on his back.
-I21_RIGHT_LEG = [(506, 212), (550, 212), (560, 235), (640, 262), (646, 273), (652, 286), (670, 288), (671, 309),
-                 (660, 311), (653, 318), (655, 345), (658, 362), (661, 390), (666, 415), (673, 436), (662, 460),
-                 (657, 474), (653, 477), (638, 484), (623, 488), (608, 496), (600, 489), (592, 483), (580, 475.5),
-                 (568, 473), (555, 478), (564, 420), (574, 390), (560, 360), (540, 330), (506, 300)]
-# The ruled sky right of the raised foot, and under the second man's outstretched arm: ruling off, contours kept.
-I21_SKY = [(728, 193), (900, 193), (900, 262), (760, 262), (758, 299), (742, 299), (722, 283), (733, 258), (745, 240),
-           (737, 214)]
-I21_SKY_OPEN = [(741, 193), (900, 193), (900, 262), (766, 262), (762, 286), (766, 301), (744, 301), (742, 293), (742, 288),
-                (729, 284.5), (730, 276), (735, 267), (738, 260), (746, 254.5), (756.5, 248), (756.5, 238), (749.5, 232),
-                (747, 224), (745, 214), (741.5, 204)]
-I21_UNDER_ARM = [(834, 364), (860, 347), (876, 345), (884, 340), (900, 340), (900, 385), (826, 385)]
-# The cloud in that sky carries nobody: it goes, outline and all, with the ruled strip under it.
-I21_CLOUD = [(766, 286), (775, 268), (800, 261), (818, 249), (850, 250), (880, 255), (900, 260), (900, 341), (884, 339),
-             (882.5, 333), (882.5, 324), (877, 321.5), (875, 317), (869, 313.5), (862, 311.5), (855, 313.5), (851, 320.5),
-             (830, 326.5), (806, 333), (801, 333), (786.5, 325.5), (773.5, 317), (767.7, 307.5), (765, 302), (758, 300.5),
-             (758, 288)]
-# The ruled sliver between the shield's outer rim and the raised shin: ruling off, then opened.
-I21_RIM_RULING = [(727, 212), (726.5, 238), (719, 250), (711, 261), (706, 265), (682, 262), (681, 258), (724, 214)]
-I21_RIM_GAP = [(725, 218), (724.5, 237), (717, 249), (710.5, 259), (705, 262.5), (684, 260.5), (688, 255), (699, 243),
-               (712, 229.5), (722, 219)]
-# The ruled drapery behind Achilles' left shin, left of it (the part right of the shin is I21_SHADE_B): a shape
-# with its own outline, so solid, its ruling taken off; the blank wedge between it and the dark band along the
-# drowning man's arm stays open. The band, down to where it meets the shin's tip, is ruled too densely to unrule:
-# solid, its ruling rubbed out.
-I21_DRAPE = [(323, 431), (327, 428.5), (335, 425.5), (345, 424.5), (352, 424.5), (350, 432), (345, 442), (342, 452),
-             (339, 462), (336, 472), (333, 481), (335, 490), (339, 495), (334, 499), (325, 499), (315, 492), (305, 486),
-             (298, 481), (295, 476), (295, 463), (307, 462), (310, 452), (313, 443), (318, 435)]
-I21_DRAPE_RULE = [(325, 432), (329, 430.5), (335, 428), (345, 427), (350, 427.5), (348, 432), (343, 442), (340, 452),
-                  (337, 462), (334, 472), (331.5, 481), (333, 489), (336, 494), (333, 497), (326, 497), (316, 490.5),
-                  (306, 484.5), (299, 479.5), (296.5, 475), (296.5, 464), (309, 463), (312, 453), (315, 444), (320, 436)]
-I21_BAND = [(295.5, 432), (297, 432), (300, 440), (303.5, 450), (305, 457), (310.5, 465), (319.5, 475), (327.5, 483),
-            (334, 489), (331, 494), (319, 494.5), (309, 486.5), (300, 480), (295.5, 474)]
-# The lower part of the drapery, between the band's edge and the shin: also too dense to unrule.
-I21_DRAPE_LOW = [(310, 459), (337.5, 459), (335.5, 467), (333.5, 475), (331.5, 481), (327, 478), (321, 471.5), (313.5, 463)]
-# The ruling under the tip of that shin, between the drowning man's arm and the shaded shape: rubbed out too.
-I21_UNDER_TIP = [(325, 499), (331, 495.5), (337, 498), (343, 502.5), (347, 503.5), (351, 501), (356, 502), (356, 509),
-                 (345, 509.5), (336, 508), (330, 503.5)]
-# The shaded shape under that shin: kept solid, its ruling taken off (too dense for unrule).
-I21_SHADE_B = [(377.5, 466), (381, 465), (386, 470), (390, 477), (395, 483), (405, 485), (414, 487), (415, 492), (416, 499),
-               (418.5, 506), (400, 510.5), (372, 510.5), (360, 507.5), (352, 503), (350, 497), (353.5, 493.5), (357.5, 487),
-               (363, 481), (366.5, 475), (371, 468)]
-# Wedges of water shut in between the drowning man's arm and the water lines that run into it.
-# The field between the hooked crest under the river god's hand and the wave it breaks from: filled, so the crest
-# is part of the wave and its line is cut into it, as the wave's other lines are.
-I21_CREST = [(52.5, 285), (56, 285.5), (58, 287), (60, 291), (61.5, 297), (61.5, 303), (60.5, 308), (58, 309.5),
-             (52, 307), (49.5, 305.5), (52, 301), (53, 296), (53, 290)]
-# The water under the drowning man's hand and the fist it grips, down to the wave line that runs on from the left: open, like the
-# water beside it, so the hand ends on its own outline and not on the wave line.
-I21_UNDER_HAND = [(354, 540), (365, 539), (375, 539), (385, 539), (395, 539), (405, 539.2), (411, 539), (414.5, 538),
-                  (415, 530), (417, 525.5), (420, 525.5), (422.5, 528), (425, 533), (427.5, 539), (429.5, 543), (420, 543.3),
-                  (410, 542.5), (400, 542.4), (380, 542.4), (365, 542.4), (354, 543)]
-# and the gap between the fist and the arm over it, which runs on from the open pocket beside it.
-I21_OVER_FIST = [(366, 516.5), (372, 515), (380, 514.5), (390, 514.5), (398, 515), (403, 516), (407, 517.8), (410, 519),
-                 (413, 520.5), (416.5, 522), (419.5, 524), (420, 526), (416, 526), (412.5, 526.5), (410, 523.5), (406.5, 521.6),
-                 (403, 520), (395, 519.5), (380, 519.5), (370, 519.5), (366, 519)]
-I21_WEDGES = [[(156, 333.6), (168, 333.6), (171.5, 336), (172.5, 337.3), (156, 337.3)],   # and one by the river god's thigh
-              [(304, 516.8), (310, 518.8), (314.5, 520.6), (310, 521.8), (304, 523.2)],
-              [(312, 524), (318, 522.8), (324, 525.2), (318, 527.2), (312, 528.5)],
-              [(318, 531), (326, 528.5), (332, 530), (326, 532.8), (318, 535.5)],
-              [(331, 538), (334, 535.5), (338, 533.5), (343, 535.5), (348, 540.5), (353, 543.5), (345, 543.3), (331, 546.5)]]
-# The gaps inside double wave lines, which the flood cannot enter and which fill as bars: opened along their middles.
-I21_DOUBLES = [[(731, 461.5), (736, 463.6), (744, 467.7), (752, 471.2), (758, 473.4), (758, 474.4), (752, 472.8), (744, 469.3),
-                (736, 465.4), (731, 463.5)],
-               [(775, 477.6), (784, 478.6), (792, 480.4), (800, 483), (806, 485.5), (812, 489.5), (812, 491), (806, 487.2),
-                (800, 485), (792, 481.6), (784, 479.4), (775, 478.4)],
-               [(855, 434), (856.5, 440), (857, 446), (856.5, 456), (855.5, 461), (854, 461), (853.5, 456), (853, 446),
-                (853.5, 440)],
-               [(872, 418), (875, 418), (876.6, 424), (877.6, 430), (879.2, 436), (880.4, 441), (881.2, 446), (880.6, 450),
-                (879.6, 450), (879.8, 446), (879.2, 441), (877.8, 436), (876.4, 430), (875, 424), (872.6, 420)],
-               [(36.2, 409), (34.2, 415), (32.7, 420), (31.7, 430), (30.7, 435), (30.7, 445), (31.2, 450), (32.2, 455),
-                (33.2, 460), (34.5, 465), (37.2, 470), (35.8, 470), (33.5, 465), (31.8, 460), (30.8, 455), (29.8, 450),
-                (29.3, 445), (29.3, 435), (30.3, 430), (31.3, 420), (32.8, 415), (34.8, 409)]]
-# A wave curl beside the hip of the man on his back, and the strip of water above it: water, so line.
-I21_CURL = [(708, 476), (752, 476), (780, 495), (780, 522), (745, 523), (706, 514)]
-I21_ABOVE_CURL = [(724, 468.5), (730, 467.5), (740, 471.5), (750, 475.3), (756, 477), (760, 478.5), (758, 482.4), (753, 481.2),
-                  (745, 479), (735, 478.8), (722, 478.8), (716.5, 478), (717, 475), (720, 471.5)]
-
 
 # Odysseus offers wine to Polyphemus (Odyssey 9).
 # The ruled rock above the Cyclops, out to his head, wreath and back.
@@ -4440,6 +4349,86 @@ I20_RHOMB_FILL = [(288, 213), (296, 210), (307, 221), (306, 232), (301, 238), (2
 # The row of ships along the foot of the plate runs off its bottom edge: shut it there for the flood.
 I20_SHIPS_EDGE = [(636, 442), (899, 442), (899, 418)]
 
+# Achilles and the river Scamander (Iliad 21).
+# Between Achilles' raised sword arm, the blade, his face and his shoulder (a rim of body kept round the black plume,
+# following the plume's own edge).
+# The black shadow under the crest's lower edge: rubbed out to its outline, so the crest stays whole against
+# the field instead of dissolving into it.
+I21_CREST_SHADE = [(440, 63), (446, 64), (452, 68), (456, 71), (462, 73.5), (466, 75.5), (469.5, 78.5), (470.5, 81.5), (469, 83.3), (464, 83.3), (460, 82.6),
+                   (452, 81.3), (442, 80.8), (439.5, 78), (439.5, 70)]
+I21_SWORD_ARM = [(402, 52), (436, 51), (436, 60), (435, 66), (434.5, 74), (434.5, 80), (435.5, 83.5), (438, 85.5), (442, 86.3),
+                 (452, 86.3), (460, 87.3), (466, 89), (470, 93), (472, 97), (462, 104), (456, 140), (440, 146), (402, 135)]
+# Between Achilles' legs, down to the back of the man crouching under them and the thigh of the man on his back.
+I21_LEGS = [(452, 346), (482, 345), (509, 365), (529, 378.5), (546, 393), (539.5, 417), (536.5, 437), (533.5, 460),
+            (534, 488), (520, 486), (512, 477), (506, 469), (502, 461), (492.5, 447), (483, 437.5), (458, 428),
+            (437, 425), (400, 429), (417, 392)]
+# Right of his right leg: under the shield, round the reaching arm, down to the arm of the man on his back.
+I21_RIGHT_LEG = [(506, 212), (550, 212), (560, 235), (640, 262), (646, 273), (652, 286), (670, 288), (671, 309),
+                 (660, 311), (653, 318), (655, 345), (658, 362), (661, 390), (666, 415), (673, 436), (662, 460),
+                 (657, 474), (653, 477), (638, 484), (623, 488), (608, 496), (600, 489), (592, 483), (580, 475.5),
+                 (568, 473), (555, 478), (564, 420), (574, 390), (560, 360), (540, 330), (506, 300)]
+# The ruled sky right of the raised foot, and under the second man's outstretched arm: ruling off, contours kept.
+I21_SKY = [(728, 193), (900, 193), (900, 262), (760, 262), (758, 299), (742, 299), (722, 283), (733, 258), (745, 240),
+           (737, 214)]
+I21_SKY_OPEN = [(741, 193), (900, 193), (900, 262), (766, 262), (762, 286), (766, 301), (744, 301), (742, 293), (742, 288),
+                (729, 284.5), (730, 276), (735, 267), (738, 260), (746, 254.5), (756.5, 248), (756.5, 238), (749.5, 232),
+                (747, 224), (745, 214), (741.5, 204)]
+I21_UNDER_ARM = [(834, 364), (860, 347), (876, 345), (884, 340), (900, 340), (900, 385), (826, 385)]
+# The cloud in that sky carries nobody: it goes, outline and all, with the ruled strip under it.
+I21_CLOUD = [(766, 286), (775, 268), (800, 261), (818, 249), (850, 250), (880, 255), (900, 260), (900, 341), (884, 339),
+             (882.5, 333), (882.5, 324), (877, 321.5), (875, 317), (869, 313.5), (862, 311.5), (855, 313.5), (851, 320.5),
+             (830, 326.5), (806, 333), (801, 333), (786.5, 325.5), (773.5, 317), (767.7, 307.5), (765, 302), (758, 300.5),
+             (758, 288)]
+# The ruled sliver between the shield's outer rim and the raised shin: ruling off, then opened.
+I21_RIM_RULING = [(727, 212), (726.5, 238), (719, 250), (711, 261), (706, 265), (682, 262), (681, 258), (724, 214)]
+I21_RIM_GAP = [(725, 218), (724.5, 237), (717, 249), (710.5, 259), (705, 262.5), (684, 260.5), (688, 255), (699, 243),
+               (712, 229.5), (722, 219)]
+# The shaded shapes either side of Achilles' left shin (the prone man's leg and buttock in shadow, and the dark
+# band beside them): solid, their ruling kept as drawn lines. Each is filled by hand along its contour.
+I21_DRAPE = [(321, 432), (324, 430), (327, 428), (330, 427), (333, 425.7), (336, 424.6), (339, 423.8), (342, 423.5),
+             (345, 423), (348, 423), (352, 423.5), (350, 432), (345, 442), (342, 452),
+             (339, 462), (336, 472), (333, 481), (335, 490), (339, 495), (334, 499), (325, 499), (315, 492), (305, 486),
+             (298, 481), (295, 476), (295, 463), (307, 462), (310, 452), (313, 443), (318, 435)]
+I21_BAND = [(295.5, 432), (297, 432), (300, 440), (303.5, 450), (305, 457), (310.5, 465), (319.5, 475), (327.5, 483),
+            (334, 489), (331, 494), (319, 494.5), (309, 486.5), (300, 480), (295.5, 474)]
+I21_SHADE_B = [(377.5, 466), (381, 465), (386, 470), (390, 477), (395, 483), (405, 485), (414, 487), (415, 492), (416, 499),
+               (418.5, 506), (400, 510.5), (372, 510.5), (360, 507.5), (352, 503), (350, 497), (353.5, 493.5), (357.5, 487),
+               (363, 481), (366.5, 475), (371, 468)]
+# The narrow foot of the blank wedge between the band and the shaded leg, where their contours meet.
+I21_WEDGE_FOOT = [(306.5, 446), (309.5, 446), (309, 455), (308, 461), (307.5, 461), (307, 455)]
+# Achilles' sword: its point is too narrow for a body (the script needs about 7 px of width), so its last 10 px
+# would show as two pale edge lines round a dark slit. The upper edge's line comes off there, and the lower edge
+# runs on alone as one pale line to the point. The blade is filled as far towards the point as it will hold.
+I21_BLADE = [(500, 24.2), (505, 23.6), (510, 23.1), (514, 23.4), (517, 24.4), (520, 25.4), (516, 27.5), (510, 29.5),
+             (505, 31.3), (500, 33.2)]
+I21_BLADE_TIP = [(511.5, 21.3), (523, 20.8), (523, 22.8), (520, 23.7), (516, 24.4), (511.5, 25.0)]
+# The sea, solid, its wave lines cut into it. Left: the stream under the river god's hand from the crests of its
+# curls down, the water between it and the big wave, and the big wave inside its outer curve, down to the plate's
+# foot and along under the drowning man's arm to the crouching man. Its edge on the left is the wave's outer curve,
+# carried up by hand from (14.5, 428) to the stream's lowest line at (7.5, 352).
+I21_SEA_L = [(0, 299.5), (5, 295.5), (10, 294.5), (15, 297), (19, 297.3), (22.5, 295), (23, 290), (21.5, 286.5),
+             (21.5, 280), (22.5, 277.5), (25, 279), (26.5, 282.5), (29, 282), (32, 285), (34, 289.5), (37, 289.3), (41, 291),
+             (44, 295), (46, 299), (47.5, 297), (49.5, 290), (48.5, 287.5), (52, 285), (56, 285.5), (68, 287), (79, 291), (100, 298.5), (120, 305), (140, 311.5), (160, 317.5),
+             (172, 322), (205, 335), (240, 370), (265, 400), (280, 430), (282, 470), (290, 500), (330, 512), (350, 516),
+             (365, 513), (410, 515), (422, 520), (430, 510), (440, 530), (450, 559), (93, 559), (85, 556.5), (80, 554.5),
+             (75, 552.5), (70, 550.5), (65, 548), (60, 545.5), (55, 541.5), (50, 538.5), (47, 536), (40.5, 530),
+             (34.5, 524), (30, 518), (25.5, 512), (22.5, 506), (19.5, 500), (16.5, 494), (14.5, 488), (12.5, 482),
+             (11.5, 476), (10.5, 470), (10.5, 464), (9.5, 458), (10.5, 452), (11.5, 446), (12.5, 440), (12.5, 434),
+             (14.5, 428), (13.3, 418), (12, 405), (10.8, 392), (9.7, 379), (8.7, 366), (8, 356), (7.5, 352), (6, 353.5),
+             (4, 356), (2, 358.5), (0, 361)]
+# Right: from the upper row of scallops and the spray at their end down to the plate's foot, round the hip of the
+# man on his back.
+I21_SEA_R = [(722, 440), (732, 435.5), (736, 433), (740, 429), (744, 426), (748, 423), (752, 424), (756, 425), (760, 426),
+             (764, 426.5), (768, 425.5), (772, 424.5), (776, 421.5), (780, 422), (784, 424.5), (788, 425.5), (792, 426.5),
+             (796, 426.5), (800, 425.5), (804, 424.5), (808, 423.5), (812, 420.5), (816, 421.5), (820, 421.5), (824, 419.5),
+             (828, 420.5), (832, 421.5), (836, 422.5), (839, 416), (842, 416), (848, 413), (852, 411.8), (856, 411.3),
+             (860, 412.8), (866, 414), (870, 413.2), (873, 413.5), (876, 418), (879.5, 426), (881.8, 435), (882.5, 444),
+             (881.5, 452), (879.5, 456), (877, 462), (875.5, 468), (872.5, 474), (875, 477.5), (879.5, 480), (885.5, 486),
+             (891, 492), (892.5, 498), (893.5, 504), (900, 509), (900, 559), (650, 559), (680, 520), (700, 480), (712, 455)]
+# Specks of dirt in the scan that now lie on the solid sea.
+I21_SEA_SPECKS = [(34, 312, 39, 317), (68, 448, 73, 453), (134, 476, 140, 479), (136, 441, 140, 444), (814, 507, 819, 512),
+                  (816, 463, 820, 467), (833, 554, 838, 558), (850, 529, 856, 534)]
+
 PLATES = {
     'odyssey-book-22': {
         'src': 'app/public/art/flaxman/odyssey-book-22.png',
@@ -4773,20 +4762,6 @@ PLATES = {
         'unrule': [I14_SEAT_SHADE, I14_LWING_TOP, I14_LWING_RULE, I14_LMANTLE_RULE, I14_RWING_RULE, I14_RMANTLE_RULE],
         'close': [[(0, 198), (0, 214)]],   # the left cherub's arm, where it runs off the plate
     },
-    'iliad-book-21': {
-        'src': 'app/public/art/flaxman/iliad-book-21.png',
-        'holes': [((425, 95), I21_SWORD_ARM), ((470, 390), I21_LEGS), ((615, 400), I21_RIGHT_LEG),
-                  ((745, 498), I21_CURL)],
-        'loose': 395,   # the double wave line at the left edge touches no body once its gap is open
-        'unrule': [I21_SKY, I21_UNDER_ARM, I21_RIM_RULING, I21_DRAPE_RULE],
-        'close': [[(335, 486), (341, 494), (347, 499)]],   # the tip of Achilles' left shin, against the drapery beside it
-        'erase': [I21_SHADE_B, I21_CREST_SHADE, I21_BAND, I21_DRAPE_LOW, I21_UNDER_TIP,
-                  (882, 334, 886, 338),   # a scrap of the cloud's outline by the hand
-                  (322, 494, 332, 498), (355, 505, 360, 510),   # stubs of the drapery's ruling, and the ones along the shin
-                  [(328, 433), (348, 431.5), (343.5, 440), (340.5, 450), (337, 460), (328, 460)]],
-        'open': [I21_RIM_GAP, I21_SKY_OPEN, I21_CLOUD, I21_ABOVE_CURL, I21_UNDER_HAND, I21_OVER_FIST] + I21_WEDGES + I21_DOUBLES,
-        'fill': [I21_DRAPE, I21_BAND, I21_CREST],
-    },
     'odyssey-book-09': {
         'src': 'app/public/art/flaxman/odyssey-book-09.png',
         'hatch': [O09_TOP],
@@ -5107,6 +5082,16 @@ PLATES = {
         'keep': [I20_SPEAR_KEEP],
         'faint': I20_FAINT,
         'unrule': [I20_STAFF_SKY],
+    },
+    'iliad-book-21': {
+        'src': 'app/public/art/flaxman/iliad-book-21.png',
+        'holes': [((425, 95), I21_SWORD_ARM), ((470, 390), I21_LEGS), ((615, 400), I21_RIGHT_LEG)],
+        'unrule': [I21_SKY, I21_UNDER_ARM, I21_RIM_RULING],
+        'close': [[(335, 486), (341, 494), (347, 499)]],   # the tip of Achilles' left shin, against the shaded leg beside it
+        'erase': [I21_CREST_SHADE, I21_BLADE_TIP,
+                  (882, 334, 886, 338)] + I21_SEA_SPECKS,   # a scrap of the cloud's outline by the hand
+        'open': [I21_RIM_GAP, I21_SKY_OPEN, I21_CLOUD, I21_WEDGE_FOOT],
+        'fill': [I21_DRAPE, I21_BAND, I21_SHADE_B, I21_BLADE, I21_SEA_L, I21_SEA_R],
     },
 }
 
