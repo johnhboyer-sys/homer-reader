@@ -2270,6 +2270,61 @@ I24_SHADOW = [(848, 338), (854, 338), (857, 355), (861, 372), (864, 385), (870, 
 # The sole of her foot at the plate's edge, ruled solid dark: body, without the ruling.
 I24_SOLE = [(879, 406), (886, 407), (899, 412), (899, 424), (889, 424), (882, 414)]
 
+# The Harpies carry off the daughters of Pandareus (Odyssey 20).
+# Ruled sky above the left Harpy's wing.
+O20_SKY_TOP = [(58, 0), (370, 0), (370, 56), (215, 56), (205, 62), (192, 60), (175, 54), (155, 49), (130, 42),
+               (100, 31), (58, 12)]
+# Ruled sky below the wing's long feathers and left of their tips, down to the Harpy's arm.
+O20_SKY_LEFT = [(58, 60), (90, 67), (112, 74), (128, 79), (131, 85), (133, 95), (136, 105), (138, 115), (139, 125),
+                (141, 135), (139, 143), (130, 150), (122, 155), (115, 162), (109, 172), (105, 182), (103, 186),
+                (97, 193), (85, 197), (58, 197)]
+# The wing's long feathers, running out to the frame.
+O20_WING_L = [(58, 17), (100, 35), (130, 46), (150, 52), (140, 56), (132, 62), (128, 76), (112, 71), (90, 64),
+              (58, 57)]
+# The right-hand Harpy's open wing, top right.
+O20_WING_R = [(702, 44), (712, 38), (722, 30), (735, 22), (750, 14), (765, 7), (780, 2), (795, 1), (820, 9), (850, 19),
+              (876, 29), (876, 33), (860, 35), (820, 37), (790, 37), (770, 36), (755, 40), (740, 44), (725, 47),
+              (710, 48)]
+# Ruled shading across that Harpy's body and the sky beside it.
+O20_SKY_RIGHT = [(643, 67), (690, 67), (712, 55), (730, 48), (860, 48), (860, 125), (750, 125), (745, 106),
+                 (643, 104)]
+# The two clouds at bottom left, as one body, out to their outline (it is too broken to hold a flood).
+O20_CLOUD = [(119, 419), (120, 410), (126, 405), (134, 400), (143, 398), (160, 399), (180, 398), (200, 396),
+             (209, 397), (213, 391), (221, 387), (230, 385), (241, 387), (250, 390), (258, 392), (276, 393), (286, 397),
+             (291, 404), (300, 409), (314, 413), (316, 418), (290, 418), (288, 436), (289, 450), (288, 470), (285, 490),
+             (284, 498), (276, 502), (268, 503), (261, 510), (250, 512), (240, 512), (227, 511), (221, 508), (216, 505),
+             (209, 503), (202, 501), (195, 495), (192, 488), (192, 479), (195, 472), (194, 468), (194, 459), (197, 451),
+             (201, 447), (198, 440), (185, 440), (169, 441), (160, 437), (150, 438), (134, 436), (123, 431), (118, 425)]
+# The clouds' ruled shadow beside the left maiden's hem: the ruling goes, the cloud stays.
+O20_HEM_SHADE = [(278, 418), (300, 416), (314, 416), (319, 428), (325, 439), (331, 447), (338, 454), (348, 460),
+                 (351, 465), (352, 472), (356, 478), (362, 484), (363, 490), (355, 492), (345, 490), (335, 475),
+                 (320, 455), (300, 440), (285, 430), (275, 424)]
+# The right-hand Harpy's body under the ruling, with its talons.
+O20_HARPY = [(643, 66), (651, 59), (657, 52), (668, 46), (685, 43), (695, 42), (705, 50), (714, 60), (720, 72), (723, 85),
+             (722, 93), (735, 98), (742, 104), (738, 112), (700, 113), (670, 112), (655, 108), (644, 101)]
+# Ruled shading right of the feet, out to the plate's edge.
+O20_FLOOR = [(654, 455), (900, 455), (900, 513), (660, 513), (656, 495), (654, 480)]
+
+# Penelope carries the great bow to the suitors (Odyssey 21).
+# The first maid's back, from her shoulder to her hip: its outline is too faint to hold a flood.
+O21_BACK = [(274, 415), (285, 400), (300, 405), (330, 440), (340, 560), (330, 640), (290, 650), (271, 648),
+            (273, 630), (275, 600), (276, 560), (276, 545), (274, 520), (275, 500), (271, 480), (271, 455), (272, 430)]
+# The fold of her chiton that trails on the ground behind her.
+O21_TRAIN = [(221, 802), (228, 796), (274, 798), (276, 856), (266, 856), (254, 849), (244, 843), (232, 838),
+             (216, 836), (213, 830), (216, 816)]
+# The ruled floor lines behind her heel, left of that fold.
+O21_GROUND = [(55, 826), (212, 826), (212, 839), (232, 841), (244, 846), (254, 852), (262, 857), (266, 860),
+              (266, 866), (55, 866)]
+# Penelope's neck and the hand that holds her veil to her face.
+O21_NECK = [(752, 216), (760, 215), (770, 217), (785, 216), (795, 218), (803, 226), (806, 238), (800, 250),
+            (785, 252), (760, 250), (752, 245)]
+# The ruled floor: left of the first maid; between the second maid's front leg and Penelope.
+O21_FLOOR_L = [(0, 580), (266, 580), (264, 650), (248, 700), (234, 750), (222, 795), (0, 795)]
+O21_FLOOR_M = [(580, 600), (668, 600), (645, 660), (628, 710), (612, 760), (600, 785), (558, 785), (561, 750), (569, 700),
+               (575, 650)]
+# Darker ruled strokes left on the second maid's shin.
+O21_SHIN = [(566, 688), (585, 688), (585, 770), (555, 770), (555, 755), (559, 725), (563, 700)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2694,6 +2749,20 @@ PLATES = {
         'open': [I24_BY_HEAD, I24_WEDGE, I24_UNDER, I24_SHADOW],
         # the bottom row of logs, cut by the plate's edge; the woman's sole; Priam's cap
         'fill': [[(0, 449), (900, 449), (900, 473), (0, 473)], I24_SOLE, I24_CAP],
+    },
+    'odyssey-book-20': {
+        'src': 'app/public/art/flaxman/odyssey-book-20.png',
+        'faint': [O20_SKY_RIGHT],
+        'erase': [(50, 0, 58, 513), (896, 90, 900, 513),   # the frame at both sides
+                  O20_SKY_TOP, O20_FLOOR, O20_HEM_SHADE],
+        'open': [O20_SKY_LEFT],
+        'fill': [O20_WING_L, O20_WING_R, O20_HEM_SHADE, O20_HARPY, O20_CLOUD],
+    },
+    'odyssey-book-21': {
+        'src': 'app/public/art/flaxman/odyssey-book-21.png',
+        'faint': [O21_FLOOR_L, O21_FLOOR_M],
+        'erase': [O21_GROUND, O21_SHIN, (484, 810, 598, 819)],   # last: the inner lines of the floor under the feet
+        'fill': [O21_BACK, O21_TRAIN, O21_NECK],
     },
 }
 
