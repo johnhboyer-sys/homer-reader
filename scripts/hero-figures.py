@@ -116,8 +116,42 @@ PLATES = {
     'iliad-ships': {'src': 'app/public/art/flaxman/iliad-book-11.png'},
     'iliad-achilles': {'src': 'app/public/art/flaxman/iliad-book-01.png'},
     'odyssey-bow': {'src': 'app/public/art/flaxman/odyssey-book-22.png'},
-    'odyssey-argos': {'src': 'app/public/art/flaxman/odyssey-book-17.png'},
-    'odyssey-mentor': {'src': 'app/public/art/flaxman/odyssey-book-03.png'},
+    'odyssey-argos': {
+        'src': 'app/public/art/flaxman/odyssey-book-17.png',
+        # the ruled floor: left of the cloak; between the legs and the staff; between the staff and the dog
+        'faint': [[(0, 335), (224, 335), (224, 400), (232, 408), (250, 416), (281, 418), (285, 440), (0, 440)],
+                  [(355, 352), (398, 352), (408, 432), (355, 432)],
+                  [(414, 360), (552, 360), (552, 366), (515, 396), (494, 412), (470, 430), (420, 440)]],
+        # the dark ruled strokes under the feet, the staff's tip and the dog
+        'erase': [(130, 493, 289, 522),
+                  [(352, 502.5), (398, 501.5), (399.5, 500), (400.5, 493.5), (419, 493.5), (422, 497.5), (432, 499.5),
+                   (436, 493), (442, 486), (450, 484), (531, 484), (531, 502), (545, 504), (545, 522), (367, 522),
+                   (367, 520), (369, 513), (368.5, 508.5), (360, 506.5), (352, 503.5)],
+                  (376, 460, 408, 473),   # two strokes left of the staff, by the far hind paw
+                  # a ruled stroke just under the dog's belly
+                  [(505, 457.5), (530, 457.3), (538, 456.3), (546, 455.3), (552, 456.3), (560, 455.5), (566, 455.5),
+                   (566, 463), (505, 463)],
+                  # the fan of ruled strokes beyond the dog's head
+                  [(801.5, 405.5), (830, 388), (885, 385), (885, 445), (845, 446), (839.5, 439.5), (833.5, 434), (828, 424),
+                   (822, 416.5), (812, 409), (803, 408)]],
+        'holes': [((380, 440), None)],   # between his legs and the staff
+        'fill': [[(360, 42), (372, 33), (385, 31.5), (396, 34), (404, 41), (408.5, 50), (409.5, 60), (406, 70), (400, 77),
+                  (392, 78.5), (385, 75), (375, 70), (362, 60)],   # Odysseus' head
+                 [(312.5, 0), (319, 0), (321, 9), (323.5, 13), (324, 25), (329, 29), (331.5, 28.5), (332.5, 35), (331, 40),
+                  (334, 55), (336.5, 61), (328, 62), (324.5, 50), (319.5, 31), (315.5, 15)]],   # the top of the staff
+        'crop': (214, 0, 852, 522),
+    },
+    'odyssey-mentor': {
+        'src': 'app/public/art/flaxman/odyssey-book-03.png',
+        'holes': [((395, 420), [(372, 300), (425, 300), (430, 440), (445, 446), (430, 460), (366, 460)]),    # between Mentor's staff and his cloak
+                  ((500, 450), None),    # between Mentor's legs
+                  ((612, 420), None),    # between Telemachus' spear and his back leg
+                  ((700, 440), None)],   # between Telemachus' legs
+        'fill': [[(465.5, 30), (473, 30), (464, 73), (456.5, 73)]],   # Mentor's staff below the knob
+        'open': [[(641.5, 123.5), (643.5, 123), (653.5, 135.5), (647.5, 146.5), (639.5, 146.5)],   # under Telemachus' chin
+                 [(617, 320), (618.5, 320), (618.5, 346), (616.5, 346)]],   # his spear and the drapery
+        'crop': (342, 0, 860, 485),   # the town and the empty left half go
+    },
     'odyssey-bard': {'src': 'app/public/art/flaxman/odyssey-book-08.png'},
 }
 
