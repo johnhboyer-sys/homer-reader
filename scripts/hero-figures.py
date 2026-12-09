@@ -2961,6 +2961,8 @@ PLATES = {
         'holes': [((232, 200), BETWEEN), ((325, 150), PIPER), ((370, 215), LAP)],
         # the far shore, a ruled line out to the ship; a skull the plate's edge cuts in half
         'erase': [(602, 349, 712, 358), (0, 392, 62, 470)],
+        # the last shield on the ship's side, open where the plate's edge cuts it
+        'fill': [[(868, 331), (877, 326), (889, 325), (899, 329), (899, 362), (889, 366), (877, 364), (869, 357), (866, 344)]],
         'loose': 150,
         'fade': (30, 20),
     },
