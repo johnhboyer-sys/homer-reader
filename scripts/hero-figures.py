@@ -2846,189 +2846,6 @@ I21_CURL = [(708, 476), (752, 476), (780, 495), (780, 522), (745, 523), (706, 51
 I21_ABOVE_CURL = [(724, 468.5), (730, 467.5), (740, 471.5), (750, 475.3), (756, 477), (760, 478.5), (758, 482.4), (753, 481.2),
                   (745, 479), (735, 478.8), (722, 478.8), (716.5, 478), (717, 475), (720, 471.5)]
 
-# The gods in council as the war resumes (Iliad 4).
-# Ruled sky, cloud and floor: lighter than the contours, lifted everywhere except over the
-# faintly drawn figures (the two flying figures at the top, the heads in the right-hand group).
-I04_SKY = [[(0, 0), (130, 0), (130, 424), (0, 424)],
-           [(130, 125), (345, 125), (345, 424), (130, 424)],
-           [(396, 0), (560, 0), (560, 82), (345, 82), (345, 24), (396, 24)],   # (not the curl of the veil)
-           # (not the sceptre where it passes the throne's edge, nor the knob on the throne's post: their
-           # lines are faint, and they broke into dashes)
-           [(345, 82), (502, 82), (502, 140), (345, 140)], [(502, 82), (530.5, 82), (529, 94), (502, 94)],
-           [(519, 94), (529, 94), (526.7, 108), (519, 108)], [(502, 108), (526.7, 108), (525, 140), (502, 140)],
-           [(535, 82), (560, 82), (560, 140), (529, 140)],
-           [(345, 140), (560, 140), (560, 424), (345, 424)],
-           [(560, 100), (720, 100), (720, 424), (560, 424)],
-           [(770, 0), (899, 0), (899, 424), (720, 424), (720, 230), (835, 230), (835, 165), (800, 150), (800, 85),
-            (770, 85)]]
-# The stars.
-I04_STARS = [[(30, 0), (110, 0), (110, 30), (85, 50), (70, 65), (60, 80), (52, 112), (30, 112)],
-             [(770, 0), (899, 0), (899, 140), (870, 140), (850, 135), (835, 128), (805, 128), (800, 110), (795, 85),
-              (770, 85)],
-             (148, 115, 168, 126)]   # a dark ruled stroke left between Poseidon and Athena
-# The stars at the right, one by one: the lower ones stand in the ruled sky, which stays off.
-I04_STARS_R = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in (
-    (771, 0, 784, 10), (789, 11, 804, 26), (808, 30, 824, 44), (822, 48, 840, 65), (840, 69, 851, 80),
-    (854, 85, 867, 98), (880, 115, 893, 128))]
-# The rays round the head of the seated god at the right, above it and either side, clear of the sky's ruling.
-I04_RAYS = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in (
-    (843, 118, 873, 128), (829, 124, 852, 200), (874, 124, 899, 200))]
-# Hebe's rear leg behind the robe, calf to sandal, ruled dark: solid between its line and the robe, down to the sole.
-I04_REAR_LEG = [(667, 294), (664, 302), (661, 308), (658, 314), (655, 320), (653, 326), (651, 332), (648, 339),
-                (645, 343), (640, 347), (634, 350), (628, 353), (620, 355), (612, 356), (611, 362), (640, 362.5),
-                (664, 362.5), (666, 330), (668, 300)]
-# The ruling on it, up to the sandal and above the sole.
-# Her rear sandal, hatched almost black: solid, its hatching taken off inside its upper line and sole.
-I04_SANDAL_HATCH = (613, 358, 626, 361)
-I04_SANDAL = [(612, 357), (618, 355.5), (625, 355), (629, 356), (630, 361), (612, 361.5)]
-I04_REAR_LEG_RULED = [(668, 294), (664, 302), (658, 314), (653, 326), (648, 339), (640, 347), (629, 352), (629, 359.5),
-                      (666, 359.5), (668, 320)]
-# The spout of the jug in Hebe's hand, drawn too faintly to hold a flood.
-I04_SPOUT = [(649, 281), (652, 278.5), (658, 277.5), (664, 278), (666.5, 280), (666.5, 284), (660, 281), (654, 281.5),
-             (650.5, 284)]
-# Hebe's face and neck, between the profile and the back of the neck: the profile is too faint to hold a flood.
-I04_FACE = [(654, 104), (653, 121), (652.5, 124), (656, 125.5), (658, 128), (659, 131), (661, 132), (667, 133), (668, 137),
-            (669, 141), (684, 141), (686, 137), (685, 128), (686, 121), (688, 114), (675, 108), (660, 102)]
-# Zeus' chest and raised arm, drawn too faintly to hold a flood.
-I04_ZEUS = [(437, 93), (439, 86), (442, 81), (447, 80), (468, 80), (476, 79), (482, 78), (495, 72), (520, 67),
-            (535, 61), (548, 57), (548, 63), (547, 68), (545, 73), (542, 77), (538, 81), (532, 83), (526, 86),
-            (518, 88), (510, 90), (505, 95), (503, 100), (500, 115), (498, 135), (470, 138), (437, 138)]
-# The sceptre where it passes the throne's edge: its left line stays, its right line goes, and the shaft is solid.
-I04_SCEPTRE_LINE = [(534.5, 84), (538, 84), (533.5, 141), (530, 141)]
-I04_SCEPTRE = [(533, 84), (538, 84), (533.5, 141), (528.5, 141)]
-# The footstool under his feet.
-I04_STOOL = [(397, 240), (483, 240), (483, 268), (397, 268)]
-# The two flying figures at the top, with their veils.
-I04_FLY_L = [(200, 40), (205, 25), (220, 12), (245, 3), (270, 0), (357, 0), (384, 1), (387, 4), (390, 7), (392, 10), (393, 14),
-             (388, 18), (383, 20), (372, 20), (362, 19), (355, 19), (350, 20), (346, 24), (343, 28), (340, 33),
-             (337, 37), (335, 42), (332, 47), (328, 50), (320, 52), (300, 55),
-             (290, 70), (270, 95), (255, 105), (240, 115), (220, 122), (200, 120), (180, 112), (160, 105), (140, 100),
-             (135, 92), (150, 70), (175, 55)]
-I04_FLY_R = [(563, 8), (570, 0), (650, 0), (660, 15), (690, 15), (715, 20), (735, 28), (750, 42), (758, 58),
-             (764, 75), (767, 92), (745, 92), (720, 88), (695, 92), (668, 96), (650, 95), (645, 110), (640, 112),
-             (628, 95), (615, 85), (605, 82), (600, 70), (598, 55), (585, 45), (575, 30)]
-# The clouds along the foot of the plate: their tops are where the ruling stops.
-I04_CLOUD_L = [(0, 358), (15, 358), (28, 359), (36, 363), (50, 365), (60, 369), (66, 376), (68, 386), (74, 382),
-               (84, 380), (96, 382), (104, 388), (108, 398), (120, 400), (135, 402), (144, 403), (147, 409), (147.5, 412.5),
-               (155, 412.5), (156, 410), (155, 406), (153, 403), (189, 403), (186.5, 405), (183.5, 407), (180.5, 410),
-               (179.5, 413), (182, 415.5), (186.5, 419), (188.5, 424), (0, 424)]
-# The ground under Poseidon's feet, from the foot of Athena's throne leg to the cloud at the old man.
-I04_CLOUD_LR = [(201, 403), (210, 403), (240, 403), (330, 403), (340, 400), (340, 424), (200.5, 424), (200.5, 408)]
-# Ruled floor seen under Poseidon's throne: between the cloud's lobe and his hanging drapery; and between the
-# drapery and Athena's throne leg, from under the seat down to the plate's edge (its curl stays).
-I04_FLOOR_A = [(144.5, 403), (152, 403), (153, 406), (153.5, 409), (154.5, 412), (148.5, 412), (147.5, 409), (145.5, 406)]
-I04_FLOOR_B = [(190.5, 376.5), (199.5, 376.5), (199.5, 382.5), (195, 383), (193, 385), (193, 390), (195.5, 392),
-               (199.5, 393.5), (199.5, 401.5), (198, 403.5), (196, 405.5), (199.5, 407.5), (199.5, 424), (188.5, 424),
-               (186.5, 419), (182, 415.5), (179.5, 413), (180.5, 410), (183.5, 407), (186.5, 405), (188.5, 403.5),
-               (190.5, 401)]
-# The ruled shadow under the ground line there: off the solid ground.
-I04_SHADOW = (216, 404, 305, 412)
-# Ruled sky inside Poseidon's throne, between its curved leg and its front post, down to the cloud;
-# outside the curve, below Hermes' foot; under the seat; between Athena's throne leg and Poseidon's calf.
-I04_THRONE = [(68, 294), (80, 294), (84, 304), (88, 324), (92, 340), (96, 358), (99, 380), (68, 388), (55, 370),
-              (30, 362), (20, 358), (43, 350), (55, 337), (62, 320), (66, 304)]
-I04_FOOT = [(0, 330), (20, 330), (30, 333), (34, 338), (22, 345), (8, 350), (0, 352)]
-I04_SEAT = [(111, 378), (147, 378), (147, 410), (110, 400)]
-# The throne's front post below the seat, down to the cloud.
-I04_POST = [(100, 350), (104, 350), (105, 368), (109, 374), (110, 394), (104, 394), (100, 376)]
-# Poseidon's far leg, ruled dark all over: solid with its contours, knee to foot.
-I04_FAR_LEG = [(214, 342), (233, 342), (235, 347), (232, 353), (229, 360), (225, 366), (222, 371), (219, 377),
-               (219, 382), (222, 386), (226, 390), (232, 393), (240, 395), (239, 399.5), (214, 399.5)]
-# The sky beyond it, under Poseidon's near thigh, out to Athena's throne leg.
-I04_CALF = [(233, 349), (234.5, 351), (236, 355), (238.5, 360), (242, 365), (245, 367.5), (250, 370.5), (255, 372.5),
-            (260, 375), (265, 380), (270, 383.5), (274, 388), (274, 402.5), (244, 402.5), (244, 397), (241, 394.5),
-            (235, 392.5), (228, 391.5), (225.5, 389), (224, 385), (222.5, 380), (222.5, 375), (223.5, 370), (225, 367),
-            (226.5, 364), (229.5, 360), (232, 356)]
-# The cloud under Zeus' footstool, on which the old man leans, and the clouds at the right.
-I04_CLOUD_C = [(338, 318), (345, 313), (355, 307), (365, 304), (375, 303), (385, 303), (395, 297), (405, 291),
-               (415, 288), (425, 285), (435, 284), (445, 285), (455, 282), (465, 277), (475, 276), (485, 276),
-               (495, 277), (505, 281), (515, 286), (525, 284), (535, 282), (545, 283), (555, 284), (565, 289),
-               (575, 296), (585, 301), (595, 302), (605, 304), (615, 308), (625, 314), (635, 321), (642, 332),
-               (648, 339), (634, 351), (626, 354), (616, 356.5), (605, 360), (596, 364), (593, 376), (595, 388), (605, 396), (625, 401),
-               (640, 405), (650, 413), (655, 424), (330, 424), (330, 330)]
-I04_CLOUD_R = [(735, 424), (742, 416), (752, 411), (765, 405.5), (778, 406), (782, 400), (788, 392.5), (800, 387.5),
-               (817, 386), (832, 388.5), (838, 391), (842, 378), (853, 370.5), (867, 371), (874, 377), (882, 370.5),
-               (899, 368), (899, 424)]
-# The seated goddess at the right edge, and her cushion: her outlines are too faint to hold a flood.
-I04_GODDESS_HEAD = [(842, 148), (848, 143), (856, 142), (872, 144), (879, 150), (883, 155), (888, 158), (885, 166),
-                    (880, 171), (880, 181), (857, 182.5), (849, 181), (847, 179.5), (846.5, 177), (845.5, 175),
-                    (845, 173), (842, 171.5), (840.5, 170), (841, 168), (841, 149)]
-I04_GODDESS = [(857, 184), (870, 185), (882, 186), (888, 190), (891, 197), (892, 205), (893, 220),
-               (894, 238), (899, 245), (899, 312), (830, 312), (820, 300), (830, 285), (836, 265), (836, 240),
-               (842, 212), (848, 197), (851, 194), (856, 189)]
-# Under her seat, between the sweeping line of the vase-shaped leg and the turned leg: blank paper seen
-# between the chair's legs, so background. The turned leg's ring and foot stay.
-I04_UNDER_SEAT = [(819, 325), (850, 325), (870, 325), (882, 326), (882, 332), (876, 333), (876, 341), (882, 342),
-                  (882, 355), (876, 358), (875, 364), (868, 367.5), (853, 367.5), (848, 370), (842, 373), (838, 377),
-                  (835, 382), (831, 383.5), (826, 378), (820.5, 369), (817.5, 360), (815.5, 350), (815.5, 340), (816, 330)]
-# The seat cushion below her drapery: its lower line is too faint to hold a flood.
-I04_CUSHION = [(818, 322), (819, 318), (824, 310), (830, 306), (899, 306), (899, 319), (893, 319), (886, 321),
-               (870, 322.5), (850, 322.5), (830, 322.5)]
-I04_CHAIR_SHADE = [(811, 328), (830, 328), (832, 350), (836, 372), (840, 388), (828, 384), (818, 368), (811, 348)]
-# Athena's hanging arm, shoulder to the hand on her knee: its outer contour is too faint to hold a flood.
-I04_ARM = [(238, 222), (244, 234), (247, 239), (250, 243), (253, 248), (256, 252), (259, 256), (263, 258.5),
-           (270, 260), (277, 262), (283, 264), (289, 266), (295, 268), (301, 270), (306, 272), (310, 275), (312, 278),
-           (309, 281), (298, 279), (285, 277), (270, 276), (255, 274), (246, 268), (238, 255), (232, 235), (232, 222)]
-# Zeus' thunderbolt on the step, down to the step's line.
-I04_BOLT = [(574, 258), (578, 257), (583, 255), (592, 255), (596, 256.5), (602, 257.5), (609, 260), (614, 262.5),
-            (614, 265), (609, 266.5), (596, 267), (583, 267), (578, 266), (574, 264)]
-# Shut-in sky, each outline a little outside the gap's own contours: between Poseidon's head and Athena's
-# face, above her outstretched arm; the floor round Hebe's feet; between Hebe's veil and the chair; above
-# Hermes' shoulder; between Hebe's back and Ares' helmet.
-I04_GAP_PA = [(130, 100), (160, 104), (180, 111), (200, 119), (222, 122), (225, 135), (215, 150), (205, 165),
-              (198, 180), (196, 200), (194, 205), (186, 206), (172, 208), (162, 210.5), (156, 215), (152, 220),
-              (149, 226), (148, 232), (146, 215), (147, 200),
-              (150, 175), (140, 160), (130, 150)]
-I04_FLOOR = [(596, 364), (655, 364), (655, 385), (760, 385), (800, 375), (805, 395), (780, 424), (596, 424)]
-I04_VEIL_GAP = [(760, 250), (812, 250), (812, 300), (806, 320), (806, 360), (812, 385), (770, 392), (760, 330)]
-I04_SHOULDER = [(805, 195), (838, 195), (838, 240), (830, 232), (812, 212), (800, 212)]
-I04_BACK = [(696, 140), (706, 134), (718, 133), (724, 141), (735, 146), (750, 145), (766, 142), (766, 147),
-            (750, 151.5), (738, 155), (730, 158.5), (732, 160), (742, 163), (752, 166), (760, 168), (750, 185),
-            (744, 199), (747, 203), (749, 212), (740, 218), (730, 216), (729.5, 206), (728.5, 201), (725.5, 195),
-            (718, 182), (711, 168), (696.5, 149)]
-# The ruled sky between the youth, Ares' crest, Hermes' hat and the goddess.
-I04_HAT_GAP = [(785, 86), (842, 86), (842, 140), (838, 150), (837, 165), (840, 180), (843, 190), (840, 205),
-               (836, 213), (823, 212), (821, 201), (825, 197), (822, 192), (815, 182), (814, 170), (806, 165), (800, 160),
-               (797, 150), (797, 138), (792, 128), (785, 120)]
-
-# The ruled wedge between the streamer of Hebe's veil and the cup, up to the edge of Hermes' cloak; the ruling
-# left of Hermes' cloak.
-I04_WEDGE = [(774, 257), (786, 246), (806, 247), (808, 262), (809, 275), (810, 282), (818, 290), (818, 298),
-             (815, 305), (812, 312), (808, 318), (805, 322), (803, 320), (802, 307), (795, 292), (785, 277),
-             (773, 259)]
-# The ruled sky outside the back of Hera's throne, down to the top of Hermes' cloak; the ruled back itself.
-I04_THRONE_SKY = [(0, 128), (33, 128), (32.5, 130), (30.5, 135), (28.5, 140), (26.5, 143), (25.5, 147), (23.5, 150),
-                  (23.5, 155), (22.5, 160), (21.5, 165), (21.5, 170), (20.5, 175), (17.5, 178), (15.5, 181),
-                  (13.5, 185), (10, 188.5), (6, 190.5), (2, 193), (0, 194)]
-I04_THRONE_BACK = [(26, 132), (36, 127), (43, 127), (43, 170), (20, 170), (22, 150)]
-# Hermes' far leg behind Hera's throne, ruled dark down to the foot: the ruling goes, the leg stays.
-I04_HERMES_LEG = [(0, 192), (17, 190), (20, 215), (25, 240), (30, 260), (33, 275), (30, 282), (0, 282)]
-# Shut-in sky by Poseidon's trident: between Hera's face and its left prong, down past her chin to her hand and
-# Poseidon's hair; between its middle and right prongs.
-I04_POCKET = [(92.5, 123), (95.5, 123), (95.5, 129), (98.5, 131), (99.5, 135), (99, 140), (99.5, 145), (99.5, 148),
-              (99.5, 150), (98.5, 152), (98.5, 155), (99, 158), (100.5, 161), (100, 165), (98.5, 168), (98, 172),
-              (98, 176), (97.5, 180), (95, 180.5), (85, 180.5), (84.5, 176), (84.5, 172), (82.5, 168), (81.5, 164),
-              (80.5, 160), (82, 159.5), (87.5, 159.5), (91.5, 157), (91.5, 151), (93.5, 148), (93.5, 137), (92.5, 135)]
-# Ruled sky between the trident's left and middle prongs.
-I04_PRONGS_L = [(102, 121), (109, 121), (110, 126), (112.5, 130), (113, 135), (113, 140), (115.5, 144), (115.5, 147.5),
-                (108.5, 147.5), (107.5, 141), (105, 136), (103.5, 131)]
-# Blank sky between Zeus's raised arm, his sceptre and the right post of the throne, down to the lion's head.
-I04_BY_POST = [(521.5, 90.5), (526, 88), (529.5, 87.5), (530, 95), (529.5, 100), (528.5, 110), (527.5, 120),
-               (526.5, 130), (524.5, 137), (522, 141), (519, 145.5), (516.5, 145.5), (516.5, 127), (521.5, 126)]
-I04_TRIDENT_R = [(118, 115), (130, 115), (133, 146), (119, 149)]
-I04_CLOAK = [(0, 138), (26, 138), (24, 150), (22, 160), (19, 168), (0, 170)]
-# The ruled sky above Hermes' hat, between Ares' crest and the god's rays.
-I04_HAT_SKY = [(798.5, 126), (836, 126), (836, 170), (831, 170.5), (826, 168.5), (819, 166.5), (815, 165.5),
-               (802, 165.5), (801, 162),
-               (801.5, 158), (800.5, 154), (798.5, 150)]
-# The far side of the brim, above the crown: shaded, thin, its outline broken.
-I04_FAR_BRIM = [(806, 168), (818, 168), (824, 169), (828, 170), (831, 172), (833, 174), (830, 176), (825, 176.5),
-                (815, 176.5), (809, 176), (806, 174)]
-# The ruled sky under the far side of his brim, right of the crown, down to the brim's point.
-I04_UNDER_BRIM = [(816.5, 178.5), (831, 178.5), (836, 178), (836, 196), (829, 196), (827.5, 192.5), (825.5, 190),
-                  (823, 188.5), (821.5, 186), (820.5, 184), (818.5, 182), (817, 180)]
-# Dashed ruling under Hermes' hat brim, too broken to unrule.
-I04_BRIM = [(822, 199), (830, 197), (837, 199), (838, 212), (824, 212), (820, 205)]
 
 # Hector rebukes Paris before Helen (Iliad 6).
 # Helen's chair: its curved back leg between its two contours, and the bracket under the seat with the top of
@@ -3915,6 +3732,227 @@ I03_DRAPE_TIP = [(250, 551), (252.5, 556), (255, 562), (258, 567.5), (262, 572.5
 I03_STUBS = [(252, 574, 276, 584), (43, 555, 51, 560),
              [(447, 546), (458, 546), (458, 577), (445, 577), (444, 568), (445, 558), (447, 552)]]
 
+# The gods in council as the war resumes (Iliad 4).
+# Ruled sky, cloud and floor: lighter than the contours, lifted everywhere except over the
+# faintly drawn figures (the two flying figures at the top, the heads in the right-hand group).
+I04_SKY = [[(0, 0), (130, 0), (130, 424), (0, 424)],
+           [(130, 125), (345, 125), (345, 424), (130, 424)],
+           [(396, 0), (560, 0), (560, 82), (345, 82), (345, 24), (396, 24)],   # (not the curl of the veil)
+           # (not the sceptre where it passes the throne's edge, nor the knob on the throne's post: their
+           # lines are faint, and they broke into dashes)
+           [(345, 82), (502, 82), (502, 140), (345, 140)], [(502, 82), (530.5, 82), (529, 94), (502, 94)],
+           [(519, 94), (529, 94), (526.7, 108), (519, 108)], [(502, 108), (526.7, 108), (525, 140), (502, 140)],
+           [(535, 82), (560, 82), (560, 140), (529, 140)],
+           [(345, 140), (560, 140), (560, 424), (345, 424)],
+           # (not the top stroke of the ruled ground under Hebe's rear foot: it stays as the sole and ground line)
+           [(560, 100), (720, 100), (720, 424), (560, 424), (560, 363.5), (663, 363.5), (663, 360.5), (560, 360.5)],
+           # (not the right cloud's top under Hebe and the chair, now inside the solid ground: its line is faint)
+           [(770, 0), (899, 0), (899, 424), (845, 424), (845, 395), (836, 386), (818, 381), (800, 381), (790, 386),
+            (782, 395), (776, 401), (765, 401), (752, 406), (742, 411), (733, 419), (729, 424), (720, 424), (720, 230),
+            (835, 230), (835, 165), (800, 150), (800, 85), (770, 85)],
+           # (the specks inside that cloud, below its line)
+           [(736, 424), (745, 416), (755, 412), (766, 408.5), (779, 409), (784, 403), (790, 396), (801, 390), (817, 389),
+            (832, 391.5), (845, 397), (845, 424)]]
+# The stars.
+I04_STARS = [[(30, 0), (110, 0), (110, 30), (85, 50), (70, 65), (60, 80), (52, 112), (30, 112)],
+             [(770, 0), (899, 0), (899, 140), (870, 140), (850, 135), (835, 128), (805, 128), (800, 110), (795, 85),
+              (770, 85)],
+             (148, 115, 168, 126)]   # a dark ruled stroke left between Poseidon and Athena
+# The stars at the right, one by one: the lower ones stand in the ruled sky, which stays off.
+I04_STARS_R = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in (
+    (771, 0, 784, 10), (789, 11, 804, 26), (808, 30, 824, 44), (822, 48, 840, 65), (840, 69, 851, 80),
+    (854, 85, 867, 98), (880, 115, 893, 128))]
+# The rays round the head of the seated god at the right, above it and either side, clear of the sky's ruling.
+I04_RAYS = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in (
+    (843, 118, 873, 128), (829, 124, 852, 200), (874, 124, 899, 200))]
+# Hebe's rear leg behind the robe, calf to sandal, ruled dark: solid between its line and the robe, down to the sole.
+I04_REAR_LEG = [(667, 294), (664, 302), (661, 308), (658, 314), (655, 320), (653, 326), (651, 332), (648, 339),
+                (645, 343), (640, 347), (634, 350), (628, 353), (620, 355), (612, 356), (611, 362), (640, 362.5),
+                (664, 362.5), (666, 330), (668, 300)]
+# The ruling on it, up to the sandal and above the sole.
+# Her rear sandal, hatched almost black: solid, its hatching taken off inside its upper line and sole.
+I04_SANDAL_HATCH = (613, 358, 626, 361)
+I04_SANDAL = [(612, 357), (618, 355.5), (625, 355), (629, 356), (630, 361), (612, 361.5)]
+I04_REAR_LEG_RULED = [(668, 294), (664, 302), (658, 314), (653, 326), (648, 339), (640, 347), (629, 352), (629, 359.5),
+                      (666, 359.5), (668, 320)]
+# The spout of the jug in Hebe's hand, drawn too faintly to hold a flood.
+I04_SPOUT = [(649, 281), (652, 278.5), (658, 277.5), (664, 278), (666.5, 280), (666.5, 284), (660, 281), (654, 281.5),
+             (650.5, 284)]
+# Hebe's face and neck, between the profile and the back of the neck: the profile is too faint to hold a flood.
+I04_FACE = [(654, 104), (653, 121), (652.5, 124), (656, 125.5), (658, 128), (659, 131), (661, 132), (667, 133), (668, 137),
+            (669, 141), (684, 141), (686, 137), (685, 128), (686, 121), (688, 114), (675, 108), (660, 102)]
+# Zeus' chest and raised arm, drawn too faintly to hold a flood.
+I04_ZEUS = [(437, 93), (439, 86), (442, 81), (447, 80), (468, 80), (476, 79), (482, 78), (495, 72), (520, 67),
+            (535, 61), (548, 57), (548, 63), (547, 68), (545, 73), (542, 77), (538, 81), (532, 83), (526, 86),
+            (518, 88), (510, 90), (505, 95), (503, 100), (500, 115), (498, 135), (470, 138), (437, 138)]
+# The sceptre where it passes the throne's edge: its left line stays, its right line goes, and the shaft is solid.
+I04_SCEPTRE_LINE = [(534.5, 84), (538, 84), (533.5, 141), (530, 141)]
+I04_SCEPTRE = [(533, 84), (538, 84), (533.5, 141), (528.5, 141)]
+# The footstool under his feet.
+I04_STOOL = [(397, 240), (483, 240), (483, 268), (397, 268)]
+# The two flying figures at the top, with their veils.
+I04_FLY_L = [(200, 40), (205, 25), (220, 12), (245, 3), (270, 0), (357, 0), (384, 1), (387, 4), (390, 7), (392, 10), (393, 14),
+             (388, 18), (383, 20), (372, 20), (362, 19), (355, 19), (350, 20), (346, 24), (343, 28), (340, 33),
+             (337, 37), (335, 42), (332, 47), (328, 50), (320, 52), (300, 55),
+             (290, 70), (270, 95), (255, 105), (240, 115), (220, 122), (200, 120), (180, 112), (160, 105), (140, 100),
+             (135, 92), (150, 70), (175, 55)]
+I04_FLY_R = [(563, 8), (570, 0), (650, 0), (660, 15), (690, 15), (715, 20), (735, 28), (750, 42), (758, 58),
+             (764, 75), (767, 92), (745, 92), (720, 88), (695, 92), (668, 96), (650, 95), (645, 110), (640, 112),
+             (628, 95), (615, 85), (605, 82), (600, 70), (598, 55), (585, 45), (575, 30)]
+# The clouds along the foot of the plate: their tops are where the ruling stops.
+I04_CLOUD_L = [(0, 358), (15, 358), (28, 359), (36, 363), (50, 365), (60, 369), (66, 376), (68, 386), (74, 382),
+               (84, 380), (96, 382), (104, 388), (108, 398), (120, 400), (135, 402), (144, 403), (147, 409), (147.5, 412.5),
+               (155, 412.5), (156, 410), (155, 406), (153, 403), (189, 403), (186.5, 405), (183.5, 407), (180.5, 410),
+               (179.5, 413), (182, 415.5), (186.5, 419), (188.5, 424), (0, 424)]
+# The ground under Poseidon's feet, from the foot of Athena's throne leg to the cloud at the old man.
+I04_CLOUD_LR = [(201, 403), (210, 403), (240, 403), (330, 403), (340, 400), (340, 424), (200.5, 424), (200.5, 408)]
+# Ruled floor seen under Poseidon's throne: between the cloud's lobe and his hanging drapery; and between the
+# drapery and Athena's throne leg, from under the seat down to the plate's edge (its curl stays).
+I04_FLOOR_A = [(144.5, 403), (152, 403), (153, 406), (153.5, 409), (154.5, 412), (148.5, 412), (147.5, 409), (145.5, 406)]
+I04_FLOOR_B = [(190.5, 376.5), (199.5, 376.5), (199.5, 382.5), (195, 383), (193, 385), (193, 390), (195.5, 392),
+               (199.5, 393.5), (199.5, 401.5), (198, 403.5), (196, 405.5), (199.5, 407.5), (199.5, 424), (188.5, 424),
+               (186.5, 419), (182, 415.5), (179.5, 413), (180.5, 410), (183.5, 407), (186.5, 405), (188.5, 403.5),
+               (190.5, 401)]
+# The ruled shadow under the ground line there: off the solid ground.
+I04_SHADOW = (216, 404, 305, 412)
+# The ruled shadow over the ground line between his feet: off, now that the space between his legs is solid.
+I04_SHADOW_UP = (243, 394, 274, 400)
+# Ruled sky inside Poseidon's throne, between its curved leg and its front post, down to the cloud;
+# outside the curve, below Hermes' foot; under the seat; between Athena's throne leg and Poseidon's calf.
+I04_THRONE = [(68, 294), (80, 294), (84, 304), (88, 324), (92, 340), (96, 358), (99, 380), (68, 388), (55, 370),
+              (30, 362), (20, 358), (43, 350), (55, 337), (62, 320), (66, 304)]
+I04_FOOT = [(0, 330), (20, 330), (30, 333), (34, 338), (22, 345), (8, 350), (0, 352)]
+I04_SEAT = [(111, 378), (147, 378), (147, 410), (110, 400)]
+# The throne's front post below the seat, down to the cloud.
+I04_POST = [(100, 350), (104, 350), (105, 368), (109, 374), (110, 394), (104, 394), (100, 376)]
+# Poseidon's far leg, ruled dark all over: solid with its contours, knee to foot.
+I04_FAR_LEG = [(214, 342), (233, 342), (235, 347), (232, 353), (229, 360), (225, 366), (222, 371), (219, 377),
+               (219, 382), (222, 386), (226, 390), (232, 393), (240, 395), (239, 399.5), (214, 399.5)]
+# Between it and his near shin, under the thigh, out to Athena's throne leg: figure (the owner's ruling),
+# solid down to the ground line, the shin's underside kept as a line.
+I04_CALF = [(233, 349), (234.5, 351), (236, 355), (238.5, 360), (242, 365), (245, 367.5), (250, 370.5), (255, 372.5),
+            (260, 375), (265, 380), (270, 383.5), (274, 388), (274, 402.5), (244, 402.5), (244, 397), (241, 394.5),
+            (235, 392.5), (228, 391.5), (225.5, 389), (224, 385), (222.5, 380), (222.5, 375), (223.5, 370), (225, 367),
+            (226.5, 364), (229.5, 360), (232, 356)]
+# Blank paper between the old man's arms and the cloud's lobes either side of him: open. Each first outline
+# bounds the flood; the second, just inside the lines, is left out of the cloud's fill (I04_CLOUD_C).
+I04_LOBE_L = [(410, 366), (428, 364), (424, 382), (415, 392), (406, 401), (398, 389), (403, 376)]
+I04_LOBE_R = [(546, 360), (555, 360), (566, 375), (576, 392), (565, 400), (548, 413)]
+I04_LOBE_L_IN = [(406.5, 393.5), (408, 392.5), (410, 389.5), (413, 386), (417, 383.5), (422, 383), (422, 374),
+                 (413, 374.5), (412.5, 377), (410.5, 381.5), (407, 384.5), (402.5, 387), (402.5, 389)]
+I04_LOBE_R_IN = [(551.5, 400), (554, 397.5), (558, 395), (563, 393.5), (566, 391.5), (562, 388.5), (558.5, 385),
+                 (556, 381), (553, 377), (553, 367), (545, 367), (546.5, 371), (549, 378), (550.5, 384), (550.5, 399)]
+# The cloud under Zeus' footstool, on which the old man leans, and the clouds at the right.
+I04_CLOUD_C = [(338, 318), (345, 313), (355, 307), (365, 304), (375, 303), (385, 303), (395, 297), (405, 291),
+               (415, 288), (425, 285), (435, 284), (445, 285), (455, 282), (465, 277), (475, 276), (485, 276),
+               (495, 277), (505, 281), (515, 286), (525, 284), (535, 282), (545, 283), (555, 284), (565, 289),
+               (575, 296), (585, 301), (595, 302), (605, 304), (615, 308), (625, 314), (635, 321), (642, 332),
+               (648, 339), (634, 351), (626, 354), (616, 356.5), (605, 360), (596, 364), (593, 376), (595, 388), (605, 396), (625, 401),
+               (640, 405), (650, 413), (655, 424),
+               # up a slit to the blank paper right of the old man, round it, and back down; the same left of him
+               (551.5, 424)] + I04_LOBE_R_IN + [(551.5, 424), (406.5, 424)] + I04_LOBE_L_IN + [(406.5, 424),
+               (330, 424), (330, 330)]
+I04_CLOUD_R = [(735, 424), (742, 416), (752, 411), (765, 405.5), (778, 406), (782, 400), (788, 392.5), (800, 387.5),
+               (817, 386), (832, 388.5), (838, 391), (842, 378), (853, 370.5), (867, 371), (874, 377), (882, 370.5),
+               (899, 368), (899, 424)]
+# The seated goddess at the right edge, and her cushion: her outlines are too faint to hold a flood.
+I04_GODDESS_HEAD = [(842, 148), (848, 143), (856, 142), (872, 144), (879, 150), (883, 155), (888, 158), (885, 166),
+                    (880, 171), (880, 181), (857, 182.5), (849, 181), (847, 179.5), (846.5, 177), (845.5, 175),
+                    (845, 173), (842, 171.5), (840.5, 170), (841, 168), (841, 149)]
+I04_GODDESS = [(857, 184), (870, 185), (882, 186), (888, 190), (891, 197), (892, 205), (893, 220),
+               (894, 238), (899, 245), (899, 312), (830, 312), (820, 300), (830, 285), (836, 265), (836, 240),
+               (842, 212), (848, 197), (851, 194), (856, 189)]
+# Under her seat, between the sweeping line of the vase-shaped leg and the turned leg: blank paper seen
+# between the chair's legs, so background. The turned leg's ring and foot stay.
+I04_UNDER_SEAT = [(819, 325), (850, 325), (870, 325), (882, 326), (882, 332), (876, 333), (876, 341), (882, 342),
+                  (882, 355), (876, 358), (875, 364), (868, 367.5), (853, 367.5), (848, 370), (842, 373), (838, 377),
+                  (835, 382), (831, 383.5), (826, 378), (820.5, 369), (817.5, 360), (815.5, 350), (815.5, 340), (816, 330)]
+# The seat cushion below her drapery: its lower line is too faint to hold a flood.
+I04_CUSHION = [(818, 322), (819, 318), (824, 310), (830, 306), (899, 306), (899, 319), (893, 319), (886, 321),
+               (870, 322.5), (850, 322.5), (830, 322.5)]
+I04_CHAIR_SHADE = [(811, 328), (830, 328), (832, 350), (836, 372), (840, 388), (828, 384), (818, 368), (811, 348)]
+# Athena's hanging arm, shoulder to the hand on her knee: its outer contour is too faint to hold a flood.
+I04_ARM = [(238, 222), (244, 234), (247, 239), (250, 243), (253, 248), (256, 252), (259, 256), (263, 258.5),
+           (270, 260), (277, 262), (283, 264), (289, 266), (295, 268), (301, 270), (306, 272), (310, 275), (312, 278),
+           (309, 281), (298, 279), (285, 277), (270, 276), (255, 274), (246, 268), (238, 255), (232, 235), (232, 222)]
+# Zeus' thunderbolt on the step, down to the step's line.
+I04_BOLT = [(574, 258), (578, 257), (583, 255), (592, 255), (596, 256.5), (602, 257.5), (609, 260), (614, 262.5),
+            (614, 265), (609, 266.5), (596, 267), (583, 267), (578, 266), (574, 264)]
+# Shut-in sky, each outline a little outside the gap's own contours: between Poseidon's head and Athena's
+# face, above her outstretched arm; above Hermes' shoulder; between Hebe's back and Ares' helmet.
+I04_GAP_PA = [(130, 100), (160, 104), (180, 111), (200, 119), (222, 122), (225, 135), (215, 150), (205, 165),
+              (198, 180), (196, 200), (194, 205), (186, 206), (172, 208), (162, 210.5), (156, 215), (152, 220),
+              (149, 226), (148, 232), (146, 215), (147, 200),
+              (150, 175), (140, 160), (130, 150)]
+I04_SHOULDER = [(805, 195), (838, 195), (838, 240), (830, 232), (812, 212), (800, 212)]
+I04_BACK = [(696, 140), (706, 134), (718, 133), (724, 141), (735, 146), (750, 145), (766, 142), (766, 147),
+            (750, 151.5), (738, 155), (730, 158.5), (732, 160), (742, 163), (752, 166), (760, 168), (750, 185),
+            (744, 199), (747, 203), (749, 212), (740, 218), (730, 216), (729.5, 206), (728.5, 201), (725.5, 195),
+            (718, 182), (711, 168), (696.5, 149)]
+# The ruled sky between the youth, Ares' crest, Hermes' hat and the goddess.
+I04_HAT_GAP = [(785, 86), (842, 86), (842, 140), (838, 150), (837, 165), (840, 180), (843, 190), (840, 205),
+               (836, 213), (823, 212), (821, 201), (825, 197), (822, 192), (815, 182), (814, 170), (806, 165), (800, 160),
+               (797, 150), (797, 138), (792, 128), (785, 120)]
+
+# The ruled sky outside the back of Hera's throne, down to the top of Hermes' cloak; the ruled back itself.
+I04_THRONE_SKY = [(0, 128), (33, 128), (32.5, 130), (30.5, 135), (28.5, 140), (26.5, 143), (25.5, 147), (23.5, 150),
+                  (23.5, 155), (22.5, 160), (21.5, 165), (21.5, 170), (20.5, 175), (17.5, 178), (15.5, 181),
+                  (13.5, 185), (10, 188.5), (6, 190.5), (2, 193), (0, 194)]
+I04_THRONE_BACK = [(26, 132), (36, 127), (43, 127), (43, 170), (20, 170), (22, 150)]
+# Hermes' far leg behind Hera's throne, ruled dark down to the foot: the ruling goes, the leg stays.
+I04_HERMES_LEG = [(0, 192), (17, 190), (20, 215), (25, 240), (30, 260), (33, 275), (30, 282), (0, 282)]
+# Ruled ground by Poseidon's trident, between Hera's face and its left prong, down past her chin to her hand and
+# Poseidon's hair: solid (the owner's ruling).
+I04_POCKET = [(92.5, 123), (95.5, 123), (95.5, 129), (98.5, 131), (99.5, 135), (99, 140), (99.5, 145), (99.5, 148),
+              (99.5, 150), (98.5, 152), (98.5, 155), (99, 158), (100.5, 161), (100, 165), (98.5, 168), (98, 172),
+              (98, 176), (97.5, 180), (95, 180.5), (85, 180.5), (84.5, 176), (84.5, 172), (82.5, 168), (81.5, 164),
+              (80.5, 160), (82, 159.5), (87.5, 159.5), (91.5, 157), (91.5, 151), (93.5, 148), (93.5, 137), (92.5, 135)]
+# Ruled sky between the trident's left and middle prongs: solid (the owner's ruling).
+I04_PRONGS_L = [(102, 121), (109, 121), (110, 126), (112.5, 130), (113, 135), (113, 140), (115.5, 144), (115.5, 147.5),
+                (108.5, 147.5), (107.5, 141), (105, 136), (103.5, 131)]
+# Blank sky between Zeus's raised arm, his sceptre and the right post of the throne, down to the lion's head.
+I04_BY_POST = [(521.5, 90.5), (526, 88), (529.5, 87.5), (530, 95), (529.5, 100), (528.5, 110), (527.5, 120),
+               (526.5, 130), (524.5, 137), (522, 141), (519, 145.5), (516.5, 145.5), (516.5, 127), (521.5, 126)]
+# Ruled sky between the trident's middle and right prongs: solid (the owner's ruling).
+I04_PRONGS_R = [(117.5, 121), (128.5, 119), (130, 146), (117.5, 148)]
+I04_CLOAK = [(0, 138), (26, 138), (24, 150), (22, 160), (19, 168), (0, 170)]
+# The ruled sky above Hermes' hat, between Ares' crest and the god's rays.
+I04_HAT_SKY = [(798.5, 126), (836, 126), (836, 170), (831, 170.5), (826, 168.5), (819, 166.5), (815, 165.5),
+               (802, 165.5), (801, 162),
+               (801.5, 158), (800.5, 154), (798.5, 150)]
+# The far side of the brim, above the crown: shaded, thin, its outline broken.
+I04_FAR_BRIM = [(806, 168), (818, 168), (824, 169), (828, 170), (831, 172), (833, 174), (830, 176), (825, 176.5),
+                (815, 176.5), (809, 176), (806, 174)]
+# The ruled sky under the far side of his brim, right of the crown, down to the brim's point.
+I04_UNDER_BRIM = [(816.5, 178.5), (831, 178.5), (836, 178), (836, 196), (829, 196), (827.5, 192.5), (825.5, 190),
+                  (823, 188.5), (821.5, 186), (820.5, 184), (818.5, 182), (817, 180)]
+# Dashed ruling under Hermes' hat brim, too broken to unrule.
+I04_BRIM = [(822, 199), (830, 197), (837, 199), (838, 212), (824, 212), (820, 205)]
+# Mark 7: the ruled ground behind the trident and the fan of lines from the veil to Athena's crest: solid (the
+# owner's ruling), from the trident's right prong to where the ruling and the fan stop, down to Poseidon's hair.
+I04_FAN = [(131, 118), (136, 104), (140, 99), (160, 103), (180, 110), (200, 118), (212, 121), (212, 126),
+           (208, 135), (206, 142), (205, 150), (200, 156), (190, 160), (178, 162), (171, 165), (170, 172), (168, 180),
+           (163, 186), (156, 187), (150, 181), (146, 172), (140, 168), (133, 166), (130, 150)]
+# The space left of the throne post's shaft, under its block, beside Zeus' side: open.
+I04_SHAFT_L = [(501, 126.5), (505, 126.5), (505, 137.5), (501, 134.5)]
+# The ruled side of the seated goddess's chair, seen behind Hebe: between her robe, the streamer of her veil
+# and the vase-shaped leg, down to the tassel. Solid (the owner's ruling).
+I04_CHAIR_SIDE = [(762, 262), (775, 250), (786, 245), (806, 246), (808, 262), (810, 282), (813, 290), (811.5, 300),
+                  (809, 320), (806, 340), (804, 370), (803, 386), (770, 392), (760, 330)]
+# The ruled ground under Hebe's feet: solid, from the end of the ruling at the middle cloud to the right cloud,
+# and up to the toe of her rear sandal (no dark spike of field left between toe and cloud).
+I04_GROUND = [(588, 362), (598, 357), (605, 355.5), (611, 356), (612, 361.5), (630, 361.5), (664, 362.5), (700, 370), (760, 372), (806, 384), (780, 424),
+              (640, 424), (588, 390)]
+# Its ruling, off: left of the robe below the top stroke (which stays as the line she stands on); under the hem,
+# above the right cloud's outline; and the ruled chair side behind her, below the cup's rim and Hermes' cloak.
+I04_GROUND_RULED = [[(588, 364), (662, 364), (662, 424), (588, 424)],
+                    [(662, 386), (681, 381), (697, 378), (714, 376), (727, 386), (747, 393), (764, 396), (790, 388),
+                     (800, 386), (800, 390), (782, 397), (778, 403), (765, 402), (752, 408), (742, 413), (735, 421),
+                     (735, 424), (662, 424)],
+                    [(738, 255), (770, 254), (790, 252), (804, 253), (806, 262), (808, 283), (807, 300), (805, 320),
+                     (803, 340), (801, 368), (797, 372), (790, 378), (775, 382), (764, 388), (748, 384), (738, 378)],
+                    [(770, 382.5), (806, 382.5), (806, 385), (770, 386.5)]]
+
 PLATES = {
     # The other heroes' plates, one each.
     'iliad-book-22': {
@@ -4408,21 +4446,6 @@ PLATES = {
         'open': [I21_RIM_GAP, I21_SKY_OPEN, I21_CLOUD, I21_ABOVE_CURL, I21_UNDER_HAND, I21_OVER_FIST] + I21_WEDGES + I21_DOUBLES,
         'fill': [I21_DRAPE, I21_BAND, I21_CREST],
     },
-    'iliad-book-04': {
-        'src': 'app/public/art/flaxman/iliad-book-04.png',
-        'faint': I04_SKY,
-        'erase': I04_STARS + [I04_SCEPTRE_LINE, (536, 107, 543, 115), I04_SANDAL_HATCH, I04_SHADOW,
-                  (596, 379, 599, 387)],   # two ruling ends left in the field below Hebe's rear foot
-        'keep': I04_STARS[:1] + I04_STARS_R + I04_RAYS,
-        'holes': [((175, 160), I04_GAP_PA), ((630, 385), I04_FLOOR), ((124, 132), I04_TRIDENT_R),
-                  ((790, 340), I04_VEIL_GAP), ((820, 205), I04_SHOULDER), ((722, 175), I04_BACK)],
-        'open': [I04_THRONE, I04_FOOT, I04_SEAT, I04_CALF, I04_WEDGE, I04_CLOAK, I04_BRIM, I04_THRONE_SKY, I04_POCKET, I04_HAT_SKY, I04_UNDER_BRIM,
-                 I04_UNDER_SEAT, I04_PRONGS_L, I04_BY_POST, I04_FLOOR_A, I04_FLOOR_B],
-        'unrule': [I04_HAT_GAP, I04_REAR_LEG_RULED, I04_CHAIR_SHADE, I04_FAR_LEG, I04_THRONE_BACK, I04_HERMES_LEG],
-        'fill': [I04_ZEUS, I04_STOOL, I04_FLY_L, I04_FLY_R, I04_CLOUD_L, I04_CLOUD_LR, I04_CLOUD_C, I04_CLOUD_R, I04_GODDESS_HEAD,
-                 I04_GODDESS, I04_REAR_LEG, I04_FACE, I04_POST, I04_CUSHION, I04_ARM, I04_BOLT, I04_FAR_LEG, I04_FAR_BRIM, I04_SPOUT, I04_SANDAL,
-                 I04_SCEPTRE],
-    },
     'iliad-book-06': {
         'src': 'app/public/art/flaxman/iliad-book-06.png',
         'erase': [(313, 379, 316, 382),   # a ruling stub against the corslet's inner line
@@ -4541,6 +4564,22 @@ PLATES = {
         'erase': [I03_LEG_RULING, I03_LEG_STUBS] + I03_SHADOW + I03_STUBS,
         'fill': [I03_LEG, I03_CLOUD, I03_DRAPE_TIP],
         # no ground line: the engraving's floor strokes survive only as three short pieces, which read as scraps
+    },
+    'iliad-book-04': {
+        'src': 'app/public/art/flaxman/iliad-book-04.png',
+        'faint': I04_SKY,
+        'erase': I04_STARS + [I04_SCEPTRE_LINE, (536, 107, 543, 115), I04_SANDAL_HATCH, I04_SHADOW, I04_SHADOW_UP,
+                  (768, 399, 776, 402)],   # a ruling end beside Hebe's hem, in the solid ground
+        'keep': I04_STARS[:1] + I04_STARS_R + I04_RAYS,
+        'holes': [((175, 160), I04_GAP_PA), ((820, 205), I04_SHOULDER), ((722, 175), I04_BACK),
+                  ((417, 380), I04_LOBE_L), ((557, 389), I04_LOBE_R)],
+        'open': [I04_THRONE, I04_FOOT, I04_SEAT, I04_CLOAK, I04_BRIM, I04_THRONE_SKY, I04_HAT_SKY, I04_UNDER_BRIM,
+                 I04_UNDER_SEAT, I04_BY_POST, I04_FLOOR_A, I04_FLOOR_B, I04_SHAFT_L],
+        'unrule': [I04_HAT_GAP, I04_REAR_LEG_RULED, I04_CHAIR_SHADE, I04_FAR_LEG, I04_THRONE_BACK, I04_HERMES_LEG]
+                  + I04_GROUND_RULED,
+        'fill': [I04_ZEUS, I04_STOOL, I04_FLY_L, I04_FLY_R, I04_CLOUD_L, I04_CLOUD_LR, I04_CLOUD_C, I04_CLOUD_R, I04_GODDESS_HEAD,
+                 I04_GODDESS, I04_REAR_LEG, I04_FACE, I04_POST, I04_CUSHION, I04_ARM, I04_BOLT, I04_FAR_LEG, I04_FAR_BRIM, I04_SPOUT, I04_SANDAL,
+                 I04_SCEPTRE, I04_CALF, I04_POCKET, I04_PRONGS_L, I04_PRONGS_R, I04_FAN, I04_CHAIR_SIDE, I04_GROUND],
     },
 }
 
