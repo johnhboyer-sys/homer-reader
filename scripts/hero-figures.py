@@ -46,22 +46,7 @@ RADIUS = 3
 SPECK = 30
 FAINT = 165
 
-# Outlines are in the plate's own pixels (900 wide).
-GAP = [(214, 203), (246, 203), (246, 177), (262, 177), (292, 180), (296, 240), (302, 262), (300, 272),
-       (284, 278), (257, 303), (256, 326), (266, 331), (237, 398), (240, 407), (201, 409.5), (199, 388),
-       (190, 330), (197, 300), (198, 262), (206, 247), (212, 225)]
-STEP = [(266, 413), (316, 354), (340, 379), (366, 401), (349, 421), (341, 440), (335, 492), (333, 499),
-        (323, 515), (186, 515), (184, 480), (172, 476), (200, 455.5), (232, 433), (240, 429), (261, 423)]
-HEM = [(30, 515), (30, 482), (58, 452), (60, 459), (86, 471), (114, 470), (114, 481), (131, 482),
-       (146, 489), (151, 494), (152, 515)]
-UNDER_AJAX = [(511, 350), (540, 381), (569, 406), (555, 431), (553, 470), (548, 492), (544, 499), (540, 515),
-              (375, 515), (369, 500), (371, 489), (397, 460), (410, 450), (420, 424), (427, 420), (450, 397),
-              (475, 375), (500, 355)]
-CROOK = [(483, 135), (506, 104), (512, 104), (552, 127), (538, 136), (532, 143), (531, 160), (533, 172),
-         (521, 165), (507, 159), (499, 151)]
 
-UNDER_SHIELDS = [(346, 284), (400, 316), (440, 298), (460, 326), (445, 344), (437, 355), (425, 372), (416, 392),
-                 (413, 403), (403, 403), (397, 382), (389, 372), (377, 348), (362, 330), (360, 320), (338, 308), (338, 296)]
 # The Sirens: between the first two; inside the piper's arm, under her flute; between her arm and the third.
 BETWEEN = [(221, 152), (246, 146), (240, 250), (222, 250)]
 PIPER = [(289, 116), (312, 113), (336, 134), (352, 150), (352, 170), (344, 182), (338, 200), (308, 204),
@@ -899,16 +884,6 @@ I05_SHIN = [(186, 274), (196, 273), (199, 280), (202, 290), (205, 300), (212, 31
             (302, 396), (298, 398), (240, 398), (230, 398), (225, 396), (220, 388), (214, 380), (208, 373), (200, 364),
             (196, 358), (188, 351), (184, 341), (180, 328), (178, 316), (178, 304), (185, 288)]
 
-# The heralds part Hector and Ajax (Iliad 7).
-# The herald's front foot, behind Hector's rear shin and right of the ruled strip by Hector's heel, its toes
-# running off the plate's bottom edge.
-I07_FOOT = [(182, 481), (184, 477), (191, 470.5), (197.5, 464), (197.5, 499), (200, 504), (206, 508), (215, 511),
-            (226, 513.5), (236, 515), (183, 515)]
-# The toes of the right-hand herald's front foot, where they run off the plate's bottom edge.
-I07_TOES = [(679, 515), (688, 511.5), (696, 508.5), (704, 505.5), (708, 505), (712, 505), (712, 515)]
-# The field between the right-hand herald's feet, under his hem.
-I07_BETWEEN = [(735, 515), (737, 503), (743, 476), (762, 475), (772, 486), (800, 488), (830, 482), (840, 480),
-               (843, 492), (839, 505), (828, 512), (820, 515)]
 
 # The Horae open the gates of heaven (Iliad 8).
 # The ruled sky, as 'open' outlines: traced by machine from a flood that runs through the ruling and stops at
@@ -3953,6 +3928,85 @@ I04_GROUND_RULED = [[(588, 364), (662, 364), (662, 424), (588, 424)],
                      (803, 340), (801, 368), (797, 372), (790, 378), (775, 382), (764, 388), (748, 384), (738, 378)],
                     [(770, 382.5), (806, 382.5), (806, 385), (770, 386.5)]]
 
+GAP = [(214, 203), (238, 203), (238, 256), (233, 256), (233, 288), (252, 288), (252, 256), (247.8, 256), (249.8, 248),
+       (251, 240), (252, 232), (254, 224), (255, 216), (256.5, 206), (258, 203), (258, 177), (262, 177), (292, 180), (296, 240), (302, 262), (300, 272),
+       (284, 278), (257, 303), (256, 326), (266, 331), (237, 398), (240, 407), (201, 409.5), (199, 388),
+       (190, 330), (197, 300), (198, 262), (206, 247), (212, 225)]
+STEP = [(266, 413), (316, 354), (340, 379), (366, 401), (349, 421), (341, 440), (335, 492), (333, 499),
+        (323, 515), (186, 515), (184, 480), (172, 476), (200, 455.5), (232, 433), (240, 429), (261, 423)]
+HEM = [(30, 515), (30, 482), (58, 452), (60, 459), (86, 471), (114, 470), (114, 481), (131, 482),
+       (146, 489), (151, 494), (152, 515)]
+UNDER_AJAX = [(511, 350), (540, 381), (569, 406), (555, 431), (553, 470), (548, 492), (544, 499), (540, 515),
+              (375, 515), (369, 500), (371, 489), (397, 460), (410, 450), (420, 424), (427, 420), (450, 397),
+              (475, 375), (500, 355)]
+CROOK = [(483, 135), (506, 104), (512, 104), (552, 127), (538, 136), (532, 143), (531, 160), (533, 172),
+         (521, 165), (507, 159), (499, 151)]
+UNDER_SHIELDS = [(346, 284), (400, 316), (440, 298), (460, 326), (445, 344), (437, 355), (425, 372), (416, 392),
+                 (413, 403), (403, 403), (397, 382), (389, 372), (377, 348), (362, 330), (360, 320), (338, 308), (338, 296)]
+# Hector's rear foot, on tiptoe behind his shin: from the greave's lower edge down between the ruled strip by
+# the herald's heel (x 178) and the instep (x 198), its toes running right under the instep's curve to their
+# tip at x 237 on the plate's bottom edge.
+I07_FOOT = [(178, 478), (176, 474), (199, 454), (198.5, 501), (201, 502), (205, 503.2), (209, 505), (211, 506),
+            (212.5, 507), (214, 508.5), (216, 509.5), (219, 510.5), (236, 510.5), (239, 512), (239, 515),
+            (180.5, 515), (180.5, 480)]
+# The ruled floor, as 'unrule' outlines laid over the contours that edge it, so the strokes come off right up to
+# each outline and leave no stubs: above Hector's rear shin; under it, between his legs; under the herald's hem;
+# under Ajax's rear foot. Each keeps a few px off the level lines in its way (the calf's top at y 406, the hem
+# and the robe's folds at y 467-478, the foot straps at y 500).
+I07_RULED = [[(195, 376), (241, 376), (236, 396), (230, 403), (195, 403)],
+             [(197, 453), (197, 497), (345, 497), (345, 440), (330, 407), (270, 407), (268, 412), (266, 418),
+              (258, 423), (250, 424)],
+             [(30, 515), (30, 490), (38, 474), (112, 471), (114, 479), (131, 479), (133, 481.5), (144, 487.5), (152, 488),
+              (157, 515)],
+             [(395, 474), (540, 474), (540, 515), (377, 515), (368, 503), (371, 490), (380, 478)]]
+# The heralds' staffs above the figures, knobs and rods, from each knob to the body it meets (the left staff to
+# Ajax's fist, the right staff to Hector's crest): opened, so no speckled lump is left inside a knob or at the
+# crossing, and kept, so they read as line, the knobs as Flaxman drew them.
+I07_STAFFS = [[(343, 24), (356, 26), (372, 31), (378, 40), (492, 92.2), (490, 99.3), (370, 48), (352, 50), (341, 42)],
+              [(341, 122), (489, 40), (493, 30), (505, 22), (516, 21), (523, 25), (520, 38), (510, 46), (497, 49),
+               (346.5, 131.5)]]
+# The shaded back of Hector's crest, engraved nearly solid black: taken off and filled, so the crest keeps its
+# whole outline instead of losing that edge to the field.
+I07_CREST_BACK = [(318, 90), (321, 80), (321.5, 73), (328, 72.5), (335, 73.5), (336, 75.5), (332, 79.5), (329.5, 82), (328.5, 88),
+                  (327.8, 95), (327.8, 104), (328.3, 111), (324, 112.5), (318.5, 108)]
+# The blade of Hector's sword, below the guard: its two edge lines run together at the point, so the cut lost
+# the last 12 px of it. Taken off and filled to the outer edges, point and all.
+I07_BLADE = [(238.5, 199), (255.5, 199), (254.5, 216), (253.5, 224), (252.5, 230), (251.5, 236), (250.5, 240),
+             (249.5, 245), (248.5, 252), (247.5, 256), (246.5, 260), (245.5, 264), (244.5, 268), (243.8, 271.5), (240, 271.5), (239.3, 268),
+             (238.5, 264)]
+I07_BLADE_LINES = [(237, 206), (257.5, 206), (246, 266.6), (238, 266.6)]
+# Round the point of that blade: GAP leaves it out, so the hole there cannot swallow the point's line, and this
+# U, 5 px wide, opens the field round it instead.
+I07_POINT = [(233, 256), (238, 256), (238, 266), (239, 270), (239.8, 276), (240, 281), (241.5, 282.2), (243, 281),
+             (243, 276), (244, 270), (245, 266), (246.2, 262), (246.2, 256), (252, 256), (252, 288), (233, 288)]
+# The foot of the V of field between the two shields' rims.
+I07_RIMS = [(434.8, 217), (439, 217), (437.2, 222), (436.4, 225.5), (435.9, 227.5), (435.4, 225.5), (434.9, 222)]
+# The field between the herald's robe and Hector's thigh, above the calf, opened right up to the robe's edge so
+# no stubs of the ruling stay on it.
+I07_ROBE_EDGE = [(198.5, 378), (226, 378), (226, 403.5), (205, 403.5), (203.5, 400), (204, 395), (202.5, 390), (200, 385)]
+# Ruled nooks of field beside Ajax's rear foot, behind the heel, under the instep and along the heel's doubled
+# line at the plate's edge: the ruling goes, and a hole takes the field back up to the contour.
+I07_NOOKS = [[(316, 502.5), (326.5, 502.5), (324.6, 507.6), (316, 507.6)],
+             [(368.5, 500.6), (375, 500.6), (375, 509), (366.6, 509), (364.6, 506.4)],
+             [(316, 508.6), (324.5, 508.6), (324.5, 515), (316, 515)]]
+# Ajax's front toes, under the heavy line of the big toe, out to its tip at the plate's edge.
+I07_AJAX_TOES = [(578, 506), (584, 509), (590, 510.5), (596, 511.5), (597.5, 512.5), (598.5, 515.5), (578, 515.5)]
+# The second toe's heavy line under it, which at hero size reads as a notch cut out of the foot.
+I07_AJAX_TOE_LINE = [(582, 511.6), (595, 511.6), (596.5, 512.5), (597.5, 513.5), (598.5, 515.5), (582, 515.5)]
+# The toes of the right-hand herald's front foot, where they run off the plate's bottom edge, taken up to the
+# top of their heavy line so the sliver under it is wide enough to stay solid.
+I07_TOES = [(677, 515), (678, 513.5), (684, 512), (690, 510.8), (694, 509.5), (698, 507.5), (702, 505.5), (708, 505), (712, 505),
+            (712, 515)]
+# The heavy lower half of that line, which leaves no paper under it for the toes to show.
+I07_TOE_LINE = [(676, 515.5), (677, 513.8), (685, 512.8), (691, 511.8), (695, 510.6), (699, 508.6), (702.5, 507), (702.5, 515.5)]
+# The little toe of his back foot, a loop at the plate's bottom edge, joined to the foot.
+I07_BACK_TOE = [(818, 515.5), (820, 514), (824, 512.2), (826, 511.4), (834, 511.4), (835.5, 510), (839, 515.5)]
+# The heavy strokes inside that toe, which break it into specks at hero size.
+I07_BACK_TOE_LINES = [(820, 515.5), (823.5, 513), (826, 512.3), (834, 512.3), (835.5, 511), (838, 515.5)]
+# The field between the right-hand herald's feet, under his hem.
+I07_BETWEEN = [(735, 515), (737, 503), (743, 476), (762, 475), (772, 486), (800, 488), (830, 482), (840, 480),
+               (843, 492), (839, 505), (828, 512), (820, 515)]
+
 PLATES = {
     # The other heroes' plates, one each.
     'iliad-book-22': {
@@ -4141,23 +4195,6 @@ PLATES = {
         'loose': 0,
         # the rainbow's far end, drawn in dashes too short to count as marks
         'keep': [[(560, 60), (900, 60), (900, 330), (800, 330), (700, 250), (560, 200)]],
-    },
-    'iliad-book-07': {
-        'src': 'app/public/art/flaxman/iliad-book-07.png',
-        # the last ruled lines, too close together to pick out; the ruled strip beside Hector's rear foot, and the line that edges it
-        'erase': [(188, 497, 320, 515), [(173, 483), (179, 483), (182, 497), (184, 505), (184, 515), (168, 515), (170, 500), (171, 490)]],
-        'hatch': [GAP, STEP, HEM, UNDER_AJAX],
-        'holes': [((400, 120), None),        # under the crossed staffs
-                  ((225, 330), GAP),         # between the herald and Hector
-                  ((290, 400), STEP),
-                  ((780, 500), I07_BETWEEN),   # between the right-hand herald's feet
-                  ((90, 497), HEM),
-                  ((460, 440), UNDER_AJAX),
-                  ((510, 130), CROOK),       # inside Ajax's raised arm
-                  ((400, 340), UNDER_SHIELDS)],
-        # the feet run off the plate: its bottom edge shuts them, but for the two gaps of floor
-        'close': [[(0, 514), (166, 514)], [(181, 514), (642, 514)], [(688, 514), (899, 514)]],
-        'fill': [I07_FOOT, I07_TOES],
     },
     'iliad-book-08': {
         'src': 'app/public/art/flaxman/iliad-book-08.png',
@@ -4580,6 +4617,34 @@ PLATES = {
         'fill': [I04_ZEUS, I04_STOOL, I04_FLY_L, I04_FLY_R, I04_CLOUD_L, I04_CLOUD_LR, I04_CLOUD_C, I04_CLOUD_R, I04_GODDESS_HEAD,
                  I04_GODDESS, I04_REAR_LEG, I04_FACE, I04_POST, I04_CUSHION, I04_ARM, I04_BOLT, I04_FAR_LEG, I04_FAR_BRIM, I04_SPOUT, I04_SANDAL,
                  I04_SCEPTRE, I04_CALF, I04_POCKET, I04_PRONGS_L, I04_PRONGS_R, I04_FAN, I04_CHAIR_SIDE, I04_GROUND],
+    },
+    'iliad-book-07': {
+        'src': 'app/public/art/flaxman/iliad-book-07.png',
+        # the last ruled lines, too close together to pick out; the ruled strip beside Hector's rear foot, and the line that edges it
+        'erase': [(188, 497, 320, 515), [(173, 483), (179, 483), (182, 497), (184, 505), (184, 515), (168, 515), (170, 500), (171, 490)],
+                  I07_CREST_BACK, I07_BLADE_LINES,
+                  # stubs of ruling left on contours: by Hector's calf, the left herald's back leg, Ajax's rear leg
+                  (202, 405, 214, 407), (35, 490, 44, 495), (41, 500, 48, 505), (326, 497, 330, 500), (329, 472, 335, 481),
+                  # the heavy lines inside the toes at the bottom edge, and a speck off the tip of Ajax's front toe
+                  I07_AJAX_TOE_LINE, (599, 513, 608, 516), I07_TOE_LINE, I07_BACK_TOE_LINES],
+        'open': I07_STAFFS + [I07_POINT, I07_RIMS, I07_ROBE_EDGE] + I07_NOOKS,
+        'keep': I07_STAFFS,
+        'hatch': [GAP, STEP, HEM, UNDER_AJAX],
+        'unrule': I07_RULED,
+        'holes': [((225, 330), GAP),         # between the herald and Hector
+                  ((290, 400), STEP),
+                  ((780, 500), I07_BETWEEN),   # between the right-hand herald's feet
+                  ((90, 497), HEM),
+                  ((460, 440), UNDER_AJAX),
+                  ((510, 130), CROOK),       # inside Ajax's raised arm
+                  ((400, 340), UNDER_SHIELDS),
+                  ((320, 505), I07_NOOKS[0]),   # behind Ajax's rear heel
+                  ((369, 503), I07_NOOKS[1]),   # under its instep
+                  ((319, 511), I07_NOOKS[2])],  # beside its heel, at the edge
+        # the feet run off the plate: its bottom edge shuts each one, and the floor between them stays open
+        'close': [[(24, 514), (43, 514)], [(148, 514), (166, 514)], [(179, 514), (240, 514)], [(320, 514), (371, 514)],
+                  [(542, 514), (604, 514)], [(676, 514), (735, 514)], [(822, 514), (853, 514)]],
+        'fill': [I07_FOOT, I07_TOES, I07_CREST_BACK, I07_BLADE, I07_AJAX_TOES, I07_BACK_TOE],
     },
 }
 
