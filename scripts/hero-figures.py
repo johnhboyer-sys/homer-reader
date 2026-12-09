@@ -24,7 +24,7 @@ point in such a gap, flooded out to the engraved lines, with an optional
 outline the flood may not leave (the lines have breaks). HATCH outlines mark
 Flaxman's ruled ground shading under the duel: inside them the ruled strokes
 do not stop a flood, and whatever ink a hole swallows comes off the plate too.
-ERASE boxes and outlines take off ink outright; FAINT, OPEN, FILL and CLOSE
+ERASE boxes and outlines take off ink outright; FAINT, UNRULE, OPEN, FILL and CLOSE
 are the hand tools for a plate the flood cannot read (see cut()). Ink that touches no body is plate dirt and
 is dropped, except below LOOSE, where the Sirens' flowers and bones lie apart
 on the shore; there a mark goes only if it is smaller than SPECK pixels. FADE lets the Sirens' plate run out softly at its sides, where
@@ -2779,6 +2779,21 @@ def runs(mask: np.ndarray, length: int, axis: int) -> np.ndarray:
     return out
 
 
+def slant(mask: np.ndarray, length: int, way: int) -> np.ndarray:
+    """Pixels of `mask` that lie in a diagonal run of at least `length`; `way` 1 falls to the right, -1 to the left."""
+    h, w = mask.shape
+    pad = np.zeros((h + 2 * length, w + 2 * length), dtype=bool)
+    pad[length:length + h, length:length + w] = mask
+    out = np.zeros_like(mask)
+    for start in range(length):
+        whole = np.ones_like(mask)
+        for i in range(length):
+            d = i - start
+            whole &= pad[length + d:length + d + h, length + way * d:length + way * d + w]
+        out |= whole
+    return out
+
+
 def as_img(mask: np.ndarray) -> Image.Image:
     return Image.fromarray((mask * 255).astype('uint8')).copy()   # a copy: fromarray's image cannot be drawn on
 
@@ -2802,7 +2817,7 @@ def strokes(ink: np.ndarray, where: np.ndarray, length: int) -> np.ndarray:
     return runs(ink, length, axis=1) & ~runs(ink, 5, axis=0) & where
 
 
-def cut(alpha: np.ndarray, hatch=(), holes=(), erase=(), faint=(), close=(), open=(), fill=()):
+def cut(alpha: np.ndarray, hatch=(), holes=(), erase=(), faint=(), unrule=(), close=(), open=(), fill=()):
     """(line, body): the plate's ink without the ground shading, and the figures' bodies."""
     h, w = alpha.shape
     rubbed = np.zeros(alpha.shape, dtype=bool)
@@ -2817,6 +2832,13 @@ def cut(alpha: np.ndarray, hatch=(), holes=(), erase=(), faint=(), close=(), ope
     core = np.array(Image.fromarray(alpha).filter(ImageFilter.MaxFilter(3)))
     for poly in faint:
         rubbed |= (core < FAINT) & outline(alpha.shape, poly)
+    # UNRULE outlines: ruling as dark as the contours, on a shape that stays (a
+    # horse in shadow, a far leg, a cloud's dark side). The ruled strokes go;
+    # the drawing they cross stays.
+    drawn = alpha > 40
+    steep = runs(drawn, 5, axis=0) | slant(drawn, 5, 1) | slant(drawn, 5, -1)
+    for poly in unrule:
+        rubbed |= grow(strokes(drawn, outline(alpha.shape, poly), 9), 1) & ~steep
     # OPEN outlines: background by hand, where shading too dark to lift fills
     # a shut-in gap (between the spokes of a wheel).
     opened = np.zeros(alpha.shape, dtype=bool)
@@ -2952,7 +2974,7 @@ for name, cfg in PLATES.items():
     if only and name not in only:
         continue
     alpha = np.array(Image.open(cfg['src']).convert('RGBA'))[..., 3]
-    line, body = cut(alpha, **{k: cfg[k] for k in ('hatch', 'holes', 'erase', 'faint', 'close', 'open', 'fill') if k in cfg})
+    line, body = cut(alpha, **{k: cfg[k] for k in ('hatch', 'holes', 'erase', 'faint', 'unrule', 'close', 'open', 'fill') if k in cfg})
     ink = line > 40
     solid = shrink(body, 3)                      # the bodies without the loose lines
     keep = attached(ink | body, solid)
