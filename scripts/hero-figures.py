@@ -27,7 +27,8 @@ do not stop a flood, and whatever ink a hole swallows comes off the plate too.
 ERASE boxes and outlines take off ink outright; FAINT, UNRULE, OPEN, FILL and CLOSE
 are the hand tools for a plate the flood cannot read (see cut()). Ink that touches no body is plate dirt and
 is dropped, except below LOOSE, where the Sirens' flowers and bones lie apart
-on the shore; there a mark goes only if it is smaller than SPECK pixels. FADE lets the Sirens' plate run out softly at its sides, where
+on the shore; there a mark goes only if it is smaller than SPECK pixels. KEEP outlines hold loose ink that is
+picture whatever its size (a starry sky, the rays of a glory). FADE lets the Sirens' plate run out softly at its sides, where
 the scan's frame cuts the shore and the ship.
 
 Needs Pillow and numpy; neither is a build dependency, and the output is
@@ -519,23 +520,6 @@ I14_DIRT = [(25, 368, 31, 372), (582, 376, 587, 380), (574, 378, 583, 384), (213
     (173, 881, 177, 885), (593, 893, 598, 897)]
 
 
-# Sleep and Death bear Sarpedon home (Iliad 16).
-# The plate's frame rule at the left.
-I16_FRAME = (19, 0, 31, 537)
-# The ruled sky, line by line where it runs up to Death's helmet, the small wing and Sleep's arm.
-I16_SKY = [(31, 30, 500, 158), (499, 146, 505, 155), (31, 158, 435, 172), (31, 172, 438, 190), (436, 181, 450, 189),
-           (186, 194, 210, 206), [(266, 195), (470, 195), (490, 197), (503, 200), (503, 205), (266, 205)],
-           (284, 213, 510, 222)]
-# Sleep's far leg, ruled for shadow: kept as a solid shape.
-I16_LEG = [(578, 321), (604, 321), (620, 333), (625, 342), (640, 343), (652, 348), (658, 351), (650, 357), (640, 363),
-           (624, 373), (610, 381), (602, 386), (600, 368), (596, 358), (585, 352), (577, 347), (573, 338)]
-# Its foot, a thin wedge beyond the ruling.
-I16_FOOT = [(650, 349), (668, 355), (690, 362), (668, 361), (650, 357)]
-# The hill and the town of Lycia at the foot of the plate, cut by its lower edge.
-I16_HILL = [(31, 506), (45, 503), (60, 500), (70, 501), (85, 503), (100, 510), (112, 517), (125, 513), (132, 509),
-            (140, 503), (146, 495), (155, 491), (165, 490), (175, 493), (185, 495), (195, 500), (205, 505), (212, 510),
-            (222, 512), (232, 518), (242, 523), (252, 530), (260, 537), (31, 537)]
-
 # The Horae open the gates of heaven (Iliad 8).
 # The ruled sky, as 'open' outlines: traced by machine from a flood that runs through the ruling and stops at
 # the engraved contours, 1 px short of them (a few outlines pass round a figure and back, to leave it out).
@@ -694,22 +678,6 @@ I08_CLOUDS = [[(125, 50), (170, 52), (185, 38), (230, 38), (245, 22), (290, 0), 
               (416, 26, 423, 31), (671, 352, 680, 355), (119, 221, 128, 262), (143, 299, 150, 307)]
 # The shading at the near end of the chariot's rail.
 I08_RAIL = [(795, 208), (804, 205), (808, 214), (808, 229), (803, 236), (797, 232), (794, 221)]
-
-
-# Iliad 18: the ruled sea round the Nereids
-I18_SEA_LEFT = [(0, 385), (44, 385), (38, 395), (32, 405), (30, 420), (31, 435), (35, 445), (43, 452), (50, 458),
-                (58, 468), (60, 478), (58, 490), (55, 494), (40, 498), (20, 503), (3, 510), (0, 511)]
-I18_SEA_FACE = [(76, 384), (113, 383), (118, 392), (123, 403), (129, 412), (130, 416), (120, 418.5), (110, 421.5),
-                (100, 424.5), (92, 427), (81, 425), (80, 402), (76, 393)]
-I18_SEA_BELLY = [(164, 514), (175, 510.5), (190, 508.5), (197, 510), (200, 515), (199, 521.5), (180, 522.5), (163, 522.5)]
-I18_SEA_LOW = [(153, 556), (160, 556), (170, 567), (184, 585), (150, 585), (152, 575), (153, 565)]
-I18_SEA_BOTTOM = [(244, 557), (252, 551), (262, 546), (272, 541), (283, 536), (292, 531), (299, 528), (318, 527),
-                  (330, 524), (338, 515), (345, 509), (360, 505), (380, 499), (400, 488), (420, 478), (440, 468),
-                  (460, 458), (580, 470), (585, 520), (640, 520), (640, 585), (258, 585), (248, 570)]
-# the Nereid's legs under the water, between the drapery and the plate's foot: body, its ruling off
-I18_LEGS = [(161, 555), (238, 553), (253, 585), (190, 585)]
-I18_LEGS_RULING = [[(165, 556), (191, 557), (198, 570), (207, 585), (193, 585), (184, 575), (174, 565)],
-                   [(197, 557), (237, 556), (243, 570), (251, 585), (213, 585), (205, 570)]]
 
 
 # The gods enter the battle (Iliad 20).
@@ -872,36 +840,6 @@ O14_STICK_IN = [(541, 285), (549, 285), (545.5, 300), (536.5, 320), (530, 340), 
                 (505.5, 420), (500, 440), (494, 460), (489.5, 480), (486.5, 500), (480, 520), (475, 538), (464.5, 538),
                 (469.5, 520), (474.5, 500), (481.5, 480), (487.5, 460), (491, 440), (497, 420), (502.5, 400), (509.5, 380),
                 (518, 360), (524.5, 340), (530, 320), (536.5, 300)]
-
-
-# Hector's body prepared before Priam (Iliad 24).
-# The leaning man's far leg, ruled dark: the ruling goes, the leg stays body.
-I24_FAR_LEG = [(200, 217), (210.5, 217), (210.5, 237), (208, 261), (203, 279), (199, 285), (190, 290), (183, 295),
-               (176, 299), (162, 310), (155, 315), (149, 320), (145, 327), (144, 331), (146, 337), (150, 342),
-               (135, 342), (133, 337), (133, 331), (137, 321), (155, 301), (158, 297), (163, 291), (171, 281),
-               (187, 261), (196, 237)]
-# Priam's cap: its right side is drawn in dashes.
-I24_CAP = [(87.5, 79), (90, 75.5), (94, 75.5), (96.5, 78), (97, 82), (103, 83), (113, 85), (118, 89), (117, 99),
-           (91, 113), (86.5, 107), (83.5, 96), (85.5, 86)]
-# Ruled shading on the leaning man's helmet; ruled folds of cloth at his waist and by his knee, on Hector's shroud.
-I24_HELMET = [(324, 99), (340, 103), (343, 112), (325, 112)]
-I24_WAIST = [(207, 150), (238, 150), (238, 174), (207, 174)]
-I24_KNEE = [(259.5, 238), (262, 242), (262, 249), (258, 253), (251.5, 257), (246.5, 261), (242.5, 265),
-            (242.5, 271), (237, 272), (235, 274), (235, 270), (237.5, 265), (241.5, 259), (246, 253), (252, 246),
-            (256, 240)]
-# Shut-in shadow: between the leaning man's arm and his face.
-I24_BY_HEAD = [(280, 133), (289, 133), (292, 156), (276, 156)]
-# Beside the bowed women: between the end of the top logs and a log end below it, and their heads.
-I24_WEDGE = [(642, 290), (657, 291), (664, 302), (664.5, 308), (660, 315), (654.5, 322), (651, 326), (647, 331),
-             (643, 336), (639.5, 341), (636.5, 345), (636, 347.5), (632.5, 347.5), (632, 338), (630, 332), (633, 328.5),
-             (638, 326.5), (641, 321), (642, 313)]
-# Under the kneeling woman, cross-hatched: between the log end and her knee.
-I24_UNDER = [(723, 392), (732, 387), (750, 395), (772, 410), (776, 415), (777, 422), (723, 422)]
-# The shadow she casts behind her, ruled with no outline of its own, right of her cloak's edge.
-I24_SHADOW = [(848, 338), (854, 338), (857, 355), (861, 372), (864, 385), (870, 393), (873, 399), (846, 399),
-              (844, 390), (844, 375), (845, 360), (847, 348)]
-# The sole of her foot at the plate's edge, ruled solid dark: body, without the ruling.
-I24_SOLE = [(879, 406), (886, 407), (899, 412), (899, 424), (889, 424), (882, 414)]
 
 
 # Hermes leads the shades of the suitors (Odyssey 24).
@@ -1128,7 +1066,10 @@ I04_STARS = [[(30, 0), (110, 0), (110, 30), (85, 50), (70, 65), (60, 80), (52, 1
              [(770, 0), (899, 0), (899, 140), (870, 140), (850, 135), (835, 128), (805, 128), (800, 110), (795, 85),
               (770, 85)],
              (148, 115, 168, 126)]   # a dark ruled stroke left between Poseidon and Athena
-# Hebe's back foot, heel raised: its sole is not drawn, only where the floor's ruling stops.
+# The stars at the right, one by one: the lower ones stand in the ruled sky, which stays off.
+I04_STARS_R = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in (
+    (771, 0, 784, 10), (789, 11, 804, 26), (808, 30, 824, 44), (822, 48, 840, 65), (840, 69, 851, 80),
+    (854, 85, 867, 98), (880, 115, 893, 128))]
 I04_BACK_FOOT = [(611, 358), (616, 355), (626, 353), (634, 350), (642, 344), (648, 338), (656, 338), (656, 350),
                  (645, 358), (632, 362), (612, 363)]
 # Its sandal, hatched as dark as a shadow: solid, like the foot.
@@ -2861,6 +2802,111 @@ I01A_RIGHT = [(361, 0), (900, 0), (900, 423), (341.5, 423), (341.5, 404), (346.5
               (329, 288), (328, 278), (324.5, 266), (322.5, 262), (322.5, 242), (322, 238.5), (307, 238.5), (308.5, 233),
               (309.5, 228), (310, 222), (310.5, 212), (361, 212)]
 
+# Sleep and Death bear Sarpedon home (Iliad 16).
+# The plate's frame rule at the left.
+I16_FRAME = (19, 0, 27, 537)
+# The ruled sky, line by line where it runs up to Death's helmet, the small wing and Sleep's arm.
+I16_SKY = [(31, 30, 500, 158), (499, 146, 505, 155), (31, 158, 435, 172), (31, 172, 438, 190), (436, 181, 450, 189),
+           (186, 194, 210, 206), [(266, 195), (470, 195), (490, 197), (503, 200), (503, 205), (266, 205)],
+           (284, 213, 510, 222)]
+# The sky stroke that runs up under the small wing's lower edge, shutting a sliver of sky.
+I16_WING_SKY = [(450, 182), (462, 182.5), (469, 184.5), (475, 186.5), (475, 189), (450, 189)]
+# Two specks below the far wing.
+I16_SPECKS = [(507, 213, 514, 220)]
+# Sleep's far leg, ruled for shadow from his hip down to the foot, and the ruled patch above it under
+# Sarpedon's beard: solid, with the ruling lifted and the lines inside kept.
+I16_LEG_RULE = [(575, 321), (605, 321), (614, 329), (637, 343), (655, 351), (674, 356), (692, 361), (693, 364),
+                (684, 367), (662, 360), (640, 370), (606, 391), (598, 391), (595, 370), (588, 356), (574, 348)]
+I16_LEG = [(579, 324), (604, 323), (615, 329), (638, 341), (656, 348), (675, 353), (695, 360), (696, 363),
+           (692, 366), (684, 366), (678, 362), (675, 357), (662, 358), (650, 362), (637, 368), (618, 378),
+           (604, 387), (598, 390), (596, 370), (589, 355), (577, 348), (573, 338)]
+# Short strokes of that ruling shut between two fold lines, too short for 'unrule'.
+I16_LEG_STUBS = [(606.5, 322), (609, 322), (616.5, 333), (606.5, 333)]
+# The hill and the town of Lycia at the foot of the plate, cut by its lower edge and by the frame.
+I16_HILL = [(26, 509), (31, 506), (45, 503), (60, 500), (70, 501), (85, 503), (100, 510), (112, 517), (125, 513), (132, 509),
+            (140, 503), (146, 495), (155, 491), (165, 490), (175, 493), (185, 495), (195, 500), (205, 505), (212, 510),
+            (222, 512), (232, 518), (242, 523), (252, 530), (260, 537), (26, 537)]
+
+# Iliad 18: the ruled sea round the Nereids
+I18_SEA_LEFT = [(0, 385), (44, 385), (38, 395), (32, 405), (30, 420), (31, 435), (35, 444), (44, 447), (52, 449.5),
+                (60, 454.5), (63, 458), (62, 462), (59.5, 470), (58.5, 480), (58, 490), (55, 494), (40, 498), (20, 503),
+                (3, 510), (0, 511)]
+I18_SEA_FACE = [(73, 384), (113, 383), (118, 392), (123, 403), (129, 412), (130, 416), (120, 418.5), (110, 421.5),
+                (100, 424.5), (92, 427), (82, 425), (82, 420), (80, 413), (77, 406), (73.5, 401), (72, 396)]
+# the sea under the lowest Nereid's breast, between it and the drapery: its top follows her contour
+I18_SEA_BELLY = [(162, 515.5), (170, 513.5), (178, 512.8), (188, 512.8), (194, 513.3), (198, 516), (201, 520),
+                 (190, 521.5), (175, 522), (162, 522)]
+I18_SEA_LOW = [(153, 556), (160, 556), (170, 567), (184, 585), (150, 585), (152, 575), (153, 565)]
+# the sea below the drapery's tail and the legs: its upper edge follows the drapery's lower contour
+I18_SEA_BOTTOM = [(252, 551), (262, 546), (272, 541), (283, 536), (292, 531), (299, 527.5), (305, 526),
+                  (320, 523.3), (335, 521.6), (343, 521), (348, 518.5), (352, 516), (356, 513.5), (361, 510.5),
+                  (368, 505.5), (376, 500), (384, 493.5), (392, 486), (400, 488), (420, 478), (440, 468), (460, 458), (580, 470), (585, 520), (640, 520), (640, 585), (259.5, 585), (250, 570), (245, 557)]
+# the stubs of sea ruling on the back of the upper-left Nereid's hair
+I18_HAIR_RULE = [(22, 399), (42, 398), (45, 403), (41, 415), (41, 440), (45, 446), (22, 446)]
+# the Nereid's legs under the water, between the drapery and the plate's foot: body, its ruling off, with the
+# sea's stubs against their outer contours
+I18_LEGS = [(161, 555), (238, 553), (253, 585), (190, 585)]
+I18_LEGS_RULING = [(150, 557), (262, 556), (272, 585), (150, 585)]
+# what is left of that ruling inside the two legs, rubbed out between their contours
+I18_LEGS_IN = [[(167, 557.5), (190, 557.5), (210, 584.5), (192, 584.5)],
+               [(195.5, 557.5), (238.5, 557.5), (253, 584.5), (215, 584.5)]]
+
+# Hector's body prepared before Priam (Iliad 24).
+# The leaning man's far leg, ruled dark: the leg stays body.
+I24_FAR_LEG = [(200, 217), (210.5, 217), (210.5, 237), (208, 261), (203, 279), (199, 285), (190, 290), (183, 295),
+               (176, 299), (162, 310), (155, 315), (149, 320), (145, 327), (144, 331), (146, 337), (150, 342),
+               (135, 342), (133, 337), (133, 331), (137, 321), (155, 301), (158, 297), (163, 291), (171, 281),
+               (187, 261), (196, 237)]
+# Its ruling, as dark in places as the contours, rubbed out between the leg's two contours (with the faint
+# upper stretch of its right contour, which only ruled ends drew).
+I24_FAR_LEG_RULE = [(202.5, 214), (215, 214), (215, 250), (209.5, 255), (207.5, 262), (206.5, 271), (203.5, 280),
+                    (199, 286), (187.5, 292), (183.5, 295), (181.5, 298), (174.5, 301), (166.5, 307), (152.5, 316),
+                    (147.5, 322), (145.5, 328), (145.5, 334), (149.5, 340), (152.5, 345.5), (136.5, 345.5),
+                    (133.5, 340), (132.5, 334), (131.5, 328), (135.5, 322), (141.5, 316), (148.5, 307), (153.5, 301),
+                    (156.5, 298), (164, 289), (174.5, 280), (183, 271), (186.5, 262), (190.5, 253), (193, 244),
+                    (196.5, 232), (199.5, 220)]
+# Priam's cap: its right side is drawn in dashes.
+I24_CAP = [(87.5, 79), (90, 75.5), (94, 75.5), (96.5, 78), (97, 82), (103, 83), (113, 85), (118, 89), (117, 99),
+           (91, 113), (86.5, 107), (83.5, 96), (85.5, 86)]
+# The back of the leaning man's cap, hanging behind his head, ruled: solid, its light ruling lifted ('faint'),
+# the little knot on it kept.
+I24_FLAP = [(324.5, 98.5), (331, 98.5), (336, 100.5), (339, 104), (340, 108), (340.5, 114.5), (339, 116.5),
+            (334.5, 117.5), (332, 119), (331.5, 124), (330, 129), (325, 131), (323.5, 120), (323.5, 104)]
+I24_FLAP_RULE = [(324, 99.5), (331, 99.5), (337, 102), (341, 107), (341, 112), (333, 112), (333, 131), (324, 131)]
+# The shadow under his jaw, lightly ruled: solid, the ruling lifted, ending in a soft edge where the ruling stops.
+I24_CHIN = [(292, 133), (300, 131), (316, 128), (322, 125), (331, 125), (331.5, 130), (330, 134), (322, 138),
+            (312, 142), (301, 143), (294, 141)]
+I24_CHIN_RULE = [(296, 136), (330, 130), (330, 134), (322, 139), (312, 143), (296, 143)]
+# His far arm, reaching down from under his face to Hector's head, lightly ruled: solid, the ruling lifted.
+I24_FAR_ARM = [(283, 133), (290, 135), (291.5, 140), (292, 150), (293, 157.5), (286, 158), (277, 158), (277, 150),
+               (278.5, 142), (280, 136)]
+I24_FAR_ARM_RULE = [(278, 137), (291, 137), (293, 157), (276, 157)]
+# Ruled folds of cloth at his waist and by his knee, on Hector's shroud.
+I24_WAIST = [(207, 150), (238, 150), (238, 174), (207, 174)]
+I24_KNEE = [(259.5, 238), (262, 242), (262, 249), (258, 253), (251.5, 257), (246.5, 261), (242.5, 265),
+            (242.5, 271), (237, 272), (235, 274), (235, 270), (237.5, 265), (241.5, 259), (246, 253), (252, 246),
+            (256, 240)]
+# Beside the bowed women: between the end of the top logs and a log end below it, and their heads.
+I24_WEDGE = [(642, 290), (657, 291), (664, 302), (664.5, 308), (660, 315), (654.5, 322), (651, 326), (647, 331),
+             (643, 336), (639.5, 341), (636.5, 345), (636, 347.5), (632.5, 347.5), (632, 338), (630, 332), (633, 328.5),
+             (638, 326.5), (641, 321), (642, 313)]
+# Under the kneeling woman, cross-hatched: between the log end and her knee.
+I24_UNDER = [(723, 392), (732, 387), (750, 395), (772, 410), (776, 415), (777, 422), (723, 422)]
+# The fall of her cloak behind her, ruled dark with its folds drawn over the ruling: solid, the ruling off.
+I24_CLOAK = [(845, 330), (849.5, 334), (851, 340), (852, 346), (853, 352), (855, 358), (856.5, 364), (857.5, 370),
+             (858.5, 376), (860.5, 382), (862.5, 388), (866, 394), (869, 400), (874, 404), (880, 405.5), (878, 408),
+             (860, 408), (845, 407), (838, 400), (838, 340)]
+# Its ruling is packed too close for 'unrule' (the strokes stack into upright runs): rubbed out between the
+# line of her back and the cloak's outer contour.
+I24_CLOAK_RULE = [(848, 335), (851, 336), (852, 345), (853.5, 352), (855, 360), (857, 370), (859, 380), (861.5, 388),
+                  (865, 394), (868, 399), (874, 403), (860, 403), (845, 402), (844.5, 390), (844.5, 370), (845.5, 355),
+                  (848, 345)]
+# The dark end of her cloak on the ground beyond her foot, running off the plate's right edge, ruled too close
+# for 'unrule': body, its ruling rubbed out, down to where it leaves the plate.
+I24_SOLE = [(879, 405.5), (886, 407), (899, 412), (899, 444), (894.5, 432.5), (889, 419), (883, 410)]
+# The bottom course of logs, cut by the plate's edge: solid up to and over the join with the course above.
+I24_LOGS = [(0, 449), (150, 449), (160, 444), (610, 444), (620, 449), (900, 449), (900, 473), (0, 473)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -3005,23 +3051,12 @@ PLATES = {
         'erase': I14_RULING + I14_DIRT + [(0, 0, 3, 17)],   # and a scratch on the plate's left edge
         'fill': [I14_LEFT_WING, I14_RIGHT_WING, I14_BELOW, I14_HOOD],
     },
-    'iliad-book-16': {
-        'src': 'app/public/art/flaxman/iliad-book-16.png',
-        'erase': [I16_FRAME] + I16_SKY + [I16_LEG],
-        'fill': [I16_LEG, I16_FOOT, I16_HILL],
-    },
     'iliad-book-08': {
         'src': 'app/public/art/flaxman/iliad-book-08.png',
         'open': I08_SKY + [I08_MUZZLE_SKY, I08_HAND_GAP, I08_ARM_GAP, I08_FORELEGS] + I08_WHEEL + I08_HOOVES,
         'holes': [((588, 164), None)],   # between the reins and the horse's back
         'fill': [I08_ARM_2, I08_ARM_3],
         'erase': I08_FRAME + I08_STARS + [I08_BAND, I08_RAIL] + I08_CLOUDS,
-    },
-    'iliad-book-18': {
-        'src': 'app/public/art/flaxman/iliad-book-18.png',
-        'open': [I18_SEA_LEFT, I18_SEA_FACE, I18_SEA_BELLY, I18_SEA_LOW, I18_SEA_BOTTOM],
-        'erase': I18_LEGS_RULING,
-        'fill': [I18_LEGS],
     },
     'iliad-book-20': {
         'src': 'app/public/art/flaxman/iliad-book-20.png',
@@ -3058,15 +3093,6 @@ PLATES = {
         'erase': O14_SEAT_RULING + O14_GROUND + O14_SEA + [O14_STICK_IN],
         'fill': [O14_SEAT, O14_STICK, O14_FOLD, O14_CORNER],
         'open': [O14_LEGS, O14_WEDGE],
-    },
-    'iliad-book-24': {
-        'src': 'app/public/art/flaxman/iliad-book-24.png',
-        'erase': [(0, 0, 900, 50),   # the plate's frame rule and page numbers
-                  I24_FAR_LEG, I24_WAIST, I24_KNEE, I24_SOLE],
-        'faint': [I24_HELMET],
-        'open': [I24_BY_HEAD, I24_WEDGE, I24_UNDER, I24_SHADOW],
-        # the bottom row of logs, cut by the plate's edge; the woman's sole; Priam's cap
-        'fill': [[(0, 449), (900, 449), (900, 473), (0, 473)], I24_SOLE, I24_CAP],
     },
     'odyssey-book-24': {
         'src': 'app/public/art/flaxman/odyssey-book-24.png',
@@ -3107,6 +3133,8 @@ PLATES = {
         'open': I05_SKY,
         'fill': [I05_SHIN, I05_CREST, I05_STRIPS, I05_FILL_UP, I05_FILL_LOW, I05_BATTLE],
         'loose': 0,
+        # the rainbow's far end, drawn in dashes too short to count as marks
+        'keep': [[(560, 60), (900, 60), (900, 330), (800, 330), (700, 250), (560, 200)]],
     },
     'iliad-book-03': {
         'src': 'app/public/art/flaxman/iliad-book-03.png',
@@ -3118,6 +3146,7 @@ PLATES = {
         'src': 'app/public/art/flaxman/iliad-book-04.png',
         'faint': I04_SKY,
         'erase': I04_STARS + [I04_SANDAL],
+        'keep': I04_STARS[:1] + I04_STARS_R,
         'holes': [((175, 160), I04_GAP_PA), ((630, 385), I04_FLOOR), ((658, 320), I04_FLOOR),
                   ((790, 340), I04_VEIL_GAP), ((820, 205), I04_SHOULDER), ((722, 175), I04_BACK)],
         'open': [I04_THRONE, I04_FOOT, I04_SEAT, I04_CALF, I04_WEDGE, I04_CLOAK, I04_BRIM],
@@ -3263,6 +3292,7 @@ PLATES = {
         'src': 'app/public/art/flaxman/iliad-book-02.png',
         'close': [[(126, 627), (806, 627)]],   # the clouds and the Dream run off the plate's foot
         'erase': [I02_SKY_A, I02_SKY_B, I02_DOTS, I02_STAR] + I02_THRONE + I02_KNOB,
+        'keep': [I02_SKY_A, I02_SKY_B],        # the stars and the arcs of heaven, off for the flood, back as line
         'fill': [I02_SPEAR, I02_KNOB_BODY],
     },
     'iliad-book-19': {
@@ -3392,6 +3422,31 @@ PLATES = {
         'open': I01A_UNDER + [I01A_RIGHT],
         'fill': I01A_BLOCK + [I01A_STAND_LEGS, I01A_PLUME, I01A_STOOL, I01A_GROUND],
         'crop': (40, 40, 362, 416),
+    },
+    'iliad-book-16': {
+        'src': 'app/public/art/flaxman/iliad-book-16.png',
+        'erase': [I16_FRAME, I16_WING_SKY, I16_LEG_STUBS] + I16_SKY + I16_SPECKS,
+        'unrule': [I16_LEG_RULE],
+        'fill': [I16_LEG, I16_HILL],
+    },
+    'iliad-book-18': {
+        'src': 'app/public/art/flaxman/iliad-book-18.png',
+        'open': [I18_SEA_LEFT, I18_SEA_FACE, I18_SEA_BELLY, I18_SEA_LOW, I18_SEA_BOTTOM],
+        'unrule': [I18_HAIR_RULE, I18_LEGS_RULING],
+        'erase': I18_LEGS_IN,
+        'close': [[(188, 584), (258, 584)]],   # the legs run off the plate's foot
+        'fill': [I18_LEGS],
+    },
+    'iliad-book-24': {
+        'src': 'app/public/art/flaxman/iliad-book-24.png',
+        'erase': [(0, 0, 900, 50),   # the plate's frame rule and page numbers
+                  I24_FAR_LEG_RULE, I24_WAIST, I24_KNEE, I24_CLOAK_RULE, I24_SOLE],
+        'faint': [I24_FLAP_RULE, I24_CHIN_RULE, I24_FAR_ARM_RULE],
+        'open': [I24_WEDGE, I24_UNDER],
+        # the end of her cloak: its upper contour, broken where its ruling is rubbed out, and the plate's edge
+        'close': [[(868, 404), (879, 405), (887, 406.5), (899, 411.5), (899, 452)]],
+        # the bottom row of logs, cut by the plate's edge; the end of her cloak; Priam's cap
+        'fill': [I24_LOGS, I24_SOLE, I24_CAP, I24_FAR_LEG, I24_FAR_LEG_RULE, I24_FLAP, I24_CHIN, I24_FAR_ARM, I24_CLOAK],
     },
 }
 
@@ -3604,9 +3659,17 @@ for name, cfg in PLATES.items():
         continue
     alpha = np.array(Image.open(cfg['src']).convert('RGBA'))[..., 3]
     line, body = cut(alpha, **{k: cfg[k] for k in ('hatch', 'holes', 'erase', 'faint', 'unrule', 'close', 'open', 'fill') if k in cfg})
+    # KEEP outlines: loose ink that is picture (a starry sky, the rays of a glory). It comes back as line once
+    # the bodies are found, whatever an erase outline took for the flood's sake, and stays though it touches no body.
+    picture = np.zeros(alpha.shape, dtype=bool)
+    for poly in cfg.get('keep', ()):
+        picture |= outline(alpha.shape, poly)
+    picture[[0, 1, -2, -1]] = picture[:, [0, 1, -2, -1]] = False   # not the scan's frame along the plate's edge
+    picture &= ~grow(body, 2)                    # nor ink taken off a body
+    line = np.where(picture, alpha, line)
     ink = line > 40
     solid = shrink(body, 3)                      # the bodies without the loose lines
-    keep = attached(ink | body, solid)
+    keep = attached(ink | body, solid) | (ink & picture)
     if 'loose' in cfg:
         below = np.zeros_like(ink)
         below[cfg['loose']:] = True
