@@ -3850,25 +3850,25 @@ I19_SHEET = [(544, 405), (707.5, 405), (707.5, 417), (710, 422), (716.5, 427), (
              (662.5, 460), (660.5, 458), (659.5, 456), (656.5, 454), (652.5, 452), (653.5, 450),
              (651.5, 448), (648.5, 446), (645.5, 444), (643.5, 442), (641.5, 440), (638.5, 438),
              (638.5, 437.6), (545, 437.6), (546, 421), (544, 412)]
-# Below the hem the ruled ground and the shadows on it are background (owner, 2026-12-09): open, left of the
-# back leg (from Achilles' front foot, over the stool, and right of the stool down to the plate's foot) and right
-# of it (to the kneeling woman's dress). Both stop at the outer edge of the leg's contours: erasing contour ink
-# lets the outer flood into his body.
+# Below the hem the ruled ground is background (owner, 2026-12-09): open, left of the back leg (from Achilles'
+# front foot, over the stool) and right of it (to the kneeling woman's dress). NOT the two hatched shapes that
+# hang below the hem against that leg (owner, same day: "better still have the hatched legs in the areas beneath
+# the bottom of the sheet"): the cross-hatched triangle left of the leg (630-690, 449-506) and the small ruled
+# one right of it (668-690, 432-450) stay solid with their strokes; the openings stop on their outer lines.
+# They also stop at the outer edge of the leg's contours: erasing contour ink lets the outer flood into his body.
 I19_UNDER_SHEET = [[(544.5, 437.6), (638.5, 437.6), (638.5, 438), (641.5, 440), (643.5, 442), (645.5, 444),
-                    (648.5, 446), (651.5, 448), (653.5, 450), (652.5, 452), (656.5, 454), (659.5, 456),
-                    (660.5, 458), (662.5, 460), (664.5, 462), (665.5, 464), (664.5, 466), (665.5, 468),
-                    (667.5, 470), (669.5, 472), (674.5, 474), (675.5, 476), (674.5, 478), (676.5, 480),
-                    (676.5, 482), (678.5, 484), (679.5, 486), (678.5, 488), (681.5, 490), (681.5, 492),
-                    (682.5, 494), (681.5, 496), (682.5, 498), (683.5, 500), (686.5, 502), (688.5, 504),
-                    (689.5, 506.5), (632.5, 506.5), (632.5, 470.5), (631, 467.6), (535.5, 467.6), (536.5, 466),
+                    (648.5, 446), (651.5, 448), (651.5, 449.5), (646.5, 451), (645.5, 452), (644.5, 454),
+                    (643.5, 456), (642.5, 458), (642.5, 460), (641.5, 462), (640.5, 464), (640.5, 466),
+                    (639.5, 470), (638.5, 472), (636.5, 476), (635.5, 478), (634.5, 480), (633.5, 482),
+                    (632.5, 484), (632.5, 470.5), (631, 467.6), (535.5, 467.6), (536.5, 466),
                     (537.5, 465), (538.5, 464), (539.5, 463), (540.5, 462), (540.5, 448), (541.5, 447),
                     (541.5, 443), (544.5, 442)],
-                   [(667.5, 431.5), (718.6, 431.5), (718.6, 506.5), (709.5, 506.5), (709.5, 490), (707.5, 488),
+                   [(690.5, 431.5), (718.6, 431.5), (718.6, 506.5), (709.5, 506.5), (709.5, 490), (707.5, 488),
                     (707.5, 486), (706.5, 484), (703.5, 482), (700.5, 480), (698.5, 478), (697.5, 476),
                     (696.5, 474), (694.5, 472), (690.5, 470), (688.5, 468), (687.5, 466), (685.5, 464),
                     (687.5, 462), (684.5, 460), (682.5, 458), (681.5, 456), (679.5, 454), (679.5, 452),
-                    (678.5, 450), (676.5, 448), (676.5, 446), (675.5, 444), (673.5, 442), (672.5, 440),
-                    (671.5, 438), (670.5, 436), (669.5, 434), (667.5, 432)]]
+                    (680, 450), (681, 448), (682, 446), (683, 444), (685, 442), (686.5, 440), (688, 438),
+                    (690, 436), (690.5, 434)]]
 # the bier seen between his legs, above the rail's level
 I19_BIER_GAP = [(547.5, 366), (552, 371), (558, 377), (565, 384), (572, 391), (580, 398), (588, 405.5), (547.5, 405.5)]
 # Thetis' head, neck and shoulder above the shield (her contour is too broken to hold a flood)
