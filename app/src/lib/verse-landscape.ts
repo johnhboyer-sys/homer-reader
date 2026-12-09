@@ -215,7 +215,3 @@ export function verseLandscape(spec: LandscapeSpec, iliad: string[], odyssey: st
   return out;
 }
 
-/** The horizon: one line across, lifting into the far hills at the left. */
-export function horizonPath(spec: LandscapeSpec): string {
-  return pathData(spec, 0, spec.horizon, 0, -spec.bleed, spec.width + spec.bleed, 40);
-}

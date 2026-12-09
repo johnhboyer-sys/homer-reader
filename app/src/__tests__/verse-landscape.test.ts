@@ -2,7 +2,7 @@
 // The claims that matter: the Greek is never altered, cut or reordered, and
 // the rows recede the way the drawing says they do.
 import { describe, it, expect } from 'vitest';
-import { verseLandscape, horizonPath, landPath, shoreline, type LandscapeSpec } from '../lib/verse-landscape';
+import { verseLandscape, landPath, shoreline, type LandscapeSpec } from '../lib/verse-landscape';
 
 const WIDE: LandscapeSpec = { width: 1600, height: 640, horizon: 400, rows: 20, terrain: 'both', farSize: 3.8, nearSize: 12.5, bleed: 300 };
 const iliad = Array.from({ length: 400 }, (_, i) => `μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος ${i}`);
@@ -73,18 +73,6 @@ describe('verseLandscape', () => {
     const short = verseLandscape(WIDE, iliad.slice(0, 3), odyssey.slice(0, 3));
     const used = short.flatMap((r) => (r.land!.text ? r.land!.text.split(EM) : []));
     expect(used).toEqual(iliad.slice(0, 3));
-  });
-});
-
-describe('horizonPath', () => {
-  it('runs the full drawn width and lifts into the hills at the left', () => {
-    const pts = Array.from(horizonPath(WIDE).matchAll(/(-?[\d.]+) (-?[\d.]+)/g)).map((m) => [+m[1], +m[2]]);
-    expect(pts[0][0]).toBe(-300);
-    expect(pts[pts.length - 1][0]).toBe(1900);
-    const top = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
-    expect(top[1]).toBeLessThan(330);
-    expect(top[0]).toBeLessThan(200);
-    expect(Math.abs(pts[pts.length - 1][1] - 400)).toBeLessThan(3);
   });
 });
 
