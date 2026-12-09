@@ -88,21 +88,18 @@ export function clip(text: string, max: number): string {
  * picture out rather than failing the build.
  */
 export function openingSample(book: SampleBook, max = 120): { lines: { n: string; text: string }[]; english: string | null } | null {
-  const lines: { n: string; text: string }[] = [];
-  let english: string | null = null;
-  for (const seg of book.segments ?? []) {
-    for (const g of seg.greek ?? []) {
-      if (String(g.n) === '1' || String(g.n) === '2') {
-        if (String(g.n) === '1') {
-          const en = (seg.english?.text ?? '').replace(/\[\^[^\]]*\]/g, '').trim();
-          english = en ? clip(en, max) : null;
-        }
-        lines.push({ n: String(g.n), text: g.text });
-      }
+  const find = (n: string) => {
+    for (const seg of book.segments ?? []) {
+      const g = (seg.greek ?? []).find((x) => String(x.n) === n);
+      if (g) return { seg, line: { n, text: g.text } };
     }
-  }
-  lines.sort((a, b) => Number(a.n) - Number(b.n));
-  return lines.length === 2 && lines[0].n === '1' ? { lines, english } : null;
+    return null;
+  };
+  const first = find('1');
+  const second = find('2');
+  if (!first || !second) return null;
+  const en = (first.seg.english?.text ?? '').replace(/\[\^[^\]]*\]/g, '').trim();
+  return { lines: [first.line, second.line], english: en ? clip(en, max) : null };
 }
 
 /** A line's first word and the rest of it (the rest empty for a one-word line). */

@@ -186,11 +186,14 @@ const jsonLd = {
     .st-num { font-family: var(--font-display); font-size: var(--step-4); line-height: 1; color: var(--accent); }
     /* The pictures: small parts of the reader, drawn with its own tokens. */
     .st-fig { margin: 0; background: var(--col-bg); border: 1px solid var(--border); border-radius: var(--radius-2); padding: var(--space-4); box-shadow: var(--shadow-1); }
-    .st-par { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1rem; align-items: baseline; }
-    .st-par .n { font: 0.75rem/1 var(--font-ui); color: var(--text-mid); text-align: right; }
-    .st-par .gk { font-family: var(--font-greek); font-size: 1.0625rem; line-height: 1.5; color: var(--text); }
-    .st-par .en { font-size: 0.9375rem; line-height: 1.45; color: var(--text-mid); grid-row: span 2; }
-    .st-par .wide { grid-column: span 2; }
+    /* The Greek lines, then the English: side by side on a wide screen,
+       stacked on a phone, in the same order in the source. */
+    .st-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 1rem; align-items: start; }
+    .st-open.solo { grid-template-columns: minmax(0, 1fr); }
+    .st-lines { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.25rem 0.75rem; align-items: baseline; }
+    .st-lines .n { font: 0.75rem/1 var(--font-ui); color: var(--text-mid); text-align: right; }
+    .st-lines .gk { font-family: var(--font-greek); font-size: 1.0625rem; line-height: 1.5; color: var(--text); }
+    .st-open .en { font-size: 0.9375rem; line-height: 1.45; color: var(--text-mid); }
     .st-tok { background: var(--greek-active); border-radius: 3px; padding: 0 0.15em; outline: 1px solid var(--accent); }
     .st-pop { margin-top: var(--space-3); background: var(--popup-bg); border: 1px solid var(--border); border-radius: var(--radius-2); box-shadow: var(--shadow-2); padding: var(--space-3) var(--space-4); max-width: 24rem; }
     .st-pop .lem { font-family: var(--font-greek); font-size: 1.25rem; color: var(--text); }
@@ -235,10 +238,9 @@ const jsonLd = {
       .st-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5) 0; }
       .st-step > .st-fig { grid-column: 1; }
       .st-num { font-size: var(--step-3); }
-      .st-par { grid-template-columns: 1.25rem minmax(0, 1fr); }
-      /* One column of text: both Greek lines first, then the English. */
-      .st-par .en { grid-row: auto; grid-column: 2; order: 1; margin-top: 0.35rem; }
-      .st-par .wide { grid-column: auto; }
+      .st-open { grid-template-columns: minmax(0, 1fr); }
+      .st-lines { grid-template-columns: 1.25rem minmax(0, 1fr); }
+      .st-open .en { padding-left: calc(1.25rem + 0.75rem); }
     }
   </style>
   <Pwa />
@@ -287,11 +289,13 @@ const jsonLd = {
           </div>
           {opening && (
             <figure class="st-fig">
-              <div class="st-par">
-                <span class="n">{opening.lines[0].n}</span><span class="gk" lang="grc">{opening.lines[0].text}</span>{opening.english && <span class="en">{opening.english}</span>}
-                <span class="n">{opening.lines[1].n}</span><span class="gk" lang="grc">{opening.lines[1].text}</span>
+              <figcaption class="sr-only">{opening.english ? 'Iliad 1.1–2, the Greek beside the start of the English:' : 'Iliad 1.1–2 in Greek:'}</figcaption>
+              <div class:list={['st-open', { solo: !opening.english }]}>
+                <div class="st-lines">
+                  {opening.lines.map((l) => <><span class="n">{l.n}</span><span class="gk" lang="grc">{l.text}</span></>)}
+                </div>
+                {opening.english && <p class="en">{opening.english}</p>}
               </div>
-              <figcaption class="sr-only">Iliad 1.1–2, the Greek beside the start of Murray’s English.</figcaption>
             </figure>
           )}
         </div>
@@ -314,12 +318,12 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">3</span>
           <div>
             <h3 class="st-h3">Click any Greek word</h3>
-            <p class="st-p">Click a Greek word to see its dictionary form and its grammar, with a short meaning where one is on file. From the card, open the entries in <strong>LSJ</strong> and in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect without leaving the page.</p>
+            <p class="st-p">Click a Greek word to open its card, without leaving the page: its dictionary form and grammar, a short meaning, and the entries in <strong>LSJ</strong> and in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect, as far as each covers the word.</p>
             <a class="st-go" href={`${iliad1Scholar}&loc=1.1`}>Try it on <span lang="grc">μῆνιν</span> →</a>
           </div>
           <figure class="st-fig">
-            {opening && <div class="st-par" aria-hidden="true"><span class="n">{opening.lines[0].n}</span><span class="gk wide" lang="grc"><span class="st-tok">{word1}</span>{rest1}</span></div>}
             <figcaption class="sr-only">The card for <span lang="grc">μῆνιν</span>, the first word of the Iliad:</figcaption>
+            {opening && <div class="st-lines" aria-hidden="true"><span class="n">{opening.lines[0].n}</span><span class="gk" lang="grc"><span class="st-tok">{word1}</span>{rest1}</span></div>}
             <div class="st-pop">
               <div class="lem" lang="grc">μῆνις, ἡ</div>
               <div class="morph">noun · feminine accusative singular</div>
@@ -367,8 +371,8 @@ const jsonLd = {
             <a class="st-go" href={`${base}/search`}>Open search →</a>
           </div>
           <figure class="st-fig">
-            <div class="st-goto" aria-hidden="true"><b>Go to</b> 6.237, Ithaca, μῆνις <kbd class="st-key">⌘K</kbd></div>
             <figcaption class="sr-only">What Go to finds for three kinds of entry:</figcaption>
+            <div class="st-goto" aria-hidden="true"><b>Go to</b> 6.237, Ithaca, μῆνις <kbd class="st-key">⌘K</kbd></div>
             <ul class="st-list"><li><b>6.237</b> · a line, in the Iliad or the Odyssey</li><li><b>Ithaca</b> · a place</li><li><b lang="grc">μῆνις</b> · a word, with its lexicon page</li></ul>
           </figure>
         </div>
@@ -381,7 +385,7 @@ const jsonLd = {
             <a class="st-go" href={`${base}/maps/`}>Open the Atlas →</a>
           </div>
           <figure class="st-fig">
-            <figcaption class="sr-only">The four grades of certainty, and three of the Atlas pages:</figcaption>
+            <figcaption class="sr-only">The four grades of certainty, and three reference pages:</figcaption>
             <div class="st-tiers">
               <span class="pg-tier" data-certainty="certain">certain</span>
               <span class="pg-tier" data-certainty="traditional">traditional</span>
@@ -396,7 +400,7 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">7</span>
           <div>
             <h3 class="st-h3">Study the language</h3>
-            <p class="st-p">Homer’s Greek is built from repeated parts. The language pages list each book’s <strong>vocabulary</strong>, the <strong>formulas</strong>, the <strong>repetitions</strong> of whole lines, recurring <strong>phrases</strong>, and <strong>lexicon</strong> pages for most words that recur.</p>
+            <p class="st-p">Homer’s Greek is built from repeated parts. The language pages list each book’s <strong>vocabulary</strong>, the <strong>formulas</strong>, the <strong>repetitions</strong> of whole lines, recurring <strong>phrases</strong>, and <strong>lexicon</strong> pages for selected Greek headwords.</p>
             <a class="st-go" href={`${base}/vocabulary/`}>Start with a book’s vocabulary →</a>
           </div>
           <figure class="st-fig">

@@ -20,7 +20,7 @@ const template = page
 // The reader route: one file whose getStaticPaths emits /<work>/book/1..books.
 const bookRoute = path.join(pages, '[work]/book/[n].astro');
 const bookRouteSrc = existsSync(bookRoute) ? readFileSync(bookRoute, 'utf-8') : '';
-const bookRouteEmitsEveryBook = /WORKS\.flatMap\(\(w\) =>\s*Array\.from\(\{ length: w\.books \}, \(_, i\) => \(\{\s*params: \{ work: w\.id, n: String\(i \+ 1\) \}/.test(bookRouteSrc);
+const bookRouteEmitsEveryBook = /export function getStaticPaths\(\) \{\s*return WORKS\.flatMap\(\(w\) =>\s*Array\.from\(\{ length: w\.books \}, \(_, i\) => \(\{\s*params: \{ work: w\.id, n: String\(i \+ 1\) \}/.test(bookRouteSrc);
 
 /** Whether a site path (no base) is served by a page in src/pages. */
 function routeExists(p: string): boolean {
@@ -95,6 +95,10 @@ describe('the page', () => {
   });
   it('links Scholar view with the Greek on screen', () => {
     expect(page).toContain("const iliad1Scholar = `${iliad1}?mode=scholar&view=both`;");
+    // The μῆνιν link opens Il. 1.1 in Scholar view with the Greek showing.
+    expect(template).toContain('<a class="st-go" href={`${iliad1Scholar}&loc=1.1`}>Try it on <span lang="grc">μῆνιν</span> →</a>');
+    const lookup = PATHS.flatMap((p) => p.stops).find((s) => s.title === 'Try word lookup in Iliad 1');
+    expect(lookup?.path).toBe(`${workPath('iliad', 1)}?mode=scholar&view=both&loc=1.1`);
     for (const s of PATHS.flatMap((p) => p.stops)) {
       if (s.path.includes('mode=scholar')) expect(s.path, s.title).toContain('view=both');
     }
@@ -114,10 +118,11 @@ describe('contrast, both themes', () => {
     return css.slice(at, css.indexOf('\n}', at));
   };
   const BLOCKS = { light: block(':root {'), dark: block(':root[data-theme="dark"] {') };
+  // Exactly one declaration per token per block: a later one would win in the browser.
   const decl = (name: string, theme: 'light' | 'dark') => {
-    const m = BLOCKS[theme].match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
-    expect(m, `${name} in the ${theme} block`).not.toBeNull();
-    return m![1].trim();
+    const all = [...BLOCKS[theme].matchAll(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'gm'))];
+    expect(all.length, `${name} declarations in the ${theme} block`).toBe(1);
+    return all[0][1].trim();
   };
   function token(name: string, theme: 'light' | 'dark'): number[] {
     const h = decl(name, theme);
@@ -164,6 +169,7 @@ describe('the opening sample', () => {
   });
   it('is null when a line is missing, so the page leaves the picture out', () => {
     expect(openingSample({ segments: [seg([[1, 'Μῆνιν']])] })).toBeNull();
+    expect(openingSample({ segments: [seg([[1, 'a']]), seg([[1, 'a']])] })).toBeNull();
     expect(openingSample({ segments: [] })).toBeNull();
   });
   it('has no English when the segment has none', () => {
