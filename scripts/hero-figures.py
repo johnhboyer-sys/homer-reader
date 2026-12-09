@@ -938,51 +938,6 @@ O09_RULE_LEGS = [(197, 520, 203, 521), (200, 521, 203, 522), (196, 522, 205, 524
                  (137, 610, 162, 612)]
 
 
-# Hector's chariot at the trench; the Achaean in his chariot beyond (Iliad 12).
-# The plate's top rule and its numbers.
-I12_FRAME = [(0, 0, 900, 21), (160, 19, 700, 25)]
-# The far wheel of Hector's chariot, right of the near wheel: everything in it goes, then its rim and
-# upper spoke come back as solid shapes (both were ruled).
-I12_FAR_WHEEL = [(183, 369), (238, 369), (238, 418), (218, 420), (190, 425), (165, 428), (170, 420), (177, 405),
-                 (181, 390), (183, 380)]
-I12_FAR_RIM = [(219, 370), (236, 370), (236, 397), (228, 405), (218, 414), (205, 421), (192, 424), (178, 426),
-               (178, 421), (187, 417), (195, 413), (203, 409), (211, 402), (217, 391), (219, 380)]
-I12_FAR_SPOKE = [(183, 369), (216, 377), (213, 392), (207, 402), (203, 393), (196, 383), (188, 375)]
-# The ruled back row between the horses and the Achaean: two horses' heads and their bodies.
-I12_BACK_ROW = [(572, 182), (580, 180), (586, 179), (597, 184), (601, 190), (603, 205), (606, 214), (609, 206),
-                (612, 202), (615, 200), (622, 194), (630, 186), (637, 172), (645, 161), (647, 157), (651, 159),
-                (655, 162), (665, 167), (675, 180), (680, 192), (681, 200), (675, 215), (665, 235), (661, 250),
-                (657, 260), (652, 265), (655, 277), (650, 302), (642, 315), (640, 330), (640, 350), (633, 355),
-                (620, 353), (605, 350), (600, 335), (592, 315), (585, 295), (580, 280), (575, 265), (568, 245),
-                (567, 230), (569, 210), (570, 192)]
-# Ruled legs of the back row, low on the left, behind the white horse's foreleg.
-I12_BACK_LEGS = [(511, 315), (520, 310), (530, 305), (537, 298), (539, 290), (546, 288), (553, 293), (560, 300),
-                 (565, 312), (570, 325), (574, 337), (577, 347), (570, 355), (555, 357), (540, 358), (530, 357),
-                 (518, 355), (510, 352), (505, 345), (503, 335), (506, 325)]
-# The ruled slope of the trench under the Achaean's chariot.
-# Gaps at the Achaean's chariot: inside the right-hand loop of its rail, and under the box.
-I12_CAR_GAPS = [[(864, 272), (878, 271), (886, 280), (887, 290), (880, 298), (864, 299)],
-                [(681, 373), (766, 373), (766, 389), (700, 392), (681, 390)],
-                [(802, 373), (845, 373), (845, 394), (802, 394)]]
-# Between the Achaean and the man in scale armour, above and below the rail (the rails stay); and through the
-# open box of the chariot.
-I12_BETWEEN = [[(783, 205), (808, 203), (815, 230), (819, 257), (792, 257), (792, 264), (821, 264), (823, 290),
-                (825, 304), (784, 304), (782, 280), (781, 250), (782, 230)],
-               [(783, 315), (826, 315), (830, 330), (831, 342), (784, 342)]]
-I12_BOX = [(680, 312), (745, 312), (745, 346), (680, 346)]
-# The front of the Achaean's crest, whose top the plate's rule had drawn.
-I12_CREST = [(703, 30), (712, 24), (728, 21), (748, 21), (752, 30), (745, 48), (730, 50), (715, 45)]
-# The Achaean's raised arm and hand, drawn in a faint, broken line.
-I12_ARM = [(623, 67), (627, 62), (631, 55), (634, 56), (634, 66), (637, 75), (645, 78), (656, 82), (670, 87), (682, 92),
-           (697, 95), (708, 98), (715, 100), (716, 118), (708, 118), (697, 115), (682, 111), (667, 106), (652, 98), (642, 88), (633, 82),
-           (626, 74)]
-# The charioteer's head and helmet, drawn faint.
-I12_DRIVER_HEAD = [(156, 82), (157, 66), (162, 58), (167, 55), (175, 52), (181, 54), (182, 60), (187, 64), (193, 72),
-                   (195, 80), (197, 88), (196, 94), (193, 98), (191, 104), (185, 106), (178, 104), (170, 98), (162, 94),
-                   (157, 88)]
-I12_BANK = [(600, 356), (620, 361), (640, 372), (660, 386), (680, 392), (700, 394), (740, 397), (780, 400), (820, 404),
-            (850, 406), (880, 414), (900, 420), (900, 440), (600, 440)]
-
 # Circe and Odysseus (Odyssey 10).
 # The table's left leg, lion head to paw: its edge is the ends of its ruling.
 O10_LEG = [(80, 250), (100, 250), (139, 250), (140, 284), (141, 290), (141, 300), (141, 302), (142, 306), (142, 318), (146, 322), (146, 334),
@@ -1111,33 +1066,6 @@ O11_FOOT = [(645, 470), (668, 470), (670, 480), (671, 490), (664, 497), (658, 50
             (641, 521), (634, 522), (628, 519), (630, 514), (633, 509), (636, 504), (638, 499), (640, 493), (642, 486),
             (645, 480)]
 
-# Poseidon drives his sea-chariot (Iliad 13).
-# The ruled sky behind Poseidon and the two right-hand horses.
-I13_SKY = [(470, 55), (700, 55), (700, 245), (600, 245), (600, 215), (470, 215)]
-# The sky under the reins, between the third horse's chest and the fourth horse's mane.
-I13_UNDER_REINS = [(591.5, 213), (638, 207), (641, 216), (639, 229), (604, 231.5), (601.5, 234), (603, 238.5),
-                   (645, 236.5), (647, 242), (644, 249), (613, 266), (608, 258), (601, 246), (594, 236), (591, 225)]
-# Between the second horse's mane and the trident's shaft, above the chariot's post.
-I13_SHAFT = [(325, 90), (352, 90), (352, 168), (325, 168)]
-# The sea creatures' heads, faintly drawn: two at the top right, one at the bottom left; the dolphin.
-I13_FISH_TOP = [(788, 215), (797, 205), (812, 200), (825, 197), (840, 195), (850, 198), (853, 205), (846, 211), (832, 214),
-                (815, 218), (800, 222), (790, 224)]
-I13_FISH_JAWS = [(852, 256), (862, 253), (878, 254), (888, 258), (892, 265), (888, 270), (875, 272), (862, 277), (855, 280),
-                 (851, 270)]
-I13_FISH_LEFT = [(54, 343), (57, 335), (64, 330), (75, 324), (88, 321), (98, 323), (100, 340), (100, 358), (80, 361),
-                 (65, 358), (55, 352)]
-I13_DOLPHIN = [(718, 410), (724, 406), (735, 403), (742, 398), (748, 391), (760, 388), (780, 385.5), (798, 385), (805, 390),
-               (812, 396), (822, 401), (832, 405), (838, 410), (845, 418), (850, 429), (830, 428), (810, 425), (790, 422),
-               (780, 421), (760, 425), (740, 425), (728, 421), (720, 415)]
-# The fourth horse's fish tail, from its rump along the waves to its tip; its top is not drawn past x 700.
-I13_TAIL = [(612, 375), (650, 368), (698, 356), (705, 384), (720, 379), (750, 368), (780, 363), (800, 362), (820, 363.5),
-            (845, 364.5), (845, 365.5), (820, 365), (800, 364), (780, 366), (750, 371), (720, 382), (700, 393), (690, 400),
-            (660, 410), (625, 413), (608, 405), (604, 390)]
-# The ruled foot of the spray under the chariot, and the ruled shadow on the fourth horse's tail: both made solid.
-I13_FOOT = [(352, 411), (466, 411), (466, 432), (352, 432)]
-I13_TAIL_SHADE = [(646, 371), (666, 367), (672, 376), (682, 388), (687, 398), (652, 400), (647, 386)]
-I13_SPRAY = [(398, 335), (420, 335), (438, 350), (443, 372), (440, 398), (452, 412), (462, 430), (352, 430), (366, 412),
-             (368, 395), (366, 370), (378, 350)]
 
 # Sleep flees to Night (Iliad 14). Below the tops of Night's wings everything is body: her wings and mantle
 # (ruled dark), her hooded head, and the clouds Sleep lies on, which run off three edges of the plate. Only the
@@ -2394,6 +2322,126 @@ I06_STRIDE = [(742, 422), (744, 431), (748, 443), (753, 449), (758, 456), (761, 
               (701, 526), (704, 520), (707, 514), (710, 508), (714, 502), (720, 496), (720, 460), (720, 450), (725, 437),
               (731, 426)]
 
+# Hector's chariot at the trench; the Achaean in his chariot beyond (Iliad 12).
+# The plate's top rule and its numbers.
+I12_FRAME = [(0, 0, 900, 21), (160, 19, 700, 25)]
+# The far wheel of Hector's chariot, right of the near wheel, ruled dark: its rim and upper spoke stay solid
+# with their contours; the field shows between them.
+I12_FAR_WHEEL = [(178, 368), (232, 368), (232, 390), (224, 404), (212, 416), (196, 423), (180, 426), (174, 420),
+                 (176, 380)]
+I12_FAR_RIM = [(176, 366), (190, 370), (205, 376), (218, 379), (221, 375), (221, 368), (229, 368), (229, 385),
+               (226, 395), (221, 403), (214, 412), (206, 419), (196, 425), (185, 429), (174, 432), (172, 427),
+               (178, 423), (188, 419), (196, 413), (202, 405), (204, 396), (198, 388), (190, 381), (180, 375),
+               (175, 373)]
+# The far wheel's lower spoke, seen between the near wheel's spokes: its ruling.
+I12_LOW_SPOKE = [(119, 384), (125, 384), (133, 395), (141, 406), (146, 414), (141, 418), (134, 410), (126, 398)]
+I12_LOW_SPOKE_FILL = [(116, 382), (124, 380), (131, 389), (139, 400), (148, 412), (146, 419), (139, 421), (132, 411),
+                      (124, 398), (117, 388)]
+# The ruled back row between the horses and the Achaean: two horses' heads and their bodies.
+I12_BACK_ROW = [(572, 182), (580, 180), (586, 179), (597, 184), (601, 190), (603, 205), (606, 214), (609, 206),
+                (612, 202), (615, 200), (622, 194), (630, 186), (637, 172), (645, 161), (647, 157), (651, 159),
+                (655, 162), (665, 167), (675, 180), (680, 192), (681, 200), (675, 215), (665, 235), (661, 250),
+                (657, 260), (652, 265), (655, 277), (650, 302), (642, 315), (640, 330), (640, 350), (633, 355),
+                (620, 353), (605, 350), (600, 335), (592, 315), (585, 295), (580, 280), (575, 265), (568, 245),
+                (567, 230), (569, 210), (570, 192)]
+# Ruled legs of the back row, low on the left, behind the white horse's foreleg.
+I12_BACK_LEGS = [(511, 315), (520, 310), (530, 305), (537, 298), (539, 290), (546, 288), (553, 293), (560, 300),
+                 (565, 312), (570, 325), (574, 337), (577, 347), (570, 355), (555, 357), (540, 358), (530, 357),
+                 (518, 355), (510, 352), (505, 345), (503, 335), (506, 325)]
+# Under the floor, down to the bank's edge: either side of the arc of the far wheel; the edge-on wheels stay.
+I12_CAR_GAPS = [[(683, 372), (776, 372), (764, 379), (752, 386), (720, 383), (700, 382), (683, 380)],
+                [(785, 372), (822, 372), (822, 387), (800, 387), (780, 386), (762, 387), (772, 380)]]
+# Between the Achaean and the man in scale armour, from under the scales to the floor, round the rail (a slit
+# leaves it) and the box's corner post; and inside that corner of the box.
+I12_BETWEEN = [[(773, 220), (777, 207), (785, 203), (795, 207), (803, 214), (809, 222), (813, 240), (816, 258),
+                (800, 258), (787, 250), (782, 249), (782, 256), (799, 264), (818, 264), (820, 280), (822, 290),
+                (825, 300), (828, 310), (828, 342), (803, 342), (803, 306), (782, 305), (781, 300), (779, 282),
+                (772, 262), (771, 250), (772, 235)],
+               [(782, 314), (798, 314), (798, 342), (782, 342)]]
+# Inside the open box of the Achaean's chariot.
+I12_BOX = [(680, 312), (745, 312), (745, 346), (680, 346)]
+# The front of the Achaean's crest, whose top the plate's rule had drawn.
+I12_CREST = [(703, 30), (712, 24), (728, 21), (748, 21), (752, 30), (745, 48), (730, 50), (715, 45)]
+# The faint helmeted head of the man behind the Achaean, right of the crest.
+I12_BACK_HEAD = [(786, 64), (792, 61), (800, 63), (806, 68), (810, 75), (813, 84), (815, 95), (816, 105), (817, 114),
+                 (818, 122), (783, 122), (783, 72)]
+# The Achaean's raised arm and hand, drawn in a faint, broken line.
+I12_ARM = [(623, 67), (627, 62), (631, 55), (634, 56), (634, 66), (637, 75), (645, 78), (656, 82), (670, 87), (682, 92),
+           (697, 95), (708, 98), (715, 100), (716, 118), (708, 118), (697, 115), (682, 111), (667, 106), (652, 96),
+           (642, 88), (635, 85), (631, 81), (627, 76), (622, 70)]
+# The raised finger of that hand, filled to its outer lines (thinner, it would not hold).
+I12_FINGER = [(627, 52), (630, 49), (634, 51), (635, 60), (636, 68), (628, 70), (627, 60)]
+# The long shaft from the charioteer's hand to the horses' manes, drawn in two faint lines.
+I12_SHAFT = [(240, 117), (362, 122), (362, 129), (240, 125)]
+# The pole is too thin here to hold its fill: thickened a hair past its lines, or it shows a notch.
+I12_POLE = [(38, 302.5), (56, 297.5), (56, 307.5), (38, 311)]
+# Under the reins, above the kneeling horse's back, right of the hanging loop of rein (which stays).
+I12_REINS = [(252, 160), (262, 150), (350, 168), (352, 200), (300, 242), (250, 258), (239, 242), (242, 225), (245, 200),
+             (249, 175)]
+# The curve of the Achaean's rail loop, too thin to hold its fill: thickened a hair past its outer line.
+I12_LOOP = [(872, 263), (881, 265), (890, 270), (895, 277), (898, 287), (898, 295), (895, 304), (889, 311), (878, 316),
+            (872, 317), (872, 309), (879, 307), (886, 301), (888, 292), (887, 284), (883, 277), (875, 272), (872, 271)]
+# The charioteer's head and helmet, drawn faint.
+I12_DRIVER_HEAD = [(156, 82), (157, 66), (162, 58), (167, 55), (175, 52), (181, 54), (182, 60), (187, 64), (193, 72),
+                   (195, 80), (197, 88), (196, 94), (193, 98), (191, 104), (185, 106), (178, 104), (170, 98), (162, 94),
+                   (157, 88)]
+# Plain ruling in the back team, away from its drawing: the near horse's head and neck, the far horse's body.
+I12_TEAM_PLAIN = [[(577, 194), (596, 193), (600, 212), (602, 238), (604, 255), (588, 258), (578, 245), (575, 215)],
+                  [(585, 280), (600, 271), (625, 268), (645, 271), (649, 283), (646, 300), (638, 316), (633, 340),
+                   (620, 349), (612, 340), (600, 318), (590, 298)]]
+# Between the far horse's neck and the Achaean's spear, above his sword, and down to the box outside his rail.
+I12_NECK_GAP = [(684, 186), (712, 186), (710, 205), (703, 232), (698, 258), (667, 258), (666, 304), (658, 304),
+                (657, 262), (659, 250), (672, 222)]
+# The bank below its top line: the trench's ruled slope (both sides) goes; one ground line stays.
+I12_BANK = [(600, 362), (620, 362), (630, 364), (640, 367), (660, 378), (672, 386), (680, 392), (700, 392), (720, 393),
+            (740, 395), (760, 397), (780, 398), (800, 398), (820, 400), (840, 401), (850, 401), (860, 402), (870, 404),
+            (880, 407), (890, 411), (900, 415), (900, 440), (600, 440)]
+
+# Poseidon drives his sea-chariot (Iliad 13).
+# The ruled sky behind Poseidon and the two right-hand horses.
+I13_SKY = [(470, 55), (700, 55), (700, 245), (600, 245), (600, 215), (470, 215)]
+# The sky under the reins, between the third horse's chest and the fourth horse's mane.
+I13_UNDER_REINS = [(589, 213), (638, 207), (641, 216), (639, 229), (604, 231.5), (601.5, 234), (603, 238.5),
+                   (645, 236.5), (647, 242), (644, 249), (613, 266), (604, 255), (598, 243), (593, 233), (591, 223)]
+# Between the second horse's mane and the trident's shaft, above the chariot's post.
+I13_SHAFT = [(325, 90), (352, 90), (352, 168), (325, 168)]
+# The sea creatures' heads, faintly drawn: the top one at the right (and three more below), one at the bottom left;
+# the dolphin.
+I13_FISH_TOP = [(788, 215), (797, 205), (812, 200), (825, 197), (840, 195), (850, 198), (853, 205), (846, 211), (832, 214),
+                (815, 218), (800, 222), (790, 224)]
+# The two heads below it, facing apart: the left one's mouth at 763, the right one's teeth at 860.
+I13_FISH_B = [(764, 245), (770, 238), (780, 233), (790, 229), (798, 228), (803, 236), (803, 248), (790, 250), (776, 250),
+              (766, 248)]
+I13_FISH_C = [(812, 236), (816, 231), (825, 229), (835, 229), (845, 231), (852, 228), (858, 229), (860, 235), (852, 238),
+              (856, 244), (850, 248), (840, 250), (828, 248), (815, 244)]
+# The field between the heads: under the top one, between the two below, and under the right one's jaw.
+I13_FISH_GAPS = [[(806, 220), (815, 222), (825, 221), (835, 219), (845, 216), (853, 213), (858, 214), (858, 225),
+                  (850, 226), (840, 228), (830, 226), (820, 227), (812, 231), (806, 231)],
+                 [(804, 231), (810, 233), (810, 246), (804, 249)],
+                 [(828, 252), (840, 252), (850, 250), (857, 249), (855, 255), (850, 260), (845, 262), (838, 258)]]
+I13_FISH_JAWS = [(852, 256), (862, 253), (878, 254), (888, 258), (892, 265), (888, 270), (875, 272), (862, 277), (855, 280),
+                 (851, 270)]
+I13_FISH_LEFT = [(54, 343), (57, 335), (64, 330), (75, 324), (88, 321), (98, 323), (100, 340), (100, 358), (80, 361),
+                 (65, 358), (55, 352)]
+I13_DOLPHIN = [(718, 410), (724, 406), (735, 403), (742, 398), (748, 391), (760, 388), (780, 385.5), (798, 385), (805, 390),
+               (812, 396), (822, 401), (832, 405), (838, 410), (845, 418), (850, 429), (830, 431), (810, 431), (790, 430),
+               (775, 428), (760, 427), (740, 426), (728, 421), (720, 415)]
+# The fourth horse's fish tail, from its rump along the waves to its tip; its top is not drawn past x 700, so it
+# tapers there on a soft curve.
+I13_TAIL = [(612, 375), (650, 368), (698, 356), (706, 352), (716, 355), (726, 359), (736, 364), (746, 367), (770, 362),
+            (780, 360), (800, 360), (820, 362), (845, 365), (855, 367), (845, 366.5), (820, 364.5), (800, 363.5),
+            (780, 366), (760, 372), (740, 378), (720, 386), (700, 393), (690, 400), (660, 410), (625, 413), (608, 405),
+            (604, 390)]
+# The ruling on the spray's flared foot under the chariot, and on the fourth horse's tail: the ruling goes, both
+# stay solid with their outlines.
+I13_FOOT = [(352, 437), (380, 419), (445, 419), (470, 437)]
+I13_TAIL_SHADE = [(646, 372), (697, 360), (700, 398), (650, 402)]
+# Between the spray's foot and the netted weed left of it.
+I13_LEFT_OF_FOOT = [(330, 430), (352, 400), (362, 398), (382, 405), (360, 425), (345, 437)]
+# The spray the chariot rides on, down to the edges of its foot.
+I13_SPRAY = [(398, 335), (420, 335), (438, 350), (443, 372), (440, 398), (440, 414), (452, 424), (466, 434), (464, 437),
+             (348, 437), (346, 434), (362, 426), (376, 418), (385, 410), (378, 400), (368, 395), (366, 370), (378, 350)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2615,20 +2663,6 @@ PLATES = {
         'open': [O09_RIGHT, O09_UNDER_THIGH, O09_UNDER_BOWL],
         'fill': O09_EDGE,
     },
-    'iliad-book-12': {
-        'src': 'app/public/art/flaxman/iliad-book-12.png',
-        'erase': I12_FRAME + [I12_FAR_WHEEL, I12_BANK],
-        'faint': [I12_BACK_ROW, I12_BACK_LEGS],
-        'open': [I12_FAR_WHEEL] + I12_CAR_GAPS + I12_BETWEEN,
-        'close': [[(674, 370), (850, 370)]],   # the faint underside of the Achaean's chariot
-        'fill': [I12_FAR_RIM, I12_FAR_SPOKE, I12_BACK_ROW, I12_BACK_LEGS, I12_CREST, I12_ARM, I12_DRIVER_HEAD],
-        'holes': [((40, 292), None),          # inside the rail's loop
-                  ((80, 385), None), ((70, 343), None), ((140, 396), None), ((150, 387), None),   # between the spokes
-                  ((118, 418), [(98, 392), (126, 388), (140, 414), (115, 424), (94, 416)]),
-                  ((256, 395), None),         # between the far wheel and the kneeling horse
-                  ((318, 430), [(170, 405), (330, 395), (600, 345), (600, 440), (170, 440)]),   # under the trench's edge
-                  ((710, 328), I12_BOX)],
-    },
     'odyssey-book-10': {
         'src': 'app/public/art/flaxman/odyssey-book-10.png',
         'erase': O10_LEG_RULING + [O10_FLOOR_L, O10_BAND, O10_LION, O10_LEG_R, O10_JAW],
@@ -2641,16 +2675,6 @@ PLATES = {
         'fill': [O11_SHADE, O11_WISP, O11_LIER, O11_FOOT],
         'open': [O11_SKY] + O11_FLOOR,
         'holes': [((260, 420), None), ((450, 400), O11_MID), ((592, 400), O11_WAR), ((636, 400), O11_WAR)],
-    },
-    'iliad-book-13': {
-        'src': 'app/public/art/flaxman/iliad-book-13.png',
-        'erase': [(0, 442, 900, 456), I13_FOOT, I13_TAIL_SHADE],   # the plate's border rule and caption; ruled shading
-        'faint': [I13_SKY],
-        'open': [I13_UNDER_REINS],
-        'holes': [((338, 135), I13_SHAFT)],
-        'fill': [I13_FISH_TOP, I13_FISH_JAWS, I13_FISH_LEFT, I13_DOLPHIN, I13_TAIL, I13_SPRAY],
-        'close': [[(436, 412), (457, 398)],   # the third horse's hind leg, open at the hoof
-                  [(343, 437), (371, 409)]],   # the foot's left edge, which its ruling held
     },
     'iliad-book-14': {
         'src': 'app/public/art/flaxman/iliad-book-14.png',
@@ -2863,6 +2887,39 @@ PLATES = {
                  I06_HELMET, I06_FAR_LEG, I06_NEAR_LEG, I06_BETWEEN, I06_NEAR_FOOT, I06_BASE] + I06_SHIELD,
         'open': [I06_STRIDE, I06_SPEAR_GAP],
         'close': [[(612, 576), (684, 576)], [(722, 576), (816, 576)]],   # Hector's feet run off the plate: its bottom edge shuts them
+    },
+    'iliad-book-12': {
+        'src': 'app/public/art/flaxman/iliad-book-12.png',
+        'erase': I12_FRAME + [I12_BANK],
+        'unrule': [I12_FAR_WHEEL, I12_BACK_ROW, I12_BACK_LEGS],
+        'faint': I12_TEAM_PLAIN + [I12_FAR_WHEEL, I12_LOW_SPOKE],
+        'open': I12_CAR_GAPS + I12_BETWEEN,
+        'close': [[(674, 370), (850, 370)]],   # the faint underside of the Achaean's chariot
+        'fill': [I12_FAR_RIM, I12_LOW_SPOKE_FILL, I12_BACK_ROW, I12_BACK_LEGS, I12_CREST, I12_BACK_HEAD, I12_ARM,
+                 I12_FINGER, I12_DRIVER_HEAD, I12_SHAFT, I12_POLE, I12_LOOP],
+        'holes': [((40, 292), None),          # inside the rail's loop
+                  ((872, 288), None),         # inside the loop of the Achaean's rail
+                  ((290, 185), I12_REINS),   # under the reins, above the kneeling horse's back
+                  ((80, 385), None), ((70, 343), None), ((140, 396), None), ((150, 387), None),   # between the spokes
+                  ((118, 418), [(98, 392), (126, 388), (140, 414), (115, 424), (94, 416)]),
+                  ((256, 395), None),         # between the far wheel and the kneeling horse
+                  ((188, 397), None), ((205, 371), None),   # inside the far wheel
+                  ((318, 430), [(170, 405), (330, 395), (600, 345), (600, 440), (170, 440)]),   # under the trench's edge
+                  ((710, 328), I12_BOX),
+                  ((694, 212), I12_NECK_GAP), ((661, 282), [(655, 259), (667, 259), (667, 306), (655, 306)])],
+    },
+    'iliad-book-13': {
+        'src': 'app/public/art/flaxman/iliad-book-13.png',
+        'erase': [(0, 442, 900, 456)],   # the plate's border rule and caption
+        'faint': [I13_SKY],
+        'unrule': [I13_FOOT, I13_TAIL_SHADE],
+        'open': [I13_UNDER_REINS] + I13_FISH_GAPS,
+        'holes': [((338, 135), I13_SHAFT),
+                  ((328, 205), [(318, 174), (341, 174), (341, 216), (318, 230)]),   # between the mane and the post
+                  ((355, 418), I13_LEFT_OF_FOOT), ((500, 425), None)],   # the field either side of the spray's foot
+        'fill': [I13_FISH_TOP, I13_FISH_B, I13_FISH_C, I13_FISH_JAWS, I13_FISH_LEFT, I13_DOLPHIN, I13_TAIL, I13_SPRAY],
+        'close': [[(436, 412), (457, 398)],   # the third horse's hind leg, open at the hoof
+                  [(343, 437), (371, 409)]],   # the foot's left edge, which its ruling held
     },
 }
 
