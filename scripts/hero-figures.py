@@ -2703,11 +2703,6 @@ I03_SHADOW = [[(50, 555), (63, 561), (78, 567), (95, 571), (113, 571), (130, 568
 # The tip of the drapery hanging beside Helen's skirt, its left contour lost in the shadow.
 I03_DRAPE_TIP = [(250, 551), (252.5, 556), (255, 562), (258, 567.5), (262, 572.5), (267, 576.5), (280, 577),
                  (280, 548), (252, 546)]
-# One ground line, the engraving's own floor strokes: under the cloud and Helen's skirt, off the tip of her
-# train, and under the couch's front leg. The floor between them is blank in the engraving.
-I03_GROUND = [[(136, 580.5), (200, 579.5), (230, 579.5), (286, 579.5), (286, 584.5), (200, 584.5), (136, 584.5)],
-              [(445, 567.5), (520, 567.5), (520, 571.5), (445, 571.5)],
-              [(834, 578.2), (880, 578.2), (880, 582), (834, 582)]]
 # Ruling stubs left at Helen's hem and off the tip of her train.
 I03_STUBS = [(252, 574, 276, 584),
              [(447, 546), (458, 546), (458, 577), (445, 577), (444, 568), (445, 558), (447, 552)]]
@@ -3827,7 +3822,7 @@ PLATES = {
         'open': [I03_CHAIR_FLOOR, I03_UNDER_HEM, I03_UNDER_COUCH],
         'erase': [I03_LEG_RULING, I03_LEG_STUBS] + I03_SHADOW + I03_STUBS,
         'fill': [I03_LEG, I03_CLOUD, I03_DRAPE_TIP],
-        'keep': I03_GROUND,
+        # no ground line: the engraving's floor strokes survive only as three short pieces, which read as scraps
     },
     'iliad-book-05': {
         'src': 'app/public/art/flaxman/iliad-book-05.png',
