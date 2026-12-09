@@ -1681,128 +1681,6 @@ O05_FRONT_FOOT = [(868, 524), (875, 524), (875, 543), (873.5, 546), (869.5, 546)
 O05_GROUND_L = [(699, 538), (717, 538.5), (724, 542), (726, 551), (655, 551), (660, 545), (672, 543), (690, 540)]
 
 
-# Hector's body prepared before Priam (Iliad 24).
-# The leaning man's far leg, ruled dark: the leg stays body.
-I24_FAR_LEG = [(200, 217), (210.5, 217), (210.5, 237), (208, 261), (203, 279), (199, 285), (190, 290), (183, 295),
-               (176, 299), (162, 310), (155, 315), (149, 320), (145, 327), (144, 331), (146, 337), (150, 342),
-               (135, 342), (133, 337), (133, 331), (137, 321), (155, 301), (158, 297), (163, 291), (171, 281),
-               (187, 261), (196, 237)]
-# Its ruling, as dark in places as the contours, rubbed out between the leg's two contours (with the faint
-# upper stretch of its right contour, which only ruled ends drew).
-I24_FAR_LEG_RULE = [(202.5, 214), (215, 214), (215, 250), (209.5, 255), (207.5, 262), (206.5, 271), (203.5, 280),
-                    (199, 286), (187.5, 292), (183.5, 295), (181.5, 298), (174.5, 301), (166.5, 307), (152.5, 316),
-                    (147.5, 322), (145.5, 328), (145.5, 334), (149.5, 340), (152.5, 345.5), (136.5, 345.5),
-                    (133.5, 340), (132.5, 334), (131.5, 328), (135.5, 322), (141.5, 316), (148.5, 307), (153.5, 301),
-                    (156.5, 298), (164, 289), (174.5, 280), (183, 271), (186.5, 262), (190.5, 253), (193, 244),
-                    (196.5, 232), (199.5, 220)]
-# Priam's cap: its right side is drawn in dashes.
-I24_CAP = [(87.5, 79), (90, 75.5), (94, 75.5), (96.5, 78), (97, 82), (103, 83), (113, 85), (118, 89), (117, 99),
-           (91, 113), (86.5, 107), (83.5, 96), (85.5, 86)]
-# The back of the leaning man's cap, hanging behind his head, ruled: solid, its light ruling lifted ('faint'),
-# the little knot on it kept.
-I24_FLAP = [(324.5, 98.5), (331, 98.5), (336, 100.5), (339, 104), (340, 108), (340.5, 114.5), (339, 116.5),
-            (334.5, 117.5), (332, 119), (331.5, 124), (330, 129), (325, 131), (323.5, 120), (323.5, 104)]
-I24_FLAP_RULE = [(324, 99.5), (331, 99.5), (337, 102), (341, 107), (341, 112), (333, 112), (333, 131), (324, 131)]
-# The shadow under his jaw, lightly ruled: solid, the ruling lifted, ending in a soft edge where the ruling stops.
-I24_CHIN = [(292, 133), (300, 131), (316, 128), (322, 125), (331, 125), (331.5, 130), (330, 134), (322, 138),
-            (312, 142), (301, 143), (294, 141)]
-I24_CHIN_RULE = [(296, 136), (330, 130), (330, 134), (322, 139), (312, 143), (296, 143)]
-# His far arm, reaching down from under his face to Hector's head, lightly ruled: solid, the ruling lifted.
-I24_FAR_ARM = [(283, 133), (290, 135), (291.5, 140), (292, 150), (293, 157.5), (286, 158), (277, 158), (277, 150),
-               (278.5, 142), (280, 136)]
-I24_FAR_ARM_RULE = [(278, 137), (291, 137), (293, 157), (276, 157)]
-# Ruled folds of cloth at his waist and by his knee, on Hector's shroud.
-# Under the stooping man's bent front leg: the paper between the thigh, the shin and the shaded far leg.
-I24_UNDER_KNEE = [(211, 209), (256, 209), (233, 252), (209, 290)]
-# Beyond the shaded far leg's shin and foot: the paper between it, the end of the lowest step and the log under it.
-I24_BEYOND_SHIN = [(193, 295), (184, 300), (173, 308), (161, 316), (155, 321), (151, 327), (151.5, 335), (154, 341),
-                   (157, 346), (198, 346), (198, 324), (194.5, 318), (194.5, 297)]
-I24_WAIST = [(207, 150), (238, 150), (238, 174), (207, 174)]
-I24_KNEE = [(259.5, 238), (262, 242), (262, 249), (258, 253), (251.5, 257), (246.5, 261), (242.5, 265),
-            (242.5, 271), (237, 272), (235, 274), (235, 270), (237.5, 265), (241.5, 259), (246, 253), (252, 246),
-            (256, 240)]
-# Beside the bowed women: between the end of the top logs and a log end below it, and their heads.
-I24_WEDGE = [(641, 291), (657, 291), (664, 302), (664.5, 308), (660, 315), (654.5, 322), (651, 326), (647, 331),
-             (643, 336), (639.5, 341), (636.5, 345), (636, 347.5), (632.5, 347.5), (632, 338), (630, 332), (633, 328.5),
-             (638, 326.5), (640.5, 321), (640.8, 313)]
-# Under the kneeling woman, cross-hatched: between the log end and her knee.
-I24_UNDER = [(723, 392), (732, 387), (750, 395), (772, 410), (776, 415), (777, 422), (723, 422)]
-# The fall of her cloak behind her, ruled dark with its folds drawn over the ruling: solid, the ruling off.
-I24_CLOAK = [(845, 330), (852.5, 330), (853.5, 336), (853.5, 342), (854.5, 346), (855.5, 350), (856.5, 356),
-             (857.5, 360), (858.5, 364), (859.5, 368), (860.5, 374), (861.5, 380), (863.5, 384), (864.5, 388),
-             (866.5, 392), (869.5, 396), (872.5, 400), (874.5, 404), (880, 405.5), (878, 408),
-             (860, 408), (845, 407), (838, 400), (838, 340)]
-# Its ruling is packed too close for 'unrule' (the strokes stack into upright runs): rubbed out between the
-# line of her back and the cloak's outer contour, the contour with it (the fill keeps the cloak's full width).
-I24_CLOAK_RULE = [(848, 333), (853.5, 334), (853.5, 342), (854.5, 346), (855.5, 350), (856.5, 356), (857.5, 360),
-                  (858.5, 364), (859.5, 368), (860.5, 374), (861.5, 380), (863.5, 384), (864.5, 388), (866.5, 392),
-                  (869.5, 396), (872.5, 400), (874, 403), (860, 403), (845, 402), (844.5, 390), (844.5, 370), (845.5, 355),
-                  (848, 345)]
-# The dark end of her cloak on the ground beyond her foot, running off the plate's right edge, ruled too close
-# for 'unrule': body, its ruling rubbed out, down to where it leaves the plate.
-I24_SOLE = [(879, 405.5), (886, 407), (899, 412), (899, 444), (894.5, 432.5), (889, 419), (883, 410)]
-# The bottom course of logs, cut by the plate's edge: solid up to and over the join with the course above.
-I24_LOGS = [(0, 449), (150, 449), (160, 444), (610, 444), (620, 449), (900, 449), (900, 473), (0, 473)]
-
-# Achilles' tent (Iliad 1): Achilles alone, cut from the Iliad 1 plate. His side of the plate takes the plate's
-# own shapes (iliad-book-01), so he looks the same on the card as at the head of the book.
-# The armour stand's two tapering legs under the cuirass, ruled dark: solid, their ruling taken off (the
-# outline steers round the knee mark) so the knee mark and the line between the legs stay.
-I01A_STAND_LEGS = [(100.5, 264), (140, 264), (140, 295), (147, 300), (142, 310), (137, 320), (131, 332), (125, 341),
-                   (119.5, 349), (116, 353), (113.5, 350), (110.5, 340), (107, 330), (104.5, 320), (102.5, 310), (101, 300),
-                   (99.5, 280)]
-I01A_STAND_RULING = [(101.5, 266), (102, 266), (107.5, 288), (112.5, 288), (119.5, 266), (139, 266), (139, 300), (125, 340),
-                     (116, 350), (112, 340), (103, 305), (100.5, 280)]
-# The ruling in the legs' tip, below the knee mark, rubbed out between its two contours.
-I01A_STAND_TIP = [(114.5, 340.5), (123, 340.5), (119.5, 347), (117.5, 350), (116, 353), (115, 355), (114.5, 350)]
-# The helmet's plume on the stand: a fan of fine feathers, too faint to stand as lines; kept as one solid fan
-# out to the feather tips, its edge toothed where the feathers end.
-I01A_PLUME = [(112, 94), (104, 92), (96, 89), (89, 85), (87, 80), (94, 75.5), (94, 68), (100, 64.5), (101, 55), (106.5, 56),
-              (111, 49), (117, 52), (121, 47.5), (125, 54), (128, 61), (134, 55), (141, 50.5), (147.5, 50), (149, 56),
-              (155, 59), (153, 66), (158, 72), (164, 77), (166, 83), (160, 89), (152, 93), (143, 97), (130, 93), (120, 92)]
-# The back of the helmet below the bowl's rim, out to its faint dotted contour.
-I01A_HELMET_BACK = [(108.5, 106), (106, 110), (105, 114), (104.8, 118), (105.5, 123), (107, 128), (109.5, 132.5),
-                    (112, 135), (114, 134), (114, 110), (110, 106)]
-# The ruled wall seen under the chair and the stretched leg: either side of the stand's pole, between the
-# hanging cloth and the far foot, behind the far foot to the chair's leg, and from the leg to the shield.
-I01A_UNDER = [[(111.5, 391.5), (119, 382.5), (122.5, 378), (122.5, 391.5)],
-              [(132, 391.5), (132, 374), (145.5, 360.5), (146.3, 361.5), (146.3, 375.8), (141, 376.3), (140.7, 384.2),
-               (138, 384.6), (138, 391.5)],
-              [(178.5, 347.5), (180.5, 348), (186, 357), (191.5, 366), (192.5, 372), (191.5, 379), (188, 386), (183, 388.5),
-               (178.5, 389)],
-              [(219.5, 321.5), (225.5, 321.5), (226.5, 327), (227.3, 330), (227.3, 391.5), (198, 391.5), (201, 388.5),
-               (210, 382), (217, 377.5), (219, 374), (219.5, 368)],
-              [(239, 331), (243.5, 329), (245, 335), (246, 350), (247, 365), (248.5, 378), (250, 386), (250, 395.3),
-               (238.8, 395.3)]]
-# His footstool: solid, to its own contours, on past the chair's leg to the shield; the faint dotted edge
-# across its top goes, the toes and the chair's foot stay drawn on it. Its two ends are ruled dark and stay solid:
-# both are ruled too densely to unrule, so their ruling is rubbed out.
-I01A_STOOL = [(26, 392.5), (228, 392.5), (238, 396), (256, 397.5), (265, 401), (271, 405), (277, 410), (284, 415.5),
-              (230, 415.5), (180, 418.5), (128, 420.5), (100, 423), (80, 423), (52, 418), (26, 412.5)]
-I01A_STOOL_END = (26, 393, 32, 412)
-I01A_STOOL_DOT = (78, 405, 86, 408)   # a dark dot under the sole, on the footstool's top
-I01A_STOOL_SHADE = [(249, 398), (256, 398.5), (264, 401.5), (270, 405.5), (276, 410.5), (282, 414.5), (249, 414.5)]
-# The floor under the shield goes, as on iliad-book-01: the shield's rim keeps its own outline down to the card's foot.
-I01A_FLOOR = [(282, 416.5), (290, 421), (300, 421.5), (312, 421), (322, 418.5), (331, 414), (338, 408.5), (342, 404),
-              (362, 404), (362, 423), (282, 423)]
-# The ruled wall behind his foot, above the footstool's back edge (where the ruling stops) and up to the instep.
-I01A_BEHIND_FOOT = [(32, 385), (82, 385), (76, 388.5), (70, 390), (64, 392), (60, 393.5), (55, 395.5), (51.5, 397.5),
-                    (32, 397.5)]
-# The dark blocks behind the sword (part of the seat): ruled too densely to unrule; solid.
-I01A_BLOCK = [[(304, 241.5), (320.5, 241.5), (319.5, 252), (318, 264), (307, 264.5)],
-              [(290.5, 267), (298, 267), (299.5, 289), (290, 289)]]
-# Their ruling, rubbed out up to the contour each shares with the seat, which stays drawn (the upper block's other
-# three contours go with its ruling: they are its edge against the field).
-I01A_BLOCK_RULING = [[(304, 240.5), (321, 240.5), (320, 252), (318.5, 265.5), (306, 265.5), (305.5, 263)],
-                     [(293, 270), (296.5, 270), (297.5, 287.5), (293, 287.5)]]
-# Everything right of the sword and the shield goes: the ruled wall, Patroclus, Briseis, the heralds. The
-# outline hugs the sword and the shield's rim (the plate's own opening there, carried to the edge).
-I01A_RIGHT = [(361, 0), (900, 0), (900, 423), (341.5, 423), (341.5, 404), (346.5, 396), (350.5, 390), (353.5, 384),
-              (355.5, 378), (357.5, 372), (357.2, 366), (357.2, 360), (357.2, 354), (357.2, 348), (357.5, 342),
-              (356.5, 336), (354.5, 330), (352.5, 324), (349.5, 318), (345.5, 312), (340.5, 306), (334.5, 300), (333, 294),
-              (329, 288), (328, 278), (324.5, 266), (322.5, 262), (322.5, 242), (322, 238.5), (307, 238.5), (308.5, 233),
-              (309.5, 228), (310, 222), (310.5, 212), (361, 212)]
-
 # Strife over the ships (Iliad 11).
 # The cloud under her: ruled lighter than her contours.
 I11_CLOUD_LEFT = [(26, 318), (50, 316), (62, 318.5), (95, 311), (112, 307), (130, 312), (150, 314), (163, 315), (170, 322),
@@ -4343,6 +4221,150 @@ I15_HOLES = [((385, 372), None), ((420, 378), [(399, 392), (414, 357), (421, 361
              ((165, 28), None), ((185, 55), None), ((138, 38), None), ((132, 99), None), ((125, 140), None),
              ((97, 145), None), ((74, 156), None), ((258, 139), None)]
 
+# Hector's body prepared before Priam (Iliad 24).
+# The leaning man's far leg, ruled dark: the leg stays body.
+I24_FAR_LEG = [(200, 217), (210.5, 217), (210.5, 237), (208, 261), (203, 279), (199, 285), (190, 290), (183, 295),
+               (176, 299), (162, 310), (155, 315), (149, 320), (145, 327), (144, 331), (146, 337), (150, 342),
+               (135, 342), (133, 337), (133, 331), (137, 321), (155, 301), (158, 297), (163, 291), (171, 281),
+               (187, 261), (196, 237)]
+# Its ruled half: solid under the ruling, which stays as drawn (its right contour, in the upper stretch, is only
+# the ruled ends).
+I24_FAR_LEG_RULE = [(202.5, 214), (215, 214), (215, 250), (209.5, 255), (207.5, 262), (206.5, 271), (203.5, 280),
+                    (199, 286), (187.5, 292), (183.5, 295), (181.5, 298), (174.5, 301), (166.5, 307), (152.5, 316),
+                    (147.5, 322), (145.5, 328), (145.5, 334), (149.5, 340), (152.5, 345.5), (136.5, 345.5),
+                    (133.5, 340), (132.5, 334), (131.5, 328), (135.5, 322), (141.5, 316), (148.5, 307), (153.5, 301),
+                    (156.5, 298), (164, 289), (174.5, 280), (183, 271), (186.5, 262), (190.5, 253), (193, 244),
+                    (196.5, 232), (199.5, 220)]
+# Priam's cap: its right side is drawn in dashes.
+I24_CAP = [(87.5, 79), (90, 75.5), (94, 75.5), (96.5, 78), (97, 82), (103, 83), (113, 85), (118, 89), (117, 99),
+           (91, 113), (86.5, 107), (83.5, 96), (85.5, 86)]
+# The back of the leaning man's cap, hanging behind his head, ruled: solid, its ruling and the little knot kept.
+I24_FLAP = [(324.5, 98.5), (331, 98.5), (336, 100.5), (339, 104), (340, 108), (340.5, 114.5), (339, 116.5),
+            (334.5, 117.5), (332, 119), (331.5, 124), (330, 129), (325, 131), (323.5, 120), (323.5, 104)]
+# The shadow under his jaw, lightly ruled: solid with its ruling, ending in a soft edge where the ruling stops.
+I24_CHIN = [(292, 133), (300, 131), (316, 128), (322, 125), (331, 125), (331.5, 130), (330, 134), (322, 138),
+            (312, 142), (301, 143), (294, 141)]
+# His far arm, reaching down from under his face to Hector's head, lightly ruled: solid with its ruling.
+I24_FAR_ARM = [(283, 133), (290, 135), (291.5, 140), (292, 150), (293, 157.5), (286, 158), (277, 158), (277, 150),
+               (278.5, 142), (280, 136)]
+# Under the stooping man's bent front leg: the paper between the thigh, the shin and the shaded far leg.
+I24_UNDER_KNEE = [(211, 209), (256, 209), (233, 252), (209, 290)]
+# Beyond the shaded far leg's shin and foot: the paper between it, the end of the lowest step and the log under it.
+I24_BEYOND_SHIN = [(193, 295), (184, 300), (173, 308), (161, 316), (155, 321), (151, 327), (151.5, 335), (154, 341),
+                   (157, 346), (164, 347), (167, 350.5), (201.5, 351), (200, 347), (198.5, 341), (198, 324),
+                   (194.5, 318), (194.5, 297)]
+# Beside the bowed women: the shaded end of the top logs and the log end below it, by their heads: solid, ruling kept.
+I24_WEDGE = [(641, 291), (657, 291), (664, 302), (664.5, 308), (660, 315), (654.5, 322), (651, 326), (647, 331),
+             (643, 336), (639.5, 341), (636.5, 345), (636, 347.5), (632.5, 347.5), (632, 338), (630, 332), (633, 328.5),
+             (638, 326.5), (640.5, 321), (640.8, 313)]
+# Under the kneeling woman, cross-hatched shadow between the log end and her knee: solid, its hatching kept.
+I24_UNDER = [(723, 392), (732, 387), (750, 395), (772, 410), (776, 415), (777, 422), (723, 422)]
+# The fall of her cloak behind her, ruled dark with its folds drawn over the ruling: solid, the ruling kept.
+I24_CLOAK = [(845, 330), (852.5, 330), (853.5, 336), (853.5, 342), (854.5, 346), (855.5, 350), (856.5, 356),
+             (857.5, 360), (858.5, 364), (859.5, 368), (860.5, 374), (861.5, 380), (863.5, 384), (864.5, 388),
+             (866.5, 392), (869.5, 396), (872.5, 400), (874.5, 404), (880, 405.5), (878, 408),
+             (860, 408), (845, 407), (838, 400), (838, 340)]
+# The dark end of her cloak on the ground beyond her foot, running off the plate's right edge, ruled too close
+# for 'unrule': body with its ruling, down to where it leaves the plate.
+I24_SOLE = [(879, 405.5), (886, 407), (899, 412), (899, 444), (894.5, 432.5), (889, 419), (883, 410)]
+# Between Priam and the stooping man: the paper between Priam's forearm and the drape hanging from it on one
+# side and the man's back and thigh on the other, from the hand down to where the lines meet by the knee.
+I24_PRIAM_GAP = [(158, 138), (156, 140), (153, 145), (152, 150), (151, 155), (150, 160), (148, 165), (147, 170),
+                 (145, 175), (144, 180), (146, 185), (147, 190), (149, 195), (150, 200), (151, 205), (151, 210),
+                 (153, 220), (154, 230), (155, 240), (155, 250), (155, 256), (156, 256), (157, 250), (157, 240),
+                 (157, 230), (157, 220), (158, 210), (158, 205), (156, 200), (152, 195), (150, 190), (149, 185),
+                 (148, 180), (148, 175), (149, 170), (151, 165), (152, 160), (154, 155), (156, 150), (159, 145),
+                 (161, 140), (164, 136)]
+# The sliver between Priam's beard and his raised forearm.
+I24_BEARD_GAP = [(139, 125), (139, 131), (139.5, 136), (140, 140), (138.5, 143), (137, 147.5), (137, 141),
+                 (137, 135), (138, 131)]
+# Between the hem of Priam's robe and the top of the step, out to the stooping man's raised near heel.
+I24_HEEL_GAP = [(58, 352), (64, 348), (69, 345), (94, 344.5), (99, 345), (106, 348), (110, 350.5), (100, 351),
+                (86, 351), (75, 352.5), (62, 353.5)]
+# Under the raised sole of his near foot: between it, the end of Priam's hem and the step.
+I24_SOLE_GAP = [(117, 346), (118, 346), (121, 347.5), (123, 349), (125, 350), (126, 351), (113, 351), (114, 350),
+                (115, 348.5), (116, 347)]
+# Beyond the round end of the lowest slab, under the end of her cloak, where it runs off the plate.
+I24_TOE_GAP = [(891, 442), (893, 444.5), (896, 447), (899, 449.5), (899, 454), (889, 454), (890, 451), (891, 449)]
+# Guards for the floods: under the shroud's hanging end, beside its border; under the bending man's arms,
+# between them, his belt, his thigh and the shroud's border; two pockets among the arms on the pyre.
+I24_SHROUD_GAP = [(486, 249), (497, 249), (507, 291), (468, 291)]
+I24_UNDER_ARMS = [(540, 191), (580, 184), (587, 212), (563, 262), (559, 281), (519, 230)]
+I24_ARMS_L = [(366, 332), (381, 332), (381, 346), (366, 346)]
+I24_ARMS_R = [(466, 334), (480, 334), (480, 349), (466, 349)]
+# The bottom course of logs, cut by the plate's edge: solid up to and over the join with the course above.
+I24_LOGS = [(0, 449), (150, 449), (160, 444), (610, 444), (620, 449), (900, 449), (900, 473), (0, 473)]
+
+# Achilles' tent (Iliad 1): Achilles alone, cut from the Iliad 1 plate. His side of the plate takes the plate's
+# own shapes (iliad-book-01), so he looks the same on the card as at the head of the book.
+# The armour stand's two tapering legs under the cuirass, ruled dark: solid, with their ruling, the knee mark and
+# the line between the legs drawn on them.
+I01A_STAND_LEGS = [(100.5, 264), (140, 264), (140, 295), (147, 300), (142, 310), (137, 320), (131, 332), (125, 341),
+                   (119.5, 349), (116, 353), (113.5, 350), (110.5, 340), (107, 330), (104.5, 320), (102.5, 310), (101, 300),
+                   (99.5, 280)]
+# The helmet's plume on the stand: a fan of fine feathers, too faint to stand as lines; kept as one solid fan
+# out to the feather tips, its edge toothed where the feathers end.
+I01A_PLUME = [(112, 94), (104, 92), (96, 89), (89, 85), (87, 80), (94, 75.5), (94, 68), (100, 64.5), (101, 55), (106.5, 56),
+              (111, 49), (117, 52), (121, 47.5), (125, 54), (128, 61), (134, 55), (141, 50.5), (147.5, 50), (149, 56),
+              (155, 59), (153, 66), (158, 72), (164, 77), (166, 83), (160, 89), (152, 93), (143, 97), (130, 93), (120, 92)]
+# The back of the helmet below the bowl's rim, out to its faint dotted contour.
+I01A_HELMET_BACK = [(108.5, 106), (106, 110), (105, 114), (104.8, 118), (105.5, 123), (107, 128), (109.5, 132.5),
+                    (112, 135), (114, 134), (114, 110), (110, 106)]
+# The ruled wall seen under the chair and the stretched leg: either side of the stand's pole, between the
+# hanging cloth and the far foot, behind the far foot to the chair's leg, and from the leg to the shield.
+I01A_UNDER = [[(111.5, 391.5), (119, 382.5), (122.5, 378), (122.5, 391.5)],
+              [(132, 391.5), (132, 374), (145.5, 360.5), (146.3, 361.5), (146.3, 375.8), (141, 376.3), (140.7, 384.2),
+               (138, 384.6), (138, 391.5)],
+              [(178.5, 347.5), (180.5, 348), (186, 357), (191.5, 366), (192.5, 372), (191.5, 379), (188, 386), (183, 388.5),
+               (178.5, 389)],
+              [(219.5, 321.5), (225.5, 321.5), (226.5, 327), (227.3, 330), (227.3, 391.5), (198, 391.5), (201, 388.5),
+               (210, 382), (217, 377.5), (219, 374), (219.5, 368)],
+              [(239, 331), (243, 329), (243.5, 335), (243.5, 360), (244.5, 365), (245.5, 370), (246, 375), (248, 380),
+               (250, 385), (253, 390), (255, 393.5), (255.5, 395.3), (238.8, 395.3)]]
+# His footstool: solid, to its own contours, on past the chair's leg to the shield; the toes and the chair's foot
+# stay drawn on it. Its end right of the chair's leg is ruled dark: solid, with its ruling.
+I01A_STOOL = [(26, 392.5), (228, 392.5), (238, 396), (256, 397.5), (265, 401), (271, 405), (277, 410), (284, 415.5),
+              (230, 415.5), (180, 418.5), (128, 420.5), (100, 423), (80, 423), (52, 418), (26, 412.5)]
+I01A_STOOL_DOT = (78, 405, 86, 408)   # a dark dot under the sole, on the footstool's top
+# The dotted edge across the footstool's top, left of the chair's leg: faint, it goes. The ruled end right of the
+# leg stays, with its ruling.
+I01A_STOOL_TOP = [(26, 392.5), (227, 392.5), (227, 418), (180, 418.5), (128, 420.5), (100, 423), (80, 423), (52, 418),
+                  (26, 412.5)]
+# The cuirass's shoulder pieces, between the shoulder guards and the neck: solid up to the line from each guard's
+# top to the helmet's foot.
+I01A_SHOULDER_L = [(97, 134), (104, 131.5), (110, 129), (113, 128.5), (114, 140), (116, 147), (117, 154), (108, 154),
+                   (100, 151.5), (97, 146)]
+I01A_SHOULDER_R = [(137, 131), (144, 131.5), (151, 133), (151.5, 136), (151.5, 150), (137, 150)]
+# The shield's outer rim where it meets the field (its right side, round to the floor): a thin margin of the shield
+# kept outside the rim's dark outer band, so the band stays drawn as the shield's edge instead of merging into the
+# field. The ends of the wall's ruling inside that margin go.
+I01A_RIM_OUT = [(328, 294), (334, 298.5), (339, 303.5), (343.5, 308.5), (347.5, 313.5), (350.5, 318.5), (353, 324),
+                (355, 329), (356.5, 334), (357.5, 339), (358.5, 344), (359, 350), (359, 356), (358.5, 362),
+                (357.5, 370), (356.5, 375), (354.5, 381), (352.5, 386), (350.5, 391), (347.5, 396.5), (343.5, 401.5),
+                (340.5, 404.5), (338.5, 407), (335, 410), (330, 412.5), (323, 414.5), (316, 415.5)]
+I01A_RIM = I01A_RIM_OUT + [(300, 405), (320, 380), (335, 340), (320, 305), (320, 298)]
+I01A_RIM_STUBS = I01A_RIM_OUT + [(316.5, 414.5), (321.5, 413.2), (327.5, 411.2), (331.5, 409.2), (333.8, 408),
+                                 (337.8, 405), (338.8, 403), (341.8, 400), (345.8, 395), (348.8, 390), (350.8, 385),
+                                 (352.8, 380), (354.8, 375), (355.8, 370), (356.8, 362), (357.6, 356), (357.8, 350),
+                                 (356.8, 344), (355.8, 340), (354.8, 335), (352.8, 330), (350.8, 325), (348.8, 320),
+                                 (345.8, 315), (341.8, 310), (337.8, 305), (332.8, 300), (327.8, 296)]
+# The floor under the shield goes, as on iliad-book-01: the shield's rim keeps its own outline down to the card's foot.
+I01A_FLOOR = [(282, 416.5), (290, 421), (300, 421.5), (312, 421), (322, 418.5), (331, 414), (338, 408.5), (342, 404),
+              (362, 404), (362, 423), (282, 423)]
+# The ruled wall behind his foot, above the footstool's back edge (where the ruling stops) and up to the instep.
+I01A_BEHIND_FOOT = [(32, 385), (82, 385), (76, 388.5), (70, 390), (64, 392), (60, 393.5), (55, 395.5), (51.5, 397.5),
+                    (32, 397.5)]
+# The dark blocks behind the sword (part of the seat): solid, with their ruling and contours.
+I01A_BLOCK = [[(304, 241.5), (320.5, 241.5), (319.5, 252), (318, 264), (307, 264.5)],
+              [(290.5, 267), (298, 267), (299.5, 289), (290, 289)]]
+# Everything right of the sword and the shield goes: the ruled wall, Patroclus, Briseis, the heralds. The
+# outline hugs the sword and the shield's rim (the plate's own opening there, carried to the edge).
+I01A_RIGHT = [(361, 0), (900, 0), (900, 423), (341.5, 423), (341.5, 404), (346.5, 396), (350.5, 390), (353.5, 384),
+              (355.5, 378), (357.5, 372), (357.2, 366), (357.2, 360), (357.2, 354), (357.2, 348), (357.5, 342),
+              (356.5, 336), (354.5, 330), (352.5, 324), (349.5, 318), (345.5, 312), (340.5, 306), (334.5, 300), (333, 294),
+              (329, 288), (328, 278), (324.5, 266), (322.5, 262), (322.5, 242), (322, 238.5), (307, 238.5), (308.5, 233),
+              (309.5, 228), (310, 222), (310.5, 212), (361, 212)]
+
 PLATES = {
     'odyssey-book-22': {
         'src': 'app/public/art/flaxman/odyssey-book-22.png',
@@ -4663,28 +4685,6 @@ PLATES = {
                   (820, 542, 865, 547), (818, 526, 826, 548), O05_FRONT_LEG],
         'fill': [O05_BACK_LEG, O05_KNOT, O05_FRONT_FOOT],
     },
-    'iliad-book-24': {
-        'src': 'app/public/art/flaxman/iliad-book-24.png',
-        'erase': [(0, 0, 900, 50),   # the plate's frame rule and page numbers
-                  I24_FAR_LEG_RULE, I24_WAIST, I24_KNEE, I24_CLOAK_RULE, I24_SOLE],
-        'faint': [I24_FLAP_RULE, I24_CHIN_RULE, I24_FAR_ARM_RULE],
-        'open': [I24_WEDGE, I24_UNDER, I24_BEYOND_SHIN],
-        'holes': [((226, 225), I24_UNDER_KNEE)],
-        # the end of her cloak: its upper contour, broken where its ruling is rubbed out, and the plate's edge
-        'close': [[(868, 404), (879, 405), (887, 406.5), (899, 411.5), (899, 452)]],
-        # the bottom row of logs, cut by the plate's edge; the end of her cloak; Priam's cap
-        'fill': [I24_LOGS, I24_SOLE, I24_CAP, I24_FAR_LEG, I24_FAR_LEG_RULE, I24_FLAP, I24_CHIN, I24_FAR_ARM, I24_CLOAK],
-    },
-    'iliad-achilles': {
-        'src': 'app/public/art/flaxman/iliad-book-01.png',
-        # the plate's frame and margin; the stool's ends and the seat's blocks (the floor goes by 'open')
-        'erase': [(0, 0, 40, 423), I01A_STOOL_END, I01A_STOOL_DOT, I01A_STOOL_SHADE, I01A_STAND_TIP] + I01A_BLOCK_RULING,
-        'faint': [I01A_STOOL, I01A_STAND_RULING],
-        'unrule': [I01A_STAND_RULING],
-        'open': I01A_UNDER + [I01A_RIGHT, I01A_FLOOR, I01A_BEHIND_FOOT],
-        'fill': I01A_BLOCK + [I01A_STAND_LEGS, I01A_PLUME, I01A_STOOL, I01A_HELMET_BACK],
-        'crop': (40, 40, 362, 416),
-    },
     'iliad-book-11': {
         'src': 'app/public/art/flaxman/iliad-book-11.png',
         'erase': [(0, 0, 28, 590), (0, 590, 24, 617),   # the plate's frame
@@ -5004,6 +5004,28 @@ PLATES = {
         'keep': I15_SPEAR,
         'fill': [I15_DECK, I15_HULL, I15_DRAPE, I15_FOREARM, I15_ARM, I15_FAR_LEG, I15_FAR_SHADE,
                  I15_BACK_LEG, I15_HIND_LEGS, I15_LOW_ARM, I15_CROUCH_LIMB] + I15_CLOAK + I15_SKY[5:] + I15_GAPS[:1],
+    },
+    'iliad-book-24': {
+        'src': 'app/public/art/flaxman/iliad-book-24.png',
+        'erase': [(0, 0, 900, 50)],   # the plate's frame rule and page numbers
+        'open': [I24_BEYOND_SHIN, I24_PRIAM_GAP, I24_BEARD_GAP, I24_HEEL_GAP, I24_SOLE_GAP, I24_TOE_GAP],
+        'holes': [((226, 225), I24_UNDER_KNEE), ((489, 275), I24_SHROUD_GAP), ((557, 225), I24_UNDER_ARMS),
+                  ((374, 338), I24_ARMS_L), ((472, 339), I24_ARMS_R)],
+        # the end of her cloak: its upper contour, and the plate's edge
+        'close': [[(868, 404), (879, 405), (887, 406.5), (899, 411.5), (899, 452)]],
+        # the bottom row of logs, cut by the plate's edge; the shaded parts, solid under their ruling; Priam's cap
+        'fill': [I24_LOGS, I24_SOLE, I24_CAP, I24_FAR_LEG, I24_FAR_LEG_RULE, I24_FLAP, I24_CHIN, I24_FAR_ARM, I24_CLOAK,
+                 I24_WEDGE, I24_UNDER],
+    },
+    'iliad-achilles': {
+        'src': 'app/public/art/flaxman/iliad-book-01.png',
+        # the plate's frame and margin; a dot on the footstool's top; ruling ends outside the shield's rim
+        'erase': [(0, 0, 40, 423), I01A_STOOL_DOT, I01A_RIM_STUBS],
+        'faint': [I01A_STOOL_TOP],
+        'open': I01A_UNDER + [I01A_RIGHT, I01A_FLOOR, I01A_BEHIND_FOOT],
+        'fill': I01A_BLOCK + [I01A_STAND_LEGS, I01A_PLUME, I01A_STOOL, I01A_HELMET_BACK, I01A_SHOULDER_L,
+                              I01A_SHOULDER_R, I01A_RIM],
+        'crop': (40, 40, 362, 416),
     },
 }
 
