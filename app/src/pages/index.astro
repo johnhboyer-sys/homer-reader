@@ -123,7 +123,7 @@ const iliadRunOn = runOn(iliadBook1);
 const odysseyRunOn = runOn(odysseyBook1);
 // Flaxman's figures, cut to masks by scripts/hero-figures.py: a small file for
 // phones (--m) and the full one (--m2).
-const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m2:url('${base}/art/hero/${name}.webp')`;
+const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--m2:url('${base}/art/solid/${name}.webp')`;
 ---
 <html lang="en">
 <head>
@@ -176,7 +176,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The duel of Hector and Ajax, which the heralds part at nightfall
            (Il. 7.244-282). -->
-      <span class="epic-art" aria-hidden="true" style={mask('iliad-figure')}></span>
+      <span class="epic-art" aria-hidden="true" style={mask('iliad-book-07')}></span>
     </a>
 
     <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
@@ -190,7 +190,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The Sirens in their flowered meadow, men's bones about them, and
            Odysseus' ship coming on (Od. 12.45-46, 158-200). -->
-      <span class="epic-art" aria-hidden="true" style={mask('odyssey-figure')}></span>
+      <span class="epic-art" aria-hidden="true" style={mask('odyssey-book-12')}></span>
     </a>
   </section>
 

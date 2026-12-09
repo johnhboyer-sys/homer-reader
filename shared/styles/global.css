@@ -321,6 +321,10 @@
   --hero-ink-soft:      #E0D5C8;   /* Greek names, meta lines */
   --hero-figure-iliad:   #F6F0E4;
   --hero-figure-odyssey: #F6F0E4;
+  /* The same figures small, on the page's own ground (a book's plate in the
+     poem's book list and at the head of its page): the poem's colour. */
+  --figure-iliad:        var(--hero-wine);
+  --figure-odyssey:      var(--hero-sea);
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
@@ -474,6 +478,8 @@
   --hero-ink-soft:      #DDD3C5;   /* Greek names, meta lines */
   --hero-figure-iliad:   #E6BFA6;
   --hero-figure-odyssey: #BFD5E4;
+  --figure-iliad:        var(--hero-figure-iliad);
+  --figure-odyssey:      var(--hero-figure-odyssey);
   color-scheme:   dark;
 
   --surface-sunk: #120C18;
@@ -5520,6 +5526,10 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   mask: var(--art) right center / contain no-repeat;
   opacity: 0.9;
 }
+/* The plate cut to solid figures (scripts/hero-figures.py), in the poem's
+   colour, as on the poems' heroes. */
+.bh-art.is-solid { background: var(--figure-iliad); opacity: 1; }
+body[data-work="odyssey"] .bh-art.is-solid { background: var(--figure-odyssey); }
 .bh-foot {
   grid-area: foot;
   display: flex;

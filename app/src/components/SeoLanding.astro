@@ -35,7 +35,7 @@ const poem = path.includes('odyssey') ? 'odyssey' : 'iliad';
 // Flaxman's figures on it, cut to a mask by scripts/hero-figures.py: Iris over
 // the ships (Il. 11) for the Catalogue, the fight over Patroclus (Il. 17) for
 // the other Iliad pages, Argos and his master (Od. 17) for the Odyssey's.
-const plate = path.includes('ships') ? 'iliad-ships' : poem === 'iliad' ? 'iliad-patroclus' : 'odyssey-argos';
+const plate = path.includes('ships') ? 'iliad-book-11' : poem === 'iliad' ? 'iliad-book-17' : 'odyssey-book-17';
 const canonical = Astro.site ? new URL(`${base}${path}`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 
@@ -179,7 +179,7 @@ const faqLd = faqs.length > 0 ? {
         <p class="seo-eyebrow">{eyebrow}</p>
         <h1>{h1}</h1>
         {cta && <div class="seo-hero-cta-row"><a class="seo-hero-btn primary" href={cta.href}>{cta.label}</a></div>}
-        <span class="seo-hero-art" aria-hidden="true" style={`--art:url('${base}/art/hero/${plate}-figure-480.webp');--art-2x:url('${base}/art/hero/${plate}-figure.webp')`}></span>
+        <span class="seo-hero-art" aria-hidden="true" style={`--art:url('${base}/art/solid/${plate}-480.webp');--art-2x:url('${base}/art/solid/${plate}.webp')`}></span>
       </div>
     </section>
     <div class="pg seo-body">

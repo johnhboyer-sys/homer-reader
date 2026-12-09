@@ -5,7 +5,7 @@
 // `bookless` works (Categories, Poetics) are a single treatise of chapters with
 // no book level, so all book-level chrome (the "· Book N" title, the book nav
 // row, the per-book TOC grouping) is dropped.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import Reader from '@shared/components/Reader.svelte';
 import BekkerJump from '@shared/components/BekkerJump.svelte';
 import Pwa from './Pwa.astro';
@@ -168,6 +168,9 @@ try {
   const art = JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] };
   artPlate = art.plates?.find((p) => p.work === workId && p.book === n);
 } catch { /* no art apparatus in this build — band renders as always */ }
+// The plate cut to solid figures (scripts/hero-figures.py), where it has been.
+const artStem = artPlate?.file.replace(/\.png$/, '');
+const artSolid = !!artStem && existsSync(`public/art/solid/${artStem}-480.webp`);
 const tocHasDraftArgument = tocArguments.some(({ argument, draft }) => Boolean(argument) && draft === true);
 // Apologoi day-honesty cue (John, phone session 2026-07-18): "where" carries
 // the pipeline's "(telling)" marker on a frame scene (Odysseus narrating at
@@ -1258,9 +1261,9 @@ const intro =
         {apparatus?.argument && <p class="bh-argument">{apparatus.argument}</p>}
         {artPlate && (
           <span
-            class="bh-art"
+            class:list={['bh-art', { 'is-solid': artSolid }]}
             aria-hidden="true"
-            style={`--art:url('${base}/art/flaxman-sm/${artPlate.file.replace(/\.png$/, '.webp')}')`}
+            style={`--art:url('${base}/art/${artSolid ? `solid/${artStem}-480` : `flaxman-sm/${artStem}`}.webp')`}
             title={artPlate.caption}
           ></span>
         )}

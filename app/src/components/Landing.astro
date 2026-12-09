@@ -4,7 +4,7 @@
 // table of contents (linking into the reader), surfaces the "start reading"
 // editions, and points to in-print modern translations/commentaries we can't
 // host. The reader itself lives at /<work>/book/<n> for every work.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import ThemeInit from './ThemeInit.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
@@ -171,10 +171,15 @@ const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && 
 // public/art/flaxman-xs: 272px thumbs of the flaxman-sm plates, for the book
 // list only (cwebp -resize 272 0 -q 40 -alpha_q 40; about 6.5 KB each).
 const plateSrc = (pl: ArtPlate) => `${base}/art/flaxman-xs/${pl.file.replace(/\.png$/, '.webp')}`;
+// The plate cut to solid figures (scripts/hero-figures.py), where it has been.
+const plateSolid = (pl: ArtPlate) => {
+  const stem = pl.file.replace(/\.png$/, '');
+  return existsSync(`public/art/solid/${stem}-320.webp`) ? `${base}/art/solid/${stem}-320.webp` : null;
+};
 // Flaxman's figures for the poem, cut to a mask by scripts/hero-figures.py:
 // Achilles' chariot (Il. 22), Odysseus with the bow (Od. 22).
-const heroPlate = workId === 'iliad' ? 'iliad-chariot' : workId === 'odyssey' ? 'odyssey-bow' : null;
-const heroArt = heroPlate ? `--art:url('${base}/art/hero/${heroPlate}-figure-480.webp');--art-2x:url('${base}/art/hero/${heroPlate}-figure.webp')` : null;
+const heroPlate = workId === 'iliad' ? 'iliad-book-22' : workId === 'odyssey' ? 'odyssey-book-22' : null;
+const heroArt = heroPlate ? `--art:url('${base}/art/solid/${heroPlate}-480.webp');--art-2x:url('${base}/art/solid/${heroPlate}.webp')` : null;
 // The site header's Greek capitals for the two poems, as on the home page.
 const heroGreek = work.greekTitle ? work.greekTitle.normalize('NFD').replace(/\p{Mn}/gu, '').replace(/[ʼ'᾽’]/g, '').toUpperCase() : null;
 
@@ -369,7 +374,11 @@ const breadcrumbLd = Astro.site
     /* Not yet in view (its src waits in data-src): an empty box, not an
        empty image's frame. */
     .bl-art[data-src] { visibility: hidden; }
-    :global(html[data-theme="dark"]) .bl-art { filter: invert(1); opacity: 0.7; mix-blend-mode: screen; }
+    /* The plate cut to solid figures, in the poem's colour: a mask, loaded the
+       same way. */
+    span.bl-art { opacity: 1; mix-blend-mode: normal; background: var(--figure-iliad); -webkit-mask: var(--art) right top / contain no-repeat; mask: var(--art) right top / contain no-repeat; }
+    body[data-work="odyssey"] span.bl-art { background: var(--figure-odyssey); }
+    :global(html[data-theme="dark"]) img.bl-art { filter: invert(1); opacity: 0.7; mix-blend-mode: screen; }
     .credits { max-width: 52rem; font-size: 1.0625rem; line-height: 1.65; color: var(--text-mid); }
     .credits strong { color: var(--text); }
     .credits a { color: var(--accent); }
@@ -512,7 +521,9 @@ const breadcrumbLd = Astro.site
                 {verseLine && bookApparatus[b.book - 1]?.argument && (
                   <span class="bl-argument">{bookApparatus[b.book - 1].argument}</span>
                 )}
-                {plate && <img class="bl-art" data-src={plateSrc(plate)} alt="" title={plate.caption} decoding="async" />}
+                {plate && (plateSolid(plate)
+                  ? <span class="bl-art" data-src={plateSolid(plate)} title={plate.caption}></span>
+                  : <img class="bl-art" data-src={plateSrc(plate)} alt="" title={plate.caption} decoding="async" />)}
               </a>
             </li>
             );
@@ -524,8 +535,12 @@ const breadcrumbLd = Astro.site
             comes within 300px of the window. */}
         <script is:inline>
           (function () {
-            var imgs = document.querySelectorAll('img.bl-art[data-src]');
-            var show = function (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); };
+            var imgs = document.querySelectorAll('.bl-art[data-src]');
+            var show = function (img) {
+              var src = img.getAttribute('data-src');
+              if (img.tagName === 'IMG') img.src = src; else img.style.setProperty('--art', "url('" + src + "')");
+              img.removeAttribute('data-src');
+            };
             if (!('IntersectionObserver' in window)) { imgs.forEach(show); return; }
             var io = new IntersectionObserver(function (entries) {
               entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } });
