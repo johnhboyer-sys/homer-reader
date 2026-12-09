@@ -2325,6 +2325,65 @@ O21_FLOOR_M = [(580, 600), (668, 600), (645, 660), (628, 710), (612, 760), (600,
 # Darker ruled strokes left on the second maid's shin.
 O21_SHIN = [(566, 688), (585, 688), (585, 770), (555, 770), (555, 755), (559, 725), (563, 700)]
 
+# Penelope and Odysseus (Odyssey 23).
+# The ruled wall between the couple and the women, and over the maid's skirt.
+O23_WALL = [(455, 318), (641, 318), (641, 336), (683, 336), (683, 380), (700, 382), (700, 400), (679, 404), (676, 446),
+            (705, 452), (705, 548), (478, 548), (468, 524), (456, 500), (445, 470), (438, 462), (438, 402), (456, 398)]
+# The ruled wall right of the old woman's elbow, above the basin's rim.
+O23_WALL_R = [(812, 262), (900, 236), (900, 287), (812, 293)]
+# The maid's skirt: its left edge is dashed and faint.
+O23_MAID = [(644, 300), (700, 300), (706, 340), (706, 552), (648, 552), (643, 530), (641, 450), (641, 400), (642, 350)]
+# The basin's bowl, below its rim.
+O23_BOWL = [(814, 314), (896, 314), (893, 330), (888, 340), (882, 360), (875, 372), (869, 380), (814, 380)]
+# The couch: between the arm rail and the cushion; between the legs, under the seat, between the rails, below them.
+O23_ARMGAP = [(32, 388), (146, 388), (150, 393), (152, 402), (146, 407), (125, 402), (100, 401), (75, 403), (50, 406), (32, 411)]
+O23_COUCH = [[(46, 459), (178, 459), (182, 472), (182, 515), (46, 515)],
+             [(46, 526), (182, 526), (182, 537), (46, 537)],
+             [(46, 549), (182, 549), (182, 561), (98, 561), (96, 584), (46, 584)]]
+# Between Odysseus' legs, under the hanging fold, down to his foot.
+O23_LEGGAP = [(311, 442), (318, 442), (319, 456), (320, 466), (325, 476), (326, 486), (326, 496), (327, 505), (329, 513),
+              (336, 514), (345, 514), (345, 586), (336, 586), (333, 582), (326, 578), (318, 573), (310, 568), (303, 563),
+              (296, 558), (292, 553), (291, 547), (292, 535), (293, 525), (295, 515), (296, 505), (298, 495), (300, 485),
+              (302, 475), (305, 463), (308, 452)]
+# The ruled floor: its strokes do not stop a flood inside this outline (the feet and the stand's legs do).
+O23_FLOOR_M = [(474, 547), (596, 547), (598, 552), (706, 515), (708, 575), (690, 575), (686, 589), (452, 589), (450, 581),
+               (468, 556)]
+# The ruled floor between the couch's step and Odysseus' foot.
+O23_FLOOR_L = [(211, 530), (253, 530), (255, 546), (257, 556), (258, 586), (228, 586), (228, 549), (211, 547)]
+# The ruled floor beside Penelope's hem, and under the basin stand's right legs.
+O23_HEM = [(477, 550), (495, 550), (495, 584), (455, 584), (454, 577), (461, 566), (469, 557)]
+O23_BEHIND_HEM = [(793, 546), (803, 546), (803, 585), (752, 585), (752, 581), (775, 580), (784, 576), (789, 568), (791, 558)]
+O23_UNDER_R = [(802, 522), (806, 527), (811, 532), (816, 537), (823, 542), (833, 547), (846, 552), (860, 555), (880, 557),
+               (900, 560), (900, 589), (802, 589)]
+# The stand's left legs: the ruled floor between the first and second, and between the second and her foot.
+O23_LEGS_L = [[(652, 548), (683, 548), (680, 550), (670, 555), (666, 560), (659, 565), (652, 570), (640, 573), (612, 573),
+               (612, 566), (621, 561), (625, 558), (636, 555), (646, 550)],
+              [(701, 540), (707, 540), (707, 574), (690, 574), (676, 572), (674, 566), (680, 560), (687, 555), (692, 550),
+               (697, 545)]]
+# The two legs themselves: their lower ends lie too flat to hold against the floor's flood.
+O23_LEG_FEET = [[(632, 547), (649, 547), (645, 551), (633, 555), (622, 559), (614, 561), (600, 560), (598, 557), (606, 555),
+                 (616, 553), (625, 550)],
+                [(683, 548), (691, 548), (686, 555), (679, 561), (672, 567), (668, 572), (688, 574), (688, 576), (648, 576),
+                 (652, 571), (660, 565), (668, 558), (675, 553)]]
+
+# Hermes leads the shades of the suitors (Odyssey 24).
+# Hermes' head under the hat, and his trailing leg down to the foot: both outlined too faintly to hold a flood.
+O24_HEAD = [(80, 80), (98, 77), (106, 66), (114, 58), (119, 55), (121, 62), (117, 73), (140, 81), (137, 88), (135, 96),
+            (136, 106), (134, 112), (124, 122), (112, 133), (108, 129), (100, 124), (96, 121), (93, 116), (90, 112),
+            (89.5, 108), (90, 103), (92, 97), (90, 90), (85, 84)]
+O24_LEG = [(140, 272), (150, 290), (154, 305), (154, 326), (146, 336), (136, 346), (127, 356), (120, 368), (118, 380),
+           (118, 405), (110, 420), (101, 436), (98, 452), (99, 468), (90, 476), (78, 486), (66, 496), (62, 492), (68, 483),
+           (76, 470), (81, 455), (84, 440), (88, 425), (90, 405), (94, 388), (99, 368), (103, 352), (110, 332), (118, 315),
+           (127, 295)]
+# The vertical ruling behind the hooded shade and under his ledge, below the crowd's hem.
+O24_SHADE = [(543, 310), (560, 307), (580, 318), (600, 326), (620, 337), (640, 351), (652, 362), (672, 366), (672, 382),
+             (645, 398), (616, 402), (616, 500), (470, 500), (470, 428), (543, 428)]
+# Behind the last of the crowd, left of the upright line (the gate's edge): beside the last shade's back, and below
+# the crowd's hem, above the reclining shade.
+O24_WEDGE = [(744, 90), (763, 86), (763, 249), (758, 249)]
+O24_GATE = [(745, 252), (762, 252), (762, 384), (700, 392), (696, 370), (700, 345), (720, 345), (735, 342), (745, 325),
+            (746, 300), (742, 280)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -2763,6 +2822,23 @@ PLATES = {
         'faint': [O21_FLOOR_L, O21_FLOOR_M],
         'erase': [O21_GROUND, O21_SHIN, (484, 810, 598, 819)],   # last: the inner lines of the floor under the feet
         'fill': [O21_BACK, O21_TRAIN, O21_NECK],
+    },
+    'odyssey-book-23': {
+        'src': 'app/public/art/flaxman/odyssey-book-23.png',
+        'faint': [O23_WALL, O23_WALL_R, [(878, 536), (900, 536), (900, 546), (878, 542)]],   # and ruling above the stand's foot
+        'fill': [O23_MAID, O23_BOWL] + O23_LEG_FEET,
+        'open': [O23_ARMGAP, O23_LEGGAP, O23_HEM, O23_UNDER_R, O23_FLOOR_L, O23_BEHIND_HEM] + O23_COUCH + O23_LEGS_L,
+        'hatch': [O23_FLOOR_M],
+        'holes': [((520, 575), O23_FLOOR_M)],
+        'erase': [(505, 550, 525, 562)],   # a scrap of the floor's ruling
+    },
+    'odyssey-book-24': {
+        'src': 'app/public/art/flaxman/odyssey-book-24.png',
+        'fill': [O24_HEAD, O24_LEG],
+        'faint': [O24_SHADE],
+        'erase': [(368, 504, 409, 516),       # ruled ground left of his foot
+                  (859, 445, 900, 458)],      # ruled ground under the reclining shade; the lowest line stays
+        'holes': [((752, 320), O24_GATE), ((758, 140), O24_WEDGE)],
     },
 }
 
