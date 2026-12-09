@@ -355,7 +355,8 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
 .pg-poem.is-odyssey { --figure: var(--hero-figure-odyssey); background: var(--hero-field-odyssey); }
 .pg-poem-greek { font-family: var(--font-greek); font-size: 0.8125rem; letter-spacing: 0.34em; color: var(--hero-ink-soft); }
 .pg-poem-title { margin-top: 0.375rem; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -0.02em; color: var(--hero-ink); }
-.pg-poem-meta { margin-top: 0.75rem; font: 500 0.9375rem/1.4 var(--font-ui); color: var(--hero-ink-soft); font-variant-numeric: tabular-nums; }
+/* The meta line stops short of the figure (46% of the card, at the right). */
+.pg-poem-meta { max-width: 52%; margin-top: 0.75rem; font: 500 0.9375rem/1.4 var(--font-ui); color: var(--hero-ink-soft); font-variant-numeric: tabular-nums; }
 .pg-poem-go {
   margin-top: auto;
   align-self: flex-start;
