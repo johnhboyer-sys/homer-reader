@@ -16,7 +16,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
 import { excerptBeforeCf, greekRuns } from '../../lib/lex-sample';
-import { PATHS, textsRow } from '../../lib/start-guide';
+import { PATHS, textsRow, openingSample, splitFirstWord } from '../../lib/start-guide';
 import { POEMS, GROUPS, SEARCH } from '../../lib/site-nav';
 import { WORKS, workPath } from '@shared/lib/works';
 import '@shared/styles/global.css';
@@ -24,15 +24,16 @@ import '../../styles/edition-pages.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const iliad1 = `${base}${workPath('iliad', 1)}`;
+// Scholar view with the Greek on screen, whatever view the reader last saved.
+const iliad1Scholar = `${iliad1}?mode=scholar&view=both`;
 const odyssey9Reading = `${base}${workPath('odyssey', 9)}?mode=reading`;
 
 // The tour's first picture: Il. 1.1-2 and the start of the default
-// translation, read from the built book as the home page reads it.
-interface StartBook { segments: { greek: { n: number | string; text: string }[]; english?: { text?: string } }[] }
-const book1: StartBook = JSON.parse(readFileSync('public/data/iliad/book-01.json', 'utf-8'));
-const [gk1, gk2] = book1.segments[0].greek;
-const enFull = (book1.segments[0].english?.text ?? '').replace(/\[\^[^\]]*\]/g, '');
-const enCut = enFull.length > 120 ? enFull.slice(0, enFull.lastIndexOf(' ', 120)).replace(/[,;:\s]+$/, '') + '…' : enFull;
+// translation, read from the built book as the home page reads it. Left out,
+// with a warning, if the book lacks either line (start-guide.ts).
+const opening = openingSample(JSON.parse(readFileSync('public/data/iliad/book-01.json', 'utf-8')));
+if (!opening) console.warn('start: Il. 1.1-2 not found in book-01.json; the opening sample is left out');
+const [word1, rest1] = opening ? splitFirstWord(opening.lines[0].text) : ['', ''];
 
 // The parse card's lexicon entry: Cunliffe on μῆνις, as the home page shows it.
 let menisRuns: { greek: boolean; text: string }[] = [];
@@ -253,7 +254,7 @@ const jsonLd = {
         <p class="start-intro">
           New to the site? Pick one of the four paths below, or take the
           ten-minute tour of how the reader works: the Greek beside the
-          English, a dictionary under every word, the maps and the indexes.
+          English, a dictionary a click away, the maps and the indexes.
           All of it free, with no account.
         </p>
         <span class="start-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-560.webp');--art-2x:url('${base}/art/hero/odyssey-sm.webp')`}></span>
@@ -281,15 +282,18 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">1</span>
           <div>
             <h3 class="st-h3">Open a book</h3>
-            <p class="st-p">Each poem has 24 books. The Greek and the English run line for line, under the line numbers scholars cite.</p>
+            <p class="st-p">Each poem has 24 books. The Greek and the English sit side by side, and the Greek carries the line numbers scholars cite.</p>
             <a class="st-go" href={iliad1}>Open Iliad 1 →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
-            <div class="st-par">
-              <span class="n">{gk1.n}</span><span class="gk" lang="grc">{gk1.text}</span><span class="en">{enCut}</span>
-              <span class="n"></span><span class="gk" lang="grc">{gk2.text}</span>
-            </div>
-          </figure>
+          {opening && (
+            <figure class="st-fig">
+              <div class="st-par">
+                <span class="n">{opening.lines[0].n}</span><span class="gk" lang="grc">{opening.lines[0].text}</span>{opening.english && <span class="en">{opening.english}</span>}
+                <span class="n">{opening.lines[1].n}</span><span class="gk" lang="grc">{opening.lines[1].text}</span>
+              </div>
+              <figcaption class="sr-only">Iliad 1.1–2, the Greek beside the start of Murray’s English.</figcaption>
+            </figure>
+          )}
         </div>
 
         <div class="st-step">
@@ -300,9 +304,9 @@ const jsonLd = {
             <p class="st-p">Press <kbd class="st-key">r</kbd> to switch. In Reading Mode, <kbd class="st-key">←</kbd> and <kbd class="st-key">→</kbd> move between scenes.</p>
             <a class="st-go" href={odyssey9Reading}>Try Reading Mode in Odyssey 9 →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
-            <div class="st-seg"><span class="on">Scholar</span><span>Reader</span></div>
-            <ul class="st-list"><li><b>Scholar</b> · Greek and English, notes, scansion</li><li><b>Reading Mode</b> · one translation, one scene at a time</li></ul>
+          <figure class="st-fig">
+            <div class="st-seg" aria-hidden="true"><span class="on">Scholar</span><span>Reader</span></div>
+            <ul class="st-list"><li><b>Scholar</b> · Greek and English, notes, optional scansion</li><li><b>Reading Mode</b> · one translation, one scene at a time</li></ul>
           </figure>
         </div>
 
@@ -310,15 +314,16 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">3</span>
           <div>
             <h3 class="st-h3">Click any Greek word</h3>
-            <p class="st-p">Any Greek word opens a card with its dictionary form, its grammar and a short meaning. From the card, open the full entry in <strong>LSJ</strong> or in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect without leaving the page.</p>
-            <a class="st-go" href={`${iliad1}?mode=scholar`}>Try it on <span lang="grc">μῆνιν</span> →</a>
+            <p class="st-p">Click a Greek word to see its dictionary form and its grammar, with a short meaning where one is on file. From the card, open the entries in <strong>LSJ</strong> and in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect without leaving the page.</p>
+            <a class="st-go" href={`${iliad1Scholar}&loc=1.1`}>Try it on <span lang="grc">μῆνιν</span> →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
-            <div class="st-par"><span class="n">{gk1.n}</span><span class="gk wide" lang="grc"><span class="st-tok">{gk1.text.split(' ')[0]}</span>{gk1.text.slice(gk1.text.indexOf(' '))}</span></div>
+          <figure class="st-fig">
+            {opening && <div class="st-par" aria-hidden="true"><span class="n">{opening.lines[0].n}</span><span class="gk wide" lang="grc"><span class="st-tok">{word1}</span>{rest1}</span></div>}
+            <figcaption class="sr-only">The card for <span lang="grc">μῆνιν</span>, the first word of the Iliad:</figcaption>
             <div class="st-pop">
               <div class="lem" lang="grc">μῆνις, ἡ</div>
               <div class="morph">noun · feminine accusative singular</div>
-              <div class="st-tabs"><span>LSJ</span><span class="on">Cunliffe</span></div>
+              <div class="st-tabs" aria-hidden="true"><span>LSJ</span><span class="on">Cunliffe</span></div>
               {menisRuns.length > 0 && (
                 <p class="def">{menisRuns.map((r) => (r.greek ? <span lang="grc">{r.text}</span> : r.text))}</p>
               )}
@@ -331,7 +336,7 @@ const jsonLd = {
           <div>
             <h3 class="st-h3">Pick your texts</h3>
             {hasEditions ? (
-              <p class="st-p">Two Greek editions of each poem and four English translations, chosen in the reader’s settings. Murray’s Iliad comes with his own Greek; Allen’s Iliad and both Odyssey texts stand beside any translation.</p>
+              <p class="st-p">Two Greek editions of each poem and four English translations, chosen in the reader’s settings. Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
             ) : (
               <p class="st-p">The Greek of each poem and four English translations, chosen in the reader’s settings.</p>
             )}
@@ -358,12 +363,13 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">5</span>
           <div>
             <h3 class="st-h3">Find anything</h3>
-            <p class="st-p"><strong>Go to</strong>, in the bar on every page, takes a line, a book, a place, a person or a Greek word; <kbd class="st-key">⌘K</kbd> or <kbd class="st-key">Ctrl K</kbd> opens it. <strong>Search</strong> covers both poems in Greek and English, and <strong>Advanced search</strong> finds every form of a word, or words by their grammar.</p>
+            <p class="st-p"><strong>Go to</strong>, in the bar on every page, takes a line, a book, a place, a person or a Greek word; <kbd class="st-key">⌘K</kbd> or <kbd class="st-key">Ctrl K</kbd> opens it. <strong>Search</strong> covers both poems in Greek and English, and the <strong>Advanced search</strong> guide shows how to find every form of a word, or words by their grammar.</p>
             <a class="st-go" href={`${base}/search`}>Open search →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
-            <div class="st-goto"><b>Go to</b> 6.237, Ithaca, μῆνις <kbd class="st-key">⌘K</kbd></div>
-            <ul class="st-list"><li><b>Il. 6.237</b> · Hector reaches the Scaean Gate</li><li><b>Ithaca</b> · the home of Odysseus</li><li><b lang="grc">μῆνις</b> · wrath</li></ul>
+          <figure class="st-fig">
+            <div class="st-goto" aria-hidden="true"><b>Go to</b> 6.237, Ithaca, μῆνις <kbd class="st-key">⌘K</kbd></div>
+            <figcaption class="sr-only">What Go to finds for three kinds of entry:</figcaption>
+            <ul class="st-list"><li><b>6.237</b> · a line, in the Iliad or the Odyssey</li><li><b>Ithaca</b> · a place</li><li><b lang="grc">μῆνις</b> · a word, with its lexicon page</li></ul>
           </figure>
         </div>
 
@@ -371,17 +377,18 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">6</span>
           <div>
             <h3 class="st-h3">Follow the story</h3>
-            <p class="st-p">Each book is split into scenes, with a one-line summary in the margin. The <strong>maps</strong> plot every place the poems name, graded by how sure the identification is. The <strong>timeline</strong> counts the days; <strong>characters</strong> and <strong>genealogies</strong> keep the people straight.</p>
+            <p class="st-p">Each book is split into scenes, with a one-line summary in the margin. The <strong>maps</strong> plot the places the poems name, graded by how sure each identification is, and list those with no fixed site. The <strong>timeline</strong> counts the days; <strong>characters</strong> and <strong>genealogies</strong> keep the people straight.</p>
             <a class="st-go" href={`${base}/maps/`}>Open the Atlas →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
+          <figure class="st-fig">
+            <figcaption class="sr-only">The four grades of certainty, and three of the Atlas pages:</figcaption>
             <div class="st-tiers">
               <span class="pg-tier" data-certainty="certain">certain</span>
               <span class="pg-tier" data-certainty="traditional">traditional</span>
               <span class="pg-tier" data-certainty="speculative">speculative</span>
               <span class="pg-tier" data-certainty="mythical">mythical</span>
             </div>
-            <ul class="st-list"><li><b>Maps</b> · the Troad, the Aegean, the voyage home</li><li><b>Timeline</b> · the poems’ days, book by book</li><li><b>Genealogies</b> · the houses of Troy and Greece</li></ul>
+            <ul class="st-list"><li><b>Maps</b> · the Troad, the Trojan Plain, Greece, the wanderings</li><li><b>Timeline</b> · the poems’ days, book by book</li><li><b>Genealogies</b> · the houses of Troy and Greece</li></ul>
           </figure>
         </div>
 
@@ -389,16 +396,17 @@ const jsonLd = {
           <span class="st-num" aria-hidden="true">7</span>
           <div>
             <h3 class="st-h3">Study the language</h3>
-            <p class="st-p">Homer’s Greek is built from repeated parts. The language pages list each book’s <strong>vocabulary</strong>, the <strong>formulas</strong>, the <strong>repetitions</strong> of whole lines, recurring <strong>phrases</strong>, and a <strong>lexicon</strong> page for each word.</p>
+            <p class="st-p">Homer’s Greek is built from repeated parts. The language pages list each book’s <strong>vocabulary</strong>, the <strong>formulas</strong>, the <strong>repetitions</strong> of whole lines, recurring <strong>phrases</strong>, and <strong>lexicon</strong> pages for most words that recur.</p>
             <a class="st-go" href={`${base}/vocabulary/`}>Start with a book’s vocabulary →</a>
           </div>
-          <figure class="st-fig" aria-hidden="true">
+          <figure class="st-fig">
+            <figcaption class="sr-only">Three formulas:</figcaption>
             <ul class="st-list" style="margin-top: 0"><li><b lang="grc">ῥοδοδάκτυλος Ἠώς</b> · rosy-fingered Dawn</li><li><b lang="grc">πόδας ὠκὺς Ἀχιλλεύς</b> · swift-footed Achilles</li><li><b lang="grc">γλαυκῶπις Ἀθήνη</b> · flashing-eyed Athena</li></ul>
           </figure>
         </div>
       </section>
 
-      <nav class="st-index" aria-label="Every page on the site">
+      <nav class="st-index" aria-label="Site index">
         {sitemap.map((g) => (
           <div>
             <h2>{g.label}</h2>

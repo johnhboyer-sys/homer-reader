@@ -5,17 +5,31 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PATHS, NEW_EDITIONS, textsRow } from '../lib/start-guide';
+import { PATHS, NEW_EDITIONS, textsRow, clip, openingSample, splitFirstWord } from '../lib/start-guide';
 import { getWork, workPath, type Work } from '@shared/lib/works';
 
 const pages = path.resolve(process.cwd(), 'src/pages');
 const page = readFileSync(path.join(pages, 'start/index.astro'), 'utf-8');
+/** The page's template, comments removed, so a match is markup that renders. */
+const template = page
+  .slice(page.indexOf('---', 3) + 3)
+  .replace(/<style[^>]*>[\s\S]*?<\/style>/g, '')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+
+// The reader route: one file whose getStaticPaths emits /<work>/book/1..books.
+const bookRoute = path.join(pages, '[work]/book/[n].astro');
+const bookRouteSrc = existsSync(bookRoute) ? readFileSync(bookRoute, 'utf-8') : '';
+const bookRouteEmitsEveryBook = /WORKS\.flatMap\(\(w\) =>\s*Array\.from\(\{ length: w\.books \}, \(_, i\) => \(\{\s*params: \{ work: w\.id, n: String\(i \+ 1\) \}/.test(bookRouteSrc);
 
 /** Whether a site path (no base) is served by a page in src/pages. */
 function routeExists(p: string): boolean {
   const bare = p.split('?')[0].replace(/\/$/, '');
-  for (const id of ['iliad', 'odyssey']) {
-    for (let b = 1; b <= 24; b++) if (bare === workPath(id, b).replace(/\/$/, '')) return true;
+  const book = bare.match(/^\/([a-z]+)\/book\/(\d+)$/);
+  if (book) {
+    const w = getWork(book[1]);
+    const n = Number(book[2]);
+    return bookRouteEmitsEveryBook && !!w && n >= 1 && n <= w.books && bare === workPath(w.id, n);
   }
   return existsSync(path.join(pages, `${bare}.astro`)) || existsSync(path.join(pages, bare, 'index.astro'));
 }
@@ -29,6 +43,7 @@ describe('the four paths', () => {
     expect(routeExists(p as string)).toBe(true);
   });
   it('the resolver is not vacuous', () => {
+    expect(bookRouteEmitsEveryBook, 'the reader route still emits every book').toBe(true);
     expect(routeExists('/no-such-page/')).toBe(false);
     expect(routeExists('/iliad/book/25')).toBe(false);
   });
@@ -65,15 +80,24 @@ describe('the texts table', () => {
 });
 
 describe('the page', () => {
-  it('renders the paths, the texts from the registry, and the index from the site map', () => {
-    expect(page).toContain('PATHS.map(');
-    expect(page).toContain('WORKS.map(textsRow)');
-    expect(page).toMatch(/\[\.\.\.POEMS, SEARCH\]/);
-    expect(page).toContain('...GROUPS');
+  // Source checks (the repo's pattern: no Astro renderer under vitest), on the
+  // template with comments removed; the built page is checked by the build.
+  it('renders the paths, the texts table and the site index in its markup', () => {
+    expect(template).toMatch(/\{PATHS\.map\(\(p\) => \(/);
+    expect(template).toMatch(/\{texts\.map\(\(r\) => \(/);
+    expect(page).toMatch(/^const texts = WORKS\.map\(textsRow\);$/m);
+    expect(template).toMatch(/\{sitemap\.map\(\(g\) => \(/);
+    expect(page).toMatch(/^\s*\{ label: 'Read', items: \[\.\.\.POEMS, SEARCH\] \},\s*\n\s*\.\.\.GROUPS,/m);
   });
   it('has seven tour steps, numbered in order', () => {
-    const nums = [...page.matchAll(/<span class="st-num" aria-hidden="true">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+    const nums = [...template.matchAll(/<span class="st-num" aria-hidden="true">(\d+)<\/span>/g)].map((m) => Number(m[1]));
     expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+  it('links Scholar view with the Greek on screen', () => {
+    expect(page).toContain("const iliad1Scholar = `${iliad1}?mode=scholar&view=both`;");
+    for (const s of PATHS.flatMap((p) => p.stops)) {
+      if (s.path.includes('mode=scholar')) expect(s.path, s.title).toContain('view=both');
+    }
   });
   it('says BC/AD, never BCE/CE', () => {
     expect(page).not.toMatch(/\bB?CE\b/);
@@ -81,11 +105,23 @@ describe('the page', () => {
 });
 
 describe('contrast, both themes', () => {
-  const css = readFileSync(path.resolve(process.cwd(), '../shared/styles/global.css'), 'utf-8');
+  const css = readFileSync(path.resolve(process.cwd(), '../shared/styles/global.css'), 'utf-8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  // Each theme's own block, found by its selector, not by declaration order.
+  const block = (open: string) => {
+    const at = css.indexOf(open);
+    expect(at, `no ${open} block`).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('\n}', at));
+  };
+  const BLOCKS = { light: block(':root {'), dark: block(':root[data-theme="dark"] {') };
+  const decl = (name: string, theme: 'light' | 'dark') => {
+    const m = BLOCKS[theme].match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
+    expect(m, `${name} in the ${theme} block`).not.toBeNull();
+    return m![1].trim();
+  };
   function token(name: string, theme: 'light' | 'dark'): number[] {
-    const defs = [...css.matchAll(new RegExp(`^\\s*${name}:\\s*(#[0-9A-Fa-f]{6})`, 'gm'))].map((m) => m[1]);
-    expect(defs.length, `${name} definitions`).toBe(2);
-    const h = theme === 'light' ? defs[0] : defs[1];
+    const h = decl(name, theme);
+    expect(h, `${name} (${theme}) is a hex colour`).toMatch(/^#[0-9A-Fa-f]{6}$/);
     return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   }
   const lum = (c: number[]) => {
@@ -110,9 +146,38 @@ describe('contrast, both themes', () => {
     it.each(PAIRS)(`${theme}: %s on %s`, (ink, ground) => {
       expect(ratio(token(ink, theme), token(ground, theme))).toBeGreaterThanOrEqual(4.5);
     });
-    it(`${theme}: the chosen word on --greek-active (24% accent over the page)`, () => {
-      const ground = mix(token('--accent', theme), token('--page-bg', theme), 0.24);
+    it(`${theme}: the chosen word on --greek-active, mixed as that theme declares it`, () => {
+      const m = decl('--greek-active', theme).match(/^color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--page-bg\)\)$/);
+      expect(m, '--greek-active is accent over page').not.toBeNull();
+      const ground = mix(token('--accent', theme), token('--page-bg', theme), Number(m![1]) / 100);
       expect(ratio(token('--text', theme), ground)).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe('the opening sample', () => {
+  const seg = (greek: [number, string][], english?: string) => ({ greek: greek.map(([n, text]) => ({ n, text })), english: english == null ? undefined : { text: english } });
+
+  it('finds lines 1 and 2 across segments, with line 1’s English, footnote markers removed', () => {
+    const got = openingSample({ segments: [seg([[1, 'Μῆνιν ἄειδε θεὰ']], 'Sing,[^1.1.1] goddess'), seg([[2, 'οὐλομένην']])] });
+    expect(got).toEqual({ lines: [{ n: '1', text: 'Μῆνιν ἄειδε θεὰ' }, { n: '2', text: 'οὐλομένην' }], english: 'Sing, goddess' });
+  });
+  it('is null when a line is missing, so the page leaves the picture out', () => {
+    expect(openingSample({ segments: [seg([[1, 'Μῆνιν']])] })).toBeNull();
+    expect(openingSample({ segments: [] })).toBeNull();
+  });
+  it('has no English when the segment has none', () => {
+    expect(openingSample({ segments: [seg([[1, 'a'], [2, 'b']])] })?.english).toBeNull();
+    expect(openingSample({ segments: [seg([[1, 'a'], [2, 'b']], '   ')] })?.english).toBeNull();
+  });
+  it('clips at a word boundary, or hard-cuts when there is none, never past the limit', () => {
+    expect(clip('short', 120)).toBe('short');
+    expect(clip('the wrath do thou sing, O goddess', 20)).toBe('the wrath do thou…');
+    expect(clip('x'.repeat(200), 120)).toBe('x'.repeat(120) + '…');
+    expect(clip('ab ' + 'x'.repeat(200), 120)).toBe('ab…');
+  });
+  it('splits a line’s first word without repeating a one-word line', () => {
+    expect(splitFirstWord('Μῆνιν ἄειδε θεὰ')).toEqual(['Μῆνιν', ' ἄειδε θεὰ']);
+    expect(splitFirstWord('Μῆνιν')).toEqual(['Μῆνιν', '']);
+  });
 });
