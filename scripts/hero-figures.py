@@ -3067,6 +3067,9 @@ O19_FAR_SHIN = [(553, 322), (560, 338), (564, 350), (560, 362), (555, 372), (553
 
 # Hermes leads the shades of the suitors (Odyssey 24).
 # Hermes' head under the hat, and his trailing leg down to the foot: both outlined too faintly to hold a flood.
+# Hermes' wand from his hand to its knob: too thin for the flood, so its lines go and the stick is filled.
+O24_WAND = [(74, 171), (85, 171), (51, 210), (40, 210)]
+O24_KNOB = [(42, 208), (46, 210), (48, 214), (46, 218), (42, 220), (38, 218), (36, 214), (38, 210)]
 O24_HEAD = [(80, 80), (98, 77), (106, 66), (114, 58), (119, 55), (121, 62), (117, 73), (140, 81), (137, 88), (135, 96),
             (136, 106), (134, 112), (124, 122), (112, 133), (108, 129), (100, 124), (96, 121), (93, 116), (90, 112),
             (89.5, 108), (90, 103), (92, 97), (90, 90), (85, 84)]
@@ -3679,13 +3682,15 @@ PLATES = {
     },
     'odyssey-book-24': {
         'src': 'app/public/art/flaxman/odyssey-book-24.png',
-        'fill': [O24_HEAD, O24_NECK, O24_LEG, O24_BLOCK, O24_HEM_FAN],
+        'fill': [O24_HEAD, O24_NECK, O24_LEG, O24_BLOCK, O24_HEM_FAN,
+                 O24_WAND, O24_KNOB],
         'unrule': [O24_SEAT_SHADOW],
         'faint': [O24_SHADE],
         'erase': [(368, 504, 409, 516),       # ruled ground left of his foot
                   O24_BLOCK_FACE,             # the block's faint upright ruling
                   O24_LEDGE,
-                  (592, 36, 598, 53)],        # a dash of the wall's ruling on a shade's hair
+                  (592, 36, 598, 53),         # a dash of the wall's ruling on a shade's hair
+                  O24_WAND, O24_KNOB],        # the wand's two thin lines, for one solid stick
         'open': [O24_WEDGE],
         'holes': [((752, 320), O24_GATE)],
     },
@@ -3697,7 +3702,9 @@ PLATES = {
         'erase': [(602, 349, 712, 358), (0, 392, 62, 470)],
         # the last shield on the ship's side, open where the plate's edge cuts it
         'fill': [[(868, 331), (877, 326), (889, 325), (899, 329), (899, 362), (889, 366), (877, 364), (869, 357), (866, 344)],
-                 O12_HEAD, O12_BONE] + O12_STREAMERS,
+                 O12_HEAD, O12_BONE,
+                 [(632, 198), (634, 193), (637, 190), (640, 189), (642, 191), (642, 195), (640, 199), (637, 201), (634, 201)]]   # the third Siren's thumb, out to its outline
+                + O12_STREAMERS,
         'open': [O12_HAND, O12_SHORE] + O12_SEA,
         'keep': [O12_SHORE] + O12_SEA,   # the wave lines and the oar ends, as lines
         'loose': 150,
