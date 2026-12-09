@@ -738,6 +738,89 @@ I02_DOTS = (574, 344, 592, 360)
 # The top of Zeus' spear, above his hand: two hairlines that would not hold a body; solid.
 I02_SPEAR = [(352.5, 0), (361, 0), (358, 30), (356, 45), (354.5, 60), (344.5, 60), (347.5, 45), (349.5, 30)]
 
+# Nausicaa and her maids at play (Odyssey 6).
+# The first maid's skirt and flying cloak, left open by Flaxman.
+O06_GIRL1 = [(50, 273), (77, 265), (99, 267), (106, 276), (109, 300), (117, 320), (118, 440), (116, 500), (105, 506),
+             (92, 514), (80, 517), (32, 519), (31, 470), (20, 444), (14, 418), (10, 386), (38, 350), (47, 334), (47, 300)]
+# The ruled floor between her skirt and the kneeling maid's thigh.
+O06_W_LEFT = [(128, 452), (130, 452), (132, 465), (136.5, 470), (141, 485), (146.5, 500), (150, 512), (146, 520),
+              (132, 521), (128, 514), (124, 508), (124, 490), (125, 470)]
+# Between the kneeling maid and Nausicaa: ruled sky above, ruled floor below, down to the trailing dress.
+O06_KNEEL_GAP = [(180, 250), (286, 250), (275, 263), (271, 281), (274, 291), (280, 300), (292, 302), (309, 300),
+                 (312, 320), (310, 340), (304, 360), (298, 385), (292, 410), (295, 430), (301, 450), (307, 470),
+                 (310, 485), (310, 500), (296, 503), (291, 503), (283, 497), (271, 489), (255, 481), (240, 475),
+                 (227, 474), (229, 460), (230, 440), (231, 420), (230, 400), (227, 385), (219, 371), (214, 364),
+                 (211, 351), (206, 336), (207.5, 325), (207.5, 295), (205, 279), (200, 272),
+                 (190, 265), (182, 261)]
+# Between the cloth Nausicaa holds up and the third maid's cloak and skirt.
+O06_CLOTH_GAP = [(489, 228), (512, 236), (516, 247), (516, 284), (519, 296), (528, 295), (534, 293), (540, 291),
+                 (546, 291), (543.5, 300), (545.5, 311), (546.5, 321), (549, 331), (549.5, 341), (548, 351), (546, 361),
+                 (544, 371), (540, 381), (535, 391), (531, 396), (528.5, 396), (528.5, 381), (528.5, 371), (527.5, 361),
+                 (525.5, 351), (521.5, 341), (518.5, 331), (514.5, 321), (512.5, 311), (505.5, 301), (499.5, 291),
+                 (493.5, 281), (487, 271), (483.5, 262), (479.5, 251), (478.5, 245), (481, 238)]
+# Under the third maid's outstretched arm, between her skirt and the fourth maid's.
+O06_W34 = [(653, 297), (680, 297), (704, 299), (699, 320), (690, 342), (684, 355), (684, 366), (681, 385), (679, 398),
+           (665, 398), (661, 385), (657, 368), (649, 350), (641, 335), (638, 320), (640, 304)]
+
+# Inside the kneeling maid's raised arm: between the arm and her head and throat.
+O06_ARM_LOOP = [(132, 283), (141, 277), (150, 274.5), (158, 277.5), (166, 282.5), (174, 287), (180, 291.5), (180, 300),
+                (180, 310), (177.5, 317), (175, 320), (174.5, 312), (174, 304), (170.5, 299.5), (166.5, 293.5), (163, 288.5),
+                (150, 287), (141, 282.5)]
+# Athena's forearm, up to the hand with the spindle: only its lower contour is drawn.
+O06_FOREARM = [(199, 100), (207, 96), (214, 99), (229, 110), (229, 127), (221, 124), (205, 106)]
+
+# The ruled floor and the shadows under the hems, between the feet.
+O06_FLOOR = [(28, 526, 56, 532), [(126, 506), (146, 506), (146, 546), (117, 546), (117, 529), (126, 529)],
+             (216, 517, 276, 531), (341, 514, 383, 531), (462, 500, 496, 531), (484, 531, 535, 544), (519, 508, 574, 531),
+             (818, 506, 900, 540)]
+# The left maid's front foot and Nausicaa's back foot, whose contours run into the floor's ruling.
+O06_FEET = [[(96, 508), (104, 507), (120, 509), (124, 512), (118, 515), (112, 520), (111, 530), (110, 545), (103, 545),
+             (102, 532), (99, 525), (94, 516)],
+            [(461, 504), (468, 506), (476, 519), (484, 528), (491, 533), (489, 539), (481, 542), (472, 541), (465, 535),
+             (462, 525)]]
+# The hems the floor's removal leaves open, shut for the flood.
+O06_HEMS = [[(340, 513), (384, 513)], [(447, 499), (496, 499)], [(518, 507), (576, 507)]]
+
+# Nausicaa directs Odysseus to the palace (Odyssey 7).
+# Between Odysseus and the maid with the jar: the ruled wall and the gap below it.
+O07_G_OD = [(108, 250), (175, 250), (175, 447), (150, 447), (108, 432)]
+# Under the reins: between Nausicaa, the cart's front and the mule's back, above the pole.
+O07_REINS = [(402, 128), (600, 160), (600, 190), (545, 185), (500, 205), (478, 240), (462, 300), (424, 300), (424, 250),
+             (433, 240), (433, 177), (402, 177)]
+# Below the pole, between the cart and the mule's hind leg.
+O07_POLE = [(424, 318), (505, 308), (500, 340), (490, 360), (486, 400), (483, 446), (424, 446)]
+# Between the spokes of the wheel, below the cart's floor band (the two narrow sectors by the lower-left
+# and the downward spoke stay shut).
+O07_SPOKES = [[(298.5, 399), (338, 399), (340, 402), (334.5, 405.5), (322, 413), (312, 418.5), (306, 422), (302, 424),
+               (300, 419), (298.5, 410)],
+              [(336, 414), (349.5, 413), (349.5, 453), (340, 451.5), (331, 449.5), (325, 447), (319, 443.5), (316, 441),
+               (317.5, 436), (321.5, 432), (325.5, 428), (329.5, 424), (332.5, 420)],
+              [(365.5, 420), (367, 414), (377, 414.5), (386, 418.5), (391, 421.5), (396, 424), (398.5, 426.5), (395, 430),
+               (390, 434), (386, 438), (381, 442), (377, 445), (373, 446), (370, 442), (368.5, 436), (367.5, 428)],
+              [(378, 402.5), (388, 404), (394, 405.5), (402, 407.5), (403.5, 410), (403.5, 418), (400, 422.5), (397, 422.5),
+               (392, 420.5), (388, 418.5), (385, 416.5), (382, 414.5), (379, 412.5), (374, 410)]]
+# Above the whip, under the reins, down to the mule's back (opened by hand so the whip stays).
+O07_ABOVE_WHIP = [(452, 151), (466, 155), (483, 159), (500, 161), (517, 163), (530, 165), (547, 169), (565, 173),
+                  (578, 175.5), (570, 178.5), (550, 179.5), (540, 182.5), (530, 184.5), (520, 187.5), (510, 195), (505, 199),
+                  (500, 203), (496, 207.5), (493, 206), (490, 200), (480, 190), (470, 180), (461, 170), (451, 160), (447, 153)]
+O07_BEHIND_WHEEL = [(268, 392), (292, 392), (292, 455), (268, 455)]
+# The ruled back panel of the cart, behind its scroll.
+O07_PANEL = [(271, 287), (320, 287), (325, 305), (319, 328), (304, 351), (286, 373), (272, 383)]
+# The ruled ground below its top line, where no foot or wheel stands on it.
+O07_GROUND = [(412, 447, 481, 467), (618, 447, 650, 467), (872, 447, 900, 467)]
+# The two mules' heads at the plate's edge, and their chest and forelegs: outlines too open to hold.
+O07_HEADS = [(862, 98), (866, 88), (872, 82), (878, 80), (884, 80), (888, 86), (887, 95), (890, 110), (894, 125), (898, 140),
+             (900, 148), (900, 188), (894, 186), (889, 188), (884, 196), (875, 201), (866, 198), (860, 186), (855, 170),
+             (858, 150), (860, 120), (856, 105)]
+O07_FORELEGS = [(790, 215), (838, 212), (829, 250), (825, 277), (828, 295), (831, 343), (838, 387), (845, 427), (855, 436),
+                (866, 442), (840, 446), (800, 446), (790, 440)]
+
+# Between the mules' hind legs, each below the point where the far leg comes out from behind the near one;
+# and under the belly, between the far mule's leg and the leading maid's skirt.
+O07_HIND1 = [(503, 372), (530, 372), (548, 446), (500, 446)]
+O07_HIND2 = [(575, 360), (588, 360), (605, 446), (568, 446)]
+O07_BELLY = [(626, 303), (676, 303), (676, 446), (626, 446)]
+
 PLATES = {
     'iliad-book-07': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -947,6 +1030,23 @@ PLATES = {
         'close': [[(126, 627), (509, 627)]],   # the cloud and the Dream run off the plate's foot
         'erase': [I02_SKY_A, I02_SKY_B, I02_DOTS] + I02_THRONE,
         'fill': [I02_SPEAR],
+    },
+    'odyssey-book-06': {
+        'src': 'app/public/art/flaxman/odyssey-book-06.png',
+        'erase': [(0, 0, 222, 9), (440, 92, 760, 140)] + O06_FLOOR,   # the frame's arc at the top; the ruled sky; the floor
+        'close': O06_HEMS,
+        'fill': [O06_GIRL1, O06_FOREARM] + O06_FEET,
+        'open': [O06_W_LEFT, O06_ARM_LOOP, O06_KNEEL_GAP, O06_CLOTH_GAP, O06_W34],
+    },
+    'odyssey-book-07': {
+        'src': 'app/public/art/flaxman/odyssey-book-07.png',
+        'hatch': [O07_G_OD],
+        'erase': [(0, 250, 11, 330), O07_PANEL] + O07_GROUND,   # the ruled wall behind Odysseus, at the plate's edge; the ground
+        'holes': [((135, 400), O07_G_OD), ((450, 230), O07_REINS), ((465, 380), O07_POLE),
+                  ((278, 420), O07_BEHIND_WHEEL),
+                  ((522, 425), O07_HIND1), ((585, 420), O07_HIND2), ((640, 380), O07_BELLY)],
+        'open': O07_SPOKES + [O07_ABOVE_WHIP],
+        'fill': [O07_HEADS, O07_FORELEGS],
     },
 }
 
