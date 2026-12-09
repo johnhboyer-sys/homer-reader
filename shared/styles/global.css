@@ -5521,15 +5521,13 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   align-self: center;
   width: 15rem;
   height: 7rem;
-  background: var(--text-mid);
+  /* The plate cut to solid figures (scripts/hero-figures.py), in the poem's
+     colour, as on the poems' heroes. */
+  background: var(--figure-iliad);
   -webkit-mask: var(--art) right center / contain no-repeat;
   mask: var(--art) right center / contain no-repeat;
-  opacity: 0.9;
 }
-/* The plate cut to solid figures (scripts/hero-figures.py), in the poem's
-   colour, as on the poems' heroes. */
-.bh-art.is-solid { background: var(--figure-iliad); opacity: 1; }
-body[data-work="odyssey"] .bh-art.is-solid { background: var(--figure-odyssey); }
+body[data-work="odyssey"] .bh-art { background: var(--figure-odyssey); }
 .bh-foot {
   grid-area: foot;
   display: flex;
