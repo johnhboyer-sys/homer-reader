@@ -1,13 +1,14 @@
 """The hero figure groups, cut from Flaxman's line plates.
 
-The home page hero (app/src/pages/index.astro) is two flat fields of colour,
-wine for the Iliad and sea for the Odyssey, with a group from each poem set on
-its field as a solid shape: the duel of Hector and Ajax (Iliad 7), the Sirens
+The poems' heroes (the home page, /start/, the poem indexes, the landing
+pages, the poem cards) are fields of flat colour, wine for the Iliad and sea
+for the Odyssey, with a group from each poem set on its field as a solid
+shape: the duel of Hector and Ajax (Iliad 7), the Sirens
 and Odysseus' ship (Odyssey 12). A line drawing has no body, so this writes,
-per plate, home-<poem>-figure.webp: the figures as solid shapes, the engraved
+per plate, <poem>-figure.webp: the figures as solid shapes, the engraved
 lines inside them cut clean through so the field shows as the line, and every
 loose line of the plate (staffs, the shore, flowers, the ship) kept as it is.
-Each is also written at 480 px wide for phones. They are alpha masks; the page
+Each is also written 480 and 320 px wide for phones and the cards. They are alpha masks; the page
 gives them their colour.
 
 Method for the bodies: thicken the ink a little to close hairline gaps, flood
@@ -17,7 +18,8 @@ point in such a gap, flooded out to the engraved lines, with an optional
 outline the flood may not leave (the lines have breaks). HATCH outlines mark
 Flaxman's ruled ground shading under the duel: inside them the ruled strokes
 do not stop a flood, and whatever ink a hole swallows comes off the plate too.
-ERASE boxes take off ink outright. Ink that touches no body is plate dirt and
+ERASE boxes and outlines take off ink outright; FAINT, OPEN, FILL and CLOSE
+are the hand tools for a plate the flood cannot read (see cut()). Ink that touches no body is plate dirt and
 is dropped, except below LOOSE, where the Sirens' flowers and bones lie apart
 on the shore; there a mark goes only if it is smaller than SPECK pixels. FADE lets the Sirens' plate run out softly at its sides, where
 the scan's frame cuts the shore and the ship.
@@ -25,7 +27,7 @@ the scan's frame cuts the shore and the ship.
 Needs Pillow and numpy; neither is a build dependency, and the output is
 committed. Run from the repo root:
 
-    python3 scripts/hero-figures.py [--preview <dir>]
+    python3 scripts/hero-figures.py [--only <name>,<name>] [--preview <dir>] [--out <dir>]
 """
 import sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -35,6 +37,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 OUT = 'app/public/art/hero'
 RADIUS = 3
 SPECK = 30
+FAINT = 165
 
 # Outlines are in the plate's own pixels (900 wide).
 GAP = [(214, 203), (246, 203), (246, 177), (262, 177), (292, 180), (296, 240), (302, 262), (300, 272),
@@ -59,6 +62,27 @@ PIPER = [(289, 116), (312, 113), (336, 134), (352, 150), (352, 170), (344, 182),
 LAP = [(338, 202), (356, 180), (364, 172), (398, 196), (408, 190), (402, 215), (404, 254), (380, 254),
        (350, 250), (322, 244), (312, 234)]
 
+# The chariot of Achilles (Iliad 22). The dust is ruled shading with a ragged edge.
+DUST = [(184, 266), (250, 214), (335, 222), (400, 290), (372, 300), (350, 335), (332, 350), (250, 352),
+        (205, 360), (150, 366), (112, 370), (102, 354), (124, 337), (144, 302)]
+# The flying figure's torso, thigh and lifted leg: outlined in dashes.
+FLYER = [(240, 213), (236, 188), (215, 192), (190, 200), (160, 212), (130, 226), (108, 244), (99, 276), (72, 266), (42, 257),
+         (31, 252), (22, 252), (9, 263), (9, 268), (15, 270), (34, 268), (60, 282), (100, 300), (120, 292),
+         (150, 272), (185, 249), (205, 237), (231, 220)]
+# Her far leg, down to the foot.
+FAR_LEG = [(178, 258), (150, 276), (122, 296), (103, 304), (112, 311), (100, 330), (88, 347), (73, 362), (64, 373),
+           (70, 392), (79, 390), (98, 349), (117, 331), (137, 298), (178, 262)]
+# Between the spokes, below the chariot's floor: the near wheel (three), the far wheel (two).
+WHEELS = [[(553, 352), (586, 357), (583, 370), (577.5, 380), (569, 390), (563.5, 394), (561.5, 394.5), (552, 360)],
+          [(541.5, 360), (552, 398.5), (546, 400), (540, 400.4), (528, 397.8), (519, 393), (515, 390), (513.7, 388.3),
+           (541, 358.5)],
+          [(533, 349), (497.5, 345.5), (497.8, 360), (501, 370), (505.5, 379), (506.3, 381.7), (534.5, 351)],
+          [(421, 346), (449, 346), (447, 352), (439.5, 379), (438.5, 380), (430, 372), (423, 360), (420, 350)],
+          [(459, 347), (446, 385), (455, 387), (465, 387.5), (475, 386), (481, 383.5), (463, 346.5)]]
+# The shading under Hector's legs, behind the far wheel.
+UNDER_HECTOR = [(356, 340), (396, 318), (399, 336), (398, 345), (401, 360), (408, 375), (418, 387), (424, 391),
+                (376, 391), (372, 375), (366, 358)]
+
 PLATES = {
     'iliad': {
         'src': 'app/public/art/flaxman/iliad-book-07.png',
@@ -73,7 +97,7 @@ PLATES = {
                   ((400, 340), UNDER_SHIELDS)],
     },
     'odyssey': {
-        'src': 'app/public/art/hero/odyssey.webp',
+        'src': 'app/public/art/flaxman/odyssey-book-12.png',
         'hatch': [],
         'holes': [((232, 200), BETWEEN), ((325, 150), PIPER), ((370, 215), LAP)],
         # the far shore, a ruled line out to the ship; a skull the plate's edge cuts in half
@@ -81,6 +105,20 @@ PLATES = {
         'loose': 150,
         'fade': (30, 20),
     },
+    # The other heroes' plates, one each.
+    'iliad-chariot': {
+        'src': 'app/public/art/flaxman/iliad-book-22.png',
+        'faint': [DUST, [(598, 330), (612, 300), (650, 300), (655, 380), (600, 386)]],   # and the shadow under the horses
+        'fill': [FLYER, FAR_LEG],
+        'open': WHEELS + [UNDER_HECTOR],
+    },
+    'iliad-patroclus': {'src': 'app/public/art/flaxman/iliad-book-17.png'},
+    'iliad-ships': {'src': 'app/public/art/flaxman/iliad-book-11.png'},
+    'iliad-achilles': {'src': 'app/public/art/flaxman/iliad-book-01.png'},
+    'odyssey-bow': {'src': 'app/public/art/flaxman/odyssey-book-22.png'},
+    'odyssey-argos': {'src': 'app/public/art/flaxman/odyssey-book-17.png'},
+    'odyssey-mentor': {'src': 'app/public/art/flaxman/odyssey-book-03.png'},
+    'odyssey-bard': {'src': 'app/public/art/flaxman/odyssey-book-08.png'},
 }
 
 
@@ -114,16 +152,44 @@ def outline(shape, poly) -> np.ndarray:
     return np.array(im) > 0
 
 
-def cut(alpha: np.ndarray, hatch, holes, erase):
+def strokes(ink: np.ndarray, where: np.ndarray, length: int) -> np.ndarray:
+    """Ruled strokes inside `where`: level runs of ink at least `length` long and only a few pixels tall."""
+    return runs(ink, length, axis=1) & ~runs(ink, 5, axis=0) & where
+
+
+def cut(alpha: np.ndarray, hatch=(), holes=(), erase=(), faint=(), close=(), open=(), fill=()):
     """(line, body): the plate's ink without the ground shading, and the figures' bodies."""
     h, w = alpha.shape
+    rubbed = np.zeros(alpha.shape, dtype=bool)
+    for box in erase:
+        if len(box) == 4 and not isinstance(box[0], tuple):
+            x0, y0, x1, y1 = box
+            rubbed[y0:y1, x0:x1] = True
+        else:
+            rubbed |= outline(alpha.shape, box)
+    # FAINT outlines: ruled shading (dust, a floor, a sky) is engraved lighter
+    # than the contours. Inside these, ink goes unless it is dark at its core.
+    core = np.array(Image.fromarray(alpha).filter(ImageFilter.MaxFilter(3)))
+    for poly in faint:
+        rubbed |= (core < FAINT) & outline(alpha.shape, poly)
+    # OPEN outlines: background by hand, where shading too dark to lift fills
+    # a shut-in gap (between the spokes of a wheel).
+    opened = np.zeros(alpha.shape, dtype=bool)
+    for poly in open:
+        opened |= outline(alpha.shape, poly)
+    rubbed |= opened
+    alpha = np.where(rubbed, 0, alpha).astype(alpha.dtype)
     ink = alpha > 40
     pad = 3 * RADIUS + 4
-    rubbed = np.zeros_like(ink)
-    for x0, y0, x1, y1 in erase:
-        rubbed[y0:y1, x0:x1] = True
     big = np.zeros((h + 2 * pad, w + 2 * pad), dtype=bool)
     big[pad:pad + h, pad:pad + w] = ink
+    if close:
+        # CLOSE: strokes laid over breaks in a contour, for the flood only. Flaxman
+        # lets a far limb's outline trail off into dashes; a body needs it shut.
+        shut = as_img(big)
+        for path in close:
+            ImageDraw.Draw(shut).line([(x + pad, y + pad) for x, y in path], fill=255, width=2)
+        big = np.array(shut) > 0
     # Round dilation: blur, then keep anything the ink reached.
     wall = as_img(big).filter(ImageFilter.GaussianBlur(RADIUS / 2)).point(lambda v: 255 if v > 14 else 0)
     ImageDraw.floodfill(wall, (0, 0), 128)
@@ -136,7 +202,7 @@ def cut(alpha: np.ndarray, hatch, holes, erase):
     ruled = np.zeros_like(ink)
     for poly in hatch:
         ruled |= outline(ink.shape, poly)
-    stroke = runs(ink, 9, axis=1) & ~runs(ink, 5, axis=0) & ruled
+    stroke = strokes(ink, ruled, 9)
     # Not the last few pixels of a stroke: where it runs into a contour, the contour must hold.
     core = np.zeros_like(stroke)
     core[:, 3:-3] = sliding_window_view(stroke, 7, axis=1).all(axis=-1)
@@ -147,15 +213,25 @@ def cut(alpha: np.ndarray, hatch, holes, erase):
     for (x, y), poly in holes:
         stop = thin | ~outline(ink.shape, poly) if poly else thin
         if stop[y, x]:
-            raise SystemExit(f'hole {x},{y} starts on a line')
+            # On a line: start from the nearest clear spot within a few pixels.
+            near = [(abs(dx) + abs(dy), x + dx, y + dy) for dx in range(-6, 7) for dy in range(-6, 7)
+                    if 0 <= y + dy < h and 0 <= x + dx < w and not stop[y + dy, x + dx]]
+            if not near:
+                raise SystemExit(f'hole {x},{y} starts on a line')
+            _, x, y = min(near)
         im = as_img(stop)
         ImageDraw.floodfill(im, (x, y), 128)
         gone |= np.array(im) == 128
     # A hole takes with it the ink it surrounds: shading, and the ends of ruled lines.
-    swallowed = shrink(grow(gone, 4), 4) | rubbed
+    swallowed = shrink(grow(gone, 4), 4)
     line = alpha.copy()
     line[swallowed] = 0
-    return line, inside & ~grow(swallowed, 1)
+    body = inside & ~grow(swallowed, 1) & ~opened
+    # FILL outlines: a body by hand, drawn just inside its contour, where the
+    # contour is too broken to hold a flood.
+    for poly in fill:
+        body |= outline(alpha.shape, poly)
+    return line, body
 
 
 def attached(ink: np.ndarray, seed: np.ndarray) -> np.ndarray:
@@ -194,17 +270,44 @@ def marks(ink: np.ndarray, least: int) -> np.ndarray:
 
 def save(mask: Image.Image, name: str, quality=62):
     full = mask
-    for suffix, width in (('', full.width), ('-480', 480)):
+    for suffix, width in (('', full.width), ('-480', 480), ('-320', 320)):
         im = full if width == full.width else full.resize((width, round(full.height * width / full.width)), Image.LANCZOS)
         Image.merge('RGBA', (Image.new('L', im.size, 255),) * 3 + (im,)).save(
             f'{OUT}/{name}{suffix}.webp', quality=quality, alpha_quality=80, method=6)
         print(f'{OUT}/{name}{suffix}.webp', im.size)
 
 
-preview = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-for poem, cfg in PLATES.items():
+def regions(body: np.ndarray, ink: np.ndarray, least=350):
+    """Shut-in areas of a cut, largest first, as (x, y, size): where to look for background kept by mistake."""
+    free = as_img(body & ~grow(ink, 1)).point(lambda v: 255 if v else 0)
+    found = []
+    arr = np.array(free)
+    for y in range(4, arr.shape[0], 6):
+        for x in range(4, arr.shape[1], 6):
+            if arr[y, x] == 255:
+                ImageDraw.floodfill(free, (x, y), 100)
+                now = np.array(free)
+                area = (now == 100)
+                if area.sum() >= least:
+                    ys, xs = np.nonzero(area)
+                    k = len(ys) // 2
+                    found.append((int(xs[k]), int(ys[k]), int(area.sum())))
+                now[area] = 0
+                free = Image.fromarray(now).copy()
+                arr = now
+    return sorted(found, key=lambda r: -r[2])
+
+
+args = sys.argv[1:]
+preview = args[args.index('--preview') + 1] if '--preview' in args else None
+only = args[args.index('--only') + 1].split(',') if '--only' in args else None
+if '--out' in args:
+    OUT = args[args.index('--out') + 1]
+for name, cfg in PLATES.items():
+    if only and name not in only:
+        continue
     alpha = np.array(Image.open(cfg['src']).convert('RGBA'))[..., 3]
-    line, body = cut(alpha, cfg['hatch'], cfg['holes'], cfg['erase'])
+    line, body = cut(alpha, **{k: cfg[k] for k in ('hatch', 'holes', 'erase', 'faint', 'close', 'open', 'fill') if k in cfg})
     ink = line > 40
     solid = shrink(body, 3)                      # the bodies without the loose lines
     keep = attached(ink | body, solid)
@@ -215,18 +318,37 @@ for poem, cfg in PLATES.items():
     near = grow(solid, 4)                        # a body and the contour round it
     flesh = np.array(as_img(shrink(body, 1)).filter(ImageFilter.GaussianBlur(0.8)), dtype=float)
     figure = np.maximum(flesh * (1 - line / 255.0) * near, line * ~near) * grow(keep, 1)
+    x0, y0, x1, y1 = cfg.get('crop', (0, 0, alpha.shape[1], alpha.shape[0]))
+    figure = figure[y0:y1, x0:x1]
     if 'fade' in cfg:
         left, right = cfg['fade']
-        ramp = np.ones(alpha.shape[1])
-        ramp[:left] = np.linspace(0, 1, left)
-        ramp[-right:] = np.linspace(1, 0, right)
+        ramp = np.ones(figure.shape[1])
+        if left:
+            ramp[:left] = np.linspace(0, 1, left)
+        if right:
+            ramp[-right:] = np.linspace(1, 0, right)
         figure = figure * ramp
     figure = Image.fromarray(figure.astype('uint8'))
-    save(figure, f'home-{poem}-figure', quality=74)
+    save(figure, f'{name}-figure', quality=74)
     if preview:
+        # The cut on its field at twice the size, with the plate's own
+        # coordinates along a grid and the shut-in areas numbered by size.
+        field = (34, 86, 122) if 'odyssey' in cfg['src'] else (98, 28, 53)
         w, h = figure.size
-        field = {'iliad': (98, 28, 53), 'odyssey': (34, 86, 122)}[poem]
         p = Image.new('RGB', (w, h), field)
         p.paste((246, 240, 228), mask=figure)
-        p.save(f'{preview}/{poem}.png')
-        p.resize((w * 2, h * 2), Image.LANCZOS).save(f'{preview}/{poem}-2x.png')
+        p.save(f'{preview}/{name}.png')
+        p = p.resize((w * 2, h * 2), Image.LANCZOS)
+        d = ImageDraw.Draw(p)
+        for gx in range((x0 // 50 + 1) * 50, x1, 50):
+            d.line([((gx - x0) * 2, 0), ((gx - x0) * 2, h * 2)], fill=(255, 210, 0) if gx % 100 == 0 else (150, 130, 60), width=1)
+            if gx % 100 == 0:
+                d.text(((gx - x0) * 2 + 3, 2), str(gx), fill=(255, 230, 0))
+        for gy in range((y0 // 50 + 1) * 50, y1, 50):
+            d.line([(0, (gy - y0) * 2), (w * 2, (gy - y0) * 2)], fill=(255, 210, 0) if gy % 100 == 0 else (150, 130, 60), width=1)
+            if gy % 100 == 0:
+                d.text((3, (gy - y0) * 2 + 2), str(gy), fill=(255, 230, 0))
+        for i, (rx, ry, size) in enumerate(regions(body, ink)[:40]):
+            print(f'  {name} area {i}: ({rx}, {ry}) {size}px')
+            d.text(((rx - x0) * 2 - 6, (ry - y0) * 2 - 6), str(i), fill=(230, 0, 60))
+        p.save(f'{preview}/{name}-grid.png')

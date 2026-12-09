@@ -68,19 +68,15 @@ const jsonLd = {
   <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
   <style>
     body { overflow-x: hidden; max-width: 100%; }
-    /* The funnel's title panel: one dark band that carries both poems' grounds
-       from the home page (Iliad ember low on the left, Odyssey sea high on the
-       right), so an outside visitor lands on the same edition the home page
-       shows. Colours are the home hero's, local until they are tokens. */
+    /* The funnel's title panel: the home page's two fields, so an outside
+       visitor lands on the same edition the home page shows. The title stands
+       on the wine field; a panel of the sea field closes the right side, with
+       Mentor and Telemachus setting out on it (Od. 3). */
     .start-hero {
       position: relative;
       overflow: hidden;
-      isolation: isolate;
       color: var(--hero-ink);
-      background:
-        radial-gradient(70% 90% at 8% 130%, color-mix(in srgb, var(--hero-iliad-glow) 55%, transparent) 0%, color-mix(in srgb, var(--hero-iliad-ember) 22%, transparent) 40%, transparent 70%),
-        radial-gradient(60% 90% at 96% -30%, color-mix(in srgb, var(--hero-odyssey-glow) 50%, transparent) 0%, color-mix(in srgb, var(--hero-odyssey-deep) 22%, transparent) 42%, transparent 72%),
-        var(--hero-both-night);
+      background: var(--hero-field-iliad);
     }
     .start-hero-inner {
       position: relative;
@@ -88,8 +84,8 @@ const jsonLd = {
       margin: 0 auto;
       padding: clamp(2.5rem, 10vh, 6.5rem) var(--space-5) clamp(2.5rem, 9vh, 6rem);
     }
-    .start-eyebrow { font-family: var(--font-greek); font-size: 0.875rem; letter-spacing: 0.34em; color: var(--hero-iliad-accent); margin: 0 0 1rem; }
-    .start-eyebrow span + span { color: var(--hero-odyssey-accent); margin-left: 1.25rem; }
+    .start-eyebrow { font-family: var(--font-greek); font-size: 0.875rem; letter-spacing: 0.34em; color: var(--hero-ink-soft); margin: 0 0 1rem; }
+    .start-eyebrow span + span { margin-left: 1.25rem; }
     h1 {
       font-family: var(--font-display);
       font-weight: 400;
@@ -108,23 +104,32 @@ const jsonLd = {
       margin: 1.5rem 0 0;
       text-wrap: pretty;
     }
+    /* The sea panel, and on it the two walkers (a mask cut by
+       scripts/hero-figures.py). */
     .start-art {
       position: absolute;
-      right: var(--space-5);
+      top: 0;
+      right: 0;
       bottom: 0;
-      width: min(42%, 34rem);
-      height: 82%;
-      background: var(--hero-odyssey-accent);
-      opacity: 0.4;
-      -webkit-mask: var(--art) right bottom / contain no-repeat;
-      mask: var(--art) right bottom / contain no-repeat;
-      z-index: -1;
+      width: 38%;
+      background: var(--hero-field-odyssey);
+      border-left: 1px solid color-mix(in srgb, var(--hero-ink) 24%, transparent);
     }
-    /* The drawing at its display size (at most 544 CSS px wide): 560px, the
-       720px cut on a high-density screen. */
-    @media (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
-      .start-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
+    .start-art::after {
+      content: "";
+      position: absolute;
+      inset: 28% var(--space-5) 0;
+      background: var(--hero-figure-odyssey);
+      -webkit-mask: var(--art) center bottom / contain no-repeat;
+      mask: var(--art) center bottom / contain no-repeat;
     }
+    /* The small cut on a phone, the full one from a tablet up or on a
+       high-density screen. */
+    @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
+      .start-art::after { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
+    }
+    /* The text keeps to the wine field. */
+    @media (min-width: 901px) { .start-hero-inner { padding-right: 40vw; } }
     /* Door-card styles live in the shared DoorCards.astro component (#10);
        this page only sets the column they sit in. */
     .start-body { padding-bottom: var(--space-7); }
@@ -136,9 +141,10 @@ const jsonLd = {
     @media (max-width: 760px) { .start-body :global(.door-label) { font-size: var(--step-2); } .start-body :global(.door-body) { font-size: 1.125rem; } }
     @media (max-width: 900px) {
       .start-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
-      .start-art { width: 56%; height: 48%; right: 0; opacity: 0.24; }
+      /* Stacked, as on the home page: the sea field under the wine. */
+      .start-art { position: relative; display: block; width: 100%; height: 10rem; border-left: 0; }
+      .start-art::after { inset: 1.25rem var(--space-4) 0; }
     }
-    @media (max-width: 560px) { .start-art { display: none; } }
   </style>
   <Pwa />
 </head>
@@ -155,8 +161,8 @@ const jsonLd = {
           first &mdash; the story, the Greek, or the geography. All three are
           free, with no account required.
         </p>
-        <span class="start-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-560.webp');--art-2x:url('${base}/art/hero/odyssey-sm.webp')`}></span>
       </div>
+      <span class="start-art" aria-hidden="true" style={`--art:url('${base}/art/hero/odyssey-mentor-figure-480.webp');--art-2x:url('${base}/art/hero/odyssey-mentor-figure.webp')`}></span>
     </section>
     <div class="pg start-body">
       <DoorCards hrefs={doorHrefs} />

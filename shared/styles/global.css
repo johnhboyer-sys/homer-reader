@@ -306,32 +306,21 @@
   --mark-bg:      #ffe29b;   /* <mark> in English/search results */
   --error:        #b22323;
 
-  /* Night heroes: the two poems' doors (home, /start/, the poem indexes, the
-     landing pages, the poem cards on reference pages). They are night in both
-     themes, so both theme blocks carry the same values; swap them here and
-     every hero follows. Translucent tints are mixed from these in place. */
-  --hero-ground:        #14101A;   /* behind the pair on the home page */
-  --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
-  --hero-ink-soft:      #DDD3C5;   /* meta lines */
-  --hero-iliad-accent:  #F0B28A;
-  --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
-  --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
-  --hero-iliad-night:   linear-gradient(180deg, #1B1218 0%, #261419 52%, #32171A 100%);
-  --hero-odyssey-accent: #A9D6E8;
-  --hero-odyssey-glow:  #4A8EB0;   /* sea light, inner */
-  --hero-odyssey-deep:  #286082;   /* sea light, outer */
-  --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
-  --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
-  /* The home page's canvas: two flat fields, wine for the Iliad and sea for
-     the Odyssey, with Flaxman's figures on them as solid pale shapes. Full
-     colour here; in the dark theme the fields go nearly black and the figures
-     take a warm and a cool tint. */
-  --hero-canvas-wine:   #621C35;   /* the Iliad's field */
-  --hero-canvas-sea:    #22567A;   /* the Odyssey's field */
-  --hero-canvas-ink:    #F6F0E4;   /* titles, first lines, the button */
-  --hero-canvas-ink-soft: #E0D5C8; /* the Greek name, the English gloss */
-  --hero-canvas-figure-iliad:   #F6F0E4;
-  --hero-canvas-figure-odyssey: #F6F0E4;
+  /* The poems' heroes (home, /start/, the poem indexes, the landing pages,
+     the poem cards on reference pages): a field of flat colour, wine for the
+     Iliad and sea for the Odyssey, with Flaxman's figures on it as solid
+     shapes. Full colour here, with bone figures; in the dark theme
+     the fields go nearly black and the figures take a warm and a cool tint.
+     Swap them here and every hero follows. */
+  --hero-wine:          #621C35;   /* the Iliad's field */
+  --hero-sea:           #22567A;   /* the Odyssey's field */
+  /* A field is a little deeper at the top, behind its title. */
+  --hero-field-iliad:   linear-gradient(180deg, color-mix(in srgb, var(--hero-wine) 88%, black) 0%, var(--hero-wine) 52%);
+  --hero-field-odyssey: linear-gradient(180deg, color-mix(in srgb, var(--hero-sea) 88%, black) 0%, var(--hero-sea) 52%);
+  --hero-ink:           #F6F0E4;   /* titles, body, the button */
+  --hero-ink-soft:      #E0D5C8;   /* Greek names, meta lines */
+  --hero-figure-iliad:   #F6F0E4;
+  --hero-figure-odyssey: #F6F0E4;
   color-scheme:   light;
 
   /* Greek (Palatino) and English (Iowan Old Style) balanced so neither column
@@ -472,29 +461,19 @@
   --mark-bg:      rgba(255, 196, 110, 0.30);
   --error:        #f08a82;
 
-  /* Night heroes: the two poems' doors (home, /start/, the poem indexes, the
-     landing pages, the poem cards on reference pages). They are night in both
-     themes, so both theme blocks carry the same values; swap them here and
-     every hero follows. Translucent tints are mixed from these in place. */
-  --hero-ground:        #14101A;   /* behind the pair on the home page */
-  --hero-ink:           #F6F0E4;   /* titles, body, the filled button */
-  --hero-ink-soft:      #DDD3C5;   /* meta lines */
-  --hero-iliad-accent:  #F0B28A;
-  --hero-iliad-glow:    #D66A2E;   /* firelight, inner */
-  --hero-iliad-ember:   #A03E1E;   /* firelight, outer */
-  --hero-iliad-night:   linear-gradient(180deg, #1B1218 0%, #261419 52%, #32171A 100%);
-  --hero-odyssey-accent: #A9D6E8;
-  --hero-odyssey-glow:  #4A8EB0;   /* sea light, inner */
-  --hero-odyssey-deep:  #286082;   /* sea light, outer */
-  --hero-odyssey-night: linear-gradient(180deg, #0F2434 0%, #0E2030 55%, #0B1826 100%);
-  --hero-both-night:    linear-gradient(180deg, #17151C 0%, #1B1820 100%);
-  /* The home page's canvas, by night (see the light block). */
-  --hero-canvas-wine:   #2A141B;
-  --hero-canvas-sea:    #102536;
-  --hero-canvas-ink:    #F6F0E4;
-  --hero-canvas-ink-soft: #DDD3C5;
-  --hero-canvas-figure-iliad:   #E6BFA6;
-  --hero-canvas-figure-odyssey: #BFD5E4;
+  /* The poems' heroes (home, /start/, the poem indexes, the landing pages,
+     the poem cards on reference pages): a field of flat colour, wine for the
+     Iliad and sea for the Odyssey, with Flaxman's figures on it as solid
+     shapes. The dark theme's set: see the light block. */
+  --hero-wine:          #2A141B;   /* the Iliad's field */
+  --hero-sea:           #102536;   /* the Odyssey's field */
+  /* A field is a little deeper at the top, behind its title. */
+  --hero-field-iliad:   linear-gradient(180deg, color-mix(in srgb, var(--hero-wine) 88%, black) 0%, var(--hero-wine) 52%);
+  --hero-field-odyssey: linear-gradient(180deg, color-mix(in srgb, var(--hero-sea) 88%, black) 0%, var(--hero-sea) 52%);
+  --hero-ink:           #F6F0E4;   /* titles, body, the button */
+  --hero-ink-soft:      #DDD3C5;   /* Greek names, meta lines */
+  --hero-figure-iliad:   #E6BFA6;
+  --hero-figure-odyssey: #BFD5E4;
   color-scheme:   dark;
 
   --surface-sunk: #120C18;

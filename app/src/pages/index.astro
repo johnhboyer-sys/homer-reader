@@ -176,7 +176,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The duel of Hector and Ajax, which the heralds part at nightfall
            (Il. 7.244-282). -->
-      <span class="epic-art" aria-hidden="true" style={mask('home-iliad-figure')}></span>
+      <span class="epic-art" aria-hidden="true" style={mask('iliad-figure')}></span>
     </a>
 
     <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
@@ -190,7 +190,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The Sirens in their flowered meadow, men's bones about them, and
            Odysseus' ship coming on (Od. 12.45-46, 158-200). -->
-      <span class="epic-art" aria-hidden="true" style={mask('home-odyssey-figure')}></span>
+      <span class="epic-art" aria-hidden="true" style={mask('odyssey-figure')}></span>
     </a>
   </section>
 
@@ -279,7 +279,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
        By day the fields are full colour and the figures bone; by night the
        fields go nearly black and the figures take a warm and a cool tint.
        Taller than a banner, shorter than the screen: the next section shows
-       below it on a laptop. Colours are --hero-canvas-* tokens
+       below it on a laptop. Colours are the --hero-* tokens
        (shared/styles/global.css), one set for each theme. */
     .hero {
       display: grid;
@@ -298,14 +298,13 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       min-width: 0;
       padding: clamp(2rem, 5.2vh, 3rem) var(--space-5) 0;
       overflow: hidden;
-      color: var(--hero-canvas-ink);
+      color: var(--hero-ink);
       text-align: center;
       text-decoration: none;
-      /* A little deeper at the top, behind the title. */
-      background: linear-gradient(180deg, color-mix(in srgb, var(--field) 88%, black) 0%, var(--field) 52%);
+      background: var(--field);
     }
-    .epic-iliad { --field: var(--hero-canvas-wine); --figure: var(--hero-canvas-figure-iliad); }
-    .epic-odyssey { --field: var(--hero-canvas-sea); --figure: var(--hero-canvas-figure-odyssey); }
+    .epic-iliad { --field: var(--hero-field-iliad); --figure: var(--hero-figure-iliad); }
+    .epic-odyssey { --field: var(--hero-field-odyssey); --figure: var(--hero-figure-odyssey); }
     /* A hairline where the two fields meet. */
     .epic-odyssey::before {
       content: "";
@@ -314,7 +313,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       top: 0;
       bottom: 0;
       width: 1px;
-      background: color-mix(in srgb, var(--hero-canvas-ink) 24%, transparent);
+      background: color-mix(in srgb, var(--hero-ink) 24%, transparent);
     }
     .epic-greek-sub, .epic-title, .epic-epigraph, .epic-cta, .epic-art { position: relative; }
     .epic:focus-visible { outline: none; }
@@ -322,7 +321,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       content: "";
       position: absolute;
       inset: 3px;
-      border: 3px solid var(--hero-canvas-ink);
+      border: 3px solid var(--hero-ink);
       pointer-events: none;
     }
 
@@ -344,7 +343,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-size: 0.8125rem;
       line-height: 2;
       text-align: justify;
-      color: color-mix(in srgb, var(--hero-canvas-ink) 15%, transparent);
+      color: color-mix(in srgb, var(--hero-ink) 15%, transparent);
       -webkit-mask-image: linear-gradient(to top, #000 38%, transparent);
       mask-image: linear-gradient(to top, #000 38%, transparent);
       pointer-events: none;
@@ -355,7 +354,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
        the row that shows is a full one. */
     .epic-verses span { margin-bottom: -2em; }
     @media (hover: hover) {
-      .epic:hover .epic-verses { color: color-mix(in srgb, var(--hero-canvas-ink) 24%, transparent); }
+      .epic:hover .epic-verses { color: color-mix(in srgb, var(--hero-ink) 24%, transparent); }
     }
 
     /* ---- the title page ---- */
@@ -364,7 +363,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-size: clamp(0.875rem, 1.1vw, 1.0625rem);
       letter-spacing: 0.42em;
       margin-right: -0.42em;
-      color: var(--hero-canvas-ink-soft);
+      color: var(--hero-ink-soft);
     }
     .epic-title {
       margin: 0.5rem 0 0;
@@ -373,7 +372,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-size: clamp(2.75rem, 4.6vw, 4.5rem);
       line-height: 1;
       letter-spacing: -0.015em;
-      color: var(--hero-canvas-ink);
+      color: var(--hero-ink);
     }
     .epic-epigraph { display: block; margin-top: clamp(0.875rem, 2.4vh, 1.375rem); }
     .epic-epigraph .gk {
@@ -381,7 +380,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-family: var(--font-greek);
       font-size: clamp(1.1875rem, 1.8vw, 1.6875rem);
       line-height: 1.3;
-      color: var(--hero-canvas-ink);
+      color: var(--hero-ink);
       text-wrap: balance;
     }
     .epic-epigraph .gloss {
@@ -391,7 +390,7 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       font-style: italic;
       font-size: clamp(1rem, 1.15vw, 1.125rem);
       line-height: 1.4;
-      color: var(--hero-canvas-ink-soft);
+      color: var(--hero-ink-soft);
     }
     .epic-cta {
       display: inline-flex;
@@ -400,9 +399,9 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
       height: 2.75rem;
       margin-top: clamp(1rem, 2.8vh, 1.625rem);
       padding: 0 1.375rem;
-      border: 1px solid color-mix(in srgb, var(--hero-canvas-ink) 70%, transparent);
+      border: 1px solid color-mix(in srgb, var(--hero-ink) 70%, transparent);
       border-radius: var(--radius-1);
-      color: var(--hero-canvas-ink);
+      color: var(--hero-ink);
       font: 600 0.8125rem/1 var(--font-ui);
       text-transform: uppercase;
       letter-spacing: 0.12em;
@@ -411,8 +410,8 @@ const mask = (name: string) => `--m:url('${base}/art/hero/${name}-480.webp');--m
     }
     .epic-cta svg { transition: transform 0.15s ease; }
     .epic:hover .epic-cta {
-      border-color: var(--hero-canvas-ink);
-      background: color-mix(in srgb, var(--hero-canvas-ink) 12%, transparent);
+      border-color: var(--hero-ink);
+      background: color-mix(in srgb, var(--hero-ink) 12%, transparent);
     }
     .epic:hover .epic-cta svg { transform: translateX(3px); }
 

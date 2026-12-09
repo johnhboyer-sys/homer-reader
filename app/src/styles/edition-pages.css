@@ -335,8 +335,9 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
   color: var(--text-mid);
 }
 
-/* The two poems as a pair of doors, in the home page's own night colours
-   (the --hero-* tokens in shared/styles/global.css). */
+/* The two poems as a pair of doors, in the home page's own fields: wine for
+   the Iliad, sea for the Odyssey (the --hero-* tokens in
+   shared/styles/global.css). */
 .pg-poems { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 .pg-poem {
   position: relative;
@@ -350,19 +351,9 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
   overflow: hidden;
   isolation: isolate;
 }
-.pg-poem.is-iliad {
-  --poem-accent: var(--hero-iliad-accent);
-  background:
-    radial-gradient(120% 70% at 30% 118%, color-mix(in srgb, var(--hero-iliad-glow) 62%, transparent) 0%, color-mix(in srgb, var(--hero-iliad-ember) 28%, transparent) 38%, transparent 68%),
-    var(--hero-iliad-night);
-}
-.pg-poem.is-odyssey {
-  --poem-accent: var(--hero-odyssey-accent);
-  background:
-    radial-gradient(110% 75% at 78% -18%, color-mix(in srgb, var(--hero-odyssey-glow) 55%, transparent) 0%, color-mix(in srgb, var(--hero-odyssey-deep) 25%, transparent) 40%, transparent 70%),
-    var(--hero-odyssey-night);
-}
-.pg-poem-greek { font-family: var(--font-greek); font-size: 0.8125rem; letter-spacing: 0.34em; color: var(--poem-accent); }
+.pg-poem.is-iliad { --figure: var(--hero-figure-iliad); background: var(--hero-field-iliad); }
+.pg-poem.is-odyssey { --figure: var(--hero-figure-odyssey); background: var(--hero-field-odyssey); }
+.pg-poem-greek { font-family: var(--font-greek); font-size: 0.8125rem; letter-spacing: 0.34em; color: var(--hero-ink-soft); }
 .pg-poem-title { margin-top: 0.375rem; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -0.02em; color: var(--hero-ink); }
 .pg-poem-meta { margin-top: 0.75rem; font: 500 0.9375rem/1.4 var(--font-ui); color: var(--hero-ink-soft); font-variant-numeric: tabular-nums; }
 .pg-poem-go {
@@ -381,16 +372,15 @@ a.pg-cite:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; 
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.pg-poem:hover .pg-poem-go { border-color: var(--poem-accent); color: var(--poem-accent); }
+.pg-poem:hover .pg-poem-go { background: color-mix(in srgb, var(--hero-ink) 12%, transparent); }
 .pg-poem:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .pg-poem-art {
   position: absolute;
   right: var(--space-5);
   bottom: 0;
   width: min(46%, 20rem);
-  height: 78%;
-  background: var(--poem-accent);
-  opacity: 0.42;
+  height: 62%;
+  background: var(--figure);
   -webkit-mask: var(--art) right bottom / contain no-repeat;
   mask: var(--art) right bottom / contain no-repeat;
   z-index: -1;

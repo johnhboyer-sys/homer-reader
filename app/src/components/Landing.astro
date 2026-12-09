@@ -171,7 +171,10 @@ const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && 
 // public/art/flaxman-xs: 272px thumbs of the flaxman-sm plates, for the book
 // list only (cwebp -resize 272 0 -q 40 -alpha_q 40; about 6.5 KB each).
 const plateSrc = (pl: ArtPlate) => `${base}/art/flaxman-xs/${pl.file.replace(/\.png$/, '.webp')}`;
-const heroArt = workId === 'iliad' || workId === 'odyssey' ? `${base}/art/hero/${workId}-sm.webp` : null;
+// Flaxman's figures for the poem, cut to a mask by scripts/hero-figures.py:
+// Achilles' chariot (Il. 22), Odysseus with the bow (Od. 22).
+const heroPlate = workId === 'iliad' ? 'iliad-chariot' : workId === 'odyssey' ? 'odyssey-bow' : null;
+const heroArt = heroPlate ? `--art:url('${base}/art/hero/${heroPlate}-figure-480.webp');--art-2x:url('${base}/art/hero/${heroPlate}-figure.webp')` : null;
 // The site header's Greek capitals for the two poems, as on the home page.
 const heroGreek = work.greekTitle ? work.greekTitle.normalize('NFD').replace(/\p{Mn}/gu, '').replace(/[ʼ'᾽’]/g, '').toUpperCase() : null;
 
@@ -243,24 +246,20 @@ const breadcrumbLd = Astro.site
   <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
   <style>
-    /* The poem's own title panel: the home page's panel for this poem, at the
-       head of its contents page. Dark in both themes, like the home hero; the
-       gradient values are the home hero's (local until they are tokens). */
+    /* The poem's own title panel: the home page's field for this poem (wine
+       for the Iliad, sea for the Odyssey) at the head of its contents page,
+       with the same figures standing on its lower edge. */
     .lp-hero {
-      --hero-accent: var(--hero-iliad-accent);
+      --figure: var(--hero-figure-iliad);
       position: relative;
       color: var(--hero-ink);
-      background:
-        radial-gradient(90% 80% at 22% 125%, color-mix(in srgb, var(--hero-iliad-glow) 62%, transparent) 0%, color-mix(in srgb, var(--hero-iliad-ember) 28%, transparent) 38%, transparent 68%),
-        var(--hero-iliad-night);
+      background: var(--hero-field-iliad);
       overflow: hidden;
       isolation: isolate;
     }
     body[data-work="odyssey"] .lp-hero {
-      --hero-accent: var(--hero-odyssey-accent);
-      background:
-        radial-gradient(80% 90% at 82% -25%, color-mix(in srgb, var(--hero-odyssey-glow) 55%, transparent) 0%, color-mix(in srgb, var(--hero-odyssey-deep) 25%, transparent) 40%, transparent 70%),
-        var(--hero-odyssey-night);
+      --figure: var(--hero-figure-odyssey);
+      background: var(--hero-field-odyssey);
     }
     .lp-hero-inner {
       position: relative;
@@ -269,7 +268,7 @@ const breadcrumbLd = Astro.site
       padding: clamp(2.25rem, 4.5vw, 4rem) var(--space-5) clamp(2.25rem, 4vw, 3.5rem);
     }
     .lp-hero-text { max-width: 40rem; }
-    .lp-eyebrow { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--hero-accent); margin: 0 0 1rem; }
+    .lp-eyebrow { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--hero-ink-soft); margin: 0 0 1rem; }
     .lp-eyebrow .lp-eyebrow-gk { margin-left: 0.75rem; font-family: var(--font-greek); font-weight: 400; font-size: 0.875rem; letter-spacing: 0.34em; }
     .lp-title { font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 400; letter-spacing: -0.025em; margin: 0 0 0 -0.04em; line-height: 0.95; color: var(--hero-ink); }
     .lp-greek { font-family: var(--font-greek); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; color: var(--hero-ink-soft); margin: 0.75rem 0 0; }
@@ -277,22 +276,26 @@ const breadcrumbLd = Astro.site
     .lp-lede { max-width: 34rem; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--hero-ink); margin: 1.5rem 0 0; text-wrap: balance; }
     .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.625rem; margin: 2rem 0 0; }
     .lp-btn[hidden] { display: none; }
-    .lp-btn { display: inline-flex; align-items: center; gap: 0.5rem; font: 600 0.8125rem/1 var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; min-height: 2.875rem; padding: 0 1.25rem; border-radius: var(--radius-1); text-decoration: none; border: 1px solid color-mix(in srgb, var(--hero-ink) 42%, transparent); color: var(--hero-ink); transition: transform .08s ease, color .15s ease, border-color .15s ease; }
-    .lp-btn:hover { border-color: var(--hero-accent); color: var(--hero-accent); }
+    .lp-btn { display: inline-flex; align-items: center; gap: 0.5rem; font: 600 0.8125rem/1 var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; min-height: 2.875rem; padding: 0 1.25rem; border-radius: var(--radius-1); text-decoration: none; border: 1px solid color-mix(in srgb, var(--hero-ink) 42%, transparent); color: var(--hero-ink); transition: transform .08s ease, background-color .15s ease, border-color .15s ease; }
+    .lp-btn:hover { border-color: var(--hero-ink); background: color-mix(in srgb, var(--hero-ink) 12%, transparent); }
     .lp-btn:active { transform: scale(0.97); }
     .lp-btn.primary { border-color: var(--hero-ink); }
-    .lp-btn:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 3px; }
+    .lp-btn:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 3px; }
     .lp-hero-art {
       position: absolute;
       right: var(--space-5);
       bottom: 0;
-      width: min(44%, 36rem);
-      height: 78%;
-      background: var(--hero-accent);
-      opacity: 0.5;
+      width: min(42%, 36rem);
+      height: 80%;
+      background: var(--figure);
       -webkit-mask: var(--art) right bottom / contain no-repeat;
       mask: var(--art) right bottom / contain no-repeat;
       z-index: -1;
+    }
+    /* The small cut on a phone, the full one from a tablet up or on a
+       high-density screen. */
+    @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
+      .lp-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
     @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
 
@@ -383,14 +386,16 @@ const breadcrumbLd = Astro.site
     .lp-support.support-card p { font-size: 1.0625rem; line-height: 1.55; margin: 0 0 var(--space-4); }
     .lp-support .btn-donate { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: var(--radius-1); }
     @media (max-width: 900px) {
-      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
-      .lp-hero-art { width: 52%; height: 46%; opacity: 0.28; right: 0; }
+      /* No room beside the text: the figures stand under it, on the panel's
+         lower edge. */
+      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 0; }
+      .lp-hero-art { position: static; display: block; width: 100%; height: 9rem; margin-top: 1.75rem; }
       .book-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; grid-auto-flow: row; }
       .book-list li { padding-right: 0; }
       .book-list .bl-right { padding-left: 0; border-left: 0; }
     }
     @media (max-width: 560px) {
-      .lp-hero-art { display: none; }
+      .lp-hero-art { height: 7.5rem; margin-top: 1.5rem; }
       .lp-title { font-size: clamp(3.25rem, 17vw, 4.25rem); }
       .lp-cta-row { gap: 0.5rem; }
       .lp-btn { padding: 0 1.125rem; }
@@ -431,7 +436,7 @@ const breadcrumbLd = Astro.site
           </div>
 
         </div>
-        {heroArt && <span class="lp-hero-art" aria-hidden="true" style={`--art:url('${heroArt}')`}></span>}
+        {heroArt && <span class="lp-hero-art" aria-hidden="true" style={heroArt}></span>}
       </div>
     </section>
 
