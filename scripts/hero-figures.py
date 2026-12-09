@@ -865,117 +865,6 @@ I05_SHIN = [(186, 274), (196, 273), (199, 280), (202, 290), (205, 300), (212, 31
             (196, 358), (188, 351), (184, 341), (180, 328), (178, 316), (178, 304), (185, 288)]
 
 
-# Ajax defends the ships from fire (Iliad 15).
-# The ship: the deck under Ajax, and the stern's hull below its post. The hull runs down to the fallen man's
-# back and knee; its left side below the deck has no line, so it carries on the deck's end (x 318).
-# The left Trojan's flank, between his reaching forearm and the line of his waist: plain in the engraving, and his
-# belt below it is this wide, so it is body.
-I15_FLANK = [(98, 120), (104, 116), (160, 136), (152, 151), (98, 154)]
-I15_DECK = [(0, 256), (318, 256), (318, 298), (20, 298), (20, 304), (0, 304)]
-# Dirt on the paper in and under the plank's left end.
-I15_DECK_DIRT = [(0, 299, 14, 303), (0, 306, 16, 308)]
-# The cloak's tip above its top stroke: too thin to hold body, it showed as loose specks.
-I15_CLOAK_TIP = (482, 248, 495, 255)
-I15_HULL = [(314, 207), (330, 203), (345, 199), (418, 199), (428, 250), (436, 298), (436, 312), (432, 326), (420, 324),
-            (410, 320), (400, 316), (390, 312), (380, 315), (373, 322), (362, 336), (347, 352), (332, 366), (324, 374), (316, 383)]
-# Ruled sky: above the two helmets at the right; left of the third torch-bearer's face; between the last
-# crest and the torch; right of the last torch arm; left of the star shield; under the horse shield,
-# either side of the falling man's sword.
-I15_SKY = [[(711, 99), (783, 99), (784, 104), (779, 112), (775, 119), (768, 121), (758, 118), (748, 116), (727, 116),
-            (721, 110), (716, 104)],
-           [(706, 126), (709, 130), (712, 135), (715, 138), (718, 141), (719, 145), (718, 149), (716, 152), (714, 155),
-            (715, 158), (716, 161), (712, 162), (706, 163), (706, 150), (706, 135)],
-           [(826, 101), (861, 101), (852, 113), (845, 121), (836, 124), (830, 122), (828, 112)],
-           [(882, 100), (900, 100), (900, 186), (884, 179), (860, 172), (844, 166), (842, 162), (848, 152), (855, 142),
-            (860, 132), (861, 125), (870, 113)],
-           [(442, 217), (475, 217), (478, 228), (484, 238), (490, 245), (484, 248.5), (476, 253.5), (466, 260.5),
-            (457, 269.5), (451.5, 277.5), (451, 288), (444, 282), (441, 276)],
-           [(603, 209), (610, 211), (620, 214), (628, 216), (627, 221), (625, 228), (623, 233), (620, 237), (617, 240),
-            (610, 241), (604, 244), (598, 247), (590, 244), (586, 241), (590, 236), (595, 230), (599, 224), (601, 217)],
-           [(624, 240), (630, 243), (636, 247), (640, 252), (642, 258), (640, 263), (634, 262), (628, 258), (624, 252),
-            (620, 246)],
-           [(633, 217), (661, 217), (661, 272), (652, 280), (646, 280), (645, 266), (644, 258), (642, 250), (638, 244),
-            (633, 239), (629, 235), (630, 228), (632, 221)],
-           [(634, 262), (639, 263), (639, 276), (632, 279), (630, 272), (632, 266)]]
-# The thin lines drawn across that sky between the shields and the raised arm: the ruling across them comes off.
-I15_THIN_LINES = [(626, 213), (636, 213), (633, 224), (631, 233), (636, 239), (642, 246), (646, 254), (647, 262),
-                  (642, 263), (640, 254), (636, 248), (630, 242), (624, 243), (618, 243), (622, 234), (624, 224)]
-# Ruled ground shut in by the fallen: under the falling man's raised arm; under his body, round his foot;
-# between the legs of the man lying at the left; by the crouching man's head.
-I15_GAPS = [[(564, 264), (588, 264), (598, 268), (608, 271), (618, 275), (628, 280), (633, 284), (630, 291), (627, 294),
-             (625, 298), (622, 302), (619, 306), (616, 310), (614, 314), (611, 318), (609, 321), (604, 321), (600, 308),
-             (597, 298), (594, 290), (586, 284), (576, 281), (566, 281)],
-            [(510, 360), (528, 358), (545, 355), (546, 372), (548, 383), (551, 390), (557, 395), (563, 403), (564, 414),
-             (560, 425), (557, 437), (549, 440), (540, 437), (530, 430), (525, 420), (523, 408), (514, 401), (500, 406),
-             (495, 403), (498, 392), (503, 383), (507, 370)],
-            [(400, 391), (434, 391), (433, 400), (429, 412), (424, 425), (421, 433), (418, 433), (412, 423), (405, 409),
-             (399, 396)],
-            # between the legs of the man with the sword, above the man in mail: the bare patch left of his ruled
-            # far leg
-            [(614, 347), (624, 344), (623, 350), (628, 361), (635, 370), (638, 380), (640, 389), (647, 396), (649, 400),
-             (630, 404), (610, 409), (593, 413), (589, 412), (595, 404), (601, 397), (604, 388), (608, 370)],
-            # either side of the crouching man's head, and right of it at the plate's edge
-            [(808, 418), (810, 418), (812, 424), (815, 430), (818, 435), (805, 436), (803, 430), (805, 423)],
-            [(848, 418), (849, 418), (851, 424), (853, 430), (855, 433), (843, 433), (847, 427), (849, 421)],
-            [(893, 424), (900, 424), (900, 439), (893, 439)]]
-# The far leg of the man with the sword, ruled for shadow from his hem down to the man in mail: solid, its
-# ruling off, the lit slit down its middle kept as drawn.
-I15_FAR_SHADE = [(628, 344), (645, 338), (660, 343), (672, 348), (678, 355), (684, 364), (685, 378), (683, 388),
-                 (678, 392), (665, 397), (655, 398), (645, 392), (642, 384), (638, 370), (630, 358), (626, 350)]
-# Its ruling slants too much for 'unrule' alone: rubbed out inside each ruled strip, clear of the contours and
-# of the slit's two lines.
-I15_FAR_SHADE_IN = [[(634, 342), (640, 340), (646, 357), (653, 374), (660, 386), (652, 386), (645, 378), (632, 358),
-                     (630, 354)],
-                    [(655, 343), (668, 352), (680, 364), (681, 368), (676, 386), (675, 388), (670, 375), (662, 359)]]
-# Ajax's back leg, from his kilt down to his foot on the deck, behind the hanging sword: the flood took it.
-I15_BACK_LEG = [(149, 152), (154, 152), (160, 157), (167, 160), (170, 165), (174, 170), (176, 174), (160, 191),
-                (140, 205), (123, 220), (114, 231), (108, 241), (104, 251), (83, 251), (86, 244), (88, 238), (91, 230),
-                (95, 222), (100, 214), (107, 206), (113, 202), (118, 198), (124, 190), (129, 182), (134, 174),
-                (138, 166), (143, 158)]
-# The gap between the left Trojan's leg and Ajax's back leg, under the Trojan's arm, down to the deck.
-I15_LEG_GAP = [(69, 203), (90, 196), (104, 196), (108, 204), (100, 214), (93, 226), (86, 240), (82, 252), (77, 252),
-               (74, 236), (70, 220)]
-# Ruled ground round the kneeling man's foot: between the drapery's folds left of it, its strokes come off; under
-# it, between the drapery's last fold and the foot, it is opened down to the ground line.
-I15_FLOOR_L = [(470, 405), (548, 405), (548, 428), (513, 428), (470, 446)]
-I15_UNDER_FOOT = [(513, 431.5), (530, 444), (533, 445.5), (474, 445.5), (490, 440.2), (505, 433.3)]
-# Ruled ground under the man in mail's hand: under his palm, and under his sleeve right of his fingers.
-I15_UNDER_HAND = [[(579, 434.5), (587, 435.5), (587.5, 443), (579, 443)],
-                  [(606, 434.5), (630, 434.5), (630, 446), (606, 446)]]
-I15_UNDER_FINGERS = (578, 444, 606, 448)   # the ruling under his fingertips
-# The last strokes of ruling under the third torch-bearer's chin, inside the shield's rim.
-I15_UNDER_CHIN = [(705, 162), (713, 162), (713, 165), (711, 167.5), (705, 167.5)]
-# The unruled band between the two ruled strips right of the striding warrior's leg: a far leg, from the hem
-# down to the man in mail.
-I15_FAR_LEG = [(645, 340), (650, 338), (653, 342), (654, 347), (656, 352), (660.5, 360), (664.5, 365), (667, 370),
-               (669, 375), (669.5, 380), (672.5, 385), (673, 390.5), (671, 390.5), (665.5, 385), (662.5, 380), (657.5, 375), (654.5, 370),
-               (652.5, 365), (650.5, 360), (648.5, 355), (647, 348)]
-# Ruled ground showing through above the kneeling man's drapery: its strokes come off, the folds stay.
-I15_GROUND = [(466, 394), (500, 394), (512, 398), (512, 404), (500, 410), (490, 418), (466, 418)]
-# The cloak flying from the last warrior's shoulder: its far edge runs off the plate.
-I15_DRAPE = [(838, 175), (858, 178), (878, 186), (898, 197), (898, 214), (895, 232), (892, 250), (885, 262), (872, 270),
-             (866, 276), (862, 270), (857, 248), (851, 228), (843, 212), (838, 195)]
-# The forearm and hand of the man crouched at the right, along the plate's bottom edge.
-I15_FOREARM = [(742, 448), (756, 444), (770, 441), (782, 439), (800, 436), (815, 436), (830, 434), (845, 431), (855, 432),
-               (866, 437), (878, 440), (884, 446), (886, 454), (742, 454)]
-# The left Trojan's arm, stretched along the top of the plate from its left edge to the helmeted head.
-I15_ARM = [(0, 46), (4, 44), (8, 42), (12, 40.5), (20, 40), (28, 40.5), (32, 41), (36, 42), (40, 43), (44, 44), (48, 45),
-           (52, 45.5), (56, 46), (60, 47), (64, 48), (68, 51), (72, 53), (76, 56), (78, 58), (80, 60), (79.5, 72), (71, 72),
-           (68, 69), (64, 65), (60, 61.5), (50, 61), (40, 61.5), (32, 62), (26, 63), (20, 64), (14, 64), (10, 62),
-           (8, 66), (4, 64.5), (0, 60)]
-# A cloak behind the falling man, ruled for shadow: kept as a solid shape.
-I15_CLOAK = [[(482, 257), (500, 256), (520, 258), (535, 261), (530, 269), (523, 280), (517, 287), (508, 293), (500, 299),
-              (495, 302), (491, 309), (486, 316), (484, 318), (480, 316), (471, 307), (461, 295), (455.5, 285), (455.5, 280),
-              (459, 276), (462.5, 272), (466, 268), (469.5, 264), (474, 260), (478, 257)],
-             [(538, 262), (546, 260), (536, 282), (526, 291), (521, 289)]]
-# Its ruling slants too much for 'unrule': rubbed out inside the outline, below its top stroke, which stays as
-# the line between the cloak and the arm above it.
-I15_CLOAK_IN = [(481, 260), (488, 257.5), (500, 259), (515, 261), (530, 263.5), (537, 265), (529, 271), (522, 277),
-                (514, 284), (495, 284), (484, 285.5), (480, 290.5), (484, 293), (488, 296.5), (491, 300), (490, 304),
-                (488, 309), (485, 314), (484, 318), (478, 314), (474, 310), (472, 308), (470, 306), (468, 304),
-                (467.5, 300), (462, 296), (458.5, 292), (458, 288), (456.5, 285), (457.5, 280), (461, 276), (463, 274),
-                (466.5, 270), (472, 264), (477, 261)]
-
 # The fight over Patroclus (Iliad 17).
 # The shaded shield behind the man in scale armour: its inside, ruled, with the grip.
 I17_SHIELD = [(399, 149), (434, 150), (446, 172), (456, 180), (456, 250), (445, 264), (428, 281), (409, 280),
@@ -4315,6 +4204,145 @@ I23_CLOUD_TOP = [(371, 2), (545, 2), (552, 5), (559, 9), (565, 13), (570, 18), (
 # The mantle arching over the south wind's head, out to its outer line, and the cloud under it.
 I23_MANTLE = [(545, 2), (568, 2), (588, 20), (600, 53), (602, 75), (600, 96), (580, 98), (560, 99), (543, 99), (546, 88)]
 
+# Ajax defends the ships from fire (Iliad 15).
+# The ship: the deck under Ajax, and the stern's hull below its post. The hull runs down to the fallen man's
+# back and knee; its left side below the deck has no line, so it carries on the deck's end (x 318).
+I15_DECK = [(0, 256), (318, 256), (318, 298), (20, 298), (20, 304), (0, 304)]
+# Dirt on the paper in and under the plank's left end.
+I15_DECK_DIRT = [(0, 299, 14, 303), (0, 306, 16, 308)]
+# The cloak's tip above its top stroke: too thin to hold body, it showed as loose specks.
+I15_CLOAK_TIP = (482, 248, 495, 255)
+I15_HULL = [(314, 207), (330, 203), (345, 199), (418, 199), (428, 250), (436, 298), (436, 312), (432, 326), (420, 324),
+            (410, 320), (400, 316), (390, 312), (380, 315), (373, 322), (362, 336), (347, 352), (332, 366), (324, 374), (316, 383)]
+# Ruled sky: above the two helmets at the right; left of the third torch-bearer's face; between the last
+# crest and the torch; right of the last torch arm; left of the star shield. The last four, under the horse
+# shield either side of the falling man's sword, are a shaded body, not sky (owner, 2026-12-09): filled, ruling kept.
+I15_SKY = [[(711, 99), (783, 99), (784, 104), (779, 112), (775, 119), (768, 121), (758, 118), (748, 116), (727, 116),
+            (721, 110), (716, 104)],
+           [(706, 126), (709, 130), (712, 135), (715, 138), (718, 141), (719, 145), (718, 149), (716, 152), (714, 155),
+            (715, 158), (716, 161), (712, 162), (706, 163), (706, 150), (706, 135)],
+           [(826, 101), (861, 101), (852, 113), (845, 121), (836, 124), (830, 122), (828, 112)],
+           [(882, 100), (900, 100), (900, 186), (884, 179), (860, 172), (844, 166), (842, 162), (848, 152), (855, 142),
+            (860, 132), (861, 125), (870, 113)],
+           [(442, 217), (475, 217), (478, 228), (484, 238), (490, 245), (484, 248.5), (476, 253.5), (466, 260.5),
+            (457, 269.5), (451.5, 277.5), (451, 288), (444, 282), (441, 276)],
+           [(603, 209), (610, 211), (620, 214), (628, 216), (627, 221), (625, 228), (623, 233), (620, 237), (617, 240),
+            (610, 241), (604, 244), (598, 247), (590, 244), (586, 241), (590, 236), (595, 230), (599, 224), (601, 217)],
+           [(624, 240), (630, 243), (636, 247), (640, 252), (642, 258), (640, 263), (634, 262), (628, 258), (624, 252),
+            (620, 246)],
+           [(633, 217), (661, 217), (661, 272), (652, 280), (646, 280), (645, 266), (644, 258), (642, 250), (638, 244),
+            (633, 239), (629, 235), (630, 228), (632, 221)],
+           [(634, 262), (639, 263), (639, 276), (632, 279), (630, 272), (632, 266)]]
+# Ruled ground shut in by the fallen: under the falling man's raised arm (a shaded body, filled with its ruling
+# kept, like the last four I15_SKY outlines); between the legs of the man lying at the left; by the crouching man's head.
+I15_GAPS = [[(564, 264), (588, 264), (598, 268), (608, 271), (618, 275), (628, 280), (633, 284), (630, 291), (627, 294),
+             (625, 298), (622, 302), (619, 306), (616, 310), (614, 314), (611, 318), (609, 321), (604, 321), (600, 308),
+             (597, 298), (594, 290), (586, 284), (576, 281), (566, 281)],
+            [(400, 391), (434, 391), (433, 400), (429, 412), (424, 425), (421, 433), (418, 433), (412, 423), (405, 409),
+             (399, 396)],
+            # between the legs of the man with the sword, above the man in mail: the bare patch left of his ruled
+            # far leg
+            [(614, 347), (624, 344), (623, 350), (628, 361), (635, 370), (638, 380), (640, 389), (647, 396), (649, 400),
+             (630, 404), (610, 409), (593, 413), (589, 412), (595, 404), (601, 397), (604, 388), (608, 370)],
+            # either side of the crouching man's head, and right of it at the plate's edge
+            [(808, 418), (810, 418), (812, 424), (815, 430), (818, 435), (805, 436), (803, 430), (805, 423)],
+            [(848, 418), (849, 418), (851, 424), (853, 430), (855, 433), (843, 433), (847, 427), (849, 421)],
+            [(893, 424), (900, 424), (900, 439), (893, 439)]]
+# The far leg of the man with the sword, ruled for shadow from his hem down to the man in mail: solid, its
+# ruling kept as drawn, and the lit slit down its middle.
+I15_FAR_SHADE = [(628, 344), (645, 338), (660, 343), (672, 348), (678, 355), (684, 364), (685, 378), (683, 388),
+                 (678, 392), (665, 397), (655, 398), (645, 392), (642, 384), (638, 370), (630, 358), (626, 350)]
+# Ajax's back leg, from his kilt down to his foot on the deck, behind the hanging sword: the flood took it.
+I15_BACK_LEG = [(149, 152), (154, 152), (160, 157), (167, 160), (170, 165), (174, 170), (176, 174), (160, 191),
+                (140, 205), (123, 220), (114, 231), (108, 241), (104, 251), (83, 251), (86, 244), (88, 238), (91, 230),
+                (95, 222), (100, 214), (107, 206), (113, 202), (118, 198), (124, 190), (129, 182), (134, 174),
+                (138, 166), (143, 158)]
+# The gap between the left Trojan's leg and Ajax's back leg, under the Trojan's arm, down to the deck.
+I15_LEG_GAP = [(69, 203), (90, 196), (104, 196), (108, 204), (100, 214), (93, 226), (86, 240), (82, 252), (77, 252),
+               (74, 236), (70, 220)]
+# Ruled ground round the kneeling man's foot: between the drapery's folds left of it, its strokes come off; under
+# it, between the drapery's last fold and the foot, it is opened down to the ground line.
+I15_FLOOR_L = [(470, 405), (548, 405), (548, 428), (513, 428), (470, 446)]
+I15_UNDER_FOOT = [(513, 431.5), (530, 444), (533, 445.5), (474, 445.5), (490, 440.2), (505, 433.3)]
+# Ruled ground under the man in mail's hand: under his palm, and under his sleeve right of his fingers.
+I15_UNDER_HAND = [[(579, 434.5), (587, 435.5), (587.5, 443), (579, 443)],
+                  [(606, 434.5), (630, 434.5), (630, 446), (606, 446)]]
+I15_UNDER_FINGERS = (578, 444, 606, 448)   # the ruling under his fingertips
+# The last strokes of ruling under the third torch-bearer's chin, inside the shield's rim.
+I15_UNDER_CHIN = [(705, 162), (713, 162), (713, 165), (711, 167.5), (705, 167.5)]
+# The unruled band between the two ruled strips right of the striding warrior's leg: a far leg, from the hem
+# down to the man in mail.
+I15_FAR_LEG = [(645, 340), (650, 338), (653, 342), (654, 347), (656, 352), (660.5, 360), (664.5, 365), (667, 370),
+               (669, 375), (669.5, 380), (672.5, 385), (673, 390.5), (671, 390.5), (665.5, 385), (662.5, 380), (657.5, 375), (654.5, 370),
+               (652.5, 365), (650.5, 360), (648.5, 355), (647, 348)]
+# Ruled ground showing through above the kneeling man's drapery: its strokes come off, the folds stay.
+I15_GROUND = [(466, 394), (500, 394), (512, 398), (512, 404), (500, 410), (490, 418), (466, 418)]
+# The cloak flying from the last warrior's shoulder: its far edge runs off the plate.
+I15_DRAPE = [(838, 175), (858, 178), (878, 186), (898, 197), (898, 214), (895, 232), (892, 250), (885, 262), (872, 270),
+             (866, 276), (862, 270), (857, 248), (851, 228), (843, 212), (838, 195)]
+# The forearm and hand of the man crouched at the right, along the plate's bottom edge.
+I15_FOREARM = [(742, 448), (756, 444), (770, 441), (782, 439), (800, 436), (815, 436), (830, 434), (845, 431), (855, 432),
+               (866, 437), (878, 440), (884, 446), (886, 454), (742, 454)]
+# The left Trojan's arm, stretched along the top of the plate from its left edge to the helmeted head.
+I15_ARM = [(0, 46), (4, 44), (8, 42), (12, 40.5), (20, 40), (28, 40.5), (32, 41), (36, 42), (40, 43), (44, 44), (48, 45),
+           (52, 45.5), (56, 46), (60, 47), (64, 48), (68, 51), (72, 53), (76, 56), (78, 58), (80, 60), (79.5, 72), (71, 72),
+           (68, 69), (64, 65), (60, 61.5), (50, 61), (40, 61.5), (32, 62), (26, 63), (20, 64), (14, 64), (10, 62),
+           (8, 66), (4, 64.5), (0, 60)]
+# A leg behind the falling man, ruled for shadow: solid, its ruling kept, with the bare wedge between it and the
+# man's back left out (I15_WEDGE); and the ruled strip beside it under his arm.
+I15_CLOAK = [[(482, 257), (500, 256), (520, 258), (535, 261), (530, 269), (523, 278), (517, 279.5), (512, 281), (506, 283),
+              (500, 284.5), (494, 286), (484, 286.5), (482, 288), (486, 291.5), (490, 295), (494, 299), (496, 302),
+              (491, 309), (486, 316), (484, 318), (480, 316), (471, 307), (461, 295), (455.5, 285), (455.5, 280),
+              (459, 276), (462.5, 272), (466, 268), (469.5, 264), (474, 260), (478, 257)],
+             [(538, 262), (546, 260), (536, 282), (526, 291), (521, 289)]]
+
+# The wedge of bare paper between the shaded leg's two parts and the falling man's back: open.
+I15_WEDGE = [(483, 289), (490, 287), (496, 286.5), (503, 285), (509, 283), (513, 281.5), (516.5, 280), (517, 282),
+             (513, 286), (511.5, 290), (510, 293), (506, 296), (502.5, 299), (499, 301), (496, 299.5), (493, 296.5),
+             (490, 293.5), (487, 291.5)]
+# Two shaded legs below the kneeling man's body, between his drapery and his arm, joined at the foot: solid, ruled.
+I15_HIND_LEGS = [(509, 355), (516.5, 357), (516.5, 380), (518, 383.5), (523, 384), (529, 382.5), (530.5, 378),
+                 (530.5, 360), (532, 357), (545, 355), (548, 357), (547, 370), (546.5, 388), (530, 389.5), (512, 390),
+                 (498, 390), (500, 383), (503, 375), (506, 365)]
+# The bare gap between those two legs, and the ruled ground below them down to the kneeling man's foot.
+I15_BETWEEN = [[(520, 360), (527.5, 360), (528, 370), (528, 377.5), (525.5, 380), (521, 380.5), (519.5, 377), (519.5, 366)],
+               [(497, 392.5), (512, 392), (530, 391.5), (547, 391), (551, 391), (557, 395), (563, 403), (564, 414),
+                (560, 425), (557, 437), (549, 440), (540, 437), (530, 430), (525, 420), (523, 408), (514, 401),
+                (500, 406), (495, 403)]]
+# The lying man's outstretched arm and body below his long contour, running off the plate's bottom edge.
+I15_LOW_ARM = [(155, 454), (160, 451.5), (165, 449.5), (167, 445), (170, 442), (175, 440), (180, 439), (200, 437), (240, 437),
+               (260, 438), (280, 440), (300, 442), (320, 441), (340, 439), (380, 436), (400, 435.5), (419, 435.5),
+               (421, 454)]
+# The spears' insides where they cross the gaps (Ajax's, below his fist and by the stern post; the Trojan's): open,
+# so that each reads as its two lines right up to the bodies.
+I15_SPEAR_IN = [[(150, 29), (153.5, 29), (160, 36.5), (157, 36.5)],
+                [(293.3, 157), (296.3, 157), (327.3, 186), (324.3, 186)],
+                [(114, 82.2), (182, 116.2), (182, 117.6), (114, 83.6)]]
+# The bare piece of the crouching man's limb left of the ruled ground by his head: the flood took it.
+I15_CROUCH_LIMB = [(782.5, 421), (785, 421.5), (788, 423.5), (790, 425.5), (794, 427), (796, 429.5), (801, 430), (801.5, 437),
+                   (796, 438.5), (789, 439.5), (782.5, 439.5)]
+# Paper above the horse shield's rim, left of the raised torch's handle.
+I15_RIM_GAP = [(666, 88.5), (672, 90.5), (678, 93.5), (683, 96), (686, 95), (686.5, 88), (686, 83), (676, 83), (668, 84)]
+# Ajax's spear where it crosses the gaps (below his fist, and between the stern post and his body), and the cord
+# from the Trojan's hand up to Ajax's arm: the gaps' floods took them.
+I15_SPEAR = [[(140, 25), (156, 25), (219, 84), (205, 84)], [(273.5, 143), (286.5, 143), (339, 192), (326, 192)],
+             [(116, 44), (186, 18), (192, 23), (121, 54)],
+             # the Trojan's spear, from his hands to Ajax's body
+             [(104, 73.5), (185, 114), (185, 122.5), (104, 82)],
+             # the staff under the knee of the man lying across the hull
+             [(414.4, 358), (418.4, 358), (396, 398), (392, 398)]]
+# The top stroke of the ruled ground under that knee, left standing across the opened gap.
+I15_KNEE_STROKE = [(406, 386.5), (433, 386.5), (433, 390.5), (406, 390.5)]
+# Background shut in: under the knee of the man lying across the hull, either side of the staff; between that man's
+# back and the spear; between the kneeling man's arm and the striding leg; round the raised arm by the horse shield;
+# between the round shield and the striding warrior; under the last crest; under the second helmeted chin; in the
+# left group, between Ajax's arm and the cord, between the Trojan's spear and his arm, under that arm, beside the
+# sword hilt, beside the baldric; under Ajax's hand on the spear.
+I15_HOLES = [((385, 372), None), ((420, 378), [(399, 392), (414, 357), (421, 361), (448, 391), (438, 392)]),
+             ((455, 325), None), ((585, 350), None), ((737, 275), None), ((809, 158), None), ((764, 162), None),
+             ((165, 28), None), ((185, 55), None), ((138, 38), None), ((132, 99), None), ((125, 140), None),
+             ((97, 145), None), ((74, 156), None), ((258, 139), None)]
+
 PLATES = {
     'odyssey-book-22': {
         'src': 'app/public/art/flaxman/odyssey-book-22.png',
@@ -4496,19 +4524,6 @@ PLATES = {
         'loose': 0,
         # the rainbow's far end, drawn in dashes too short to count as marks
         'keep': [[(560, 60), (900, 60), (900, 330), (800, 330), (700, 250), (560, 200)]],
-    },
-    'iliad-book-15': {
-        'src': 'app/public/art/flaxman/iliad-book-15.png',
-        # gaps in Ajax's group (under his spear arm, between the legs, behind his front leg, by the stern), between
-        # the first two torch-bearers' heads, and between the legs above the man bent double at the right
-        'holes': [((142, 77), None), ((120, 140), None), ((84, 220), I15_LEG_GAP), ((150, 245), None),
-                  ((214, 212), None), ((283, 222), None), ((320, 130), None), ((548, 110), None),
-                  ((775, 330), [(754, 316), (786, 309), (801, 329), (817, 347), (757, 348)])],
-        'unrule': [I15_THIN_LINES, I15_GROUND, I15_FLOOR_L, I15_FAR_SHADE],
-        'open': I15_SKY + I15_GAPS + [I15_UNDER_FOOT, I15_UNDER_CHIN] + I15_UNDER_HAND,
-        'erase': I15_FAR_SHADE_IN + [I15_CLOAK_IN, I15_CLOAK[1], I15_UNDER_FINGERS, I15_CLOAK_TIP] + I15_DECK_DIRT,
-        'fill': [I15_DECK, I15_HULL, I15_DRAPE, I15_FOREARM, I15_ARM, I15_FAR_LEG, I15_FLANK, I15_FAR_SHADE,
-                 I15_BACK_LEG] + I15_CLOAK,
     },
     'iliad-book-17': {
         'src': 'app/public/art/flaxman/iliad-book-17.png',
@@ -4974,6 +4989,21 @@ PLATES = {
         'fill': [I23_PATROCLUS, I23_CLOUD_W, I23_SMOKE, I23_LOGS_BR, I23_SLOPE, I23_HEAD, I23_PUFF, I23_CLOUD_TOP,
                  I23_PILE_L, I23_PILE_R, I23_PILE_FOOT, I23_UNDER_R, I23_SHIN, I23_PUFFS, I23_POCKET, I23_CLOUD_FOOT,
                  I23_CLOUD_SEAM, I23_MANTLE, I23_HAIR_FILL, I23_LOG_CORNER, I23_CURL] + I23_SEAMS + I23_CLOUD_R + I23_JAR_GAPS,
+    },
+    'iliad-book-15': {
+        'src': 'app/public/art/flaxman/iliad-book-15.png',
+        # gaps in Ajax's group (under his spear arm, between the legs, behind his front leg, by the stern), between
+        # the first two torch-bearers' heads, and between the legs above the man bent double at the right
+        'holes': [((142, 77), None), ((120, 140), None), ((84, 220), I15_LEG_GAP), ((150, 245), None),
+                  ((214, 212), None), ((283, 222), None), ((320, 130), None), ((548, 110), None),
+                  ((775, 330), [(754, 316), (786, 309), (801, 329), (817, 347), (757, 348)])] + I15_HOLES,
+        'unrule': [I15_GROUND, I15_FLOOR_L],
+        'open': I15_SKY[:5] + I15_GAPS[1:] + [I15_UNDER_FOOT, I15_UNDER_CHIN, I15_WEDGE, I15_RIM_GAP] + I15_SPEAR_IN
+                + I15_UNDER_HAND + I15_BETWEEN,
+        'erase': [I15_UNDER_FINGERS, I15_CLOAK_TIP, I15_KNEE_STROKE] + I15_DECK_DIRT,
+        'keep': I15_SPEAR,
+        'fill': [I15_DECK, I15_HULL, I15_DRAPE, I15_FOREARM, I15_ARM, I15_FAR_LEG, I15_FAR_SHADE,
+                 I15_BACK_LEG, I15_HIND_LEGS, I15_LOW_ARM, I15_CROUCH_LIMB] + I15_CLOAK + I15_SKY[5:] + I15_GAPS[:1],
     },
 }
 
