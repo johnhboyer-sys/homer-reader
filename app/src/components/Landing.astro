@@ -285,8 +285,10 @@ const breadcrumbLd = Astro.site
       position: absolute;
       right: var(--space-5);
       bottom: 0;
-      width: min(42%, 36rem);
-      height: 80%;
+      /* What the text's 38% leaves, less the gutters, so the two keep
+         apart at any text size. */
+      width: min(60% - 2 * var(--space-5), 48rem);
+      height: 84%;
       background: var(--figure);
       -webkit-mask: var(--art) right bottom / contain no-repeat;
       mask: var(--art) right bottom / contain no-repeat;
@@ -297,6 +299,8 @@ const breadcrumbLd = Astro.site
     @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
       .lp-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
+    /* Beside the figures the text keeps to its own side. */
+    @media (min-width: 901px) { .lp-hero-text { max-width: min(40rem, 38%); } }
     @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
 
     .lp-body { padding-top: var(--space-6); }
@@ -399,13 +403,13 @@ const breadcrumbLd = Astro.site
       /* No room beside the text: the figures stand under it, on the panel's
          lower edge. */
       .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 0; }
-      .lp-hero-art { position: static; display: block; width: 100%; height: 9rem; margin-top: 1.75rem; }
+      .lp-hero-art { position: static; display: block; width: 100%; height: 14rem; margin-top: 1.75rem; }
       .book-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; grid-auto-flow: row; }
       .book-list li { padding-right: 0; }
       .book-list .bl-right { padding-left: 0; border-left: 0; }
     }
     @media (max-width: 560px) {
-      .lp-hero-art { height: 7.5rem; margin-top: 1.5rem; }
+      .lp-hero-art { height: 12rem; margin-top: 1.5rem; }
       .lp-title { font-size: clamp(3.25rem, 17vw, 4.25rem); }
       .lp-cta-row { gap: 0.5rem; }
       .lp-btn { padding: 0 1.125rem; }

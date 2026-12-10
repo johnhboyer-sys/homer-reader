@@ -278,19 +278,20 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
        figures are flat, so the ground is too.
        By day the fields are full colour and the figures bone; by night the
        fields go nearly black and the figures take a warm and a cool tint.
-       Taller than a banner, shorter than the screen: the next section shows
+       Four fifths of the screen: the heading of the next section still shows
        below it on a laptop. Colours are the --hero-* tokens
        (shared/styles/global.css), one set for each theme. */
     .hero {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      height: clamp(34rem, 68svh, 42rem);
+      height: clamp(36rem, 80svh, 50rem);
     }
 
     /* ---- a poem's field ---- */
     .epic {
-      /* How tall the figures stand. */
-      --art: min(48%, 20rem);
+      /* How tall the figures stand: half the field, and never so tall that
+         the title page above them has less than 17.5rem. */
+      --art: min(52%, 26rem, calc(100% - 17.5rem));
       position: relative;
       display: flex;
       flex-direction: column;
@@ -453,10 +454,10 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-epigraph { min-height: 6.25rem; }
     }
     @media (max-width: 760px) {
-      /* Stacked: one field over the other, and both fit in the first screen
-         of a phone. */
+      /* Stacked: one field over the other. The figures run the width of a
+         phone, so the second field's figures start below its first screen. */
       .hero { grid-template-columns: 1fr; height: auto; }
-      .epic { --art: 9rem; padding: 1.75rem var(--space-4) 0; }
+      .epic { --art: 12.5rem; padding: 1.75rem var(--space-4) 0; }
       .epic-odyssey::before { display: none; }
       .epic-greek-sub { font-size: 0.75rem; }
       .epic-title { font-size: 2.75rem; margin-top: 0.375rem; }
