@@ -11,6 +11,9 @@ plate's size and with hard edges. Each plate there has:
   <key>.json         crop of the cut in the old plate, the scale range to search,
                      and the hand corrections (scripts/flaxman-transfer.py lists
                      the kinds). Every coordinate is in OLD-PLATE pixels.
+                     "fade": [left, right] lets the cut run out softly over that
+                     many pixels at its sides, as hero-figures.py's FADE does,
+                     where the plate's frame cuts through the picture.
   <key>.prior.webp   the cut as hero-figures.py last made it. It decides what is
                      figure and what is ground; the new scan decides where the
                      edges and lines run.
@@ -26,7 +29,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -53,4 +56,10 @@ for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
                        check=True, stdout=subprocess.DEVNULL)
         print(key, next(l for l in open(f'{tmp}/report.txt') if l.startswith('final warp')).strip())
         x0, y0, x1, y1 = cfg['crop']
-        save(Image.open(f'{tmp}/new-cut-2x.png').convert('L').crop((2 * x0, 2 * y0, 2 * x1, 2 * y1)), key)
+        mask = Image.open(f'{tmp}/new-cut-2x.png').convert('L').crop((2 * x0, 2 * y0, 2 * x1, 2 * y1))
+        if 'fade' in cfg:
+            left, right = (2 * v for v in cfg['fade'])
+            ramp = [min(1, x / left if left else 1, (mask.width - 1 - x) / right if right else 1) for x in range(mask.width)]
+            row = Image.frombytes('L', (mask.width, 1), bytes(round(255 * v) for v in ramp))
+            mask = ImageChops.multiply(mask, row.resize(mask.size))
+        save(mask, key)
