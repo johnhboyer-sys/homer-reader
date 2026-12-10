@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Straps: four spear shafts measured edge to edge on the new ink (open bands either side first where the shaft is in the field); the bottom-left ground line in two round strokes w 1.1 and the faint dash right of the rear foot (841-855,426.5) w 1.0, traced on the new ink. Solid + open: the central crest's upper-left edge (451-468,46-62) put on the current cut's line, its stroke-tip pockets filled and the loose tips beyond it cleared; the lobe at (356-376,288-313), solid in the current cut; the paper between thumb and fingers of the right warrior's raised fist (774-788,61-67), solid in the current cut; the notch at the ruled block under the forward foot (688-701,403-412). Open: a ruling spur in the paper pocket left of the right warrior's forward shin (654-670,380-382); the ruled block's stub beyond the current cut's end (x>701). Round 1 on the larger scan (2026-12-10, owner's marks): ground pockets opened at (160-165,121-135) helmet tip/arm, (214-223,186-196) arm/torso apex, spear-head barbs (94-115,141-162), chin/shoulder (250-257,137-141), arm/helmet triangle (750-757,105-120), the closed lobe under the rear helmet (828-850,155-175), leg edge (596-609,368-389), leg apex (818-827,368-377), neck-guard sliver (833-849,184-189), under the shaft at the shield rim (655-668,82-91). Solid: the hatched ground strip under the fallen man's hand, 697-799, 405-423 (its open stub removed); it is narrower than 6 px past x~715, so it renders solid. Left-pointing spear head (612-644,79-90): plain, with open polygons on the outer edges of its lines. Round 3 (owner - at 606, 392): open the paper pocket below the ruled block's bottom line, between the leg contour on the right and the hand line on the left (597-614, 389-398), and the paper sliver left of it between that line and the hand's top line (587-597, 389-391).",
+ "note": "PLATE px. Straps: four spear shafts measured edge to edge on the new ink (open bands either side first where the shaft is in the field); the bottom-left ground line in two round strokes w 1.1 and the faint dash right of the rear foot (841-855,426.5) w 1.0, traced on the new ink. Solid + open: the central crest's upper-left edge (451-468,46-62) put on the current cut's line, its stroke-tip pockets filled and the loose tips beyond it cleared; the lobe at (356-376,288-313), solid in the current cut; the paper between thumb and fingers of the right warrior's raised fist (774-788,61-67), solid in the current cut; the notch at the ruled block under the forward foot (688-701,403-412). Open: a ruling spur in the paper pocket left of the right warrior's forward shin (654-670,380-382); the ruled block's stub beyond the current cut's end (x>701). Round 1 on the larger scan (2026-12-10, owner's marks): ground pockets opened at (160-165,121-135) helmet tip/arm, (214-223,186-196) arm/torso apex, spear-head barbs (94-115,141-162), chin/shoulder (250-257,137-141), arm/helmet triangle (750-757,105-120), the closed lobe under the rear helmet (828-850,155-175), leg edge (596-609,368-389), leg apex (818-827,368-377), neck-guard sliver (833-849,184-189), under the shaft at the shield rim (655-668,82-91). Solid: the hatched ground strip under the fallen man's hand, 697-799, 405-423 (its open stub removed); it is narrower than 6 px past x~715, so it renders solid. Left-pointing spear head (612-644,79-90): plain, with open polygons on the outer edges of its lines. Round 3 (owner - at 606, 392): open the paper pocket below the ruled block's bottom line, between the leg contour on the right and the hand line on the left (597-614, 389-398), and the paper sliver left of it between that line and the hand's top line (587-597, 389-391). Round 4 (owner's notes 1-4, 2026-12-10 evening): solid: the right fist's thumb loop (169.4-172.8,76.6-80.2) and the pocket between wrist line and knuckles (169.8-172.5,81.3-84.3); the crest's notch (477-494.5, 40.2-58) to the stroke tips. Open: the cream wedge between the left forearm's upper contour and the spear (28.8-37.5,150-157), and the wedge between the chin/neck line and the shoulder line (158-162.8,158-160.4).",
  "strap": [
   {
    "pts": [
@@ -459,6 +459,84 @@
    [
     700.5,
     412.5
+   ]
+  ],
+  [
+   [
+    170.2,
+    76.6
+   ],
+   [
+    171.8,
+    76.6
+   ],
+   [
+    172.6,
+    77.6
+   ],
+   [
+    172.8,
+    80.2
+   ],
+   [
+    170.6,
+    80.2
+   ],
+   [
+    169.4,
+    77.8
+   ]
+  ],
+  [
+   [
+    169.8,
+    81.3
+   ],
+   [
+    172.5,
+    81.3
+   ],
+   [
+    172.5,
+    84.3
+   ],
+   [
+    170.2,
+    84.3
+   ]
+  ],
+  [
+   [
+    477,
+    42.0
+   ],
+   [
+    481,
+    41.3
+   ],
+   [
+    485,
+    41.3
+   ],
+   [
+    489,
+    41.3
+   ],
+   [
+    493,
+    40.8
+   ],
+   [
+    494.5,
+    40.2
+   ],
+   [
+    494.5,
+    58
+   ],
+   [
+    477,
+    58
    ]
   ]
  ],
@@ -951,6 +1029,62 @@
    [
     586.8,
     391.3
+   ]
+  ],
+  [
+   [
+    28.8,
+    150.05
+   ],
+   [
+    37.5,
+    150.05
+   ],
+   [
+    37.5,
+    157.2
+   ],
+   [
+    37.3,
+    157.0
+   ],
+   [
+    29.4,
+    150.6
+   ]
+  ],
+  [
+   [
+    158.0,
+    158.0
+   ],
+   [
+    162.8,
+    158.0
+   ],
+   [
+    161.5,
+    158.55
+   ],
+   [
+    160.5,
+    159.05
+   ],
+   [
+    159.8,
+    159.6
+   ],
+   [
+    159.2,
+    160.1
+   ],
+   [
+    158.6,
+    160.4
+   ],
+   [
+    158.0,
+    160.3
    ]
   ]
  ],
