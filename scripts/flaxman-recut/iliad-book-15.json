@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Built by w/build.py. Straps: torch shafts 1-4 (edge lines fitted to the faint engraved lines, tapered in pieces; open bands either side first), the left man's spear (measure.py), the free stroke from the helmet to Ajax's arm (round, w 1.0), the double line under the kneeling man's cloth (w 1.4, as the current cut). Opens: bands round the shafts, flame 4's hook top and left side. Solid: a field square in the star device. Ground: the triangle under the cloth, the sliver right of the striding man's leg (616-626, 347-372). Round 1 on the larger scan (2026-12-10, owner's marks): bowstring strap moved onto the engraved line; bowstring below the knob as a strap; ground at the neg marks (paper areas traced from the scan, plus hand triangles at notes 13-15 and 17); lines (open between curls, curls cream) at the two flames' tongues (notes 16, 782/34, 862/45); solid: hole at (337,200), torch bowl (881,96), cloak below its top edge (834-864,171-179), striding leg contour (611,360; 621,345), pockets (636,346; 679,368; 634,264); strap under the kneeling man's cloth dropped (owner: neg at 480/445, 524/447). Open: the ruling line under the cloth (467-527.5, 445.3-447.2). Solid: the foot's instep (556,438). Ground: the ruled triangle between shoulder and face (766,128). Round 3 (owner, 2026-12-10 afternoon). Note 1: the sword hilt at the left (pommel, grip between its two long lines, crossguard) is solid to its contours, the grip's middle line a cut line; the round-1 ground there is cut back to the paper right of the grip and below the crossguard; the paper between the grip's left line and the body line (83-91, 128-144) is open. Open (owner - at 556, 373 and 564, 399): the paper under the crouching man's chest between the curved line at x 545-549, the chest line and the near arm's left contour, down into the open below. Open (owner - at 499, 406): the ruled cream strip under the cloth (489-514, 403-408). Notes 3-4 (\"body has neg cut\"): the round-1 ground right of the near arm now stops at the second line of the arm's top (618-625, 346-357), and the arm is solid to its right contour from y 381 to 411. The ruled paper under his chest left of that (497-549, 348-392) is open too, ruling and all; the two lines crossing it (x 527-531 and the curve at 545-549) stay as thin cream lines (straps w 1.0). Lower tongue of the flame at the top right (768-798, 40-50) solid, its curls as cut lines (owner + at 786, 46); the round-1 lines polygon stops above it. Open (owner - at 837, 451): the paper wedge below the forked shaft at the bottom right, to the shaft and its lower prong. Note 2 (\"clean up\"): the cream above the open under the cloth now stops on the cloth's lower contour (445-512, 429-449), no stair steps.",
+ "note": "PLATE px. Built by w/build.py. Straps: torch shafts 1-4 (edge lines fitted to the faint engraved lines, tapered in pieces; open bands either side first), the left man's spear (measure.py), the free stroke from the helmet to Ajax's arm (round, w 1.0), the double line under the kneeling man's cloth (w 1.4, as the current cut). Opens: bands round the shafts, flame 4's hook top and left side. Solid: a field square in the star device. Ground: the triangle under the cloth, the sliver right of the striding man's leg (616-626, 347-372). Round 1 on the larger scan (2026-12-10, owner's marks): bowstring strap moved onto the engraved line; bowstring below the knob as a strap; ground at the neg marks (paper areas traced from the scan, plus hand triangles at notes 13-15 and 17); lines (open between curls, curls cream) at the two flames' tongues (notes 16, 782/34, 862/45); solid: hole at (337,200), torch bowl (881,96), cloak below its top edge (834-864,171-179), striding leg contour (611,360; 621,345), pockets (636,346; 679,368; 634,264); strap under the kneeling man's cloth dropped (owner: neg at 480/445, 524/447). Open: the ruling line under the cloth (467-527.5, 445.3-447.2). Solid: the foot's instep (556,438). Ground: the ruled triangle between shoulder and face (766,128). Round 3 (owner, 2026-12-10 afternoon). Note 1: the sword hilt at the left (pommel, grip between its two long lines, crossguard) is solid to its contours, the grip's middle line a cut line; the round-1 ground there is cut back to the paper right of the grip and below the crossguard; the paper between the grip's left line and the body line (83-91, 128-144) is open. Open (owner - at 556, 373 and 564, 399): the paper under the crouching man's chest between the curved line at x 545-549, the chest line and the near arm's left contour, down into the open below. Open (owner - at 499, 406): the ruled cream strip under the cloth (489-514, 403-408). Notes 3-4 (\"body has neg cut\"): the round-1 ground right of the near arm now stops at the second line of the arm's top (618-625, 346-357), and the arm is solid to its right contour from y 381 to 411. The ruled paper under his chest left of that (497-549, 348-392) is open too, ruling and all; the two lines crossing it (x 527-531 and the curve at 545-549) stay as thin cream lines (straps w 1.0). Lower tongue of the flame at the top right (768-798, 40-50) solid, its curls as cut lines (owner + at 786, 46); the round-1 lines polygon stops above it. Open (owner - at 837, 451): the paper wedge below the forked shaft at the bottom right, to the shaft and its lower prong. Note 2 (\"clean up\"): the cream above the open under the cloth now stops on the cloth's lower contour (445-512, 429-449), no stair steps. Round 4 (owner, 2026-12-10 evening): note 1, the round-3 open between body and sword grip closed (solid), with the belly cell below it (70-82, 143-157); note 10, the shoulder solid below its top contour (ground 12 cut back); crest top solid to its outer line (+ at 260, 11); note 2, nose solid below the ruled triangle; note 3, the hatched leg solid to its left contour (662-675, 360-374); notes 7-9, the round-3 open under the chest and its two straps removed: the two hatched legs (505-519 and 528-550, to y 381/391) solid up to the chest line, the paper between and below them open; note 4, open 11 stops at the inner contour (565-571, 394-422); note 5, solid along the forearm's right contour (514-540, 400-441); note 6, open 15 stops on the lower edge of the cloth's thick hem line (445-512, 429-451), not on the thin line above it.",
  "strap": [
   {
    "pts": [
@@ -66,80 +66,6 @@
     ]
    ],
    "w": 1.2
-  },
-  {
-   "pts": [
-    [
-     527.5,
-     358
-    ],
-    [
-     529,
-     362
-    ],
-    [
-     530,
-     366
-    ],
-    [
-     530.5,
-     370
-    ],
-    [
-     531,
-     376
-    ],
-    [
-     531,
-     382
-    ],
-    [
-     531,
-     388.5
-    ]
-   ],
-   "w": 1.0
-  },
-  {
-   "pts": [
-    [
-     546.6,
-     349
-    ],
-    [
-     546.2,
-     354
-    ],
-    [
-     545.2,
-     358
-    ],
-    [
-     544.8,
-     362
-    ],
-    [
-     544.8,
-     370
-    ],
-    [
-     545.8,
-     374
-    ],
-    [
-     546.8,
-     378
-    ],
-    [
-     548.8,
-     382
-    ],
-    [
-     549.2,
-     387
-    ]
-   ],
-   "w": 1.0
   }
  ],
  "open": [
@@ -365,80 +291,6 @@
   ],
   [
    [
-    82.9,
-    128
-   ],
-   [
-    85.5,
-    128.2
-   ],
-   [
-    87.2,
-    129
-   ],
-   [
-    89.5,
-    129.7
-   ],
-   [
-    90.8,
-    130.4
-   ],
-   [
-    90.4,
-    131.5
-   ],
-   [
-    90.1,
-    133
-   ],
-   [
-    89.5,
-    134
-   ],
-   [
-    89,
-    135
-   ],
-   [
-    88.2,
-    136
-   ],
-   [
-    87.8,
-    137
-   ],
-   [
-    86.8,
-    138
-   ],
-   [
-    85.8,
-    139
-   ],
-   [
-    84.8,
-    140
-   ],
-   [
-    83.8,
-    141
-   ],
-   [
-    83.4,
-    142.5
-   ],
-   [
-    83.0,
-    143.5
-   ],
-   [
-    82.9,
-    135
-   ]
-  ],
-  [
-   [
     548.2,
     350.5
    ],
@@ -487,31 +339,27 @@
     394
    ],
    [
-    571.8,
+    571.4,
     398
    ],
    [
-    573,
+    571,
     402
    ],
    [
-    572.8,
+    570,
     406
    ],
    [
-    572.2,
+    569,
     410
    ],
    [
-    571.8,
+    567.6,
     414
    ],
    [
-    569,
-    416
-   ],
-   [
-    566.8,
+    566.6,
     418
    ],
    [
@@ -607,124 +455,6 @@
   ],
   [
    [
-    508.3,
-    357.6
-   ],
-   [
-    512,
-    356.3
-   ],
-   [
-    516,
-    354.4
-   ],
-   [
-    520,
-    353.6
-   ],
-   [
-    524,
-    356.6
-   ],
-   [
-    528,
-    356.8
-   ],
-   [
-    532,
-    355.4
-   ],
-   [
-    536,
-    353.4
-   ],
-   [
-    540,
-    351.1
-   ],
-   [
-    544.5,
-    348.6
-   ],
-   [
-    546.2,
-    350.5
-   ],
-   [
-    546.2,
-    354
-   ],
-   [
-    545.2,
-    358
-   ],
-   [
-    544.8,
-    362
-   ],
-   [
-    544.8,
-    370
-   ],
-   [
-    545.8,
-    374
-   ],
-   [
-    546.8,
-    378
-   ],
-   [
-    548.8,
-    382
-   ],
-   [
-    549,
-    386
-   ],
-   [
-    548,
-    392
-   ],
-   [
-    497,
-    392
-   ],
-   [
-    497.2,
-    390
-   ],
-   [
-    500.2,
-    386
-   ],
-   [
-    502.8,
-    382
-   ],
-   [
-    504.5,
-    378
-   ],
-   [
-    505.8,
-    374
-   ],
-   [
-    506.8,
-    370
-   ],
-   [
-    507.6,
-    366
-   ],
-   [
-    508.4,
-    362
-   ]
-  ],
-  [
-   [
     819,
     454.6
    ],
@@ -800,59 +530,67 @@
   [
    [
     445,
-    449
+    451.4
    ],
    [
     450,
-    447.2
+    450.2
    ],
    [
-    457,
-    444.6
+    455,
+    448.8
    ],
    [
-    462,
-    443.2
+    460,
+    447.6
    ],
    [
-    467,
-    441.2
+    465,
+    446.4
    ],
    [
-    472,
-    439.3
+    470,
+    445
    ],
    [
-    477,
-    437.8
+    474,
+    444.3
+   ],
+   [
+    478,
+    442.4
    ],
    [
     482,
-    436.4
+    440.6
    ],
    [
-    487,
-    435.6
+    486,
+    437.4
    ],
    [
-    492,
-    434
+    490,
+    435.8
    ],
    [
-    497,
-    432
+    494,
+    434.2
+   ],
+   [
+    498,
+    432.2
    ],
    [
     502,
-    430.2
+    430.7
    ],
    [
     507,
-    429.5
+    429.8
    ],
    [
     512,
-    429.2
+    429.4
    ],
    [
     512,
@@ -861,6 +599,152 @@
    [
     445,
     455
+   ]
+  ],
+  [
+   [
+    519.3,
+    361.2
+   ],
+   [
+    522,
+    360.2
+   ],
+   [
+    526,
+    358.9
+   ],
+   [
+    528.6,
+    358.6
+   ],
+   [
+    529.2,
+    361
+   ],
+   [
+    529.5,
+    363
+   ],
+   [
+    530,
+    366
+   ],
+   [
+    530.5,
+    369
+   ],
+   [
+    531.1,
+    372
+   ],
+   [
+    530.6,
+    375
+   ],
+   [
+    529.2,
+    377
+   ],
+   [
+    528,
+    379
+   ],
+   [
+    526,
+    381
+   ],
+   [
+    523.6,
+    383.5
+   ],
+   [
+    521.4,
+    388.6
+   ],
+   [
+    524,
+    390.2
+   ],
+   [
+    535,
+    391.6
+   ],
+   [
+    544,
+    391.6
+   ],
+   [
+    548.2,
+    390
+   ],
+   [
+    550.3,
+    387
+   ],
+   [
+    550.4,
+    385
+   ],
+   [
+    552,
+    388
+   ],
+   [
+    555,
+    392
+   ],
+   [
+    555,
+    394
+   ],
+   [
+    497,
+    394
+   ],
+   [
+    497.2,
+    390
+   ],
+   [
+    500.2,
+    386
+   ],
+   [
+    502.8,
+    382
+   ],
+   [
+    504,
+    381.6
+   ],
+   [
+    510,
+    381.6
+   ],
+   [
+    514,
+    381.4
+   ],
+   [
+    516.3,
+    379.6
+   ],
+   [
+    517.6,
+    377
+   ],
+   [
+    518.2,
+    374
+   ],
+   [
+    518.7,
+    370
+   ],
+   [
+    519.1,
+    365
    ]
   ]
  ],
@@ -1757,6 +1641,402 @@
    [
     771,
     44.5
+   ]
+  ],
+  [
+   [
+    80.5,
+    127
+   ],
+   [
+    92,
+    126
+   ],
+   [
+    92,
+    144
+   ],
+   [
+    88,
+    147
+   ],
+   [
+    80.5,
+    147
+   ]
+  ],
+  [
+   [
+    70,
+    144
+   ],
+   [
+    82,
+    143
+   ],
+   [
+    82,
+    157.5
+   ],
+   [
+    70,
+    157.5
+   ]
+  ],
+  [
+   [
+    100,
+    90.5
+   ],
+   [
+    104,
+    90.6
+   ],
+   [
+    108,
+    91.6
+   ],
+   [
+    112,
+    93
+   ],
+   [
+    116,
+    96
+   ],
+   [
+    118,
+    97.6
+   ],
+   [
+    120,
+    99.3
+   ],
+   [
+    122,
+    101.3
+   ],
+   [
+    123.5,
+    104
+   ],
+   [
+    123.5,
+    108
+   ],
+   [
+    100,
+    108
+   ]
+  ],
+  [
+   [
+    264,
+    0.5
+   ],
+   [
+    259.2,
+    1.8
+   ],
+   [
+    256,
+    3.8
+   ],
+   [
+    250.6,
+    7.8
+   ],
+   [
+    246,
+    9.8
+   ],
+   [
+    244,
+    13
+   ],
+   [
+    240,
+    15.8
+   ],
+   [
+    238.4,
+    18
+   ],
+   [
+    237.4,
+    20
+   ],
+   [
+    236.5,
+    23
+   ],
+   [
+    270,
+    23
+   ],
+   [
+    272,
+    0.5
+   ]
+  ],
+  [
+   [
+    771.5,
+    130.5
+   ],
+   [
+    775,
+    128
+   ],
+   [
+    777,
+    135
+   ],
+   [
+    774,
+    139.5
+   ],
+   [
+    765,
+    139.5
+   ]
+  ],
+  [
+   [
+    662.3,
+    360
+   ],
+   [
+    674,
+    360
+   ],
+   [
+    675,
+    374
+   ],
+   [
+    669.3,
+    374
+   ],
+   [
+    668.6,
+    371
+   ],
+   [
+    667.2,
+    368
+   ],
+   [
+    665.8,
+    365.5
+   ],
+   [
+    664.2,
+    363.2
+   ]
+  ],
+  [
+   [
+    504,
+    363
+   ],
+   [
+    510,
+    362.6
+   ],
+   [
+    516,
+    361.6
+   ],
+   [
+    520,
+    360.6
+   ],
+   [
+    526,
+    358.6
+   ],
+   [
+    530,
+    357.6
+   ],
+   [
+    534,
+    355.6
+   ],
+   [
+    538,
+    353.6
+   ],
+   [
+    542,
+    351.2
+   ],
+   [
+    546,
+    347.8
+   ],
+   [
+    552,
+    347
+   ],
+   [
+    552,
+    394
+   ],
+   [
+    497,
+    394
+   ],
+   [
+    500,
+    382
+   ],
+   [
+    504,
+    370
+   ]
+  ],
+  [
+   [
+    569,
+    394
+   ],
+   [
+    577,
+    394
+   ],
+   [
+    577,
+    425
+   ],
+   [
+    563,
+    425
+   ],
+   [
+    565.5,
+    421
+   ],
+   [
+    567,
+    416
+   ],
+   [
+    569,
+    410
+   ],
+   [
+    570.5,
+    404
+   ]
+  ],
+  [
+   [
+    514,
+    400
+   ],
+   [
+    517,
+    403.5
+   ],
+   [
+    520.8,
+    408
+   ],
+   [
+    522.3,
+    412
+   ],
+   [
+    523.8,
+    416
+   ],
+   [
+    525.3,
+    420
+   ],
+   [
+    528.3,
+    424
+   ],
+   [
+    532.2,
+    428
+   ],
+   [
+    535.3,
+    432
+   ],
+   [
+    538,
+    436
+   ],
+   [
+    540,
+    441
+   ],
+   [
+    514,
+    441
+   ]
+  ],
+  [
+   [
+    444,
+    446
+   ],
+   [
+    457,
+    442.5
+   ],
+   [
+    467,
+    439.5
+   ],
+   [
+    478,
+    435.5
+   ],
+   [
+    490,
+    431.5
+   ],
+   [
+    500,
+    428
+   ],
+   [
+    512,
+    426.5
+   ],
+   [
+    512,
+    431
+   ],
+   [
+    500,
+    433
+   ],
+   [
+    490,
+    437.5
+   ],
+   [
+    478,
+    443
+   ],
+   [
+    467,
+    447
+   ],
+   [
+    457,
+    449.5
+   ],
+   [
+    444,
+    452.5
    ]
   ]
  ],
@@ -3980,11 +4260,23 @@
    ],
    [
     114,
-    97
+    93.8
+   ],
+   [
+    112,
+    92.3
+   ],
+   [
+    108,
+    90.8
+   ],
+   [
+    104,
+    89.9
    ],
    [
     101,
-    91.5
+    89.6
    ]
   ],
   [
@@ -4549,19 +4841,11 @@
     129.5
    ],
    [
-    771,
-    132
+    771.3,
+    131.6
    ],
    [
-    772.5,
-    134.5
-   ],
-   [
-    772.5,
-    136.5
-   ],
-   [
-    766,
+    765.2,
     138.5
    ],
    [
