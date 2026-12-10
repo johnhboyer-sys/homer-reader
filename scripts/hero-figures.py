@@ -5030,8 +5030,12 @@ PLATES = {
                   (334, 55), (336.5, 61), (328, 62), (324.5, 50), (319.5, 31), (315.5, 15)]],   # the top of the staff
         'crop': (214, 0, 852, 522),
     },
+    # The plate file is the whole engraving again (1455 wide): the first one stopped at x 814 and sliced Penelope
+    # at her bow. Left of x 587 it is the old file pixel for pixel, so the outlines above still fit. The cut keeps
+    # the three women; the door and the suitors' feast beyond it (x 1060 on) are not cut yet.
     'odyssey-book-21': {
         'src': 'app/public/art/flaxman/odyssey-book-21.png',
+        'crop': (0, 0, 880, 900),
         'faint': [O21_FLOOR_L, O21_FLOOR_M],
         'unrule': [O21_BACK_RULE, O21_GAP_RULE],
         'erase': [O21_GROUND, (262, 858, 269, 866)],   # and the end of a floor line at her hem
