@@ -307,6 +307,7 @@ unaltered, renamed to the plate's key.
 | iliad-book-22.tif | Flaxman Iliad Image0383.TIF |
 | odyssey-book-06.tif | Flaxman Odyssey Image0369.TIF |
 | odyssey-book-07.tif | Flaxman Odyssey Image0368.TIF |
+| odyssey-book-12.tif | Flaxman Odyssey Image0359.TIF |
 | odyssey-book-21.tif | Flaxman Odyssey Image0348.TIF |
 
 Rights: Flaxman died in 1826 and the plates are the London 1805 edition, so
