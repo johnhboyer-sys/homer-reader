@@ -1,0 +1,70 @@
+{
+ "crop": [
+  0,
+  0,
+  900,
+  567
+ ],
+ "scales": [
+  5.2,
+  5.9,
+  0.02
+ ],
+ "gap": 1,
+ "note": "PLATE px. scales lowered: the old plate is a tighter print of the design (measured ratio about 5.41). Ground: the ruled gap between the chair's left back leg and left front leg (background ruling seen between the legs; the current cut held it cream). Open: a scrap of paper between the ruling lines under the stretcher (755-767, 432-434). Strap: the chair seat's front rail under the seat's lower edge (737-829, y 395-398), from the heavy line's lower edge to the lower line's outer edge (read off plate-2x columns at x 740, 790, 825); the script had opened it, the current cut keeps it.",
+ "ground": [
+  [
+   [
+    713.5,
+    416
+   ],
+   [
+    723.5,
+    416
+   ],
+   [
+    723.5,
+    502
+   ],
+   [
+    714,
+    502
+   ]
+  ]
+ ],
+ "open": [
+  [
+   [
+    740,
+    431.4
+   ],
+   [
+    800,
+    431.4
+   ],
+   [
+    800,
+    434.8
+   ],
+   [
+    740,
+    434.8
+   ]
+  ]
+ ],
+ "strap": [
+  {
+   "pts": [
+    [
+     735.5,
+     397.85
+    ],
+    [
+     829,
+     395.4
+    ]
+   ],
+   "w": 3.8
+  }
+ ]
+}
