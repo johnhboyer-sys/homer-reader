@@ -322,6 +322,7 @@ unaltered, renamed to the plate's key.
 | odyssey-book-13.tif | Flaxman Odyssey Image0356.TIF |
 | odyssey-book-14.tif | Flaxman Odyssey Image0355.TIF |
 | odyssey-book-15.tif | Flaxman Odyssey Image0354.TIF |
+| odyssey-book-16.tif | Flaxman Odyssey Image0353.TIF |
 | odyssey-book-17.tif | Flaxman Odyssey Image0352.TIF |
 | odyssey-book-20.tif | Flaxman Odyssey Image0349.TIF |
 | odyssey-book-21.tif | Flaxman Odyssey Image0348.TIF |
