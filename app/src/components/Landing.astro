@@ -362,10 +362,22 @@ const breadcrumbLd = Astro.site
     .bl-label { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
     .bl-meta { font: 500 var(--step--1)/1 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
-    /* The book's plate cut to solid figures, in the poem's colour: a mask
-       over a field of that colour. */
-    .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 9.5rem; height: 5.75rem; background: var(--figure-iliad); -webkit-mask: var(--art) right top / contain no-repeat; mask: var(--art) right top / contain no-repeat; }
-    body[data-work="odyssey"] .bl-art { background: var(--figure-odyssey); }
+    /* The book's plate cut to solid figures: a mask over the figures' colour. */
+    .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 9.5rem; height: 5.75rem; background: var(--hero-figure-iliad); -webkit-mask: var(--art) right top / contain no-repeat; mask: var(--art) right top / contain no-repeat; }
+    body[data-work="odyssey"] .bl-art { background: var(--hero-figure-odyssey); }
+    /* The list stands on a band of the poem's colour, as a book's head does
+       (John, 2026-12-10): the plates are light figures on the field, not
+       dark ones on the page. The band runs the window's width by a shadow,
+       clipped above and below. */
+    .bl-band { --bl-band: var(--hero-wine); --bl-rule: color-mix(in srgb, var(--hero-ink) 28%, transparent); margin-top: var(--space-6); padding: 0.5rem 0 var(--space-6); background: var(--bl-band); box-shadow: 0 0 0 100vmax var(--bl-band); clip-path: inset(0 -100vmax); }
+    body[data-work="odyssey"] .bl-band { --bl-band: var(--hero-sea); }
+    .bl-band h2.lp-h { color: var(--hero-ink); margin-top: 0; border-top: 0; }
+    .bl-band h2.lp-h .draft-badge, .bl-band .bl-meta, .bl-band .bl-argument { color: var(--hero-ink-soft); }
+    .bl-band .book-list a { color: var(--hero-ink); border-top-color: var(--bl-rule); }
+    .bl-band .book-list .bl-right { border-left-color: var(--bl-rule); }
+    .bl-band .book-list a:hover { border-top-color: var(--hero-ink); }
+    .bl-band .book-list a:hover .bl-label { color: var(--hero-ink); text-decoration: underline 1px; text-underline-offset: 0.2em; }
+    .bl-band .book-list a:focus-visible { outline-color: var(--hero-ink); }
     /* Not yet in view (its mask waits in data-src): an empty box. */
     .bl-art[data-src] { visibility: hidden; }
     .credits { max-width: 52rem; font-size: 1.0625rem; line-height: 1.65; color: var(--text-mid); }
@@ -492,7 +504,7 @@ const breadcrumbLd = Astro.site
     </dl>
 
     {!bookless && (
-      <>
+      <div class="bl-band">
         <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
         <ul class="book-list" style={`grid-template-rows: repeat(${half}, auto)`}>
           {outline.map((b, i) => {
@@ -535,7 +547,7 @@ const breadcrumbLd = Astro.site
             imgs.forEach(function (img) { io.observe(img); });
           })();
         </script>
-      </>
+      </div>
     )}
 
     {commentaries.length > 0 && (
