@@ -309,8 +309,9 @@
   /* The poems' heroes (home, /start/, the poem indexes, the landing pages,
      the poem cards on reference pages): a field of flat colour, wine for the
      Iliad and sea for the Odyssey, with Flaxman's figures on it as solid
-     shapes. Full colour here, with bone figures; in the dark theme
-     the fields go nearly black and the figures take a warm and a cool tint.
+     shapes. Full colour here, with bone figures; in the dark theme the
+     fields are the same wine and sea deepened, the figures still bone
+     (John, 2026-12-10: fields near black did not read against the page).
      Swap them here and every hero follows. */
   --hero-wine:          #621C35;   /* the Iliad's field */
   --hero-sea:           #22567A;   /* the Odyssey's field */
@@ -469,16 +470,16 @@
      the poem cards on reference pages): a field of flat colour, wine for the
      Iliad and sea for the Odyssey, with Flaxman's figures on it as solid
      shapes. The dark theme's set: see the light block. */
-  --hero-wine:          #2A141B;   /* the Iliad's field */
-  --hero-sea:           #102536;   /* the Odyssey's field */
+  --hero-wine:          #47162A;   /* the Iliad's field */
+  --hero-sea:           #183F5B;   /* the Odyssey's field */
   /* A field is a little deeper at the top, behind its title. */
   --hero-field-iliad:   linear-gradient(180deg, color-mix(in srgb, var(--hero-wine) 88%, black) 0%, var(--hero-wine) 52%);
   --hero-field-odyssey: linear-gradient(180deg, color-mix(in srgb, var(--hero-sea) 88%, black) 0%, var(--hero-sea) 52%);
   --hero-ink:           #F6F0E4;   /* titles, body, the button */
   --hero-ink-soft:      #DDD3C5;   /* Greek names, meta lines */
-  --hero-figure-iliad:   #E6BFA6;
-  --hero-figure-odyssey: #BFD5E4;
-  /* Small, on the dark page: the figures' own tints. The dark fields would
+  --hero-figure-iliad:   #EFE6D8;
+  --hero-figure-odyssey: #EFE6D8;
+  /* Small, on the dark page: the figures' own colour. The dark fields would
      not show against it. */
   --figure-iliad:        var(--hero-figure-iliad);
   --figure-odyssey:      var(--hero-figure-odyssey);
