@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Open: paper between the ruled shadow line (y 462) and the footstool's top (y 469), x 539-643; the strip under the top line of the open ruled area right of Achilles' shin (690-719, 430-437). Solid: top of the hatched leg triangle right of the footstool (629-640, 469-491); the footstool's thin lid under Achilles' toes (490-513, 465-469.5); Thetis's hair above the diadem (121-157, 121-131). Ground: the gap between the mourner's upper arm and forearm (724-749, 251-277), open in the current cut. Open: the dense-hatched base right of Achilles' toes (708.5-720, 489-506), open in the current cut.",
+ "note": "PLATE px. Open: paper between the ruled shadow line (y 462) and the footstool's top (y 469), x 539-643; the strip under the top line of the open ruled area right of Achilles' shin (690-719, 430-437). Solid: top of the hatched leg triangle right of the footstool (629-640, 469-491); the footstool's thin lid under Achilles' toes (490-513, 465-469.5); Thetis's hair above the diadem (121-157, 121-131). Ground: the gap between the mourner's upper arm and forearm (724-749, 251-277), open in the current cut. Open: the dense-hatched base right of Achilles' toes (708.5-720, 489-506), open in the current cut. Solid: the bite between stroke tips at the left end of the hatched shape left of Achilles's head (306-325, 266-275), with an open polygon above its straight top edge (304-322, 250-275); the bite between the helmet crest's plume tips (157-166, 398-411).",
  "solid": [
   [
    [
@@ -85,6 +85,54 @@
    [
     121,
     131
+   ]
+  ],
+  [
+   [
+    306,
+    273.64
+   ],
+   [
+    322.3,
+    265.8
+   ],
+   [
+    325,
+    265.5
+   ],
+   [
+    325,
+    272
+   ],
+   [
+    306,
+    275
+   ]
+  ],
+  [
+   [
+    157.5,
+    403.2
+   ],
+   [
+    161,
+    400.3
+   ],
+   [
+    164.8,
+    398.2
+   ],
+   [
+    166,
+    398.2
+   ],
+   [
+    166,
+    411
+   ],
+   [
+    157.5,
+    411
    ]
   ]
  ],
@@ -241,6 +289,24 @@
    [
     708.5,
     506
+   ]
+  ],
+  [
+   [
+    304,
+    274.6
+   ],
+   [
+    322.3,
+    265.8
+   ],
+   [
+    322.3,
+    250
+   ],
+   [
+    304,
+    250
    ]
   ]
  ]
