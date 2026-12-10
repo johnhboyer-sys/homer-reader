@@ -2162,20 +2162,13 @@
     enrichedSegments.flatMap(s => s.blocks.map(b => b.currentChapter)).filter(Boolean)
   )];
 
-  // Whether this book's Greek carries at least one athetized/bracketed line —
-  // drives the one-line legend shown once per book view (verse-line works
-  // only; no pipeline data sets `bracketed` yet, so this is false everywhere
-  // today). Reactive on `segments` so it recomputes after the fetch-fallback
-  // path resolves.
-  $: hasBracketedLines = epicVerse && segments.some(s => s.greek.some(l => l.bracketed));
-
   // Difference marks, in a non-reference edition only: a line whose reading
   // differs from the reference (`letters`) or that the reference lacks
   // (`added`). Word division, accent and unbracketing get none (John,
-  // 2026-12-03). The mark opens a note under the line, keyed by line id.
+  // 2026-12-03). The mark explains itself (title, aria-label) and opens a
+  // note under the line, keyed by line id; no legend (John, 2026-12-09).
   const edMarkable = (line: GreekLine) =>
     line.edition?.difference === 'letters' || line.edition?.difference === 'added';
-  $: hasEdMarks = edVariant && view !== 'english' && segments.some(s => s.greek.some(edMarkable));
   let edOpen: Record<string, boolean> = {};
   function toggleEdNote(id: string) { edOpen = { ...edOpen, [id]: !edOpen[id] }; }
   // Escape closes the open notes from anywhere in the reader (window, capture
@@ -3696,7 +3689,7 @@
               on:click={() => toggleEdNote(edLid)}
             >≠</button>
           {/if}
-          <span class="line-text" lang="grc">{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">[</span>{/if}{@render greekToks(lineRenderParts(item.line.text, item.line.tokens, speakerEvents(seg, item.line)))}{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">]</span>{/if}</span>
+          <span class="line-text" lang="grc">{#if item.line.bracketed}<span class="line-bracket" role="img" aria-label="Athetized/bracketed in the editorial tradition">[</span>{/if}{@render greekToks(lineRenderParts(item.line.text, item.line.tokens, speakerEvents(seg, item.line)))}{#if item.line.bracketed}<span class="line-bracket" aria-hidden="true">]</span>{/if}</span>
           {#if meterOn && !item.line.cont}
             {@const sc = meterEntries[scansionKey(bookNum, item.line.n)]}
             {#if sc}
@@ -4203,22 +4196,9 @@
         {/if}
       </div>
     {/if}
-    {#if hasBracketedLines}
-      <!-- Once per book view, only when this book actually carries a
-           bracketed line (John's apparatus-honesty rule: the convention is
-           explained where it's used, not as permanent front matter). -->
-      <div class="verse-bracket-legend">
-        <span class="bracket-sample" aria-hidden="true">[ ]</span> marks lines athetized/bracketed in the editorial tradition.
-      </div>
-    {/if}
-    {#if hasEdMarks}
-      <div class="verse-bracket-legend ed-legend">
-        <span aria-hidden="true">≠</span> {shownEdition?.editor} reads differently from {refMeta?.editor} here; select it for {refMeta?.editor}’s line.
-      </div>
-    {/if}
     {#if meterOn && epicVerse && !reading}
-      <!-- Discreet legend, same "explain the convention where it's used"
-           posture as the bracket legend above. Guarded off in Reading Mode:
+      <!-- Discreet legend that explains the convention where it's used.
+           Guarded off in Reading Mode:
            that posture shows a single translation with no Greek gutter to
            annotate, so the meter tag never appears there — a legend with
            nothing to explain would just be clutter. -->
@@ -4839,8 +4819,8 @@
   /* Reading Mode's honest-degradation notice for a book-level-only
      translation (John, 2026-07-19 — see readingHasSceneAnchors in the
      script above: Pope carries one bekker anchor per book, no real
-     per-scene signal). Same discreet one-line-legend tone as global.css's
-     .verse-bracket-legend/.bekker-info-pop (this file only owns a handful of
+     per-scene signal). Same discreet tone as global.css's
+     .bekker-info-pop (this file only owns a handful of
      small component-scoped rules; the rest of the reader's chrome styling
      lives centrally in global.css). */
   .reading-anchor-notice {
@@ -4950,8 +4930,7 @@
   }
 
   /* Discreet legend, shown only while the overlay is on (Scholar view) —
-     same "explain the convention where it's used" posture as
-     .verse-bracket-legend in global.css. */
+     explains the convention where it's used. */
   .meter-legend {
     font-family: var(--font-ui);
     font-size: 0.78rem;

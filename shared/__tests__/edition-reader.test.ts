@@ -120,10 +120,8 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(container.querySelector('#L1-9 .ed-mark')).toBeNull();
     // The tokens are untouched: still one .tok per line, inside .line-text.
     expect(container.querySelectorAll('#L1-10 .line-text .tok')).toHaveLength(1);
-    // One legend line.
-    const legend = container.querySelectorAll('.ed-legend');
-    expect(legend).toHaveLength(1);
-    expect(legend[0].textContent?.trim()).toBe('≠ Murray reads differently from Allen here; select it for Allen’s line.');
+    // The marks explain themselves; no legend line (John, 2026-12-09).
+    expect(container.querySelectorAll('.ed-legend')).toHaveLength(0);
   });
 
   // happy-dom does not turn Enter or Space on a button into a click, as a

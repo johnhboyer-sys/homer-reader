@@ -614,7 +614,7 @@ describe('Reader.svelte — verse-line (epic) rendering', () => {
     expect(container.querySelector('#L1-7 .tok')).not.toBeNull();
   });
 
-  it('marks a bracketed line with the bracket class/tooltip/glyphs and shows the legend once', async () => {
+  it('marks a bracketed line with the bracket class/tooltip/glyphs and explains itself on the line, with no legend', async () => {
     window.history.replaceState(null, '', '/iliad/book/1');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: verseBook(true) } });
 
@@ -622,7 +622,13 @@ describe('Reader.svelte — verse-line (epic) rendering', () => {
     expect(bracketedLine).toHaveClass('bracketed');
     expect(bracketedLine?.getAttribute('title')).toBe('athetized/bracketed in the editorial tradition');
     expect(container.querySelectorAll('.line-bracket')).toHaveLength(2);
-    expect(container.querySelectorAll('.verse-bracket-legend')).toHaveLength(1);
+    // Screen readers get the note on the opening bracket; nothing is added to
+    // the text a copy takes.
+    const open = bracketedLine?.querySelector('.line-bracket');
+    expect(open?.getAttribute('aria-label')).toBe('Athetized/bracketed in the editorial tradition');
+    expect(open?.textContent).toBe('[');
+    expect(bracketedLine?.querySelector('.sr-only')).toBeNull();
+    expect(container.querySelectorAll('.verse-bracket-legend')).toHaveLength(0);
 
     // No other line is affected.
     expect(container.querySelector('#L1-5')).not.toHaveClass('bracketed');

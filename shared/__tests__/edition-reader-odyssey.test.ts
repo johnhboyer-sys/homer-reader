@@ -95,8 +95,7 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
     expect(container.querySelector('#L10-390 .ed-mark')?.getAttribute('aria-label')).toBe('Murray reads: πίεν αἷμα');
     expect(container.querySelector('#L10-456 .ed-mark')?.getAttribute('aria-label')).toBe('Not in Murray’s text');
     expect(container.querySelector('#L10-391 .ed-mark')).toBeNull();
-    expect(container.querySelector('.ed-legend')?.textContent?.trim())
-      .toBe('≠ von der Mühll reads differently from Murray here; select it for Murray’s line.');
+    expect(container.querySelector('.ed-legend')).toBeNull();
 
     await fireEvent.click(container.querySelector('#L10-390 .ed-mark') as HTMLButtonElement);
     expect(container.querySelector('#L10-390 .ed-note')?.textContent).toContain('Murray (1919): πίεν αἷμα');
@@ -110,7 +109,7 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
       expect([...el.querySelectorAll('.line-bracket')].map((b) => b.textContent)).toEqual(['[', ']']);
     }
     expect(container.querySelector('#L10-455')).not.toHaveClass('bracketed');
-    expect(container.querySelector('.verse-bracket-legend:not(.ed-legend)')).not.toBeNull();
+    expect(container.querySelector('.verse-bracket-legend')).toBeNull();
   });
 
   it('the bilingual view’s picker puts von der Mühll beside the translation', async () => {
