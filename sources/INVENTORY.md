@@ -310,6 +310,7 @@ unaltered, renamed to the plate's key.
 | odyssey-book-07.tif | Flaxman Odyssey Image0368.TIF |
 | odyssey-book-12.tif | Flaxman Odyssey Image0359.TIF |
 | odyssey-book-21.tif | Flaxman Odyssey Image0348.TIF |
+| odyssey-book-22.tif | Flaxman Odyssey Image0347.TIF |
 
 Rights: Flaxman died in 1826 and the plates are the London 1805 edition, so
 the engravings are in the public domain in the US. The item carries the
