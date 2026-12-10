@@ -17,6 +17,9 @@ plate's size and with hard edges. Each plate there has:
                      "pad": [left, top, right, bottom] adds that much white paper
                      (scan pixels) round the scan before it is registered, for a
                      plate that reaches past the scan's edge.
+                     "src": "<key of another plate>" makes this a cut from that
+                     plate's files (a card: part of a plate, with its own crop
+                     and corrections).
   <key>.prior.webp   the cut as hero-figures.py last made it. It decides what is
                      figure and what is ground; the new scan decides where the
                      edges and lines run.
@@ -55,7 +58,8 @@ for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
         continue
     cfg = json.load(open(cfgp))
     with tempfile.TemporaryDirectory() as tmp:
-        scan = f'{ROOT}/sources/flaxman-ia/{key}.tif'
+        src = cfg.get('src', key)
+        scan = f'{ROOT}/sources/flaxman-ia/{src}.tif'
         if 'pad' in cfg:
             left, top, right, bottom = cfg['pad']
             im = Image.open(scan)
@@ -63,7 +67,7 @@ for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
             padded.paste(im, (left, top))
             scan = f'{tmp}/padded.tif'
             padded.save(scan, compression='group4')
-        subprocess.run([sys.executable, '-P', f'{HERE}/flaxman-transfer.py', f'{ROOT}/app/public/art/flaxman/{key}.png',
+        subprocess.run([sys.executable, '-P', f'{HERE}/flaxman-transfer.py', f'{ROOT}/app/public/art/flaxman/{src}.png',
                         f'{CFG}/{key}.prior.webp', scan, cfgp, tmp],
                        check=True, stdout=subprocess.DEVNULL)
         print(key, next(l for l in open(f'{tmp}/report.txt') if l.startswith('final warp')).strip())
