@@ -6043,30 +6043,27 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
 .bh-meta > span:not(.sep)::before { content: '·'; position: absolute; left: 0; width: 1rem; text-align: center; color: var(--rule-strong); }
 .bh-meta .bh-day { white-space: nowrap; }
 
-/* Wider than a phone held upright, the book head sits on a band of the
-   poem's colour, edge to edge, so the plate reads as it does on the heroes:
-   light figures, dark lines. On the page's own ground the same cut showed
-   dark figures with light lines, like a photo negative (John, 2026-12-09).
-   The band is painted by a spread shadow, clipped above and below, so the
-   head keeps its own width and every rule that sets it. An upright phone
-   keeps the plain head and no plate. */
-@media (min-width: 691px) {
-  .book-head {
-    --bh-band: var(--hero-wine);
-    padding-top: 0.875rem;
-    background: var(--bh-band);
-    box-shadow: 0 0 0 100vmax var(--bh-band);
-    clip-path: inset(0 -100vmax);
-  }
-  body[data-work="odyssey"] .book-head { --bh-band: var(--hero-sea); }
-  .bh-inner { padding-bottom: 0.75rem; border-bottom: 0; }
-  .bh-greek, .bh-argument { color: var(--hero-ink); }
-  .bh-en, .bh-meta, .book-head .draft-badge { color: var(--hero-ink-soft); }
-  .bh-meta > span:not(.sep)::before { color: var(--hero-ink-soft); }
-  .bh-en a:focus-visible { outline-color: var(--hero-ink); }
-  .bh-art { background: var(--hero-figure-iliad); }
-  body[data-work="odyssey"] .bh-art { background: var(--hero-figure-odyssey); }
+/* The book head sits on a band of the poem's colour, edge to edge, so the
+   plate reads as it does on the heroes: light figures, dark lines. On the
+   page's own ground the same cut showed dark figures with light lines, like
+   a photo negative (John, 2026-12-09). The band is painted by a spread
+   shadow, clipped above and below, so the head keeps its own width and
+   every rule that sets it. An upright phone has the band and no plate. */
+.book-head {
+  --bh-band: var(--hero-wine);
+  padding-top: 0.875rem;
+  background: var(--bh-band);
+  box-shadow: 0 0 0 100vmax var(--bh-band);
+  clip-path: inset(0 -100vmax);
 }
+body[data-work="odyssey"] .book-head { --bh-band: var(--hero-sea); }
+.bh-inner { padding-bottom: 0.75rem; border-bottom: 0; }
+.bh-greek, .bh-argument { color: var(--hero-ink); }
+.bh-en, .bh-meta, .book-head .draft-badge { color: var(--hero-ink-soft); }
+.bh-meta > span:not(.sep)::before { color: var(--hero-ink-soft); }
+.bh-en a:focus-visible { outline-color: var(--hero-ink); }
+.bh-art { background: var(--hero-figure-iliad); }
+body[data-work="odyssey"] .bh-art { background: var(--hero-figure-odyssey); }
 
 /* The end of a book: the book before, the book after, every book. */
 .book-end {
