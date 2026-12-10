@@ -20,6 +20,11 @@ plate's size and with hard edges. Each plate there has:
                      "src": "<key of another plate>" makes this a cut from that
                      plate's files (a card: part of a plate, with its own crop
                      and corrections).
+                     "weight": {"full": w, "480": w, "320": w} sets the weight of
+                     the thin cut lines in each file written: "s" brings the
+                     faint ones up to full strength at the engraved width; "h",
+                     "c" and "d" also widen them by a quarter, a half and one
+                     old-plate pixel. A size left out stays as engraved.
   <key>.prior.webp   the cut as hero-figures.py last made it. It decides what is
                      figure and what is ground; the new scan decides where the
                      edges and lines run.
@@ -35,7 +40,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -43,9 +48,40 @@ Image.MAX_IMAGE_PIXELS = None
 CFG, OUT = f'{HERE}/flaxman-recut', f'{ROOT}/app/public/art/solid'
 
 
-def save(mask, name, quality=62):            # as hero-figures.py's save()
-    for suffix, width in (('', mask.width), ('-480', 480), ('-320', 320)):
-        im = mask if width == mask.width else mask.resize((width, round(mask.height * width / mask.width)), Image.LANCZOS)
+WEIGHT = {'s': 0, 'h': 0.5, 'c': 1, 'd': 2}    # px of the full-size mask added to every thin line; 's' adds none
+LO, HI = 40, 130                               # line strength (0-255) mapped to none and to full
+
+
+def widen(im, n):
+    while n >= 2:
+        im, n = im.filter(ImageFilter.MaxFilter(3)), n - 2
+    if n:                                      # one pixel: the 2 by 2 square (a shift that does not wrap round the edge)
+        for dx, dy in ((1, 0), (0, 1)):
+            moved = Image.new('L', im.size, 0)
+            moved.paste(im.crop((0, 0, im.width - dx, im.height - dy)), (dx, dy))
+            im = ImageChops.lighter(im, moved)
+    return im
+
+
+def thicken(mask, n, maxw=9):
+    """The mask with every cut line narrower than maxw px brought to full strength, then widened by n px."""
+    if n == 0.5:                               # half a pixel: the mean of none and one
+        return Image.blend(thicken(mask, 0, maxw), thicken(mask, 1, maxw), 0.5)
+    field = ImageChops.invert(mask)
+    opened = field.filter(ImageFilter.MinFilter(maxw)).filter(ImageFilter.MaxFilter(maxw))
+    lines = ImageChops.subtract(field, opened).point(lambda v: max(0, min(255, (v - LO) * 255 // (HI - LO))))
+    return ImageChops.invert(ImageChops.lighter(field, widen(lines, n)))
+
+
+def save(mask, name, weight, fade=None, quality=62):   # as hero-figures.py's save(), with a line weight for each file
+    if set(weight) - {'full', '480', '320'} or set(weight.values()) - set(WEIGHT):
+        sys.exit(f'{name}: weight must map full, 480, 320 to one of {"/".join(WEIGHT)}: {weight}')
+    for suffix, width, size in (('', mask.width, 'full'), ('-480', 480, '480'), ('-320', 320, '320')):
+        im = thicken(mask, WEIGHT[weight[size]]) if size in weight else mask
+        if fade:                               # after the weight, so a line inside the fade fades with the figure
+            im = ImageChops.multiply(im, fade)
+        if width != mask.width:
+            im = im.resize((width, round(mask.height * width / mask.width)), Image.LANCZOS)
         Image.merge('RGBA', (Image.new('L', im.size, 255),) * 3 + (im,)).save(
             f'{OUT}/{name}{suffix}.webp', quality=quality, alpha_quality=80, method=6)
         print(f'{OUT}/{name}{suffix}.webp', im.size)
@@ -77,5 +113,7 @@ for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
             left, right = (2 * v for v in cfg['fade'])
             ramp = [min(1, x / left if left else 1, (mask.width - 1 - x) / right if right else 1) for x in range(mask.width)]
             row = Image.frombytes('L', (mask.width, 1), bytes(round(255 * v) for v in ramp))
-            mask = ImageChops.multiply(mask, row.resize(mask.size))
-        save(mask, key)
+            fade = row.resize(mask.size)
+        else:
+            fade = None
+        save(mask, key, cfg.get('weight', {}), fade)
