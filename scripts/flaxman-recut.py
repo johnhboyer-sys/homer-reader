@@ -14,6 +14,9 @@ plate's size and with hard edges. Each plate there has:
                      "fade": [left, right] lets the cut run out softly over that
                      many pixels at its sides, as hero-figures.py's FADE does,
                      where the plate's frame cuts through the picture.
+                     "pad": [left, top, right, bottom] adds that much white paper
+                     (scan pixels) round the scan before it is registered, for a
+                     plate that reaches past the scan's edge.
   <key>.prior.webp   the cut as hero-figures.py last made it. It decides what is
                      figure and what is ground; the new scan decides where the
                      edges and lines run.
@@ -33,6 +36,7 @@ from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+Image.MAX_IMAGE_PIXELS = None
 CFG, OUT = f'{HERE}/flaxman-recut', f'{ROOT}/app/public/art/solid'
 
 
@@ -51,8 +55,16 @@ for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
         continue
     cfg = json.load(open(cfgp))
     with tempfile.TemporaryDirectory() as tmp:
+        scan = f'{ROOT}/sources/flaxman-ia/{key}.tif'
+        if 'pad' in cfg:
+            left, top, right, bottom = cfg['pad']
+            im = Image.open(scan)
+            padded = Image.new('1', (im.width + left + right, im.height + top + bottom), 1)
+            padded.paste(im, (left, top))
+            scan = f'{tmp}/padded.tif'
+            padded.save(scan, compression='group4')
         subprocess.run([sys.executable, '-P', f'{HERE}/flaxman-transfer.py', f'{ROOT}/app/public/art/flaxman/{key}.png',
-                        f'{CFG}/{key}.prior.webp', f'{ROOT}/sources/flaxman-ia/{key}.tif', cfgp, tmp],
+                        f'{CFG}/{key}.prior.webp', scan, cfgp, tmp],
                        check=True, stdout=subprocess.DEVNULL)
         print(key, next(l for l in open(f'{tmp}/report.txt') if l.startswith('final warp')).strip())
         x0, y0, x1, y1 = cfg['crop']
