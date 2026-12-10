@@ -8289,6 +8289,40 @@
     437.36,
     30.55
    ]
+  ],
+  [
+   [
+    301,
+    247
+   ],
+   [
+    308,
+    252
+   ],
+   [
+    316,
+    259
+   ],
+   [
+    325,
+    266
+   ],
+   [
+    326,
+    272
+   ],
+   [
+    320,
+    273
+   ],
+   [
+    313,
+    263
+   ],
+   [
+    306,
+    255
+   ]
   ]
  ],
  "strap": [
@@ -8876,6 +8910,136 @@
    "w": 1.1,
    "round": true,
    "note": "cloud outline low3, traced on the engraved line"
+  },
+  {
+   "pts": [
+    [
+     573.3,
+     143.9
+    ],
+    [
+     574.86,
+     146.54
+    ],
+    [
+     576.17,
+     149.15
+    ],
+    [
+     577.66,
+     151.12
+    ],
+    [
+     579.79,
+     153.24
+    ],
+    [
+     581.84,
+     154.67
+    ],
+    [
+     584.44,
+     156.28
+    ],
+    [
+     587.25,
+     157.33
+    ],
+    [
+     590.09,
+     158.24
+    ],
+    [
+     592.92,
+     159.25
+    ],
+    [
+     594.54,
+     161.79
+    ],
+    [
+     596.92,
+     163.73
+    ],
+    [
+     599.05,
+     165.84
+    ],
+    [
+     600.67,
+     167.04
+    ]
+   ],
+   "w": 1.8,
+   "round": true,
+   "note": "slack rein end rein1, traced on the engraved line"
+  },
+  {
+   "pts": [
+    [
+     601.1,
+     167.8
+    ],
+    [
+     603.63,
+     169.46
+    ],
+    [
+     606.34,
+     170.74
+    ],
+    [
+     609.23,
+     171.57
+    ],
+    [
+     612.13,
+     172.47
+    ],
+    [
+     614.95,
+     172.88
+    ],
+    [
+     617.93,
+     173.56
+    ],
+    [
+     620.82,
+     174.45
+    ],
+    [
+     623.68,
+     175.72
+    ],
+    [
+     626.29,
+     177.23
+    ],
+    [
+     628.89,
+     178.88
+    ],
+    [
+     631.24,
+     180.86
+    ],
+    [
+     633.51,
+     182.82
+    ],
+    [
+     635.72,
+     184.84
+    ],
+    [
+     636.41,
+     185.58
+    ]
+   ],
+   "w": 0.9,
+   "round": true,
+   "note": "slack rein end rein2, traced on the engraved line"
   }
  ],
  "plain": [
@@ -16906,5 +17070,47 @@
    ]
   ]
  ],
- "note": " Cloud outlines (8 straps, w 1.1): the engraved outlines of the two clouds at the left, kept as cream lines as the old cut had them (the owner asked for the clouds); the sky ruling stays out."
+ "note": " Cloud outlines (8 straps, w 1.1): the engraved outlines of the two clouds at the left, kept as cream lines as the old cut had them (the owner asked for the clouds); the sky ruling stays out. Owner, 2026-12-09: stars stay solid; the slack rein end hanging below the reins added (2 straps: the doubled upper part w 1.8, the single line below w 0.9); the wedge of sky between the near skirt and the far skirt at the horse's leg (301-326, 247-273) opened.",
+ "open": [
+  [
+   [
+    320.8,
+    270.8
+   ],
+   [
+    325.2,
+    270.8
+   ],
+   [
+    325.2,
+    273.3
+   ],
+   [
+    321.3,
+    273.3
+   ]
+  ],
+  [
+   [
+    310.5,
+    256
+   ],
+   [
+    313.5,
+    257
+   ],
+   [
+    320.8,
+    263.6
+   ],
+   [
+    320.3,
+    265.3
+   ],
+   [
+    316,
+    263.2
+   ]
+  ]
+ ]
 }
