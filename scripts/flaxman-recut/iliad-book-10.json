@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. solid: left crest flower (237-247,19-38); band between the two arcs of horse 2's poll (426-465,49-62); paper bar in the ruled hind leg (561-576,431-437). open: outside the poll arc; the wedge between the chief's sceptre and the thin line left of it (809-818,65-86); two ruling strips the current cut leaves open beside Diomedes' knee (250-269,337-346; 242-253,369-376); bands either side of Odysseus's rein and spear. strap: Odysseus's two reins (w 2.5, 2.3; 3.4 below the spear) with the middle engraved line left as a cut line, his spear (w 4.36), the thin line by the sceptre (round 1.1), the lone line by Diomedes' knee (round 1.1). solid: the knot under the bit ring where the reins hang (607-619,141-154). strap: the chief's sceptre shaft (821-816, 55-100, w 4.6) with an open band on its right. open: bands either side of the lone line by Diomedes' knee. solid: the sceptre's bulb and ring under the finial (820-829,26-52). open: the paper strip under the lowest ground line at the plate's foot (y 458.6-461), which the current cut leaves open, except 675-705 where it keeps cream.",
+ "note": "PLATE px. solid: left crest flower (237-247,19-38); band between the two arcs of horse 2's poll (426-465,49-62); paper bar in the ruled hind leg (561-576,431-437). open: outside the poll arc; the wedge between the chief's sceptre and the thin line left of it (809-818,65-86); two ruling strips the current cut leaves open beside Diomedes' knee (250-269,337-346; 242-253,369-376); bands either side of Odysseus's rein and spear. strap: Odysseus's two reins (w 2.5, 2.3; 3.4 below the spear) with the middle engraved line left as a cut line, his spear (w 4.36), the thin line by the sceptre (round 1.1), the lone line by Diomedes' knee (round 1.1). solid: the knot under the bit ring where the reins hang (607-619,141-154). strap: the chief's sceptre shaft (821-816, 55-100, w 4.6) with an open band on its right. open: bands either side of the lone line by Diomedes' knee. solid: the sceptre's bulb and ring under the finial (820-829,26-52). open: the paper strip under the lowest ground line at the plate's foot (y 458.6-461), which the current cut leaves open, except 675-705 where it keeps cream. Round 3 (owner 2026-12-10): notes 1-6, feet and hooves no longer cut by the foot strip: the strip under the ground line now opens from y 460.6 under the feet (224-266, 316-362, 386-428, 470-512, 765-802.5) and from 458.6 elsewhere; the ground box under Diomedes' heel (152-232, 455-462) now follows the sole line, and the foot inside it is solid (solid 212-236, 453-461.5). Note 7: the last mane lock (310-317, 113-122) is mane again (round 2's ground removed; solid inside). +: the wolf-skin's hanging leg (470-478, 151-208) solid (round 2's ground removed); the cloak corner at the right edge (885-900, 344-362) solid. -: sky between horse 1's nose and horse 2's mane (283-314, 59-67), the bleed beyond the hatched horse's forehead (592-630, 58-104), the strip right of the arm at the right edge (882-900, 150-184) ground.",
  "solid": [
   [
    [
@@ -818,6 +818,186 @@
     625,
     130
    ]
+  ],
+  [
+   [
+    214,
+    453.0
+   ],
+   [
+    231,
+    453.0
+   ],
+   [
+    233.6,
+    454
+   ],
+   [
+    234.8,
+    458
+   ],
+   [
+    236,
+    461.5
+   ],
+   [
+    223,
+    461.5
+   ],
+   [
+    222.3,
+    460
+   ],
+   [
+    220,
+    458.5
+   ],
+   [
+    216,
+    456.4
+   ],
+   [
+    212,
+    454.4
+   ]
+  ],
+  [
+   [
+    310,
+    113.2
+   ],
+   [
+    316,
+    113.2
+   ],
+   [
+    313.5,
+    116
+   ],
+   [
+    312,
+    119.2
+   ],
+   [
+    311,
+    117
+   ]
+  ],
+  [
+   [
+    472.5,
+    151
+   ],
+   [
+    478.5,
+    152
+   ],
+   [
+    477.4,
+    160
+   ],
+   [
+    476,
+    170
+   ],
+   [
+    475.8,
+    180
+   ],
+   [
+    475.7,
+    190
+   ],
+   [
+    476.2,
+    195
+   ],
+   [
+    476.4,
+    199
+   ],
+   [
+    476,
+    202
+   ],
+   [
+    475.3,
+    205.5
+   ],
+   [
+    474.6,
+    208
+   ],
+   [
+    472.8,
+    206.5
+   ],
+   [
+    472.3,
+    203.5
+   ],
+   [
+    472.2,
+    199
+   ],
+   [
+    472.4,
+    190
+   ],
+   [
+    471,
+    185
+   ],
+   [
+    470.3,
+    180
+   ],
+   [
+    470.1,
+    170
+   ],
+   [
+    470.5,
+    160
+   ],
+   [
+    471.2,
+    155
+   ]
+  ],
+  [
+   [
+    885.5,
+    344
+   ],
+   [
+    901,
+    344
+   ],
+   [
+    901,
+    356.5
+   ],
+   [
+    897,
+    359.8
+   ],
+   [
+    893.2,
+    362.2
+   ],
+   [
+    890.5,
+    359.5
+   ],
+   [
+    887.5,
+    355
+   ],
+   [
+    885.6,
+    351
+   ]
   ]
  ],
  "open": [
@@ -1098,11 +1278,11 @@
   [
    [
     0,
-    458.6
+    460.6
    ],
    [
     14,
-    458.6
+    460.6
    ],
    [
     14,
@@ -1116,11 +1296,11 @@
   [
    [
     43,
-    458.6
+    460.6
    ],
    [
     362.5,
-    458.6
+    460.6
    ],
    [
     362.5,
@@ -1134,11 +1314,11 @@
   [
    [
     384,
-    458.6
+    460.6
    ],
    [
     597,
-    458.6
+    460.6
    ],
    [
     597,
@@ -1152,11 +1332,11 @@
   [
    [
     645.5,
-    458.6
+    460.6
    ],
    [
     675,
-    458.6
+    460.6
    ],
    [
     675,
@@ -1170,11 +1350,11 @@
   [
    [
     719.5,
-    458.6
+    460.6
    ],
    [
     745.5,
-    458.6
+    460.6
    ],
    [
     745.5,
@@ -1188,11 +1368,11 @@
   [
    [
     771,
-    458.6
+    460.6
    ],
    [
     844.3,
-    458.6
+    460.6
    ],
    [
     844.3,
@@ -1206,11 +1386,11 @@
   [
    [
     881.5,
-    458.6
+    460.6
    ],
    [
     900,
-    458.6
+    460.6
    ],
    [
     900,
@@ -1241,6 +1421,204 @@
    [
     186,
     458.6
+   ]
+  ],
+  [
+   [
+    0,
+    458.6
+   ],
+   [
+    14,
+    458.6
+   ],
+   [
+    14,
+    462
+   ],
+   [
+    0,
+    462
+   ]
+  ],
+  [
+   [
+    43,
+    458.6
+   ],
+   [
+    216,
+    458.6
+   ],
+   [
+    216,
+    462
+   ],
+   [
+    43,
+    462
+   ]
+  ],
+  [
+   [
+    266,
+    458.6
+   ],
+   [
+    316,
+    458.6
+   ],
+   [
+    316,
+    462
+   ],
+   [
+    266,
+    462
+   ]
+  ],
+  [
+   [
+    362,
+    458.6
+   ],
+   [
+    362.5,
+    458.6
+   ],
+   [
+    362.5,
+    462
+   ],
+   [
+    362,
+    462
+   ]
+  ],
+  [
+   [
+    384,
+    458.6
+   ],
+   [
+    386,
+    458.6
+   ],
+   [
+    386,
+    462
+   ],
+   [
+    384,
+    462
+   ]
+  ],
+  [
+   [
+    428,
+    458.6
+   ],
+   [
+    470,
+    458.6
+   ],
+   [
+    470,
+    462
+   ],
+   [
+    428,
+    462
+   ]
+  ],
+  [
+   [
+    512,
+    458.6
+   ],
+   [
+    597,
+    458.6
+   ],
+   [
+    597,
+    462
+   ],
+   [
+    512,
+    462
+   ]
+  ],
+  [
+   [
+    645.5,
+    458.6
+   ],
+   [
+    675,
+    458.6
+   ],
+   [
+    675,
+    462
+   ],
+   [
+    645.5,
+    462
+   ]
+  ],
+  [
+   [
+    719.5,
+    458.6
+   ],
+   [
+    745.5,
+    458.6
+   ],
+   [
+    745.5,
+    462
+   ],
+   [
+    719.5,
+    462
+   ]
+  ],
+  [
+   [
+    802.5,
+    458.6
+   ],
+   [
+    844.3,
+    458.6
+   ],
+   [
+    844.3,
+    462
+   ],
+   [
+    802.5,
+    462
+   ]
+  ],
+  [
+   [
+    881.5,
+    458.6
+   ],
+   [
+    900,
+    458.6
+   ],
+   [
+    900,
+    462
+   ],
+   [
+    881.5,
+    462
    ]
   ]
  ],
@@ -1552,52 +1930,6 @@
   ],
   [
    [
-    471.6,
-    154
-   ],
-   [
-    477.8,
-    154
-   ],
-   [
-    477.2,
-    160
-   ],
-   [
-    476.8,
-    165
-   ],
-   [
-    476.2,
-    170
-   ],
-   [
-    475,
-    175
-   ],
-   [
-    475,
-    190
-   ],
-   [
-    471.5,
-    190
-   ],
-   [
-    470.8,
-    180
-   ],
-   [
-    470.8,
-    165
-   ],
-   [
-    471.2,
-    158
-   ]
-  ],
-  [
-   [
     496.6,
     157
    ],
@@ -1772,40 +2104,6 @@
   ],
   [
    [
-    310.5,
-    114.3
-   ],
-   [
-    317.5,
-    114.3
-   ],
-   [
-    315.5,
-    116
-   ],
-   [
-    314,
-    118
-   ],
-   [
-    313,
-    120
-   ],
-   [
-    312,
-    122
-   ],
-   [
-    311.2,
-    121
-   ],
-   [
-    310.8,
-    118
-   ]
-  ],
-  [
-   [
     92.4,
     376.2
    ],
@@ -1878,11 +2176,23 @@
     455
    ],
    [
-    232,
+    212,
     455
    ],
    [
-    232,
+    216,
+    455.3
+   ],
+   [
+    220,
+    457.4
+   ],
+   [
+    224,
+    459.6
+   ],
+   [
+    225.5,
     462
    ],
    [
@@ -1976,6 +2286,152 @@
    [
     471.5,
     228
+   ]
+  ],
+  [
+   [
+    283,
+    59
+   ],
+   [
+    313,
+    59
+   ],
+   [
+    313.5,
+    62
+   ],
+   [
+    314,
+    66.8
+   ],
+   [
+    312,
+    66.9
+   ],
+   [
+    310,
+    66.5
+   ],
+   [
+    308,
+    66.2
+   ],
+   [
+    304,
+    65.7
+   ],
+   [
+    300,
+    65.7
+   ],
+   [
+    295,
+    64.7
+   ],
+   [
+    290,
+    64.2
+   ],
+   [
+    285,
+    61.2
+   ],
+   [
+    282,
+    59.8
+   ]
+  ],
+  [
+   [
+    599,
+    58
+   ],
+   [
+    598.4,
+    62
+   ],
+   [
+    596.5,
+    66
+   ],
+   [
+    593.5,
+    68.5
+   ],
+   [
+    592,
+    73.5
+   ],
+   [
+    596,
+    77.7
+   ],
+   [
+    600,
+    81.5
+   ],
+   [
+    605,
+    88
+   ],
+   [
+    610,
+    92.7
+   ],
+   [
+    615,
+    98
+   ],
+   [
+    620,
+    104
+   ],
+   [
+    630,
+    104
+   ],
+   [
+    630,
+    58
+   ]
+  ],
+  [
+   [
+    884,
+    154
+   ],
+   [
+    900.5,
+    150
+   ],
+   [
+    900.5,
+    184
+   ],
+   [
+    897.5,
+    180.2
+   ],
+   [
+    894,
+    175
+   ],
+   [
+    891,
+    170.2
+   ],
+   [
+    887.5,
+    165
+   ],
+   [
+    884,
+    160
+   ],
+   [
+    882.5,
+    157
    ]
   ]
  ]

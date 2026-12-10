@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Lyre: paper between the strings open (open polygon, yoke to the line at y 205, arm to frame) and strings 1-5 as round straps w 1.1 fitted to the new ink, as in the current cut (5 strings; the 6th, hugging the frame, left out as the current cut does). Herald 2 (right): staff top to hand as three measured straps (w 5.0 at the knotted top, 4.25, 3.9), finial plain (flat, as the current cut; solid left it empty); face solid inside its profile (the vote made forehead/eye ground). Ajax: neck under the chin solid (current cut). Bolster end at the left edge: solid inside its outline (the vote opened it). Triangle between Patroclus's legs: open, as the current cut (ruling bits had come through). Herald 1: paper between his staff and his lips/chin and in front of the throat open, as the current cut. Round 1 on the larger scan (owner's marks 2026-12-10): triangle between Patroclus's legs now SOLID with its ruling as cut lines (owner + marks; replaces the open polygon, which also ate both legs' inner edges). Paper in front of Ajax's face and chin (was solid as 'neck') and under his beard left of the throat line: ground. Lyre: paper between yoke, scroll and string 1 ground. Small slivers ground (Achilles' arm wedge tip, strip between cloaks at 516,265, triangle at 614,180, bolster tassel at 26,272). Open: wall ruling left of the seat's leg at the bottom-left corner, floor ruling between the last man's feet and right of his back heel.",
+ "note": "PLATE px. Lyre: paper between the strings open (open polygon, yoke to the line at y 205, arm to frame) and strings 1-5 as round straps w 1.1 fitted to the new ink, as in the current cut (5 strings; the 6th, hugging the frame, left out as the current cut does). Herald 2 (right): staff top to hand as three measured straps (w 5.0 at the knotted top, 4.25, 3.9), finial plain (flat, as the current cut; solid left it empty); face solid inside its profile (the vote made forehead/eye ground). Ajax: neck under the chin solid (current cut). Bolster end at the left edge: solid inside its outline (the vote opened it). Triangle between Patroclus's legs: open, as the current cut (ruling bits had come through). Herald 1: paper between his staff and his lips/chin and in front of the throat open, as the current cut. Round 1 on the larger scan (owner's marks 2026-12-10): triangle between Patroclus's legs now SOLID with its ruling as cut lines (owner + marks; replaces the open polygon, which also ate both legs' inner edges). Paper in front of Ajax's face and chin (was solid as 'neck') and under his beard left of the throat line: ground. Lyre: paper between yoke, scroll and string 1 ground. Small slivers ground (Achilles' arm wedge tip, strip between cloaks at 516,265, triangle at 614,180, bolster tassel at 26,272). Open: wall ruling left of the seat's leg at the bottom-left corner, floor ruling between the last man's feet and right of his back heel. Round 3 (owner 2026-12-10): note 1, the 6th lyre string (the one by the frame, 76.4,183 to 71.4,206.2) added as a round strap w 1.1; note 2, speck between the two cloak strips at 520-522, 216-222 ground.",
  "open": [
   [
    [
@@ -445,6 +445,20 @@
     ]
    ],
    "w": 3.9
+  },
+  {
+   "pts": [
+    [
+     76.4,
+     183
+    ],
+    [
+     71.4,
+     206.2
+    ]
+   ],
+   "w": 1.1,
+   "round": true
   }
  ],
  "solid": [
@@ -1092,6 +1106,32 @@
    [
     24,
     268.5
+   ]
+  ],
+  [
+   [
+    520,
+    214
+   ],
+   [
+    522.6,
+    214
+   ],
+   [
+    522.5,
+    224
+   ],
+   [
+    519,
+    223.5
+   ],
+   [
+    520.2,
+    221
+   ],
+   [
+    520.4,
+    219
    ]
   ]
  ]

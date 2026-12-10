@@ -320,6 +320,64 @@
     558,
     453.7
    ]
+  ],
+  [
+   [
+    694,
+    471
+   ],
+   [
+    698,
+    470.5
+   ],
+   [
+    704,
+    470.5
+   ],
+   [
+    710,
+    472.5
+   ],
+   [
+    716,
+    473
+   ],
+   [
+    722,
+    474
+   ],
+   [
+    728,
+    473.5
+   ],
+   [
+    734,
+    474
+   ],
+   [
+    740,
+    473
+   ],
+   [
+    744,
+    474
+   ],
+   [
+    748,
+    473.5
+   ],
+   [
+    750,
+    472
+   ],
+   [
+    750,
+    463
+   ],
+   [
+    694,
+    463
+   ]
   ]
  ],
  "ground": [
@@ -355,24 +413,6 @@
    [
     526,
     459.5
-   ]
-  ],
-  [
-   [
-    694,
-    469.8
-   ],
-   [
-    752,
-    469.8
-   ],
-   [
-    752,
-    476
-   ],
-   [
-    694,
-    476
    ]
   ],
   [
@@ -763,5 +803,6 @@
     417.8
    ]
   ]
- ]
+ ],
+ "note3": "Round 3 (2026-12-10, owner's note 1 'neg cuts into fir'): dropped round 1's ground strip 694-752 x 469.8-476, whose flat top cut off the chest tufts' tips; a solid strip 694-750 x 463 down to the middle of the thick chest line makes the paper between the tufts fur, down to that line."
 }
