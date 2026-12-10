@@ -1305,7 +1305,7 @@
    "round": true
   }
  ],
- "note": "PLATE px. Lyre: ground either side of the bard's left hand (face to the hand's left contour; the hand's right contour to the right horn), the nine strings as straps w 1.1 (measure.py) from the yoke's lower line down. Ground above the yoke's top line (ruling scraps). Sceptre shaft: one strap between its two engraved lines (measure.py: centres 7.1 apart, line widths 0.6 and 1.4). Solid: the notch where the shaft goes behind the head. Right chair: ground between its two legs and on the floor ruling under it; the floor line kept as the current cut's thin cream line (strap w 1.4 at y 589.3). Ground: the triangular opening under the bard's chair (192-214,514-538), ruled background as in the current cut. Solid: the wedge under the youth's sole (342-370,480-491), solid in the current cut (kept by rule 7). Round 1 (2026-12-10): solid pocket of the bard's forearm under its broken top line (lyre ground's lower edge moved to that line, y 242.5); ground on the ruled background between the stool legs, around the long stool leg, left of the footstool, between the rod leg and the right man's leg, and on the floor by his toe. Round 3 (2026-12-10 pm): open, the wedge of lyre between the old ground's edge (y 242.4) and the left forearm's upper contour, carried on below y 242 where the scan has no line, on its own slope (from (133.4, 242.4) to (122.3, 258.2)), up to the bowl's inner curve (note 6); ground, the lyre's inside right of the fingertips and below the palm, to the right horn's inner curve and the base's top crossbar (156.5-200, 238.5-281.8; notes 4-5). The strings stay as cream straps.",
+ "note": "PLATE px. Lyre: ground either side of the bard's left hand (face to the hand's left contour; the hand's right contour to the right horn), the nine strings as straps w 1.1 (measure.py) from the yoke's lower line down. Ground above the yoke's top line (ruling scraps). Sceptre shaft: one strap between its two engraved lines (measure.py: centres 7.1 apart, line widths 0.6 and 1.4). Solid: the notch where the shaft goes behind the head. Right chair: ground between its two legs and on the floor ruling under it; the floor line kept as the current cut's thin cream line (strap w 1.4 at y 589.3). Ground: the triangular opening under the bard's chair (192-214,514-538), ruled background as in the current cut. Solid: the wedge under the youth's sole (342-370,480-491), solid in the current cut (kept by rule 7). Round 1 (2026-12-10): solid pocket of the bard's forearm under its broken top line (lyre ground's lower edge moved to that line, y 242.5); ground on the ruled background between the stool legs, around the long stool leg, left of the footstool, between the rod leg and the right man's leg, and on the floor by his toe. Round 3 (2026-12-10 pm): open, the wedge of lyre between the old ground's edge (y 242.4) and the left forearm's upper contour, carried on below y 242 where the scan has no line, on its own slope (from (133.4, 242.4) to (122.3, 258.2)), up to the bowl's inner curve (note 6); ground, the lyre's inside right of the fingertips and below the palm, to the right horn's inner curve and the base's top crossbar (156.5-200, 238.5-281.8; notes 4-5). The strings stay as cream straps. Round 4 (2026-12-10 evening): removed the round 3 open wedge below y 242.4 (121-133.4, 242.4-258.2): the owner marked it (note 1) as forearm eaten by field, so the round 1 solid pocket under the broken top line stands again. Solid: the footstool top between its top line, the diagonal edge and the foot (310.3-333, 507.25-528; +).",
  "solid": [
   [
    [
@@ -1387,6 +1387,52 @@
    [
     116.5,
     252
+   ]
+  ],
+  [
+   [
+    310.3,
+    509.25
+   ],
+   [
+    315,
+    508.25
+   ],
+   [
+    322.5,
+    507.75
+   ],
+   [
+    330,
+    507.25
+   ],
+   [
+    333,
+    508
+   ],
+   [
+    333,
+    512
+   ],
+   [
+    329,
+    517
+   ],
+   [
+    325,
+    521
+   ],
+   [
+    321,
+    526
+   ],
+   [
+    318.5,
+    528
+   ],
+   [
+    311.5,
+    512
    ]
   ]
  ],
@@ -1501,52 +1547,6 @@
    [
     657.5,
     590.5
-   ]
-  ],
-  [
-   [
-    121.6,
-    242.4
-   ],
-   [
-    133.4,
-    242.4
-   ],
-   [
-    131.3,
-    245
-   ],
-   [
-    129.6,
-    248
-   ],
-   [
-    128,
-    251
-   ],
-   [
-    126.4,
-    254
-   ],
-   [
-    124.7,
-    257
-   ],
-   [
-    122.3,
-    258.2
-   ],
-   [
-    120.9,
-    256
-   ],
-   [
-    121.2,
-    252
-   ],
-   [
-    122.4,
-    247
    ]
   ]
  ]
