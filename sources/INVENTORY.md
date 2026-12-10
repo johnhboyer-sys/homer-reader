@@ -324,6 +324,7 @@ unaltered, renamed to the plate's key.
 | iliad-book-19.tif | Flaxman Iliad Image0388.TIF |
 | iliad-book-20.tif | Flaxman Iliad Image0387.TIF |
 | iliad-book-22.tif | Flaxman Iliad Image0383.TIF |
+| iliad-book-24.tif | Flaxman Iliad Image0380.TIF |
 | odyssey-book-01.tif | Flaxman Odyssey Image0378.TIF |
 | odyssey-book-02.tif | Flaxman Odyssey Image0375.TIF |
 | odyssey-book-03.tif | Flaxman Odyssey Image0374.TIF |
