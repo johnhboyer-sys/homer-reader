@@ -306,6 +306,7 @@ unaltered, renamed to the plate's key.
 | iliad-book-01.tif | Flaxman Iliad Image0416.TIF |
 | iliad-book-02.tif | Flaxman Iliad Image0413.TIF |
 | iliad-book-03.tif | Flaxman Iliad Image0411.TIF |
+| iliad-book-05.tif | Flaxman Iliad Image0409.TIF |
 | iliad-book-06.tif | Flaxman Iliad Image0406.TIF |
 | iliad-book-07.tif | Flaxman Iliad Image0404.TIF |
 | iliad-book-08.tif | Flaxman Iliad Image0403.TIF |
