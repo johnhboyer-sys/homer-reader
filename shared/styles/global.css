@@ -1970,19 +1970,6 @@ select {
   padding: 0 0.15em;
 }
 
-/* One-line legend explaining the bracket convention above, shown once per
-   book view (Reader.svelte gates it on hasBracketedLines) rather than as
-   permanent front matter. */
-.verse-bracket-legend {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  color: var(--text-light);
-  margin: 0 0 0.75rem;
-}
-.verse-bracket-legend .bracket-sample {
-  font-family: var(--font-greek);
-}
-
 /* ── Stephanus (Plato) ────────────────────────────────────────────────
    Cited by page+letter only (17a), no user-facing Greek line numbers — drop
    the empty line-num gutter so the Greek sits flush-left. The section token is
@@ -4666,8 +4653,7 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
    picker and the posture button stay; the parallel-view toggle, the Bekker
    estimate note, and the athetized-line legend are hidden. */
 .reader-body.reading-mode .view-toggle,
-.reader-body.reading-mode .bekker-info,
-.reader-body.reading-mode .verse-bracket-legend { display: none; }
+.reader-body.reading-mode .bekker-info { display: none; }
 
 /* Reading Mode scene page header (John's directive, 2026-07-18: paginate by
    scene, not by whole book) — upgraded to the approved Variant B figure plate
@@ -5576,15 +5562,6 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 /* Reader mode: the edition line sits on the reading column's own measure. */
 .reader-page .reader-body.reading-mode .reader-controls { float: none; max-width: 36rem; margin: 0 auto 0.25rem; }
 .reader-page .rc-cite { font-size: var(--step--1); color: var(--text-mid); }
-.reader-page .verse-bracket-legend {
-  margin: 0 0 0.25rem;
-  min-height: 1.5rem;
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  line-height: 1.5rem;
-  color: var(--text-mid);
-  text-align: right;
-}
 .reader-page .segment { clear: left; border-top: 0; padding-top: 0; }
 .reader-page .reader-body.verse-line .seg-ref {
   position: absolute;
@@ -5905,7 +5882,6 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
   .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .reader-controls { display: flex; }
   .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .rc-cite { display: block; flex: 0 1 auto; }
   .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) :is(.rc-context, .rc-controls, .rc-greek) { display: none; }
-  .reader-page .verse-bracket-legend { text-align: left; font-size: 0.75rem; line-height: 1.4; min-height: 0; margin-bottom: 0.625rem; }
   .reader-page .segment { clear: both; }
   .reader-page .site-footer { padding-bottom: 8.5rem; }
 
@@ -6165,7 +6141,6 @@ a.be-link:hover .be-book { color: var(--accent); }
 }
 :root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .english-col .bk-num { display: none; }
 :root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .english-col .ross-prose { padding-left: 0; }
-:root[data-rposture="reading"] .reader-page .reader-body:not(.reading-mode) .verse-bracket-legend { display: none; }
 /* The first scene's card, held in the server markup for this state alone
    (Reader.svelte, .reading-pending), and the edition line on the reading
    column's measure, as Reader mode sets them: the text below starts where it

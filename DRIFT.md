@@ -27,8 +27,9 @@ Homer-specific reason.
   `homer_pipeline` (no logic change).
 - `shared/components/Reader.svelte` — new `epicVerse` const (`cscheme.id ===
   'verse-line'`) scoping a `verse-line` class on `.reader-body` (parallel to
-  `busse`/`stephanus`, no plato-reader counterpart); `hasBracketedLines`
-  reactive + a one-line legend gated on it; the segment-path `.greek-line` div
+  `busse`/`stephanus`, no plato-reader counterpart); an
+  aria-label on the opening bracket (the one-line legend was removed,
+  John 2026-12-09); the segment-path `.greek-line` div
   gained `class:bracketed` + a `title` tooltip and `.line-text` gained
   `[`/`]` glyph spans for `GreekLine.bracketed`. Not ported from
   classical-philosophy-reader's `dkVerse` (that's per-fragment DK verse, a
@@ -38,7 +39,7 @@ Homer-specific reason.
 - `shared/styles/global.css` — new "Verse-line (Homer)" section:
   `.reader-body.verse-line .line-text` hanging indent (ported from
   classical-philosophy-reader's dk-verse CSS), `.greek-line.bracketed` +
-  `.line-bracket` muted styling, `.verse-bracket-legend`.
+  `.line-bracket` muted styling.
 - `shared/__tests__/components.test.ts` — new `describe` block: verse-line
   (epic) rendering coverage against the real `iliad` registry work (Homer-only,
   no plato-reader counterpart).
