@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. open: sky between Poseidon's side and his arm (ruling kept as cream by the script); sky between the middle horse's neck and the right horse's mane, ruling and ragged reins cleared; spurs right of the hatching's edge in the pocket at (545-575,375-412). strap: the two reins crossing that sky, widths from measure.py. solid: neck strip under the right-middle sea creature's jaw (cream in the current cut); hatching up to the current cut's edge in the pocket. plain: frame line and captions (Neptune, Piroli sc) below y 441, absent from the current cut. open: outside the far-left horse's brow and nose, edge on the faint contour (the script left a ragged edge there). open: the paper triangle between Poseidon's left forearm, the rein in his fist and his robe fringe (wine in the current cut); the rein strip under it stays cream. Round 1 (2026-12-10): solid: the sea about the three sea creatures and under the right horses' legs, to x 901 (waves positive); the sea left of the small fish at the far left (28-75, 331-374); the hatched panel (261-294, 340-396) and the pocket (326-354, 398-416) under the horses. The paper band between the hoof-sole line and the long thin diagonal (660-739, 331-366), opened in an earlier round, is solid again (a NEW pos mark sits on it; waves positive). Round 3 (owner marks 2026-12-10 afternoon): the two horses' mouths open again to their lip lines (owner - at 213, 94 and 767, 166; this undoes round 1's closing). The pocket right of the cross-hatching under the horses (548-578, 356-416) is solid to its three contours, hatching as cut lines (owner + at 566, 399; this undoes the earlier open of the spurs there). Open: the paper strips between Poseidon's scalloped robe edge and the two reins, above and below them, to the robe line and the rein lines (owner - at 316, 193 and 308, 201).",
+ "note": "PLATE px. open: sky between Poseidon's side and his arm (ruling kept as cream by the script); sky between the middle horse's neck and the right horse's mane, ruling and ragged reins cleared; spurs right of the hatching's edge in the pocket at (545-575,375-412). strap: the two reins crossing that sky, widths from measure.py. solid: neck strip under the right-middle sea creature's jaw (cream in the current cut); hatching up to the current cut's edge in the pocket. plain: frame line and captions (Neptune, Piroli sc) below y 441, absent from the current cut. open: outside the far-left horse's brow and nose, edge on the faint contour (the script left a ragged edge there). open: the paper triangle between Poseidon's left forearm, the rein in his fist and his robe fringe (wine in the current cut); the rein strip under it stays cream. Round 1 (2026-12-10): solid: the sea about the three sea creatures and under the right horses' legs, to x 901 (waves positive); the sea left of the small fish at the far left (28-75, 331-374); the hatched panel (261-294, 340-396) and the pocket (326-354, 398-416) under the horses. The paper band between the hoof-sole line and the long thin diagonal (660-739, 331-366), opened in an earlier round, is solid again (a NEW pos mark sits on it; waves positive). Round 3 (owner marks 2026-12-10 afternoon): the two horses' mouths open again to their lip lines (owner - at 213, 94 and 767, 166; this undoes round 1's closing). The pocket right of the cross-hatching under the horses (548-578, 356-416) is solid to its three contours, hatching as cut lines (owner + at 566, 399; this undoes the earlier open of the spurs there). Open: the paper strips between Poseidon's scalloped robe edge and the two reins, above and below them, to the robe line and the rein lines (owner - at 316, 193 and 308, 201). Round 4 (owner marks 2026-12-10 evening): open the paper between the two reins below the left horse's neck (note 1, 294-334, 221-232), from the upper rein's lower line to the lower rein's faint upper line, between the long diagonal and the staff line at x 335. Solid: the small wine pocket between the rein lines at (439-447, 239-243) (owner + at 444, 242).",
  "open": [
   [
    [
@@ -756,6 +756,132 @@
     301.6,
     198
    ]
+  ],
+  [
+   [
+    293.6,
+    220.9
+   ],
+   [
+    299,
+    221.4
+   ],
+   [
+    302,
+    222.4
+   ],
+   [
+    305,
+    223.4
+   ],
+   [
+    308,
+    224.4
+   ],
+   [
+    311,
+    225.4
+   ],
+   [
+    314,
+    225.9
+   ],
+   [
+    317,
+    226.4
+   ],
+   [
+    320,
+    227.4
+   ],
+   [
+    323,
+    227.9
+   ],
+   [
+    326,
+    228.9
+   ],
+   [
+    329,
+    229.4
+   ],
+   [
+    332,
+    230.4
+   ],
+   [
+    334.3,
+    231.0
+   ],
+   [
+    334.3,
+    232.6
+   ],
+   [
+    332,
+    232.4
+   ],
+   [
+    329,
+    232.1
+   ],
+   [
+    326,
+    231.9
+   ],
+   [
+    323,
+    231.4
+   ],
+   [
+    320,
+    230.9
+   ],
+   [
+    317,
+    230.9
+   ],
+   [
+    314,
+    230.2
+   ],
+   [
+    311,
+    229.6
+   ],
+   [
+    308,
+    229.0
+   ],
+   [
+    305,
+    228.4
+   ],
+   [
+    302,
+    228.9
+   ],
+   [
+    299,
+    228.4
+   ],
+   [
+    296.2,
+    226.6
+   ],
+   [
+    295.3,
+    225
+   ],
+   [
+    294.2,
+    223
+   ],
+   [
+    293.4,
+    221.4
+   ]
   ]
  ],
  "solid": [
@@ -1231,6 +1357,24 @@
    [
     540,
     390
+   ]
+  ],
+  [
+   [
+    438.5,
+    238.6
+   ],
+   [
+    447.5,
+    238.6
+   ],
+   [
+    447.5,
+    243
+   ],
+   [
+    438.5,
+    243
    ]
   ]
  ],
