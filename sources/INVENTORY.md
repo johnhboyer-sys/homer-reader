@@ -290,6 +290,31 @@ Provenance and the partial state are in `autenrieth/PROVENANCE.md`.
 Public domain in the US (Odyssey 1919; Iliad 1924 and 1925). Provenance in
 `loeb-notes/README.md`.
 
+## flaxman-ia/ — Flaxman's Homer plates, London 1805, large scans (public domain)
+
+One page scan per plate, for the plates whose solid cut is made from it
+(`scripts/flaxman-recut.py`; the others are still cut from the smaller scans in
+`app/public/art/flaxman/`, which came from Wikimedia Commons). Fetched
+2026-12-09 from the Internet Archive item
+[`classical-illustrations-john-flaxman-iliad-and-odyssey`](https://archive.org/details/classical-illustrations-john-flaxman-iliad-and-odyssey)
+(folder "Flaxman Iliad & Odyssey": 40 Iliad and 35 Odyssey pages, each
+7,014 x 5,100 px, as 1-bit LZW TIFF). The files here are those TIFFs
+unaltered, renamed to the plate's key.
+
+| File | Internet Archive file |
+|---|---|
+| odyssey-book-06.tif | Flaxman Odyssey Image0369.TIF |
+| odyssey-book-07.tif | Flaxman Odyssey Image0368.TIF |
+| odyssey-book-21.tif | Flaxman Odyssey Image0348.TIF |
+
+Rights: Flaxman died in 1826 and the plates are the London 1805 edition, so
+the engravings are in the public domain in the US. The item carries the
+Public Domain Mark 1.0, set by the person who uploaded it; it names no source
+book. John approved it for the site on 2026-12-09. These are a different
+engraving of each design from the Commons files for most Odyssey plates
+(another engraver's copy of the same drawing), which is why a cut is carried
+over by registration and not pixel for pixel.
+
 ## Still to vendor (later phases)
 
 - CAWM map tiles are hotlinked (CC BY 4.0), not vendored.

@@ -36,6 +36,7 @@ committed. Run from the repo root:
 
     python3 scripts/hero-figures.py [--only <name>,<name>] [--preview <dir>] [--out <dir>]
 """
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
@@ -6325,6 +6326,8 @@ if '--out' in args:
 for name, cfg in PLATES.items():
     if only and name not in only:
         continue
+    if os.path.exists(f'scripts/flaxman-recut/{name}.json'):
+        continue                                  # cut from the larger scan: scripts/flaxman-recut.py
     alpha = np.array(Image.open(cfg['src']).convert('RGBA'))[..., 3]
     line, body = cut(alpha, **{k: cfg[k] for k in ('hatch', 'holes', 'erase', 'faint', 'unrule', 'close', 'open', 'fill') if k in cfg})
     # KEEP outlines: loose ink that is picture (a starry sky, the rays of a glory). It comes back as line once
