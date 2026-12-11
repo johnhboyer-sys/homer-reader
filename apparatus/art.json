@@ -1,12 +1,12 @@
 {
-  "status": "draft",
+  "status": "reviewed",
   "cycle": "flaxman",
   "edition": "London, 1805",
   "credit": "Designs by John Flaxman (1755–1826), engraved for the London edition of 1805 by Tommaso Piroli (Iliad) and by James Parker and James Neagle (Odyssey). Public domain.",
   "sources": [
     "title, plateNo and the engraver’s surname: printed on each sheet of the London 1805 edition (sources/flaxman-ia/, see sources/INVENTORY.md); title is the printed capitals in title case.",
     "First names: Sir John Soane’s Museum catalogue (https://collections.soane.org/b7051, https://collections.soane.org/b7052) names James Parker and James Neagle for the Odyssey; Tommaso Piroli as in the Wellcome Collection record (https://wellcomecollection.org/works/he3rtqgf).",
-    "linesApprox and caption: chosen from each sheet’s printed line reference and verse, read against the Greek. Not yet reviewed by John.",
+    "linesApprox and caption: chosen from each sheet’s printed line reference and verse, read against the Greek. Reviewed by John, 2026-12-11.",
     "commonsUrl and licenseTag describe the earlier, smaller scans in app/public/art/flaxman/."
   ],
   "plates": [
