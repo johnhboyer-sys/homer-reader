@@ -5570,6 +5570,11 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   .reader-page .settings-choices button,
   .reader-page .settings-foot :is(.settings-print-page, .settings-reset) { min-height: 2.5rem; }
 }
+@media (max-width: 380px) {
+  /* The narrowest phones: each label above its choices, so no choice wraps alone. */
+  .reader-page .settings-rows { grid-template-columns: 1fr; row-gap: 0; }
+  .reader-page .settings-row-label { margin-top: 0.5rem; }
+}
 
 /* ── Book head: one block, then the poem ────────────────────────────────── */
 .book-head {
