@@ -250,6 +250,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
           )}
         </div>
       </div>
+      <a class="guide-link" href={startHref}>Start Here: a guide to everything the reader does →</a>
     </section>
 
   </main>
@@ -521,6 +522,9 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       margin: 0 0 var(--space-5);
     }
     .apparatus-section { padding: var(--space-6) 0 var(--space-7); border-top: 1px solid var(--border); }
+    .guide-link { display: inline-block; margin-top: var(--space-6); padding: 0.5rem 0; font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); text-decoration: none; }
+    .guide-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    .guide-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
     .apparatus-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);

@@ -1,7 +1,9 @@
-// The Start Here page (John, 2026-12-08): four paths in, a seven-step tour,
-// every page on the site. Checks that each link lands on a real page, that
-// the texts table says what the registry says, and that the colour pairs the
-// page sets text in read at AA (4.5:1) in both themes.
+// The Start Here page: since 2026-12-11 a guide to the site, a section for
+// each part of it, then every page on the site. The four paths in (John,
+// 2026-12-08) now stand on the home page, from the same list. Checks that
+// each link lands on a real page, that the texts table says what the registry
+// says, and that the colour pairs the page sets text in read at AA (4.5:1) in
+// both themes.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,6 +34,8 @@ const bookRouteEmitsEveryBook = bookRouteSrc.includes(`export function getStatic
 /** Whether a site path (no base) is served by a page in src/pages. */
 function routeExists(p: string): boolean {
   const bare = p.split('?')[0].replace(/\/$/, '');
+  // A poem's own page: /<work>, from [work]/index.astro.
+  if (getWork(bare.slice(1))) return existsSync(path.join(pages, '[work]/index.astro'));
   const book = bare.match(/^\/([a-z]+)\/book\/(\d+)$/);
   if (book) {
     const w = getWork(book[1]);
@@ -89,16 +93,31 @@ describe('the texts table', () => {
 describe('the page', () => {
   // Source checks (the repo's pattern: no Astro renderer under vitest), on the
   // template with comments removed; the built page is checked by the build.
-  it('renders the paths, the texts table and the site index in its markup', () => {
-    expect(template).toMatch(/\{PATHS\.map\(\(p\) => \(/);
+  it('renders the texts table and the site index in its markup', () => {
     expect(template).toMatch(/\{texts\.map\(\(r\) => \(/);
     expect(page).toMatch(/^const texts = WORKS\.map\(textsRow\);$/m);
     expect(template).toMatch(/\{sitemap\.map\(\(g\) => \(/);
     expect(page).toMatch(/^\s*\{ label: 'Read', items: \[\.\.\.POEMS, SEARCH\] \},\s*\n\s*\.\.\.GROUPS,/m);
   });
-  it('has seven tour steps, numbered in order', () => {
-    const nums = [...template.matchAll(/<span class="st-num" aria-hidden="true">(\d+)<\/span>/g)].map((m) => Number(m[1]));
-    expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  it('has a section for each entry in its list of sections, in that order', () => {
+    const listed = [...page.matchAll(/^  \{ id: '([a-z]+)', label: '[^']+' \},$/gm)].map((m) => m[1]);
+    expect(listed.length).toBeGreaterThanOrEqual(7);
+    const built = [...template.matchAll(/<section class="gd-sec" id="([a-z]+)" aria-labelledby="\1-h">\s*<h2 class="st-h2" id="\1-h">/g)].map((m) => m[1]);
+    expect(built).toEqual(listed);
+    expect(template).toContain('{SECTIONS.map((x) => <a href={`#${x.id}`}>{x.label}</a>)}');
+  });
+  it('links only to real pages', () => {
+    const main = template.slice(template.indexOf('<main>'), template.indexOf('</main>'));
+    const hrefs = [...main.matchAll(/href=\{`\$\{base\}(\/[^`$]*)`\}/g)].map((m) => m[1]);
+    expect(hrefs.length).toBeGreaterThanOrEqual(12);
+    for (const h of hrefs) expect(routeExists(h), h).toBe(true);
+  });
+  it('no longer carries the paths, which the home page shows from the same list', () => {
+    expect(template).not.toContain('PATHS');
+    const paths = readFileSync(path.resolve(process.cwd(), 'src/components/ReaderPaths.astro'), 'utf-8');
+    expect(paths).toContain("import { PATHS } from '../lib/start-guide';");
+    expect(paths).toMatch(/\{PATHS\.map\(\(p\) => \(/);
+    expect(readFileSync(path.join(pages, 'index.astro'), 'utf-8')).toContain('<ReaderPaths />');
   });
   it('links Scholar view with the Greek on screen', () => {
     expect(page).toContain("const iliad1Scholar = `${iliad1}?mode=scholar&view=both`;");
@@ -171,12 +190,11 @@ describe('contrast, both themes', () => {
 // build job's link check covers it there). Skips loudly when there is none.
 describe('the built page', () => {
   const built = path.resolve(process.cwd(), 'dist/start/index.html');
-  it('has the four paths, seven steps, a filled texts table and the site index', (ctx) => {
+  it('has its sections, a filled texts table and the site index', (ctx) => {
     if (!existsSync(built)) { console.warn('start-page: no dist/start/index.html; built-page checks skipped'); ctx.skip(); }
     const html = readFileSync(built, 'utf-8');
-    for (const p of PATHS) expect(html, p.who).toContain(`>${p.who}</h2>`);
-    for (const st of PATHS.flatMap((p) => p.stops)) expect(html, st.title).toContain(`${st.title}</a>`);
-    expect(html.match(/class="st-step"/g)?.length).toBe(7);
+    expect(html.match(/class="gd-sec"/g)?.length).toBe(8);
+    expect(html.match(/class="gd-row"/g)?.length).toBeGreaterThanOrEqual(12);
     const rows = [...html.matchAll(/<tr[^>]*>\s*<th scope="row"[^>]*>(\w+)<\/th>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul><\/td>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul>/g)];
     expect(rows.map((m) => m[1])).toEqual(['Iliad', 'Odyssey']);
     for (const m of rows) expect((m[3].match(/<li/g) ?? []).length, `${m[1]} translations`).toBe(4);
