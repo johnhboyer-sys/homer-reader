@@ -301,18 +301,20 @@ const breadcrumbLd = Astro.site
     /* Desktop: the words on one side, the figures on the other, centred in
        the band and clear of its edges. Two columns of one grid: the text has
        38 parts in 100 and never less than its longest word, so the plate
-       gives way to the text at any text size. */
+       gives way to the text at any text size. The band is as tall as the
+       text and its margins make it (John, 2026-12-11: the taller band was
+       "just a bit too tall"); the plate runs into those margins. */
     @media (min-width: 901px) {
       .lp-hero-inner {
-        --lift: clamp(1.75rem, 4.5vh, 2.75rem);
+        --lift: 1.75rem;
         display: grid;
         grid-template-columns: minmax(min-content, 38fr) 62fr;
         column-gap: var(--space-5);
         align-items: center;
         max-width: none;
-        min-height: clamp(26rem, 62svh, 36rem);
         padding: var(--lift) var(--space-5) var(--lift) max(var(--space-5), calc((100% - 82rem) / 2 + var(--space-5)));
       }
+      .lp-hero-text { margin-block: 3.5rem; }
       .lp-hero-art {
         position: static;
         align-self: stretch;
