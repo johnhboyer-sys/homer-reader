@@ -10,8 +10,11 @@ interface Props {
   hrefs: [string, string, string];
   /** Optional small-caps section header above the grid (homepage: "Three ways in"). */
   eyebrow?: string;
+  /** Optional link to /start beside the header (homepage: its one link to
+      Start Here in the page; John, 2026-12-11: never in the site header). */
+  startHref?: string;
 }
-const { hrefs, eyebrow } = Astro.props;
+const { hrefs, eyebrow, startHref } = Astro.props;
 const doors = [
   {
     label: 'New to Homer',
@@ -31,7 +34,12 @@ const doors = [
 ] as const;
 ---
 <section class="doors-section" aria-label="Ways to begin">
-  {eyebrow && <h2 class="doors-heading">{eyebrow}</h2>}
+  {eyebrow && (
+    <div class="doors-head">
+      <h2 class="doors-heading">{eyebrow}</h2>
+      {startHref && <a class="doors-start" href={startHref}>Start Here: a ten-minute tour of the reader →</a>}
+    </div>
+  )}
   <div class="doors-grid">
     {doors.map((d, i) => (
       <a class="door-card" href={hrefs[i]}>
@@ -55,8 +63,24 @@ const doors = [
     line-height: 1.1;
     letter-spacing: -0.015em;
     color: var(--text);
+    margin: 0;
+  }
+  .doors-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-5);
     margin: 0 0 var(--space-5);
   }
+  .doors-start {
+    padding: 0.625rem 0;
+    font: 600 0.9375rem/1.2 var(--font-ui);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .doors-start:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .doors-start:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
   .doors-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

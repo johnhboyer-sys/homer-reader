@@ -106,6 +106,7 @@ const iliadScholarHref = `${base}${workPath('iliad', 1)}?mode=scholar`;
 const iliadLandingHref = `${base}${workLanding('iliad')}`;
 const odysseyLandingHref = `${base}${workLanding('odyssey')}`;
 const searchHref = `${base}/search`;
+const startHref = `${base}/start/`;
 const genealogiesHref = `${base}/genealogies/`;
 const mapsHref = `${base}/maps/`;
 const timelineHref = `${base}/timeline/`;
@@ -196,7 +197,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
 
   <main class="wrap">
 
-    <DoorCards hrefs={[odyssey9ReadingHref, iliadScholarHref, mapsHref]} eyebrow="Three ways in" />
+    <DoorCards hrefs={[odyssey9ReadingHref, iliadScholarHref, mapsHref]} eyebrow="Three ways in" startHref={startHref} />
 
     <section class="apparatus-section" aria-label="What this edition adds">
       <p class="section-eyebrow">What the edition adds</p>
