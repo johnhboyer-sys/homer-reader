@@ -440,14 +440,14 @@ describe('Help in Contents', () => {
   });
 });
 
-// ── Atlas beside Aa (John, 2026-12-11 13:17) ───────────────────────────────
+// ── Atlas left of Aa (John, 2026-12-11 13:28) ──────────────────────────────
 describe('Atlas', () => {
-  it('sits right of Aa and left of Go to, in the tools group, not with Contents and Scenes', () => {
+  it('opens the tools group, left of Aa, not with Contents and Scenes', () => {
     const tools = shell.slice(shell.indexOf('<div class="bar-actions">'));
     const at = (s: string) => tools.indexOf(s);
-    expect(at('class="settings-toggle"')).toBeGreaterThan(-1);
-    expect(at('id="nav-chart-room"')).toBeGreaterThan(at('class="settings-toggle"'));
-    expect(at('class="command-palette-trigger"')).toBeGreaterThan(at('id="nav-chart-room"'));
+    expect(at('id="nav-chart-room"')).toBeGreaterThan(at('class="rh-rule rh-rule-tools"'));
+    expect(at('class="settings-toggle"')).toBeGreaterThan(at('id="nav-chart-room"'));
+    expect(at('class="command-palette-trigger"')).toBeGreaterThan(at('class="settings-toggle"'));
     const nav = shell.slice(shell.indexOf('<div class="rh-nav">'), shell.indexOf('<div class="bar-actions">'));
     expect(nav).not.toContain('nav-chart-room');
   });

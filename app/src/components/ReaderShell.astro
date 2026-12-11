@@ -548,12 +548,7 @@ const intro =
       </div>
       <div class="bar-actions">
         <span class="rh-rule rh-rule-tools" aria-hidden="true"></span>
-        <!-- Aa opens the text and display settings (Reader.svelte's panel);
-             the phone dock's Settings button forwards here. -->
-        <button type="button" class="settings-toggle" aria-label="Aa: text and display settings" aria-expanded="false" aria-controls="reader-settings">
-          <span class="settings-icon settings-aa" aria-hidden="true">Aa</span>
-        </button>
-        <!-- Atlas, as its compass alone, right of Aa (John, 2026-12-11 13:17). -->
+        <!-- Atlas, as its compass alone, left of Aa (John, 2026-12-11 13:28). -->
         {sceneCount > 0 && (
           // No static `aria-controls` (P3 fix, adversarial review,
           // 2026-07-25): Reader.svelte renders `#scene-context-rail` only
@@ -562,6 +557,11 @@ const intro =
             <span class="nav-chart-room-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7.5"/><path d="M12.2 5.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg></span>
           </button>
         )}
+        <!-- Aa opens the text and display settings (Reader.svelte's panel);
+             the phone dock's Settings button forwards here. -->
+        <button type="button" class="settings-toggle" aria-label="Aa: text and display settings" aria-expanded="false" aria-controls="reader-settings">
+          <span class="settings-icon settings-aa" aria-hidden="true">Aa</span>
+        </button>
         <button type="button" class="command-palette-trigger" aria-label="Go to book, scene, or citation" title="Go to book, scene, or citation">
           <svg class="hs-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><line x1="10.4" y1="10.4" x2="14" y2="14"/></svg>
         </button>
