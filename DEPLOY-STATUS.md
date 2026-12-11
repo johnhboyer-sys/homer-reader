@@ -4,6 +4,43 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-11 (third): the Greek-text choice moves into the Settings sheet, PR #117
+
+Worker `homer-reader` version `99fb3bbe` (source: main `da534bc6a`, tag `deploy/2026-12-11.3`). John,
+of a phone held sideways on the live site after the second deploy: "why is this edition picker still
+on the page below the book band?", then "Go" and "Deploy And wrap and tidy". App-only build over the
+data the second deploy built: `cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_EDITIONS=1
+PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com npm run build`, then `npm run
+deploy:cloudflare:dry`, then `npm run deploy:cloudflare`. Data: 0 files to R2. `VERSION` stays `v8`.
+
+**What shipped.** PR #108 hid the strip's Greek-text select only where the header's picker shows
+(691 px wide or more and taller than 500 px). A phone on its side is too short for that and kept
+the old strip, select and all; an upright phone could choose the Greek text only in the Greek view.
+Now the strip above the columns holds no select at any size, and the Settings sheet has a **Greek
+text** row above Translation wherever the header's picker is absent. It offers every text in the
+Greek view, those that fit beside the translation in Both, and none in English, compare or Reading
+Mode. The guide and the Help window say so; the guide's phone scansion picture is retaken. Desktop
+is unchanged.
+
+Gates: 4,736 pages built · 0 broken of 449,001 links · preflight ok · LSJ and Cunliffe keys all
+resolve · dry run 4,735 pages = live sitemap, 0 data files to upload. CI green on the PR head; its
+first `app` run failed on a 5-second timeout in `plate-panel-split.test.ts`, which the PR does not
+touch, and passed on the next commit.
+
+Review: Grok read the change (Codex out of credit until 2026-12-12): SHIP. Its one SHOULD FIX is
+not a change: on a sideways phone in Reading Mode the old select could still change the Greek text,
+and the sheet has no row there. Reading Mode shows one translation and no Greek. Three stale
+comments it named are fixed in `7b994518f`, a comments-only commit not read again.
+
+Live-verified (Chromium, no service worker, Odyssey 1): at 390×844 the strip is hidden in Both and
+Greek views and the sheet's row picks the other text (`?ed=` and the select agree); at 844×390 the
+strip reads "Murray (1919)" and "Reading Mode" with no select, and the sheet has the row; in
+Reading Mode there the sheet has none; at 1440×900 the row does not show. `/start/` reads "on a
+phone, Greek text in Settings". Not checked: Safari itself, John's phone.
+
+Missed before the second deploy: its live check looked at 1440 and 390 px wide and never at a
+window under 500 px tall.
+
 ## Deploy — 2026-12-11 (second): Butler's own Iliad; the new reader header; the guide and the art page, PRs #99–#115
 
 Worker `homer-reader` version `5cf2c194` (source: main `e0a1914b7`, tag `deploy/2026-12-11.2`). John:
