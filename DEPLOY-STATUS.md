@@ -4,6 +4,65 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-11 (second): Butler's own Iliad; the new reader header; the guide and the art page, PRs #99–#115
+
+Worker `homer-reader` version `5cf2c194` (source: main `e0a1914b7`, tag `deploy/2026-12-11.2`). John:
+"first tidy and then deploy and then tidy up (including the build)". Full build in the session's
+worktree on main: `PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com PUBLIC_EDITIONS=1 npm run
+build:public`, then `npm run deploy:cloudflare:dry`, then `npm run deploy:cloudflare`. Data: 54
+files to R2, all changed, none new. `VERSION` goes from `v7` to `v8` (PR #115): the data changed.
+
+**What shipped.**
+- **Butler's Iliad (PRs #106, #109, #113).** The Butler slot holds Butler's own 1898 text. Books
+  I–XIV.485 come from the Wikisource scan transcription with his footnotes; XIV.486–XXIV from
+  Gutenberg #2199's words with line markers at his paragraph starts, the missing notes marked
+  missing. Two stray quote marks in the 1898 print (p. 122, Il. 6; p. 250, Il. 14) are removed and
+  listed. The Power–Nagy revision is off the site.
+- **Reader header (PRs #108, #112).** One line. One picker for Greek text and translation, Compare
+  beside the views, "Aa" in place of "Settings" on desktop (phones keep Settings), Atlas to the
+  left of Aa.
+- **Home and Start Here (PRs #99, #110, #114).** The home heroes lead to the poem pages; the four
+  paths sit on the home page; `/start/` is a guide to what a reader would miss, with screenshots in
+  both themes and phone cuts under 600 px.
+- **Flaxman's plates (PRs #104, #107, #102).** `/art/` shows all 48 plates with their titles and
+  the credit; each opens the whole engraved sheet. Links from the poem pages, Go to, Texts &
+  Licences and Start Here. Plate line weights as John picked them, place by place.
+- **Texts named by edition (PRs #100, #105).** No page says where a digital copy came from. Texts
+  & Licences carries the full licence credits.
+- **Vocabulary lists (PR #111).** A fresh build made the Iliad's lists before the Odyssey existed,
+  so its stoplist came from one poem. The build now pools both and preflight checks it. The
+  Iliad's "words to know" change in all 24 books (93 of 600 entries); the Odyssey's do not.
+- **Wording (PRs #101, #103).** Pages and the Help window say what the site does; "honestly
+  marked" is gone from Home and the genealogies.
+
+**The 54 data files**, each checked against the bucket before the upload: `iliad/book-01…24.json`;
+the same 24 under `iliad/ed/murray-loeb/` (they carry the Butler slot too; their Greek is
+unchanged); `iliad/footnotes.json`, `iliad/vocab.json`, `iliad/rows.json`,
+`iliad/search/eng-chapters.json`, `iliad/search/english-ross.json` and
+`reports/milestone_report_iliad.json`. No Odyssey file changed.
+
+Gates: 4,736 pages built · 0 broken of 449,001 links and 149,485 anchors · preflight ok · LSJ and
+Cunliffe keys all resolve · dry run 4,735 pages against 4,686 in the live sitemap. CI green on
+`e0a1914b7`.
+
+Review: Codex (gpt-6.2-sol, medium) read the art links (PR #107) and the screenshot script (PR
+#110); its findings are fixed or listed in those PRs. Codex ran out of credit at about 13:20, so
+Grok read the vocabulary fix (PR #111) and the second misprint (PR #113) and found no defect. Not
+read by a second model family: the last fix commits of PRs #108 and #110, PR #112 (John: "that
+does not need a grok review, does it?"), and the picture-only PR #114.
+
+Live-verified (Chromium, no service worker, 1440 and 390 px): `/`, `/iliad/`, `/odyssey/`,
+`/start/`, `/art/`, `/attribution/` and `/vocabulary/iliad/` answer 200 and do not scroll sideways;
+`sw.js` reads `v8` and names the data address; Iliad 1 under Butler opens "Sing, O goddess, the
+anger of Achilles son of Peleus" with no bracketed Greek; Book 6 reads `heart be glad."` and Book
+14 "hold him clasped in my embrace"; the desktop header has Atlas left of Aa; the guide's ten
+pictures load, the phone cuts on a phone; the art page draws its 48 plates; the reader's data
+comes from the data address only. Not checked: Safari, a real phone, offline reading after the
+cache bump.
+
+Known and not fixed: the Resume link on the poem pages can pair a new book with the old book's
+line. The page count is 50 above the live sitemap's because of `/art/` and its 48 plate pages.
+
 ## Deploy — 2026-12-11: Flaxman's plates as solid figures; the new heroes and book list, PRs #94–#97
 
 Worker `homer-reader` version `326d12c1` (source: main `1841ba73a`, tag `deploy/2026-12-11`). John:
