@@ -17,7 +17,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Built by build.py from base.json + pieces/*.json (each piece carries its own note). Scan padded 600 px white on the left (pad.py -> scan-padded.tif): the plate reaches past the scan's left edge and the coarse FFT search wrapped. Owner's marks: 11 foot (m-foot solid, m-instep ground), 9 triangle (m-mark9 ground), 8 apex (m-mark8 ground), 4 speck (m-mark4 solid); marks 2,3,5,6,7,10 fixed by the new lines. Faint outer lines traced (THR 0.2): shoulder flap, helmet cheek guard. Ground: chair ruling (m-box), heel sliver; solid: pleat tip, greaves edge notches. islands.json: ground boxes round small cream ruling fragments in the field (islands.py, keep list inside). Round 3 (2026-12-10 pm): ground r3-knee (triangle between greave and Achilles' knee/shin, neg 144,309), r3-beard (sliver between beard and staff, neg 637,134), r3-side (wedge between Briseis' side and drape, neg 537,186), r3-floor (note 1: hatched floor right of the base under the shield) = last four ground polygons. Round 4 (2026-12-10 eve): note 2 toe: last solid (foot under the ruled wedge, below the instep line); note 3 toe: dropped five island ground boxes (794-805, 405-409) that were opening the toe inside solid 6. Open: trim of a 1 px cream bump above the note-3 toe contour. Round 6 (2026-12-10 night, notes 1-13 wordless, - at 124,268, + at 116,400 and 161,260): tenon box under the seat solid and the chair-column ground pulled to its left line (2); r3-beard ground re-edged on the beard contour, beard pockets above it solid (3, 4); r3-side ground widened to the right contour's middle (5); square ground at the fold pocket now a triangle inside the fold lines (7); the round-1 ground in Briseis' hem bottom (462.5-471.5, 418.4-423.4) dropped (8); toe tip solid (9); paper triangle between the greaves ground (-); both greave feet solid (+ 116,400); inlet under the last lappet solid (+ 161,260); 'plain' = the contour lines next to the field within 12 px of notes 1-13 and the + at 161,260 painted cream to their field-side edge (rim6.py/vec6.py in fix6/iliad-book-01, hatch strokes excluded). Round 6b (2026-12-10 night, notes 1, 10-13 finished): 10/11 lower shield rim: cream bled past the outer rim line in steps between the rungs, and the rungs nicked the band inside it; an ellipse fitted to the outer line's field-side edge (fix6/iliad-book-01-b/fit.py, band.py) gives a solid band inside it (3 px left arc, 4.5 px right), an open band 5 px outside, and the outer line painted cream (plain, 0.8/1.1 px) - the last two solid polygons, plain polygons 31-32 and open polygons 4-5; a rung-stub fleck inside the right rim plain. 1: open the ruled paper right of the heel contour, heel line plain. 12: open the ruled strip between the chair post and the line right of it (wall ruling; the unruled triangle between that line and the rim stays), both lines plain, the rung at 331.5 opened, round-6 plain 19 trimmed off the strip. 13: toe top contour plain, ruled sliver above it open. Round 7 (2026-12-10 night, - 70,392 121,389 136,379 172,393 389,423; + 399,100 378,164 467,215 515,101 642,146): the round-6 greave-foot solids were the stand pole (x 124-130) with ruled wall either side, so ground on both sides of the pole down to the plinth back edge; ground: paper above the instep, the floor-ruled strip under the drape tip and toes, and under the sole at 386-400,420-423; drape tip solid; plain: Patroclus hair outer stroke and back contour with their pockets; solid: headdress top pockets, finger wedge at 467,215, beard-staff sliver tip (ground 170 ends at 141.4). Round 8 (2026-12-10 night, note 1 at 469,217; - 487,208; - 642,144): note 1: the round-7 finger-wedge solid dropped and the paper triangle between thumb, fingers and Briseis' arm grounded; ground: the paper lozenge between Briseis' arm and side (487,208), and the paper channel between the herald's cloak line and the staff (641-643.5, 141-147.5) = last three ground polygons. Round 9 (2026-12-10 night, + 144,380 163,394 147,395): plain from the drape-tip contour's field-side edge to the cream (x 140.6-148, y 366-384), so the field no longer cuts between contour and drape; solid: the hatched plinth-top band under the drape tip and toes (y 391-396, x 110.5-177; round 7 had grounded it as floor ruling) = last plain and last solid polygons. Round-7 ground 177 (strip) dropped; round-7 grounds either side of the pole now stop at the line at y 393.1, and the right one's edge runs on the drape-tip contour's middle instead of x 144.2. Round 10 (2026-12-10 night, - 159,260 and - 476,157): last two open polygons: the ruled paper sliver between the kilt edge (x 164.5) and the drape top over the knee (164.8-186, 256-261.3), opened down to the drape line; the paper sliver between the two parted fingertips against Briseis arm (472.6-478.4, 157.5-158.5).",
+ "note": "PLATE px. Built by build.py from base.json + pieces/*.json (each piece carries its own note). Scan padded 600 px white on the left (pad.py -> scan-padded.tif): the plate reaches past the scan's left edge and the coarse FFT search wrapped. Owner's marks: 11 foot (m-foot solid, m-instep ground), 9 triangle (m-mark9 ground), 8 apex (m-mark8 ground), 4 speck (m-mark4 solid); marks 2,3,5,6,7,10 fixed by the new lines. Faint outer lines traced (THR 0.2): shoulder flap, helmet cheek guard. Ground: chair ruling (m-box), heel sliver; solid: pleat tip, greaves edge notches. islands.json: ground boxes round small cream ruling fragments in the field (islands.py, keep list inside). Round 3 (2026-12-10 pm): ground r3-knee (triangle between greave and Achilles' knee/shin, neg 144,309), r3-beard (sliver between beard and staff, neg 637,134), r3-side (wedge between Briseis' side and drape, neg 537,186), r3-floor (note 1: hatched floor right of the base under the shield) = last four ground polygons. Round 4 (2026-12-10 eve): note 2 toe: last solid (foot under the ruled wedge, below the instep line); note 3 toe: dropped five island ground boxes (794-805, 405-409) that were opening the toe inside solid 6. Open: trim of a 1 px cream bump above the note-3 toe contour. Round 6 (2026-12-10 night, notes 1-13 wordless, - at 124,268, + at 116,400 and 161,260): tenon box under the seat solid and the chair-column ground pulled to its left line (2); r3-beard ground re-edged on the beard contour, beard pockets above it solid (3, 4); r3-side ground widened to the right contour's middle (5); square ground at the fold pocket now a triangle inside the fold lines (7); the round-1 ground in Briseis' hem bottom (462.5-471.5, 418.4-423.4) dropped (8); toe tip solid (9); paper triangle between the greaves ground (-); both greave feet solid (+ 116,400); inlet under the last lappet solid (+ 161,260); 'plain' = the contour lines next to the field within 12 px of notes 1-13 and the + at 161,260 painted cream to their field-side edge (rim6.py/vec6.py in fix6/iliad-book-01, hatch strokes excluded). Round 6b (2026-12-10 night, notes 1, 10-13 finished): 10/11 lower shield rim: cream bled past the outer rim line in steps between the rungs, and the rungs nicked the band inside it; an ellipse fitted to the outer line's field-side edge (fix6/iliad-book-01-b/fit.py, band.py) gives a solid band inside it (3 px left arc, 4.5 px right), an open band 5 px outside, and the outer line painted cream (plain, 0.8/1.1 px) - the last two solid polygons, plain polygons 31-32 and open polygons 4-5; a rung-stub fleck inside the right rim plain. 1: open the ruled paper right of the heel contour, heel line plain. 12: open the ruled strip between the chair post and the line right of it (wall ruling; the unruled triangle between that line and the rim stays), both lines plain, the rung at 331.5 opened, round-6 plain 19 trimmed off the strip. 13: toe top contour plain, ruled sliver above it open. Round 7 (2026-12-10 night, - 70,392 121,389 136,379 172,393 389,423; + 399,100 378,164 467,215 515,101 642,146): the round-6 greave-foot solids were the stand pole (x 124-130) with ruled wall either side, so ground on both sides of the pole down to the plinth back edge; ground: paper above the instep, the floor-ruled strip under the drape tip and toes, and under the sole at 386-400,420-423; drape tip solid; plain: Patroclus hair outer stroke and back contour with their pockets; solid: headdress top pockets, finger wedge at 467,215, beard-staff sliver tip (ground 170 ends at 141.4). Round 8 (2026-12-10 night, note 1 at 469,217; - 487,208; - 642,144): note 1: the round-7 finger-wedge solid dropped and the paper triangle between thumb, fingers and Briseis' arm grounded; ground: the paper lozenge between Briseis' arm and side (487,208), and the paper channel between the herald's cloak line and the staff (641-643.5, 141-147.5) = last three ground polygons. Round 9 (2026-12-10 night, + 144,380 163,394 147,395): plain from the drape-tip contour's field-side edge to the cream (x 140.6-148, y 366-384), so the field no longer cuts between contour and drape; solid: the hatched plinth-top band under the drape tip and toes (y 391-396, x 110.5-177; round 7 had grounded it as floor ruling) = last plain and last solid polygons. Round-7 ground 177 (strip) dropped; round-7 grounds either side of the pole now stop at the line at y 393.1, and the right one's edge runs on the drape-tip contour's middle instead of x 144.2. Round 10 (2026-12-10 night, - 159,260 and - 476,157): last two open polygons: the ruled paper sliver between the kilt edge (x 164.5) and the drape top over the knee (164.8-186, 256-261.3), opened down to the drape line; the paper sliver between the two parted fingertips against Briseis arm (472.6-478.4, 157.5-158.5). Round 11: + 126,256 lappet gap top (ground 173 top to 261.3, solid+plain above); - 28,398/27,408 hatched strip left of the step opened (open + plain on the step line); - 246,393 ruled band above the rail (ground); - 177,385 ruled triangle down to the foot line (ground; round-6 plain 37 dropped). Rail top line under it plain. Step top line (394-395) plain from the step corner to x 52.",
  "solid": [
   [
    [
@@ -2375,6 +2375,24 @@
    [
     110.5,
     396.2
+   ]
+  ],
+  [
+   [
+    120.3,
+    255.5
+   ],
+   [
+    130.4,
+    255.5
+   ],
+   [
+    130.4,
+    261.3
+   ],
+   [
+    120.3,
+    261.3
    ]
   ]
  ],
@@ -6168,15 +6186,11 @@
   [
    [
     120.6,
-    257.3
-   ],
-   [
-    130.0,
-    257.3
+    261.3
    ],
    [
     129.8,
-    261
+    261.3
    ],
    [
     128.5,
@@ -6571,6 +6585,46 @@
    [
     639.3,
     142
+   ]
+  ],
+  [
+   [
+    236.0,
+    392.0
+   ],
+   [
+    249.0,
+    392.0
+   ],
+   [
+    249.8,
+    399.9
+   ],
+   [
+    236.0,
+    399.9
+   ]
+  ],
+  [
+   [
+    176.6,
+    382.6
+   ],
+   [
+    188.6,
+    382.6
+   ],
+   [
+    188.6,
+    383.0
+   ],
+   [
+    173.2,
+    388.2
+   ],
+   [
+    172.6,
+    388.0
    ]
   ]
  ],
@@ -8233,6 +8287,24 @@
    [
     474,
     158.5
+   ]
+  ],
+  [
+   [
+    22.0,
+    393.6
+   ],
+   [
+    31.6,
+    393.6
+   ],
+   [
+    31.6,
+    412.6
+   ],
+   [
+    22.0,
+    412.6
    ]
   ]
  ],
@@ -10961,24 +11033,6 @@
   ],
   [
    [
-    175.9,
-    385.0
-   ],
-   [
-    184.1,
-    385.0
-   ],
-   [
-    184.1,
-    385.55
-   ],
-   [
-    175.9,
-    385.55
-   ]
-  ],
-  [
-   [
     399.6,
     89.8
    ],
@@ -11243,6 +11297,78 @@
    [
     148,
     366
+   ]
+  ],
+  [
+   [
+    31.55,
+    394.0
+   ],
+   [
+    32.45,
+    394.0
+   ],
+   [
+    32.45,
+    411.8
+   ],
+   [
+    31.55,
+    411.8
+   ]
+  ],
+  [
+   [
+    31.55,
+    396.4
+   ],
+   [
+    32.45,
+    396.4
+   ],
+   [
+    32.45,
+    411.8
+   ],
+   [
+    31.55,
+    411.8
+   ]
+  ],
+  [
+   [
+    236.4,
+    398.1
+   ],
+   [
+    249.2,
+    398.1
+   ],
+   [
+    249.2,
+    400.0
+   ],
+   [
+    236.4,
+    400.0
+   ]
+  ],
+  [
+   [
+    31.55,
+    394.0
+   ],
+   [
+    52.0,
+    394.0
+   ],
+   [
+    52.0,
+    395.3
+   ],
+   [
+    31.55,
+    395.3
    ]
   ]
  ]
