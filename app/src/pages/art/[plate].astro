@@ -1,0 +1,114 @@
+---
+// One plate: its sheet from the 1805 edition, the credit, the lines it shows,
+// and the site's solid cut of it. From apparatus/art.json (lib/art.ts).
+import ThemeInit from '../../components/ThemeInit.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Pwa from '../../components/Pwa.astro';
+import { jsonLdSafe } from '../../lib/jsonld';
+import { POEMS, artPath, platePages, plateImages, readArt, readerPath, webpSize, type Plate } from '../../lib/art';
+import '@shared/styles/global.css';
+import '../../styles/edition-pages.css';
+
+export function getStaticPaths() {
+  return platePages(readArt());
+}
+
+interface Props { plate: Plate; prev?: Plate; next?: Plate; status: 'draft' | 'reviewed'; }
+const { plate, prev, next, status } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const poem = POEMS[plate.work];
+const images = plateImages(plate);
+const size = webpSize(`public/${images.sheet}`);
+const cutPhone = images.cutPhone ? `;--art-phone:url('${base}/${images.cutPhone}')` : '';
+
+const pageTitle = `${plate.title}: Flaxman, ${poem} ${plate.book} — The Homer Reader`;
+const metaDescription = `John Flaxman’s “${plate.title}” for ${poem} ${plate.linesApprox}, engraved by ${plate.engraver}, London, 1805.`;
+const canonical = Astro.site ? new URL(`${base}${artPath(plate.work, plate.book)}`, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL(`${base}/${images.sheet}`, Astro.site).href : undefined;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VisualArtwork',
+  name: plate.title,
+  creator: { '@type': 'Person', name: 'John Flaxman' },
+  contributor: { '@type': 'Person', name: plate.engraver },
+  dateCreated: '1805',
+  ...(canonical ? { url: canonical } : {}),
+  ...(ogImage ? { image: ogImage } : {}),
+};
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <ThemeInit greek={false} italic />
+  <title>{pageTitle}</title>
+  <meta name="description" content={metaDescription} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:site_name" content="The Homer Reader" />
+  {canonical && <meta property="og:url" content={canonical} />}
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <script type="application/ld+json" set:html={jsonLdSafe(jsonLd)} />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
+  <style is:global>
+    body { overflow-x: hidden; max-width: 100%; }
+    .plate-head { padding-bottom: var(--space-4); }
+    .pg .plate-title { font-size: clamp(1.75rem, 3.2vw, 2.75rem); line-height: 1.12; }
+    .pg .plate-figure { max-width: 75rem; }
+    /* The sheet is paper in both themes. */
+    .plate-sheet { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--border); }
+    .plate-credit { margin-top: var(--space-3); font-size: 1rem; line-height: 1.55; color: var(--text-mid); }
+    .pg .plate-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: var(--space-2); font: 500 0.9375rem/1.4 var(--font-ui); }
+    .plate-links a { display: inline-block; padding: 0.5rem 0; }
+    .pg .plate-pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-5); max-width: 75rem; margin-top: var(--space-5); padding: var(--space-2) 0; border-block: 1px solid var(--border); font: 500 0.9375rem/1.4 var(--font-ui); }
+    .plate-pager a { padding: 0.5rem 0; text-decoration: none; }
+    .plate-pager a:hover { text-decoration: underline; }
+    .plate-pager .next { margin-left: auto; text-align: right; }
+    .pg .plate-h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; margin: var(--space-6) 0 var(--space-3); }
+    .plate-cut { max-width: 40rem; aspect-ratio: 4 / 3; padding: 1.25rem; border-radius: 2px; }
+    .plate-cut.is-iliad { background: var(--hero-field-iliad); --figure: var(--hero-figure-iliad); }
+    .plate-cut.is-odyssey { background: var(--hero-field-odyssey); --figure: var(--hero-figure-odyssey); }
+    .plate-cut span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--figure);
+      -webkit-mask: var(--art) center / contain no-repeat;
+      mask: var(--art) center / contain no-repeat;
+    }
+    @media (max-width: 560px) {
+      .plate-cut span[style*="--art-phone"] { -webkit-mask-image: var(--art-phone); mask-image: var(--art-phone); }
+    }
+  </style>
+  <Pwa />
+</head>
+<body>
+  <SiteHeader section="Plates" />
+  <main class="pg">
+    <header class="pg-head plate-head">
+      <p class="pg-eyebrow"><a href={`${base}/art/`}>Flaxman’s plates</a><span class="sep">/</span>{poem}, Book {plate.book}</p>
+      <h1 class="pg-title plate-title">{plate.title} {status === 'draft' && <span class="draft-badge" title="Caption and line numbers pending review">Draft</span>}</h1>
+    </header>
+    <figure class="plate-figure">
+      <a tabindex="-1" href={`${base}/${images.full}`}><img class="plate-sheet" src={`${base}/${images.sheet}`} width={size.width} height={size.height} alt={`Engraved sheet, “${plate.title}”: ${plate.caption}`} /></a>
+      <figcaption class="plate-credit">Designed by John Flaxman; engraved by {plate.engraver}. <i>{poem}</i>, plate {plate.plateNo}, London, 1805. Public domain.</figcaption>
+    </figure>
+    <p class="plate-links">
+      <a href={`${base}${readerPath(plate)}`}>Read {poem} {plate.linesApprox}</a>
+      <a href={`${base}/${images.full}`}>Open the sheet at full size</a>
+    </p>
+    <nav class="plate-pager" aria-label="Other plates">
+      {prev && <a rel="prev" href={`${base}${artPath(prev.work, prev.book)}`}>← {prev.title}</a>}
+      {next && <a class="next" rel="next" href={`${base}${artPath(next.work, next.book)}`}>{next.title} →</a>}
+    </nav>
+    <h2 class="plate-h2">The same plate as the site draws it elsewhere</h2>
+    <div class:list={['plate-cut', `is-${plate.work}`]}><span role="img" aria-label={plate.caption} style={`--art:url('${base}/${images.cut}')${cutPhone}`}></span></div>
+  </main>
+  <SiteFooter />
+</body>
+</html>

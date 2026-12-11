@@ -132,6 +132,9 @@ ALLOWLIST_PHRASES = [
     "Airbus Defence and Space",
     # Kayan 1995 article title; keep the author's spelling.
     "The Troia Bay and Supposed Harbour Sites in the Bronze Age",
+    # Printed title of Flaxman's Iliad plate 31 (London, 1805), kept as the
+    # sheet prints it in apparatus/art.json.
+    "Thetis Bringing the Armour to Achilles",
 ]
 
 # Straight and curly double quotes, plus curly singles used as quotes.
