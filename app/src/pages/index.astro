@@ -4,15 +4,15 @@
 // catalog cards — the corpus is exactly two works (SHELVES = one "The Epics"
 // shelf, per shared/lib/works.ts), so a shelf/card browser was always a
 // redundant middle step between the reader and a two-item list. This page IS
-// the front door: a hero panel per epic, three "ways in", and a factual
+// the front door: a hero panel per epic, four paths in, and a factual
 // apparatus band.
 import { readFileSync } from 'node:fs';
-import { getWork, workPath, workLanding } from '@shared/lib/works';
+import { getWork, workLanding } from '@shared/lib/works';
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
-import DoorCards from '../components/DoorCards.astro';
+import ReaderPaths from '../components/ReaderPaths.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import { dayStrip } from '../lib/day-strip';
 import { excerptBeforeCf, greekRuns } from '../lib/lex-sample';
@@ -101,14 +101,11 @@ const iliadDays = dayStrip(
 );
 
 // ── Routes. Every href below resolves to a real, working page in this build.
-const odyssey9ReadingHref = `${base}${workPath('odyssey', 9)}?mode=reading`;
-const iliadScholarHref = `${base}${workPath('iliad', 1)}?mode=scholar`;
 const iliadLandingHref = `${base}${workLanding('iliad')}`;
 const odysseyLandingHref = `${base}${workLanding('odyssey')}`;
 const searchHref = `${base}/search`;
 const startHref = `${base}/start/`;
 const genealogiesHref = `${base}/genealogies/`;
-const mapsHref = `${base}/maps/`;
 const timelineHref = `${base}/timeline/`;
 const charactersHref = `${base}/characters/`;
 const placesHref = `${base}/places/`;
@@ -197,7 +194,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
 
   <main class="wrap">
 
-    <DoorCards hrefs={[odyssey9ReadingHref, iliadScholarHref, mapsHref]} eyebrow="Three ways in" startHref={startHref} />
+    <ReaderPaths />
 
     <section class="apparatus-section" aria-label="What this edition adds">
       <p class="section-eyebrow">What the edition adds</p>
@@ -512,12 +509,6 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       /* Page text on the header's and the hero's left edge. */
       .wrap { padding: 0 var(--space-4); }
     }
-
-    /* The three ways in start close under the hero, so their heading shows
-       above the fold on a laptop (DoorCards.astro is shared with /start;
-       only its spacing is tuned here). */
-    .wrap :global(.doors-section) { padding: var(--space-6) 0; }
-    .wrap :global(.doors-heading) { margin-bottom: var(--space-4); }
 
     /* ================= WHAT THE EDITION ADDS ================= */
     .section-eyebrow {
