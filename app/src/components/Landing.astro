@@ -694,7 +694,7 @@ const breadcrumbLd = Astro.site
     </div>
   </main>
 
-  <SiteFooter greek={`Greek text: ${work.greekSource.short} (${work.greekSource.licence})`} />
+  <SiteFooter greek={`Greek text: ${work.greekSource.short}${work.greekSource.licence ? ` (${work.greekSource.licence})` : ''}`} />
 <script>
   // "Resume" CTA: appears when the reader has a saved position for this work
   // (localStorage — see shared/lib/resume.ts), linking to the remembered

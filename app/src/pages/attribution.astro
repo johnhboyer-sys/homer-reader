@@ -96,8 +96,8 @@ const jsonLd = {
     <h2 class="pg-title">Texts &amp; Licences</h2>
     <p class="pg-intro">
       This reader presents Greek texts, English translations, and reference
-      works. Their sources — and, where a source requires it, its licence
-      terms — are credited below.
+      works. Their editions — and, where a licence requires it, its terms —
+      are credited below.
     </p>
     </header>
 
@@ -115,9 +115,9 @@ const jsonLd = {
       (1924), a dictionary compiled specifically from Homeric usage.
     </p>
     <p>
-      The machine-readable LSJ edition used here is the XML transcription prepared
-      by the <a href="https://www.perseus.tufts.edu/">Perseus Digital Library</a>
-      at Tufts University and is made available under a
+      The LSJ text used here is licensed by the
+      <a href="https://www.perseus.tufts.edu/">Perseus Digital Library</a>
+      at Tufts University under a
       <a href="https://creativecommons.org/licenses/by-sa/3.0/us/">
         Creative Commons Attribution-ShareAlike 3.0 United States</a> licence.
       Cunliffe's lexicon (1924) is in the public domain in the US.
@@ -127,8 +127,7 @@ const jsonLd = {
       <em>A Greek-English Lexicon.</em>
       Revised and augmented by Henry Stuart Jones.
       Oxford: Clarendon Press, 1940.
-      Machine-readable version: Perseus Digital Library,
-      Trustees of Tufts University.
+      Licensed by the Perseus Digital Library, Trustees of Tufts University.
       <a href="https://creativecommons.org/licenses/by-sa/3.0/us/">CC BY-SA 3.0 US</a>.
     </blockquote>
     <blockquote>
@@ -173,40 +172,32 @@ const jsonLd = {
       ))}
     </ul>
     <p>
-      Murray's translation is reproduced from the
-      <a href="https://github.com/PerseusDL/canonical-greekLit">Perseus canonical-greekLit</a>
-      corpus, which carries it as TEI XML with milestone-anchored footnotes.
-      Perseus's TEI encoding — the markup, milestones, and file structure — is
-      licensed
+      The encoded text of Murray's Loeb translation and of his Greek
+      <em>Odyssey</em> — the markup, milestones, and file structure — is
+      licensed by the
+      <a href="https://github.com/PerseusDL/canonical-greekLit">Perseus Digital Library</a>,
+      Tufts University, under
       <a href="https://creativecommons.org/licenses/by-sa/4.0/">
-        Creative Commons Attribution-ShareAlike 4.0 International</a>,
-      per the repository's licence file; this site uses that encoding and
-      carries this attribution accordingly.
+        Creative Commons Attribution-ShareAlike 4.0 International</a>.
+      This site's copy carries the same licence. It is changed in two
+      places. In the Greek <em>Odyssey</em>, 25 lines are corrected to
+      Murray's printed page. In the translation of the <em>Iliad</em>,
+      Book 1 is Murray's text as printed in 1924, with his own notes, set
+      on the same line markers.
     </p>
     <p>
-      The one exception is Book 1 of the <em>Iliad</em>. Perseus's Book 1 is
-      a modernised version of Murray's text ("The wrath sing, goddess" for his
-      "The wrath do thou sing, O goddess"), so the site's Book 1 is transcribed
-      from the page images of the 1924 first printing
-      (<a href="https://archive.org/details/in.ernet.dli.2015.12689">archive.org</a>),
-      with Murray's own notes, and with Perseus's line markers moved onto it.
-    </p>
-    <p>
-      Butler's and Pope's translations are long out of copyright and are
-      drawn from public-domain digitisations. They do not carry the same
-      milestone structure as Murray's Perseus text; each is aligned to the
+      Butler's and Pope's translations are long out of copyright. They do
+      not carry the same milestone structure as
+      Murray's text; each is aligned to the
       Greek independently (Pope's alignment is book-anchored only, with no
       intra-book proportional gutter — see the site's build notes).
     </p>
     <p>
       Butler's <em>Odyssey</em> is his own text as printed in 1900 (London:
-      Longmans, Green, and Co.), taken from the scan-backed transcription of
-      that printing on
-      <a href="https://en.wikisource.org/wiki/Index:The_Odyssey_(Butler).djvu">Wikisource</a>.
-      It is aligned to the Greek by the line numbers Butler printed in his
+      Longmans, Green, and Co.). It is aligned to the Greek by the line numbers Butler printed in his
       own margins, and his footnotes are kept. Where Butler's own list of
-      corrigenda or Wikisource's proofreaders mark a misprint, the corrected
-      reading is shown, and two misprinted marginal line numbers are
+      corrigenda or the transcription's proofreaders mark a misprint,
+      the corrected reading is shown, and two misprinted marginal line numbers are
       corrected against the Greek. Butler's plates and the one-line argument
       he set at the head of each book are not shown.
     </p>
@@ -222,11 +213,6 @@ const jsonLd = {
       against the page images, and his footnotes are missing.
     </p>
     <p>
-      The files used here are pinned to a specific commit rather than tracking
-      the corpus as it moves, so a rebuild is always reproducible; the exact
-      revision, per-file checksums, and source paths are recorded in
-      <a href="https://github.com/johnhboyer-sys/homer-reader/blob/main/sources/INVENTORY.md">
-        sources/INVENTORY.md</a>.
       {hasPrivate && (
         <span> Entries marked <span class="licence-badge local">local only</span> are
         copyright-encumbered and are excluded from the public edition of this site.</span>
@@ -290,8 +276,7 @@ const jsonLd = {
       renumbered — a line's number is a citation, not a sequence count.
     </p>
     <p>
-      Murray's translation carries its own milestone markers from Perseus's
-      TEI encoding, used to align the English to the Greek at fixed points
+      Murray's translation carries its own milestone markers, used to align the English to the Greek at fixed points
       within each book (see the parallel-column gutter). Butler's and Pope's
       translations are aligned independently, as noted above.
     </p>
@@ -303,10 +288,7 @@ const jsonLd = {
       bracketed, and the four lines Allen omits at 8.548–552 are supplied
       from the vulgate, marked as athetized. The Greek text of the
       <em>Odyssey</em> follows the text printed in A. T. Murray's Loeb
-      edition (1919), as digitized by the Perseus Digital Library. In 25
-      lines where the Perseus file departs from Murray's printed page (for
-      example 11.286, Χρόνιον for Χρομίον), the words are corrected to the
-      page, each read on a scan of the 1919 volumes.
+      edition (1919).
     </p>
     <ul>
       {WORKS.map((w) => (
@@ -315,42 +297,28 @@ const jsonLd = {
       {hasMurrayReadings && (
         <li><strong>Iliad</strong>, Murray’s readings — A. T. Murray’s Greek
         (Loeb, 1924–25; public domain in the US), transcribed as readings
-        from the page images on archive.org and applied to Allen’s text; the
-        transcription is released CC0.</li>
+        and applied to Allen’s text; the transcription is released CC0.</li>
       )}
       {hasVonDerMuehll && (
         <li><strong>Odyssey</strong>, von der Mühll — the Greek text of P. von
         der Mühll, <em>Homeri Odyssea</em> (Basel: Helbing &amp; Lichtenhahn,
-        1962), without his critical apparatus. The digital text is the TLG’s
-        (0012.002), cleaned and distributed by the <a
+        1962), without his critical apparatus. His square brackets are shown as
+        bracketed lines. He prints three lines Murray omits, 10.456, 16.101
+        and 23.48. The <a
         href="https://gitlab.inria.fr/almanach/cllg/freed-corpus">Corpus
-        Liberatum Linguae Graecae</a> (CLLG; Inria, ALMAnaCH; ANR-24-RRII-0002),
-        which releases the text under CC0 1.0 and its citation structure under
-        CC BY 4.0: in French law the text of a critical edition is not
-        protected by copyright (Cour d’appel de Paris, Pôle 5, 2e ch., 9 June
-        2017, no. 16/00005). His square brackets are shown as bracketed lines.
-        He prints three lines Murray omits, 10.456, 16.101 and 23.48.</li>
+        Liberatum Linguae Graecae</a> (Inria, ALMAnaCH; ANR-24-RRII-0002)
+        releases the text under CC0 1.0 and its citation structure under
+        CC BY 4.0.</li>
       )}
     </ul>
     <p>
       Roughly half of Murray's footnote markers show his original note
-      text rather than a bare citation number, recovered from
-      first-printing Loeb scans (Odyssey 1919, Iliad 1924–25; archive.org,
-      verified US public domain) and matched to Perseus's TEI markers by
-      page running-heads and citation number, shipped only where the
-      match is high-confidence. Markers without a confidently-matched
+      text rather than a bare citation number, matched to its
+      marker by page running-heads and citation number, and shipped only
+      where the match is high-confidence. Markers without a confidently-matched
       note keep the bare citation number. Speech-span data derive from
       the DICES database (CC BY 4.0).
     </p>
-    <p>
-      The Allen text was extracted at build time using the
-      <a href="https://d.iogen.es/">Diogenes</a> tool against a licensed copy
-      of the <a href="https://stephanus.tlg.uci.edu/">Thesaurus Linguae
-      Graecae</a> (TLG) corpus. The TLG's digital corpus is a licensed,
-      subscription resource — it is used here only as a build-time export
-      tool and is <strong>not itself redistributed</strong>.
-    </p>
-
     <h2>
       Recitation Audio
       <span class="licence-badge cc">CC BY</span>
@@ -474,10 +442,8 @@ const jsonLd = {
     </h2>
     <p>
       Morphological analyses (lemma, gloss, grammatical parse) are produced
-      by the Morpheus morphological analyser as distributed with
-      <a href="https://d.iogen.es/">Diogenes</a>, using Autenrieth's Homeric
+      by the Morpheus morphological analyser, using Autenrieth's Homeric
       dictionary as an additional glossing source where noted.
-      See the Diogenes and Perseus project pages for applicable terms.
     </p>
 
     <h2>
