@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Open: Death's big wing, top contour (dashed line left a stepped cream lip above it); the left hill's top contour (cream band above the line). Solid: rosette at the front of the left bearer's helmet (solid in the current cut); the lower foot under the left bearer's toes; the feather strip between the wing tip's top contour and the next feather line. Plain: a 1.2-1.7 px band under the big wing's top edge (600-840), so the edge follows the fitted contour, not the dashes. Strap: the ground line at the plate's bottom edge, kept cream as in the current cut.",
+ "note": "PLATE px. Open: Death's big wing, top contour (dashed line left a stepped cream lip above it); the left hill's top contour (cream band above the line). Solid: rosette at the front of the left bearer's helmet (solid in the current cut); the lower foot under the left bearer's toes; the feather strip between the wing tip's top contour and the next feather line. Plain: a 1.2-1.7 px band under the big wing's top edge (600-840), so the edge follows the fitted contour, not the dashes. Strap: the ground line at the plate's bottom edge, kept cream as in the current cut. Round 6 (owner + at 559, 191): the hatched hair/beard under the figure's head (550-569, 185-198) is solid, its strokes as cut lines (field had shown between them). Owner note 1 (501, 471), 'remove background between fingers': the paper V between the leftmost finger and the next one (apex at 499.7, 467.8, open at the tips) is open to the two finger contours' inner edges, so each finger's cream keeps its contour.",
  "open": [
   [
    [
@@ -292,6 +292,100 @@
     20,
     488
    ]
+  ],
+  [
+   [
+    500,
+    467.6
+   ],
+   [
+    499.5,
+    468
+   ],
+   [
+    500,
+    470
+   ],
+   [
+    500.5,
+    472
+   ],
+   [
+    501.5,
+    474.5
+   ],
+   [
+    502,
+    476
+   ],
+   [
+    502.5,
+    477.5
+   ],
+   [
+    503,
+    479
+   ],
+   [
+    503,
+    480
+   ],
+   [
+    502.5,
+    481
+   ],
+   [
+    502.5,
+    482.5
+   ],
+   [
+    509.5,
+    482.5
+   ],
+   [
+    509.3,
+    478.8
+   ],
+   [
+    508.5,
+    478
+   ],
+   [
+    507.5,
+    477
+   ],
+   [
+    506.5,
+    475.5
+   ],
+   [
+    505.5,
+    474.5
+   ],
+   [
+    504.5,
+    473.5
+   ],
+   [
+    503.5,
+    472.5
+   ],
+   [
+    502.5,
+    471
+   ],
+   [
+    502,
+    470
+   ],
+   [
+    501.5,
+    469
+   ],
+   [
+    501,
+    468
+   ]
   ]
  ],
  "solid": [
@@ -467,6 +561,48 @@
    [
     796,
     163.5
+   ]
+  ],
+  [
+   [
+    550,
+    185
+   ],
+   [
+    560,
+    184.5
+   ],
+   [
+    569,
+    184.5
+   ],
+   [
+    569.5,
+    190
+   ],
+   [
+    568,
+    194
+   ],
+   [
+    565.5,
+    196.8
+   ],
+   [
+    561,
+    198
+   ],
+   [
+    556.5,
+    197.6
+   ],
+   [
+    553.5,
+    195
+   ],
+   [
+    551,
+    191
    ]
   ]
  ],
