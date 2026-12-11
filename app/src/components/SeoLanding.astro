@@ -121,8 +121,10 @@ const faqLd = faqs.length > 0 ? {
       position: absolute;
       right: var(--space-5);
       bottom: 0;
-      width: min(36%, 30rem);
-      height: 82%;
+      /* What the heading's 58% leaves, less the gutters, so the two keep
+         apart at any text size. */
+      width: min(42% - 2 * var(--space-5), 34rem);
+      height: 86%;
       background: var(--figure);
       -webkit-mask: var(--art) right bottom / contain no-repeat;
       mask: var(--art) right bottom / contain no-repeat;
@@ -134,7 +136,17 @@ const faqLd = faqs.length > 0 ? {
       .seo-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
     /* Beside the figures the heading keeps to its own side. */
-    @media (min-width: 901px) { .seo-hero h1 { max-width: min(14em, 58%); } }
+    @media (min-width: 901px) {
+      .seo-hero h1 { max-width: min(14em, 58%); }
+      /* The figures stand centred in the band's height, clear of its edges. */
+      .seo-hero-art {
+        top: clamp(1.5rem, 4vh, 2.25rem);
+        bottom: clamp(1.5rem, 4vh, 2.25rem);
+        height: auto;
+        -webkit-mask-position: right center;
+        mask-position: right center;
+      }
+    }
     .seo-body { padding-top: var(--space-6); }
     .seo-prose :global(p:first-child) { grid-column: 1 / -1; max-width: 50rem; margin-bottom: var(--space-6); font-size: clamp(1.25rem, 1.7vw, 1.4375rem); line-height: 1.5; color: var(--text); }
     .seo-prose :global(em) { font-style: italic; }
@@ -164,9 +176,9 @@ const faqLd = faqs.length > 0 ? {
       /* No room beside the text: the figures stand under it, on the panel's
          lower edge. */
       .seo-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 0; }
-      .seo-hero-art { position: static; display: block; width: 100%; height: 9rem; margin-top: 1.75rem; }
+      .seo-hero-art { position: static; display: block; width: 100%; height: 13rem; margin-top: 1.75rem; }
     }
-    @media (max-width: 560px) { .seo-hero-art { height: 7.5rem; margin-top: 1.5rem; } }
+    @media (max-width: 560px) { .seo-hero-art { height: 11rem; margin-top: 1.5rem; } }
   </style>
   <Pwa />
 </head>

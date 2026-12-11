@@ -168,9 +168,9 @@ try {
   artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
 } catch { /* no art apparatus in this build */ }
 const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
-// The plate cut to solid figures (scripts/hero-figures.py), 320 px wide for
+// The plate cut to solid figures (scripts/hero-figures.py), 480 px wide for
 // the book list.
-const plateSrc = (pl: ArtPlate) => `${base}/art/solid/${pl.file.replace(/\.png$/, '')}-320.webp`;
+const plateSrc = (pl: ArtPlate) => `${base}/art/solid/${pl.file.replace(/\.png$/, '')}-480.webp`;
 // Flaxman's figures for the poem, cut to a mask by scripts/hero-figures.py:
 // Achilles' chariot (Il. 22), Odysseus with the bow (Od. 22).
 const heroPlate = workId === 'iliad' ? 'iliad-book-22' : workId === 'odyssey' ? 'odyssey-book-22' : null;
@@ -269,9 +269,8 @@ const breadcrumbLd = Astro.site
     }
     .lp-hero-text { max-width: 40rem; }
     .lp-eyebrow { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--hero-ink-soft); margin: 0 0 1rem; }
-    .lp-eyebrow .lp-eyebrow-gk { margin-left: 0.75rem; font-family: var(--font-greek); font-weight: 400; font-size: 0.875rem; letter-spacing: 0.34em; }
+    .lp-eyebrow .lp-eyebrow-gk { font-family: var(--font-greek); font-weight: 400; font-size: 0.875rem; letter-spacing: 0.34em; }
     .lp-title { font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 400; letter-spacing: -0.025em; margin: 0 0 0 -0.04em; line-height: 0.95; color: var(--hero-ink); }
-    .lp-greek { font-family: var(--font-greek); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; color: var(--hero-ink-soft); margin: 0.75rem 0 0; }
     .lp-status, .lp-period { font: 500 var(--step--1)/1.4 var(--font-ui); color: var(--hero-ink-soft); margin: 0.75rem 0 0; }
     .lp-lede { max-width: 34rem; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.4; color: var(--hero-ink); margin: 1.5rem 0 0; text-wrap: balance; }
     .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.625rem; margin: 2rem 0 0; }
@@ -285,8 +284,10 @@ const breadcrumbLd = Astro.site
       position: absolute;
       right: var(--space-5);
       bottom: 0;
-      width: min(42%, 36rem);
-      height: 80%;
+      /* What the text's 38% leaves, less the gutters, so the two keep
+         apart at any text size. */
+      width: min(60% - 2 * var(--space-5), 48rem);
+      height: 84%;
       background: var(--figure);
       -webkit-mask: var(--art) right bottom / contain no-repeat;
       mask: var(--art) right bottom / contain no-repeat;
@@ -296,6 +297,35 @@ const breadcrumbLd = Astro.site
        high-density screen. */
     @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
       .lp-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
+    }
+    /* Desktop: the words on one side, the figures on the other, centred in
+       the band and clear of its edges. Two columns of one grid: the text has
+       38 parts in 100 and never less than its longest word, so the plate
+       gives way to the text at any text size. The band is as tall as the
+       text and its margins make it (John, 2026-12-11: the taller band was
+       "just a bit too tall"); the plate runs into those margins. */
+    @media (min-width: 901px) {
+      .lp-hero-inner {
+        --lift: 1.75rem;
+        display: grid;
+        grid-template-columns: minmax(min-content, 38fr) 62fr;
+        column-gap: var(--space-5);
+        align-items: center;
+        max-width: none;
+        padding: var(--lift) var(--space-5) var(--lift) max(var(--space-5), calc((100% - 82rem) / 2 + var(--space-5)));
+      }
+      .lp-hero-text { margin-block: 3.5rem; }
+      .lp-hero-art {
+        position: static;
+        align-self: stretch;
+        justify-self: center;
+        /* No wider than the cut's own pixels allow on a 2x screen. */
+        width: 100%;
+        max-width: 56.25rem;
+        height: auto;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
     }
     @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
 
@@ -350,20 +380,23 @@ const breadcrumbLd = Astro.site
     .comm-cta { display: inline-flex; align-items: center; align-self: flex-start; gap: 0.4rem; margin-top: 0.2rem; font-family: var(--font-ui); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.35em; padding: 0.5rem 0; }
 
     /* Contents: two columns of books, each with its line count, its argument
-       in full and Flaxman's plate. */
+       in full and Flaxman's plate. A row is split in half: the words on the
+       left, the plate centred in the right half (John, 2026-12-10). */
     .book-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 0; }
     /* Two columns: Books 1-12 left, 13-24 right, a light rule between (John, 2026-12-07). */
     .book-list li { padding-right: calc(var(--space-7) / 2); }
     .book-list .bl-right { padding-right: 0; padding-left: calc(var(--space-7) / 2); border-left: 1px solid var(--border); }
-    .book-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem var(--space-5); align-content: start; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
+    .book-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0.25rem var(--space-5); align-content: start; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
     .book-list a:hover { border-top-color: var(--accent); }
     .book-list a:hover .bl-label { color: var(--accent); }
-    .bl-head { grid-column: 1; display: flex; align-items: baseline; gap: 0.75rem; }
+    /* At large text sizes the line count drops under the label, and a long
+       word in the summary breaks, so neither runs into the plate. */
+    .bl-head { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; }
     .bl-label { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
     .bl-meta { font: 500 var(--step--1)/1 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+    .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
     /* The book's plate cut to solid figures: a mask over the figures' colour. */
-    .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 9.5rem; height: 5.75rem; background: var(--hero-figure-iliad); -webkit-mask: var(--art) right top / contain no-repeat; mask: var(--art) right top / contain no-repeat; }
+    .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; height: 10rem; background: var(--hero-figure-iliad); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
     body[data-work="odyssey"] .bl-art { background: var(--hero-figure-odyssey); }
     /* The list stands on a band of the poem's colour, as a book's head does
        (John, 2026-12-10): the plates are light figures on the field, not
@@ -396,21 +429,26 @@ const breadcrumbLd = Astro.site
     .lp-support.support-card p { font-size: 1.0625rem; line-height: 1.55; margin: 0 0 var(--space-4); }
     .lp-support .btn-donate { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: var(--radius-1); }
     @media (max-width: 900px) {
-      /* No room beside the text: the figures stand under it, on the panel's
-         lower edge. */
-      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 0; }
-      .lp-hero-art { position: static; display: block; width: 100%; height: 9rem; margin-top: 1.75rem; }
+      /* No room beside the text: the figures stand under it, the full width
+         of the screen, with field below them (John, 2026-12-11). */
+      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 1.5rem; }
+      .lp-hero-art { position: static; display: block; width: calc(100% + 2 * var(--space-4)); height: 14rem; margin: 1.75rem calc(-1 * var(--space-4)) 0; }
       .book-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; grid-auto-flow: row; }
       .book-list li { padding-right: 0; }
       .book-list .bl-right { padding-left: 0; border-left: 0; }
     }
     @media (max-width: 560px) {
-      .lp-hero-art { height: 7.5rem; margin-top: 1.5rem; }
+      .lp-hero-art { height: 13.25rem; margin-top: 1.5rem; }
       .lp-title { font-size: clamp(3.25rem, 17vw, 4.25rem); }
       .lp-cta-row { gap: 0.5rem; }
       .lp-btn { padding: 0 1.125rem; }
-      .bl-art { width: 6.25rem; height: 4rem; }
-      .book-list a { gap: 0.25rem var(--space-4); }
+      /* On a phone "Book 1" is a heading across the row; under it the summary
+         and the plate stand side by side, each centred on the other
+         (John, 2026-12-11). */
+      .book-list a { grid-template-rows: auto auto; gap: 0.25rem var(--space-4); }
+      .bl-head { grid-column: 1 / -1; }
+      .bl-argument { grid-row: 2; align-self: center; }
+      .bl-art { grid-row: 2; height: 7rem; }
       h2.lp-h { font-size: 1.75rem; margin-top: var(--space-6); padding-top: var(--space-5); margin-bottom: var(--space-4); }
     }
   </style>
@@ -423,7 +461,7 @@ const breadcrumbLd = Astro.site
     <section class="lp-hero">
       <div class="lp-hero-inner">
         <div class="lp-hero-text">
-          <p class="lp-eyebrow">{work.author} · {work.abbr}{heroGreek && <span class="lp-eyebrow-gk" lang="grc" aria-hidden="true">{heroGreek}</span>}</p>
+          <p class="lp-eyebrow">{heroGreek ? <span class="lp-eyebrow-gk" lang="grc">{heroGreek}</span> : `${work.author} · ${work.abbr}`}</p>
           <h1 class="lp-title">{work.title}</h1>
           {work.authenticity && work.authenticity !== 'genuine' && (
             <p class="lp-status">
@@ -431,7 +469,6 @@ const breadcrumbLd = Astro.site
               <span class="lp-status-note">Authorship traditionally doubted — transmitted with {work.author}’s works but widely judged not to be by {work.author}.</span>
             </p>
           )}
-          {work.greekTitle && <p class="lp-greek" lang="grc">{work.greekTitle}</p>}
           {work.period && (
             <p class="lp-period">Traditionally dated to {work.author}’s {work.period} period.</p>
           )}

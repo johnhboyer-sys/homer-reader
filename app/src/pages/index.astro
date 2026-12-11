@@ -278,19 +278,20 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
        figures are flat, so the ground is too.
        By day the fields are full colour and the figures bone; by night the
        fields go nearly black and the figures take a warm and a cool tint.
-       Taller than a banner, shorter than the screen: the next section shows
-       below it on a laptop. Colours are the --hero-* tokens
+       Side by side on a tablet, about half the screen tall; stacked on a
+       desktop and on a phone (below). Colours are the --hero-* tokens
        (shared/styles/global.css), one set for each theme. */
     .hero {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      height: clamp(34rem, 68svh, 42rem);
+      height: clamp(36rem, 80svh, 50rem);
     }
 
     /* ---- a poem's field ---- */
     .epic {
-      /* How tall the figures stand. */
-      --art: min(48%, 20rem);
+      /* How tall the figures stand: half the field, and never so tall that
+         the title page above them has less than 17.5rem. */
+      --art: min(52%, 26rem, calc(100% - 17.5rem));
       position: relative;
       display: flex;
       flex-direction: column;
@@ -441,6 +442,44 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-cta, .epic-cta svg, .epic-verses { transition: none; }
     }
 
+    /* Desktop: the poems stack, each a band with its words on one half and its
+       figures on the other, the Odyssey the mirror of the Iliad. Both bands
+       fit the first screen under the header (4.4rem) when the window is
+       at least 44.4rem tall. The figures stand
+       centred in their half, clear of the band's edges. */
+    @media (min-width: 1000px) {
+      .hero {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+        height: clamp(40rem, calc(100svh - 4.4rem), 58rem);
+      }
+      .epic {
+        --gut: max(var(--space-5), calc((100% - 82rem) / 2 + var(--space-5)));
+        --lift: clamp(1.25rem, 3vh, 1.75rem);
+        align-items: flex-start;
+        justify-content: center;
+        padding: 0 52% 0 var(--gut);
+        text-align: left;
+      }
+      .epic-odyssey { padding: 0 var(--gut) 0 54%; }
+      .epic-art {
+        position: absolute;
+        top: var(--lift);
+        bottom: var(--lift);
+        right: var(--space-5);
+        width: calc(50% - var(--space-5));
+        height: auto;
+        margin: 0;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
+      .epic-odyssey .epic-art { right: auto; left: var(--space-5); }
+      .epic-verses { left: 50%; height: 100%; }
+      .epic-odyssey .epic-verses { left: 0; right: 50%; }
+      /* The hairline between the fields runs across, not down. */
+      .epic-odyssey::before { right: 0; bottom: auto; width: auto; height: 1px; }
+    }
+
     /* On a tall tablet screen the full height would open a gap above the figures. */
     @media (max-width: 999px) {
       .hero { height: clamp(31rem, 52svh, 36rem); }
@@ -453,10 +492,11 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-epigraph { min-height: 6.25rem; }
     }
     @media (max-width: 760px) {
-      /* Stacked: one field over the other, and both fit in the first screen
-         of a phone. */
+      /* Stacked: one field over the other. The figures run the full width of
+         a phone, past the text's margins (John, 2026-12-10), so the second
+         field's figures start below its first screen. */
       .hero { grid-template-columns: 1fr; height: auto; }
-      .epic { --art: 9rem; padding: 1.75rem var(--space-4) 0; }
+      .epic { --art: 13.25rem; padding: 1.75rem var(--space-4) 0; }
       .epic-odyssey::before { display: none; }
       .epic-greek-sub { font-size: 0.75rem; }
       .epic-title { font-size: 2.75rem; margin-top: 0.375rem; }
@@ -464,7 +504,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-epigraph .gk { font-size: 1.1875rem; }
       .epic-epigraph .gloss { font-size: 0.9375rem; }
       .epic-cta { margin-top: 1rem; }
-      .epic-art { margin-top: 1.25rem; }
+      .epic-art { align-self: stretch; width: auto; margin: 1.25rem calc(-1 * var(--space-4)) 0; }
       .epic-verses { height: calc(var(--art) + 0.75rem); padding: 0 var(--space-4) 0.25rem; font-size: 0.75rem; }
     }
     @media (max-width: 760px) {

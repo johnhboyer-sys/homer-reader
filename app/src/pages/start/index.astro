@@ -154,11 +154,15 @@ const jsonLd = {
       .start-art::after { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
     /* The text keeps to the wine field. */
-    @media (min-width: 901px) { .start-hero-inner { padding-right: 40vw; } }
+    @media (min-width: 901px) {
+      .start-hero-inner { padding-right: 40vw; }
+      /* The walkers stand centred in the panel, clear of its edges. */
+      .start-art::after { inset: 1.75rem var(--space-5); -webkit-mask-position: center; mask-position: center; }
+    }
     @media (max-width: 900px) {
       .start-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
       /* Stacked, as on the home page: the sea field under the wine. */
-      .start-art { position: relative; display: block; width: 100%; height: 10rem; border-left: 0; }
+      .start-art { position: relative; display: block; width: 100%; height: 13.5rem; border-left: 0; }
       .start-art::after { inset: 1.25rem var(--space-4) 0; }
     }
 
