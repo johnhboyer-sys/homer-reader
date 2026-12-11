@@ -1,0 +1,108 @@
+---
+// The four paths in (John, 2026-12-08), on the home page since 2026-12-11 in
+// place of the three door cards: he called Start Here "a way better way in".
+// Four columns on a desktop, two on a tablet. On a phone each path is a
+// heading that opens (John, same day: "expandable and collapsable headings
+// on mobile"). The paths are data in lib/start-guide.ts.
+//
+// Each path is a <details>, open in the markup so every stop shows without
+// script. The script below shuts them on a phone. On wider screens it takes
+// the headings out of the tab order and refuses their toggle (a click event
+// is also what Enter, Space and a screen reader send), so a path can never be
+// shut where there is no way shown to open it. Without script every heading
+// opens and shuts its path at any width.
+import { PATHS } from '../lib/start-guide';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section class="paths" aria-labelledby="paths-h">
+  <h2 class="paths-h" id="paths-h">Where to begin</h2>
+  <div class="paths-grid" data-paths>
+    {PATHS.map((p) => (
+      <details class="path" open>
+        <summary>
+          <h3 class="path-who">{p.who}</h3>
+          <span class="path-why">{p.why}</span>
+        </summary>
+        <ol class="path-stops">
+          {p.stops.map((s) => <li><div><a href={`${base}${s.path}`}>{s.title}</a><span>{s.gloss}</span></div></li>)}
+        </ol>
+      </details>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const phone = matchMedia('(max-width: 760px)');
+    const paths = document.querySelectorAll('[data-paths] details');
+    const set = () => paths.forEach((d) => {
+      d.open = !phone.matches;
+      d.querySelector('summary').tabIndex = phone.matches ? 0 : -1;
+    });
+    set();
+    phone.addEventListener('change', set);
+    paths.forEach((d) => d.querySelector('summary').addEventListener('click', (e) => {
+      if (!phone.matches) e.preventDefault();
+    }));
+  })();
+</script>
+
+<style>
+  .paths { padding: var(--space-6) 0 var(--space-7); }
+  .paths-h {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin: 0 0 var(--space-4);
+  }
+  .paths-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+  .path { border-top: 2px solid var(--text); padding-top: var(--space-4); }
+  .path summary { list-style: none; }
+  .path summary::-webkit-details-marker { display: none; }
+  .path-who { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; color: var(--text); margin: 0; }
+  .path-why { display: block; font-family: var(--font-english); font-style: italic; font-size: 1.0625rem; color: var(--text-mid); margin: 0.35rem 0 var(--space-4); }
+  .path-stops { list-style: none; margin: 0; padding: 0; counter-reset: stop; display: grid; gap: var(--space-3); }
+  .path-stops li { counter-increment: stop; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .path-stops li::before { content: counter(stop); font: 600 0.875rem/1.6 var(--font-ui); color: var(--accent); }
+  .path-stops a { font-family: var(--font-english); font-size: 1.0625rem; line-height: 1.35; font-weight: 600; color: var(--text); text-decoration: none; }
+  .path-stops a:hover { color: var(--accent); text-decoration: underline; }
+  .path-stops a:focus-visible, .path summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .path-stops span { display: block; font: 0.875rem/1.4 var(--font-ui); color: var(--text-mid); margin-top: 0.15rem; }
+
+  @media (max-width: 1100px) { .paths-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); } }
+  @media (max-width: 760px) {
+    .paths { padding: var(--space-6) 0; }
+    .paths-grid { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 2px solid var(--text); }
+    .path { padding-top: 0; }
+    /* The heading is the control: a row at least 44px tall, a mark at its end. */
+    .path summary {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-4);
+      padding: var(--space-4) 0;
+    }
+    .path-who, .path-why { grid-column: 1; }
+    .path-why { margin-bottom: 0; }
+    .path summary::after {
+      content: '';
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      width: 0.625rem;
+      height: 0.625rem;
+      margin-right: 0.25rem;
+      border-right: 2px solid var(--text);
+      border-bottom: 2px solid var(--text);
+      transform: translateY(-25%) rotate(45deg);
+      transition: transform 0.15s ease;
+    }
+    .path[open] summary::after { transform: translateY(25%) rotate(-135deg); }
+    .path-stops { padding-bottom: var(--space-5); }
+    .path-stops a { display: inline-block; padding: 0.125rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .path summary::after { transition: none; } }
+</style>
