@@ -6,6 +6,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { render, waitFor } from '@testing-library/svelte';
+import HelpButton from '../components/HelpButton.svelte';
 
 const shell = readFileSync(path.resolve(process.cwd(), 'src/components/ReaderShell.astro'), 'utf8');
 const header = (() => {
@@ -261,9 +263,109 @@ describe('the picker script', () => {
     expect(label()).toBe('Allen 1931 · Butler');
   });
 
+  it('a comparison the Greek view or the Reading posture hides is neither named nor pressed, and is kept', () => {
+    mount();
+    state('trans-state', { id: 'butler' });
+    state('edition-state', { id: 'allen' });
+    state('compare-state', { on: true, left: 'butler', right: 'pope' });
+    state('view-state', { view: 'greek' });
+    expect(label()).toBe('Allen 1931');
+    expect(pressed('[data-view-compare]')).toBe('false');
+    expect(pressed('button[data-view="greek"]')).toBe('true');
+    expect($('.rh-cmp').hidden).toBe(true);
+    // Reading shows the last single translation, without the Greek.
+    state('view-state', { view: 'both' });
+    state('reading-state', { reading: true });
+    expect(label()).toBe('Butler');
+    expect(pressed('button[data-tr="butler"]')).toBe('true');
+    // Back in Scholar the saved comparison is on screen again.
+    state('reading-state', { reading: false });
+    expect(label()).toBe('Butler · Pope');
+    expect(pressed('[data-view-compare]')).toBe('true');
+  });
+
+  it('Compare and a Greek text picked before the island mounts are recorded for it', () => {
+    mount();
+    const pre = () => (window as unknown as { __navPrehydrated: { compare?: unknown; ed?: string; trans?: string } }).__navPrehydrated;
+    $('button[data-ed="allen"]').click();
+    expect(pre().ed).toBe('allen');
+    $('[data-view-compare]').click();
+    expect(pre().compare).toEqual({ on: true });
+    expect(localStorage.getItem('reader-trans-iliad')).toBe('compare');
+    // Allen's is the reference text, which stands beside a comparison.
+    expect(pre().ed).toBe('allen');
+    $('.rh-opt[data-side="right"] button[data-cmp="pope"]').click();
+    expect(pre().compare).toEqual({ on: true, left: '', right: 'pope' });
+    $('button[data-compare="off"]').click();
+    expect(pre().compare).toEqual({ on: false });
+    $('button[data-tr="pope"]').click();
+    expect(pre().compare).toBeUndefined();
+    expect(pre().trans).toBe('pope');
+  });
+
+  it('Compare from the keyboard moves focus to the Left row; Escape returns it to Compare', () => {
+    mount();
+    const cmp = $('[data-view-compare]');
+    cmp.focus();
+    cmp.click();
+    expect($('#rh-texts').hidden).toBe(false);
+    expect(document.activeElement).toBe($('.rh-opt[data-side="left"] button'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect($('#rh-texts').hidden).toBe(true);
+    expect(document.activeElement).toBe(cmp);
+    // Opened from its own button, Escape returns there.
+    $('.rh-pick-btn').click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe($('.rh-pick-btn'));
+  });
+
+  it('run twice on one header, it binds once: one click still opens the menu', () => {
+    mount();
+    new Function(pickerScript[0])();
+    $('.rh-pick-btn').click();
+    expect($('#rh-texts').hidden).toBe(false);
+    expect($('.rh-pick-btn').getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('with editions off the label is the translation alone', () => {
     const off = { ...DATA, editionsOn: false, ref: '', eds: [{ id: '', short: 'Allen 1931' }], fits: {} };
     mount(off);
     expect(label()).toBe('Murray');
+  });
+});
+
+// ── Help, at the foot of Contents ──────────────────────────────────────────
+describe('Help in Contents', () => {
+  it('is not hidden by the stylesheet at desktop width', () => {
+    // happy-dom applies the real global.css, media queries included.
+    const css = readFileSync(path.resolve(process.cwd(), '../shared/styles/global.css'), 'utf8');
+    const happy = (window as unknown as { happyDOM: { setViewport: (v: { width: number; height: number }) => void } }).happyDOM;
+    happy.setViewport({ width: 1440, height: 900 });
+    const sheet = document.createElement('style');
+    sheet.textContent = css;
+    document.head.appendChild(sheet);
+    try {
+      document.body.innerHTML = `<div class="reader-page"><aside class="toc-sidebar">
+        <div class="toc-actions toc-actions-top"><a class="toc-action" href="/search">Search</a></div>
+        <div class="toc-actions toc-actions-bottom"><button type="button" class="toc-action toc-help">Help</button></div>
+      </aside></div>`;
+      // The sheet is live: its desktop rule hides the top band.
+      expect(getComputedStyle($('.toc-actions-top')).display).toBe('none');
+      expect(getComputedStyle($('.toc-actions-bottom')).display).not.toBe('none');
+      expect(getComputedStyle($('.toc-help')).display).not.toBe('none');
+    } finally {
+      sheet.remove();
+      happy.setViewport({ width: 1024, height: 768 });
+    }
+  });
+
+  it('opens the Help window', async () => {
+    // The drawer's handler sends open-help (ReaderShell.astro's module script).
+    expect(shell).toMatch(/querySelector\('\.toc-help'\)\?\.addEventListener\('click'[\s\S]{0,240}new CustomEvent\('open-help'\)/);
+    document.body.innerHTML = '';
+    render(HelpButton);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    window.dispatchEvent(new CustomEvent('open-help'));
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
   });
 });

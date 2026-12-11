@@ -422,8 +422,13 @@
         )).filter((el) => el.offsetParent !== null)
       : [];
   }
+  // Only the phone sheet, and a short window's drawer, hold Tab inside; the
+  // desktop popover under Aa is not modal, and Tab may leave it (John,
+  // 2026-12-11). The query is the complement of global.css's popover gate.
+  const SHEET_QUERY = '(max-width: 690px), (max-height: 500px)';
   function onSettingsKey(e: KeyboardEvent) {
     if (e.key !== 'Tab') return;
+    if (!window.matchMedia?.(SHEET_QUERY).matches) return;
     const f = settingsFocusables();
     if (!f.length) { e.preventDefault(); settingsEl?.focus(); return; }
     const first = f[0], last = f[f.length - 1];
@@ -2867,7 +2872,11 @@
     // guarding every read site (three earlier rounds each found a fresh
     // snap-back from exactly that scattered-guard shape).
     const navPrehydrated = (typeof window !== 'undefined'
-      && (window as unknown as { __navPrehydrated?: { view?: View; trans?: string; reading?: boolean } }).__navPrehydrated) || {};
+      && (window as unknown as { __navPrehydrated?: {
+        view?: View; trans?: string; reading?: boolean;
+        // The header picker (John, 2026-12-11): a comparison, a Greek text.
+        compare?: { on: boolean; left?: string; right?: string }; ed?: string;
+      } }).__navPrehydrated) || {};
 
     // Restore font-size / line-height prefs.
     const savedFs = (() => { try { return localStorage.getItem(FS_KEY); } catch { return null; } })();
@@ -3074,19 +3083,39 @@
     // Order matters: trans (with its own view side effect, mirrored from the
     // qTrans branch above) first, then view — so it always wins regardless
     // of what the trans branch just did to it — then reading.
-    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) {
-      if (!fullLoaded && navPrehydrated.trans !== engSlot?.id) {
-        // Same "don't flash absent overlay content" deferral qTrans uses.
-        deferredQueryTrans = navPrehydrated.trans;
-        if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
-      } else {
-        trans = navPrehydrated.trans;
-        if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
+    // The header picker's Compare (John, 2026-12-11) is a translation pick
+    // of 'compare' with its sides; turned off, it returns to the single
+    // translation picked before it, or else the last one.
+    let preTrans = navPrehydrated.trans;
+    const preCmp = navPrehydrated.compare;
+    if (preCmp && canCompare) {
+      if (preCmp.on) {
+        const known = (id?: string) => !!id && transIds.has(id);
+        if (known(preCmp.left)) { compareLeft = preCmp.left!; if (compareLeft === compareRight) compareRight = otherTrans(compareLeft); }
+        if (known(preCmp.right)) { compareRight = preCmp.right!; if (compareRight === compareLeft) compareLeft = otherTrans(compareRight); }
+        saveCompare();
+        preTrans = 'compare';
+      } else if (!preTrans && (trans === 'compare' || deferredQueryTrans === 'compare')) {
+        preTrans = lastSingle;
       }
     }
-    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
+    if (preTrans && validTrans.has(preTrans)) {
+      if (!fullLoaded && preTrans !== engSlot?.id) {
+        // Same "don't flash absent overlay content" deferral qTrans uses.
+        deferredQueryTrans = preTrans;
+        if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
+      } else {
+        trans = preTrans;
+        if (preTrans !== 'compare') lastSingle = preTrans;
+      }
+    }
+    if (preTrans && validTrans.has(preTrans)) dropLinkTrans(preTrans);
     if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
+    // A Greek text picked in the header before mount: applied once the
+    // edition has settled for the translation and view above, as a pick
+    // after mount would be.
+    if (navPrehydrated.ed) { const preEd = navPrehydrated.ed; tick().then(() => pickEdition(preEd)); }
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // writeReadingUrl) wins; otherwise, opening directly in Reading Mode via a
     // ?loc= deep link or a #book.line hash (initialLoc) lands on the scene
@@ -4543,7 +4572,7 @@
   {/if}
 </div>
 
-<aside class="settings-sidebar" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
+<aside class="settings-sidebar" id="reader-settings" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
   <div class="settings-head">
     <span class="settings-title">Settings</span>
     <button type="button" class="settings-close" on:click={closeSettings} aria-label="Close settings">×</button>

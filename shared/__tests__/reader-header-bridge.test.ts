@@ -9,6 +9,8 @@ import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Reader from '../components/Reader.svelte';
 import { invalidateBookCache, type BookData, type GreekLine } from '../lib/data';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 const line = (n: number): GreekLine => ({ n, text: `Greek line ${n}`, tokens: [{ t: 'Greek', o: 0, k: `key${n}` }] });
 // Line 350 tells the two Greek texts apart: Murray's οἴνοπα, Allen's ἀπείρονα.
@@ -116,6 +118,61 @@ describe('the picker’s set-compare event and the compare-state broadcast', () 
   });
 });
 
+// The header's picker script (ReaderShell.astro), run against a stand-in of
+// its markup before the island mounts, as on a slow page.
+const shellSrc = readFileSync(path.resolve(process.cwd(), '../app/src/components/ReaderShell.astro'), 'utf8');
+const pickerScript = Array.from(shellSrc.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g), (m) => m[1])
+  .find((src) => src.includes("getAttribute('data-picker')"))!;
+const headerStandIn = () => {
+  const data = {
+    work: 'iliad', editionsOn: true, ref: 'allen',
+    eds: [{ id: 'allen', short: 'Allen 1931' }, { id: 'murray-loeb', short: 'Murray 1924–25' }],
+    trs: [{ id: 'murray', short: 'Murray' }, { id: 'butler', short: 'Butler' }, { id: 'pope', short: 'Pope' }],
+    fits: { murray: ['allen', 'murray-loeb'], butler: ['allen'], pope: ['allen'] },
+  };
+  const header = document.createElement('header');
+  header.className = 'page-header rh';
+  header.innerHTML = `<div class="rh-ctl" data-picker='${JSON.stringify(data)}'>
+    <span class="rh-pick"><button type="button" class="rh-pick-btn" aria-expanded="false"><span class="pk-ed"></span><span class="pk-sep"></span><span class="pk-tr"></span></button>
+      <div class="rh-menu" id="rh-texts" hidden>
+        <ul>${data.eds.map((e) => `<li><button type="button" data-ed="${e.id}" aria-pressed="${e.id === 'murray-loeb'}">${e.short}</button></li>`).join('')}</ul>
+        <ul>${data.trs.map((t) => `<li><button type="button" data-tr="${t.id}" aria-pressed="${t.id === 'murray'}">${t.short}</button></li>`).join('')}</ul>
+        <p class="rh-cmp-on"><button type="button" data-compare="on">Compare two translations</button></p>
+        <div class="rh-cmp" hidden>${['left', 'right'].map((side) => `<p class="rh-opt" data-side="${side}">${data.trs.map((t) => `<button type="button" data-cmp="${t.id}" aria-pressed="false">${t.short}</button>`).join('')}</p>`).join('')}</div>
+      </div></span>
+    <div id="nav-view-toggle"><button type="button" data-view="greek">Greek</button><button type="button" data-view="both">Both</button><button type="button" data-view-compare aria-pressed="false">Compare</button></div>
+  </div>`;
+  document.body.appendChild(header);
+  new Function(pickerScript)();
+  return header;
+};
+
+describe('header picks made before the island mounts', () => {
+  afterEach(() => {
+    document.querySelectorAll('header.page-header').forEach((h) => h.remove());
+    delete (window as unknown as { __navPrehydrated?: unknown }).__navPrehydrated;
+  });
+
+  it('Compare clicked before mount ends in compare, with the sides chosen', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const header = headerStandIn();
+    header.querySelector<HTMLButtonElement>('[data-view-compare]')!.click();
+    header.querySelector<HTMLButtonElement>('.rh-opt[data-side="right"] button[data-cmp="pope"]')!.click();
+    const { container } = render(Reader, { props: props() });
+    await waitFor(() => expect(body(container)).toHaveClass('trans-compare'));
+    expect(localStorage.getItem('reader-cmpr-iliad')).toBe('pope');
+  });
+
+  it('a Greek text picked before mount is applied', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const header = headerStandIn();
+    header.querySelector<HTMLButtonElement>('button[data-ed="allen"]')!.click();
+    const { container } = render(Reader, { props: props() });
+    await waitFor(() => expect(greek350(container)).toBe('ἐπ’ ἀπείρονα πόντον'));
+    expect(body(container)).toHaveClass('trans-murray');
+  });
+});
+
 describe('the Aa panel’s rows', () => {
   const row = (label: string) => document.querySelector(`.settings-sidebar [role="group"][aria-label="${label}"]`) as HTMLElement;
   const choice = (label: string, name: string) =>
@@ -184,5 +241,33 @@ describe('the Aa panel’s rows', () => {
     await fireEvent.click(document.body);
     await waitFor(() => expect(document.querySelector('.settings-sidebar')).not.toHaveClass('open'));
     toggle.remove();
+  });
+
+  // The desktop panel is a popover, not a modal sheet (John, 2026-12-11).
+  const openPanel = async () => {
+    render(Reader, { props: props() });
+    await waitFor(() => expect(row('Size')).not.toBeNull());
+    send('toggle-settings', null);
+    await waitFor(() => expect(document.querySelector('.settings-sidebar')).toHaveClass('open'));
+    const last = Array.from(document.querySelectorAll<HTMLButtonElement>('.settings-sidebar button')).at(-1)!;
+    last.focus();
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    last.dispatchEvent(tab);
+    return tab;
+  };
+  const viewport = (sheet: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({
+    matches: q === '(max-width: 690px), (max-height: 500px)' ? sheet : false,
+    media: q, onchange: null, addListener() {}, removeListener() {},
+    addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
+  }) as MediaQueryList);
+
+  it('on a desktop, Tab may leave the Aa panel', async () => {
+    viewport(false);
+    expect((await openPanel()).defaultPrevented).toBe(false);
+  });
+
+  it('on a phone the sheet keeps Tab inside', async () => {
+    viewport(true);
+    expect((await openPanel()).defaultPrevented).toBe(true);
   });
 });

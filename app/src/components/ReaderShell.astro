@@ -548,7 +548,7 @@ const intro =
         <span class="rh-rule rh-rule-tools" aria-hidden="true"></span>
         <!-- Aa opens the text and display settings (Reader.svelte's panel);
              the phone dock's Settings button forwards here. -->
-        <button type="button" class="settings-toggle" aria-label="Aa: text and display settings" aria-expanded="false">
+        <button type="button" class="settings-toggle" aria-label="Aa: text and display settings" aria-expanded="false" aria-controls="reader-settings">
           <span class="settings-icon settings-aa" aria-hidden="true">Aa</span>
         </button>
         <button type="button" class="command-palette-trigger" aria-label="Go to book, scene, or citation" title="Go to book, scene, or citation">
@@ -637,12 +637,16 @@ const intro =
            the Greek Drama Reader's head: one menu with the Greek text and
            the translation, Compare beside the views. Plain script, run as
            soon as the controls exist, so a pick before the reader island
-           hydrates is kept: a translation or view is recorded in
-           __navPrehydrated and its storage key, as the select did. -->
+           hydrates is kept: a translation, view, comparison or Greek text
+           is recorded in __navPrehydrated (a translation also in its storage
+           key, as the select did) for the island to replay on mount. -->
       <script is:inline>
         (function () {
           var ctl = document.querySelector('.page-header .rh-ctl');
-          if (!ctl) return;
+          // Run once per header: a second run would bind every handler twice,
+          // and one click would open the menu and close it again.
+          if (!ctl || ctl.hasAttribute('data-rh-init')) return;
+          ctl.setAttribute('data-rh-init', '');
           var data;
           try { data = JSON.parse(ctl.getAttribute('data-picker') || ''); } catch (e) { return; }
           var each = function (sel, fn, el) { Array.prototype.forEach.call((el || ctl).querySelectorAll(sel), fn); };
@@ -660,15 +664,22 @@ const intro =
             trans: pressed('data-tr') || (data.trs[0] && data.trs[0].id) || '',
             ed: pressed('data-ed'),
             on: false, left: '', right: '',
+            reading: document.documentElement.getAttribute('data-rposture') === 'reading',
           };
+          // The comparison on screen: a saved one waits behind the Greek view
+          // and the Reading posture, which show no two columns.
+          var shownOn = function () { return state.on && state.view !== 'greek' && !state.reading; };
+          // Who opened the menu gets focus back on Escape.
+          var opener = null;
 
           // Open and close: one menu at a time (the Aa panel closes when this
           // opens, and this when it opens); a click outside or Escape closes.
-          var setOpen = function (open) {
+          var setOpen = function (open, from) {
             if (!menu || !btn) return;
             menu.hidden = !open;
             btn.setAttribute('aria-expanded', String(open));
             if (!open) return;
+            opener = from || btn;
             send('close-settings', { focus: false });
             // Hung from the button, the menu may run past the window's right
             // edge on a narrow desktop: move it back in.
@@ -685,7 +696,7 @@ const intro =
               if (e.key !== 'Escape' || menu.hidden) return;
               e.stopImmediatePropagation();
               setOpen(false);
-              btn.focus();
+              (opener || btn).focus();
             });
             window.addEventListener('settings-state', function (e) { if (e.detail && e.detail.open) setOpen(false); });
           }
@@ -698,10 +709,20 @@ const intro =
           };
           var compareOff = function () {
             state.on = false;
+            pre.compare = { on: false };
+            persist('reader-trans-' + data.work, state.trans);
             send('set-compare', { on: false });
           };
+          // On at once in the menu (the island's compare-state confirms it),
+          // so its Left and Right rows are there to move focus to.
           var compareOn = function () {
-            send('set-compare', state.left ? { on: true, left: state.left, right: state.right } : { on: true });
+            var d = state.left ? { on: true, left: state.left, right: state.right } : { on: true };
+            pre.compare = d;
+            persist('reader-trans-' + data.work, 'compare');
+            // Only the reference text stands beside two translations.
+            if (pre.ed && pre.ed !== data.ref) delete pre.ed;
+            send('set-compare', d);
+            state.on = true;
             if (state.view === 'greek') setView('both');
           };
 
@@ -709,7 +730,10 @@ const intro =
             b.addEventListener('click', function () {
               var id = b.getAttribute('data-tr');
               pre.trans = id;
+              delete pre.compare;
               persist('reader-trans-' + data.work, id);
+              // A Greek text picked before that cannot stand beside it goes.
+              if (pre.ed && ((data.fits && data.fits[id]) || []).indexOf(pre.ed) < 0) delete pre.ed;
               state.trans = id;
               state.on = false;
               send('set-trans', { id: id });
@@ -719,10 +743,11 @@ const intro =
           each('button[data-ed]', function (b) {
             b.addEventListener('click', function () {
               if (!data.editionsOn || b.getAttribute('aria-disabled') === 'true') return;
-              send('set-edition', { id: b.getAttribute('data-ed') });
+              pre.ed = b.getAttribute('data-ed');
+              send('set-edition', { id: pre.ed });
             });
           });
-          each('button[data-compare="on"]', function (b) { b.addEventListener('click', compareOn); });
+          each('button[data-compare="on"]', function (b) { b.addEventListener('click', function () { compareOn(); render(); }); });
           each('button[data-compare="off"]', function (b) { b.addEventListener('click', function () { compareOff(); render(); }); });
           each('.rh-opt', function (row) {
             each('button[data-cmp]', function (b) {
@@ -730,48 +755,55 @@ const intro =
                 if (b.getAttribute('aria-disabled') === 'true') return;
                 var d = { on: true, left: state.left, right: state.right };
                 d[row.getAttribute('data-side')] = b.getAttribute('data-cmp');
+                pre.compare = d;
                 send('set-compare', d);
               });
             }, row);
           });
-          // A view word leaves a comparison for the last single translation
-          // and sets that view (as Drama does).
+          // A view word leaves a comparison on screen for the last single
+          // translation and sets that view (as Drama does).
           each('#nav-view-toggle button[data-view]', function (b) {
             b.addEventListener('click', function () {
-              if (state.on) compareOff();
+              if (shownOn()) compareOff();
               setView(b.getAttribute('data-view'));
               render();
             });
           });
-          // Compare: on (from the Greek view, in Both) with the menu open at
-          // its Left and Right rows; pressed again, back to one translation.
+          // Compare: on (from the Greek view, in Both) with the menu open and
+          // focus on its Left row; pressed again, back to one translation.
           if (cmpView) cmpView.addEventListener('click', function (e) {
-            if (state.on) { compareOff(); render(); return; }
+            if (shownOn()) { compareOff(); render(); return; }
             compareOn();
             e.stopPropagation();
-            setOpen(true);
+            render();
+            setOpen(true, cmpView);
+            var first = ctl.querySelector('.rh-opt[data-side="left"] button');
+            if (first) first.focus();
           });
 
+          // What the reader shows: the Reading posture one translation and
+          // no Greek; the Greek view no translation; a comparison two.
           function render() {
-            var greek = state.view === 'greek';
-            var ed = data.editionsOn ? shortOf(data.eds, state.ed) : '';
-            var tr = state.on
+            var greek = !state.reading && state.view === 'greek';
+            var cmpOn = shownOn();
+            var ed = data.editionsOn && !state.reading ? shortOf(data.eds, state.ed) : '';
+            var tr = cmpOn
               ? [shortOf(data.trs, state.left), shortOf(data.trs, state.right)].filter(Boolean).join(' · ')
               : shortOf(data.trs, state.trans);
             if (greek && ed) tr = '';
-            else if (state.on) ed = '';
+            else if (cmpOn) ed = '';
             if (btn) {
               btn.querySelector('.pk-ed').textContent = ed;
               btn.querySelector('.pk-sep').textContent = ed && tr ? ' · ' : '';
               btn.querySelector('.pk-tr').textContent = tr;
             }
-            if (pick) pick.setAttribute('data-view', greek ? 'greek' : state.on ? 'compare' : 'one');
+            if (pick) pick.setAttribute('data-view', greek ? 'greek' : cmpOn ? 'compare' : 'one');
             each('#nav-view-toggle button[data-view]', function (b) {
-              var on = !state.on && b.getAttribute('data-view') === state.view;
+              var on = !cmpOn && b.getAttribute('data-view') === state.view;
               b.classList.toggle('active', on);
               b.setAttribute('aria-pressed', String(on));
             });
-            if (cmpView) cmpView.setAttribute('aria-pressed', String(state.on));
+            if (cmpView) cmpView.setAttribute('aria-pressed', String(cmpOn));
             // The Greek texts the state allows: all in the Greek view, the
             // reference in compare, else those Reader.svelte's bothEditions
             // offers beside the translation.
@@ -780,31 +812,31 @@ const intro =
               var id = b.getAttribute('data-ed');
               if (!data.editionsOn) return;
               b.setAttribute('aria-pressed', String(id === state.ed));
-              var off = !greek && (state.on ? id !== data.ref : fits.indexOf(id) < 0);
+              var off = !greek && (cmpOn ? id !== data.ref : fits.indexOf(id) < 0);
               if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
             });
             each('button[data-tr]', function (b) {
-              b.setAttribute('aria-pressed', String(!state.on && b.getAttribute('data-tr') === state.trans));
+              b.setAttribute('aria-pressed', String(!cmpOn && b.getAttribute('data-tr') === state.trans));
             });
             var on = ctl.querySelector('.rh-cmp-on');
             var cmp = ctl.querySelector('.rh-cmp');
-            if (on) on.hidden = state.on;
-            if (cmp) cmp.hidden = !state.on;
+            if (on) on.hidden = cmpOn;
+            if (cmp) cmp.hidden = !cmpOn;
             each('.rh-opt', function (row) {
               var side = row.getAttribute('data-side');
               var mine = side === 'left' ? state.left : state.right;
               var other = side === 'left' ? state.right : state.left;
               each('button[data-cmp]', function (b) {
                 var id = b.getAttribute('data-cmp');
-                b.setAttribute('aria-pressed', String(state.on && id === mine));
-                if (state.on && id === other) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+                b.setAttribute('aria-pressed', String(cmpOn && id === mine));
+                if (cmpOn && id === other) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
               }, row);
             });
             // Entering or leaving the comparison hides the button just
             // pressed: focus moves to what took its place.
             var f = document.activeElement;
             if (f && menu && menu.contains(f) && f.closest('[hidden]')) {
-              var to = state.on ? cmp && cmp.querySelector('button[aria-pressed="true"]') : on && on.querySelector('button');
+              var to = cmpOn ? cmp && (cmp.querySelector('button[aria-pressed="true"]') || cmp.querySelector('button')) : on && on.querySelector('button');
               if (to) to.focus();
             }
           }
@@ -812,6 +844,7 @@ const intro =
           window.addEventListener('trans-state', function (e) { state.trans = e.detail.id; render(); });
           window.addEventListener('view-state', function (e) { state.view = e.detail.view; render(); });
           window.addEventListener('edition-state', function (e) { state.ed = e.detail.id; render(); });
+          window.addEventListener('reading-state', function (e) { state.reading = !!e.detail.reading; render(); });
           window.addEventListener('compare-state', function (e) {
             state.on = !!e.detail.on;
             state.left = e.detail.left || '';
@@ -1523,7 +1556,7 @@ const intro =
       <svg width="20" height="17" viewBox="0 0 20 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2C8.2 1.9 5.2 1.4 1.5 1.6v12c3.7-.2 6.7.3 8.5 1.6 1.8-1.3 4.8-1.8 8.5-1.6v-12c-3.7-.2-6.7.3-8.5 1.6z"/><path d="M10 3.2v12"/></svg>
       <span>Reader</span>
     </button>
-    <button type="button" class="dock-btn" data-dock="settings" aria-expanded="false">
+    <button type="button" class="dock-btn" data-dock="settings" aria-controls="reader-settings" aria-expanded="false">
       <svg width="20" height="16" viewBox="0 0 18 14" aria-hidden="true" fill="currentColor"><rect x="1" y="0" width="16" height="1.5" rx="0.75"/><circle cx="5.5" cy="0.75" r="2.5"/><rect x="1" y="6.25" width="16" height="1.5" rx="0.75"/><circle cx="12.5" cy="7" r="2.5"/><rect x="1" y="12.5" width="16" height="1.5" rx="0.75"/><circle cx="7.5" cy="13.25" r="2.5"/></svg>
       <span>Settings</span>
     </button>
