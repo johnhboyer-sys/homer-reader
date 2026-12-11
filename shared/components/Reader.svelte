@@ -174,6 +174,35 @@
     if (known(d.right)) { compareRight = d.right!; if (compareRight === compareLeft) compareLeft = otherTrans(compareRight); }
     saveCompare(); setTrans('compare');
   }
+  // The header picker's clicks before mount (ReaderShell.astro), replayed
+  // by onMount once the URL and storage are restored. A `same` action came
+  // from the click before it: the Greek text settles once per click, as the
+  // reactive syncEdition does after mount. A ?trans= still loading is the
+  // translation they start from (and "One translation" returns to); the
+  // result defers again as that one did, so no absent column flashes.
+  type PreAction = ({ type: 'trans'; id: string } | { type: 'view'; view: View } | { type: 'edition'; id: string }
+    | { type: 'compare'; on: boolean } | { type: 'side'; side: 0 | 1; id: string }) & { same?: boolean };
+  function replayPrehydrated(actions: PreAction[], validTrans: Set<string>) {
+    const before = deferredQueryTrans || trans;
+    const wasDeferred = !!deferredQueryTrans;
+    if (wasDeferred) {
+      trans = deferredQueryTrans;
+      deferredQueryTrans = '';
+      if (trans !== 'compare') lastSingle = trans;
+    }
+    actions.forEach((a, i) => {
+      if (a.type === 'trans') { if (validTrans.has(a.id) && a.id !== 'compare') setTrans(a.id); }
+      else if (a.type === 'view') { if (a.view === 'greek' || a.view === 'both' || a.view === 'english') void setView(a.view); }
+      else if (a.type === 'edition') pickEdition(a.id);
+      else if (a.type === 'compare') setCompare({ on: a.on });
+      else if (a.type === 'side') setCompare(a.side === 0 ? { on: true, left: a.id } : { on: true, right: a.id });
+      if (edReady && !actions[i + 1]?.same) syncEdition(trans, view);
+    });
+    if (!fullLoaded && trans !== engSlot?.id && (wasDeferred || trans !== before)) {
+      deferredQueryTrans = trans;
+      trans = engSlot?.id ?? translations[0]?.id ?? trans;
+    }
+  }
 
   // Client-hydrate helper: refill each Greek line's stripped `tokens` array from
   // the server-rendered token spans (`<span class="tok" data-k data-o>surface</span>`)
@@ -424,11 +453,12 @@
   }
   // Only the phone sheet, and a short window's drawer, hold Tab inside; the
   // desktop popover under Aa is not modal, and Tab may leave it (John,
-  // 2026-12-11). The query is the complement of global.css's popover gate.
-  const SHEET_QUERY = '(max-width: 690px), (max-height: 500px)';
+  // 2026-12-11). The same text as global.css's popover gate, whose
+  // complement (`not all and` it) is the sheet: one boundary, no gap.
+  const POPOVER_QUERY = '(min-width: 691px) and (min-height: 501px)';
   function onSettingsKey(e: KeyboardEvent) {
     if (e.key !== 'Tab') return;
-    if (!window.matchMedia?.(SHEET_QUERY).matches) return;
+    if (window.matchMedia?.(POPOVER_QUERY).matches) return;
     const f = settingsFocusables();
     if (!f.length) { e.preventDefault(); settingsEl?.focus(); return; }
     const first = f[0], last = f[f.length - 1];
@@ -2874,8 +2904,8 @@
     const navPrehydrated = (typeof window !== 'undefined'
       && (window as unknown as { __navPrehydrated?: {
         view?: View; trans?: string; reading?: boolean;
-        // The header picker (John, 2026-12-11): a comparison, a Greek text.
-        compare?: { on: boolean; left?: string; right?: string }; ed?: string;
+        // The header picker's clicks, in order (John, 2026-12-11).
+        actions?: PreAction[];
       } }).__navPrehydrated) || {};
 
     // Restore font-size / line-height prefs.
@@ -3083,39 +3113,29 @@
     // Order matters: trans (with its own view side effect, mirrored from the
     // qTrans branch above) first, then view — so it always wins regardless
     // of what the trans branch just did to it — then reading.
-    // The header picker's Compare (John, 2026-12-11) is a translation pick
-    // of 'compare' with its sides; turned off, it returns to the single
-    // translation picked before it, or else the last one.
-    let preTrans = navPrehydrated.trans;
-    const preCmp = navPrehydrated.compare;
-    if (preCmp && canCompare) {
-      if (preCmp.on) {
-        const known = (id?: string) => !!id && transIds.has(id);
-        if (known(preCmp.left)) { compareLeft = preCmp.left!; if (compareLeft === compareRight) compareRight = otherTrans(compareLeft); }
-        if (known(preCmp.right)) { compareRight = preCmp.right!; if (compareRight === compareLeft) compareLeft = otherTrans(compareRight); }
-        saveCompare();
-        preTrans = 'compare';
-      } else if (!preTrans && (trans === 'compare' || deferredQueryTrans === 'compare')) {
-        preTrans = lastSingle;
+    // The header picker (John, 2026-12-11) records every pick in click order
+    // (__navPrehydrated.actions); they replay here through the reader's own
+    // functions, so the page ends where the same clicks after mount would
+    // end. The queue carries the translation and view picks too, so when
+    // present it stands in for the .trans/.view replay below.
+    const preActions = Array.isArray(navPrehydrated.actions) ? navPrehydrated.actions : [];
+    if (preActions.length) {
+      replayPrehydrated(preActions, validTrans);
+    } else {
+      if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) {
+        if (!fullLoaded && navPrehydrated.trans !== engSlot?.id) {
+          // Same "don't flash absent overlay content" deferral qTrans uses.
+          deferredQueryTrans = navPrehydrated.trans;
+          if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
+        } else {
+          trans = navPrehydrated.trans;
+          if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
+        }
       }
+      if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
+      if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     }
-    if (preTrans && validTrans.has(preTrans)) {
-      if (!fullLoaded && preTrans !== engSlot?.id) {
-        // Same "don't flash absent overlay content" deferral qTrans uses.
-        deferredQueryTrans = preTrans;
-        if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
-      } else {
-        trans = preTrans;
-        if (preTrans !== 'compare') lastSingle = preTrans;
-      }
-    }
-    if (preTrans && validTrans.has(preTrans)) dropLinkTrans(preTrans);
-    if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
-    // A Greek text picked in the header before mount: applied once the
-    // edition has settled for the translation and view above, as a pick
-    // after mount would be.
-    if (navPrehydrated.ed) { const preEd = navPrehydrated.ed; tick().then(() => pickEdition(preEd)); }
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // writeReadingUrl) wins; otherwise, opening directly in Reading Mode via a
     // ?loc= deep link or a #book.line hash (initialLoc) lands on the scene

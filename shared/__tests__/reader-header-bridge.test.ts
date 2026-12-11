@@ -35,6 +35,8 @@ const props = () => ({ work: 'iliad', bookNum: 1, bookData: book(1, true), editi
 const greek350 = (c: HTMLElement) => c.querySelector('#L1-350 .line-text')?.textContent ?? null;
 const body = (c: HTMLElement) => c.querySelector('.reader-body')!;
 const send = (name: string, detail: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
+// global.css's gate for the desktop Aa popover (and the header's one line).
+const POPOVER = '(min-width: 691px) and (min-height: 501px)';
 
 beforeEach(() => {
   localStorage.clear();
@@ -129,7 +131,11 @@ const headerStandIn = () => {
     eds: [{ id: 'allen', short: 'Allen 1931' }, { id: 'murray-loeb', short: 'Murray 1924–25' }],
     trs: [{ id: 'murray', short: 'Murray' }, { id: 'butler', short: 'Butler' }, { id: 'pope', short: 'Pope' }],
     fits: { murray: ['allen', 'murray-loeb'], butler: ['allen'], pope: ['allen'] },
+    cmp: ['murray', 'butler'],
   };
+  // An earlier test's header, gone from the page, still listens: close its
+  // menu so its Escape handler stands aside.
+  window.dispatchEvent(new CustomEvent('settings-state', { detail: { open: true } }));
   const header = document.createElement('header');
   header.className = 'page-header rh';
   header.innerHTML = `<div class="rh-ctl" data-picker='${JSON.stringify(data)}'>
@@ -138,9 +144,9 @@ const headerStandIn = () => {
         <ul>${data.eds.map((e) => `<li><button type="button" data-ed="${e.id}" aria-pressed="${e.id === 'murray-loeb'}">${e.short}</button></li>`).join('')}</ul>
         <ul>${data.trs.map((t) => `<li><button type="button" data-tr="${t.id}" aria-pressed="${t.id === 'murray'}">${t.short}</button></li>`).join('')}</ul>
         <p class="rh-cmp-on"><button type="button" data-compare="on">Compare two translations</button></p>
-        <div class="rh-cmp" hidden>${['left', 'right'].map((side) => `<p class="rh-opt" data-side="${side}">${data.trs.map((t) => `<button type="button" data-cmp="${t.id}" aria-pressed="false">${t.short}</button>`).join('')}</p>`).join('')}</div>
+        <div class="rh-cmp" hidden>${['left', 'right'].map((side) => `<p class="rh-opt" data-side="${side}">${data.trs.map((t) => `<button type="button" data-cmp="${t.id}" aria-pressed="false">${t.short}</button>`).join('')}</p>`).join('')}<p class="rh-cmp-off"><button type="button" data-compare="off">One translation</button></p></div>
       </div></span>
-    <div id="nav-view-toggle"><button type="button" data-view="greek">Greek</button><button type="button" data-view="both">Both</button><button type="button" data-view-compare aria-pressed="false">Compare</button></div>
+    <div id="nav-view-toggle"><button type="button" data-view="greek">Greek</button><button type="button" data-view="both">Both</button><button type="button" data-view="english">English</button><button type="button" data-view-compare aria-pressed="false">Compare</button></div>
   </div>`;
   document.body.appendChild(header);
   new Function(pickerScript)();
@@ -161,6 +167,89 @@ describe('header picks made before the island mounts', () => {
     const { container } = render(Reader, { props: props() });
     await waitFor(() => expect(body(container)).toHaveClass('trans-compare'));
     expect(localStorage.getItem('reader-cmpr-iliad')).toBe('pope');
+  });
+
+  // Finding 1 (Codex re-check, 2026-12-11): Compare before mount must not
+  // overwrite the single translation "One translation" returns to.
+  it('Butler saved, Compare before mount: after mount, One translation returns to Butler', async () => {
+    localStorage.setItem('reader-view', 'both');
+    localStorage.setItem('reader-trans-iliad', 'butler');
+    const header = headerStandIn();
+    header.querySelector<HTMLButtonElement>('[data-view-compare]')!.click();
+    expect(localStorage.getItem('reader-trans-iliad')).toBe('butler');
+    const { container } = render(Reader, { props: props() });
+    await waitFor(() => expect(body(container)).toHaveClass('trans-compare'));
+    header.querySelector<HTMLButtonElement>('button[data-compare="off"]')!.click();
+    await waitFor(() => expect(body(container)).toHaveClass('trans-butler'));
+  });
+
+  // Finding 7: open Compare from the keyboard before mount, choose both
+  // sides, then mount: the pair on screen is the one chosen, and Escape
+  // still returns focus to Compare.
+  it('Compare from the keyboard before mount, both sides chosen: that pair after mount, Escape back to Compare', async () => {
+    localStorage.setItem('reader-view', 'both');
+    const header = headerStandIn();
+    const cmp = header.querySelector<HTMLButtonElement>('[data-view-compare]')!;
+    cmp.focus();
+    cmp.click();
+    const left = (id: string) => header.querySelector<HTMLButtonElement>(`.rh-opt[data-side="left"] button[data-cmp="${id}"]`)!;
+    const right = (id: string) => header.querySelector<HTMLButtonElement>(`.rh-opt[data-side="right"] button[data-cmp="${id}"]`)!;
+    // Focus is on the Left side chosen (Murray, the default).
+    expect(document.activeElement).toBe(left('murray'));
+    left('pope').click();
+    right('murray').click();
+    const { container } = render(Reader, { props: props() });
+    await waitFor(() => expect(body(container)).toHaveClass('trans-compare'));
+    const labels = () => Array.from(container.querySelectorAll('.col-label'), (e) => e.textContent ?? '');
+    await waitFor(() => expect(labels().length).toBeGreaterThanOrEqual(2));
+    expect(labels()[0]).toMatch(/^Pope/);
+    expect(labels()[1]).toMatch(/^Murray/);
+    expect(localStorage.getItem('reader-cmpl-iliad')).toBe('pope');
+    expect(localStorage.getItem('reader-cmpr-iliad')).toBe('murray');
+    right('murray').focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(header.querySelector<HTMLElement>('#rh-texts')!.hidden).toBe(true);
+    expect(document.activeElement).toBe(cmp);
+  });
+
+  // Finding 2: picks replay in click order, through the pairing rules. With
+  // ?view=greek&trans=butler&ed=allen, Murray's Greek then Both: what the
+  // same two clicks give after mount is what they give before it.
+  const greekThenBoth = async (beforeMount: boolean) => {
+    window.history.replaceState(null, '', '/iliad/book/1?view=greek&trans=butler&ed=allen');
+    const header = headerStandIn();
+    const click = () => {
+      header.querySelector<HTMLButtonElement>('button[data-ed="murray-loeb"]')!.click();
+      header.querySelector<HTMLButtonElement>('button[data-view="both"]')!.click();
+    };
+    if (beforeMount) click();
+    const r = render(Reader, { props: props() });
+    if (!beforeMount) {
+      await waitFor(() => expect(r.container.querySelector('.reader-body')).toHaveClass('view-greek'));
+      await waitFor(() => expect(greek350(r.container)).toBe('ἐπ’ ἀπείρονα πόντον'));
+      click();
+    }
+    await waitFor(() => expect(r.container.querySelector('.reader-body')).not.toHaveClass('view-greek'));
+    await new Promise((res) => setTimeout(res, 20));
+    await waitFor(() => expect(greek350(r.container)).not.toBeNull());
+    const b = body(r.container);
+    const out = {
+      trans: Array.from(b.classList).find((c) => /^trans-/.test(c)),
+      view: Array.from(b.classList).find((c) => /^view-/.test(c)),
+      greek: greek350(r.container),
+    };
+    r.unmount();
+    header.remove();
+    delete (window as unknown as { __navPrehydrated?: unknown }).__navPrehydrated;
+    localStorage.clear();
+    return out;
+  };
+  it('a Greek text then a view, picked before mount, end as the same clicks after mount do', async () => {
+    const after = await greekThenBoth(false);
+    // After mount: Butler stays, and Both brings back Allen's Greek beside it.
+    expect(after).toEqual({ trans: 'trans-butler', view: 'view-both', greek: 'ἐπ’ ἀπείρονα πόντον' });
+    const before = await greekThenBoth(true);
+    expect(before).toEqual(after);
   });
 
   it('a Greek text picked before mount is applied', async () => {
@@ -256,7 +345,7 @@ describe('the Aa panel’s rows', () => {
     return tab;
   };
   const viewport = (sheet: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({
-    matches: q === '(max-width: 690px), (max-height: 500px)' ? sheet : false,
+    matches: q === POPOVER ? !sheet : false,
     media: q, onchange: null, addListener() {}, removeListener() {},
     addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
   }) as MediaQueryList);
@@ -269,5 +358,17 @@ describe('the Aa panel’s rows', () => {
   it('on a phone the sheet keeps Tab inside', async () => {
     viewport(true);
     expect((await openPanel()).defaultPrevented).toBe(true);
+  });
+
+  // Finding 6: one boundary. The Tab rule asks the very query the stylesheet
+  // gates the popover on, and the stylesheet's sheet rule is its complement,
+  // so no fractional size (500.5px tall) is neither.
+  it('the popover gate, its complement and the Tab rule share one query', () => {
+    const reader = readFileSync(path.resolve(process.cwd(), 'components/Reader.svelte'), 'utf8');
+    const css = readFileSync(path.resolve(process.cwd(), 'styles/global.css'), 'utf8');
+    expect(reader).toContain(`const POPOVER_QUERY = '${POPOVER}';`);
+    expect(css).toContain(`@media ${POPOVER} {\n  .page-header.rh { min-height: 3.4rem;`);
+    expect(css).toContain(`@media not all and ${POPOVER} {\n  .reader-page .settings-body :is(.settings-trans, .settings-compact-only) { display: block; }`);
+    expect(css).not.toMatch(/@media \(min-width: 691px\) and \(max-height: 500px\)/);
   });
 });

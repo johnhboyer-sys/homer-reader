@@ -284,23 +284,93 @@ describe('the picker script', () => {
     expect(pressed('[data-view-compare]')).toBe('true');
   });
 
-  it('Compare and a Greek text picked before the island mounts are recorded for it', () => {
+  it('picks before the island mounts go on one queue, in click order', () => {
+    localStorage.setItem('reader-trans-iliad', 'butler');
     mount();
-    const pre = () => (window as unknown as { __navPrehydrated: { compare?: unknown; ed?: string; trans?: string } }).__navPrehydrated;
+    const pre = () => (window as unknown as { __navPrehydrated: { actions?: unknown[]; trans?: string; view?: string } }).__navPrehydrated;
     $('button[data-ed="allen"]').click();
-    expect(pre().ed).toBe('allen');
     $('[data-view-compare]').click();
-    expect(pre().compare).toEqual({ on: true });
-    expect(localStorage.getItem('reader-trans-iliad')).toBe('compare');
-    // Allen's is the reference text, which stands beside a comparison.
-    expect(pre().ed).toBe('allen');
-    $('.rh-opt[data-side="right"] button[data-cmp="pope"]').click();
-    expect(pre().compare).toEqual({ on: true, left: '', right: 'pope' });
+    // Compare writes no translation key: the saved single one stays for
+    // "One translation" to return to.
+    expect(localStorage.getItem('reader-trans-iliad')).toBe('butler');
+    $('.rh-opt[data-side="left"] button[data-cmp="pope"]').click();
+    $('.rh-opt[data-side="right"] button[data-cmp="murray"]').click();
     $('button[data-compare="off"]').click();
-    expect(pre().compare).toEqual({ on: false });
+    $('button[data-view="greek"]').click();
     $('button[data-tr="pope"]').click();
-    expect(pre().compare).toBeUndefined();
+    expect(pre().actions).toEqual([
+      { type: 'edition', id: 'allen' },
+      { type: 'compare', on: true },
+      { type: 'side', side: 0, id: 'pope' },
+      { type: 'side', side: 1, id: 'murray' },
+      { type: 'compare', on: false },
+      { type: 'view', view: 'greek' },
+      { type: 'trans', id: 'pope' },
+    ]);
+    // The translation and view fields and keys, as before.
     expect(pre().trans).toBe('pope');
+    expect(pre().view).toBe('greek');
+    expect(localStorage.getItem('reader-trans-iliad')).toBe('pope');
+  });
+
+  it('one click’s second action is marked as the same click', () => {
+    document.documentElement.setAttribute('data-rview', 'greek');
+    mount();
+    const pre = () => (window as unknown as { __navPrehydrated: { actions?: unknown[] } }).__navPrehydrated;
+    $('[data-view-compare]').click();
+    $('button[data-view="english"]').click();
+    expect(pre().actions).toEqual([
+      { type: 'compare', on: true },
+      { type: 'view', view: 'both', same: true },
+      { type: 'compare', on: false },
+      { type: 'view', view: 'english', same: true },
+    ]);
+  });
+
+  it('a comparison started before mount names both sides, and each side pick keeps the other', () => {
+    mount();
+    $('[data-view-compare]').click();
+    expect(label()).toBe('Murray · Butler');
+    $('.rh-opt[data-side="left"] button[data-cmp="pope"]').click();
+    expect(label()).toBe('Pope · Butler');
+    $('.rh-opt[data-side="right"] button[data-cmp="murray"]').click();
+    expect(label()).toBe('Pope · Murray');
+    expect(pressed('.rh-opt[data-side="left"] button[data-cmp="pope"]')).toBe('true');
+    expect(pressed('.rh-opt[data-side="right"] button[data-cmp="murray"]')).toBe('true');
+  });
+
+  it('a saved pair is the one shown before mount', () => {
+    localStorage.setItem('reader-cmpl-iliad', 'pope');
+    localStorage.setItem('reader-cmpr-iliad', 'murray');
+    mount();
+    $('[data-view-compare]').click();
+    expect(label()).toBe('Pope · Murray');
+  });
+
+  it('Reading offers no Compare in the menu, and keeps a saved pair for Scholar', () => {
+    mount();
+    state('compare-state', { on: true, left: 'butler', right: 'pope' });
+    state('reading-state', { reading: true });
+    expect($('.rh-cmp-on').hidden).toBe(true);
+    expect($('.rh-cmp').hidden).toBe(true);
+    state('compare-state', { on: false, left: 'butler', right: 'pope' });
+    expect($('.rh-cmp-on').hidden).toBe(true);
+    state('reading-state', { reading: false });
+    expect($('.rh-cmp-on').hidden).toBe(false);
+    state('compare-state', { on: true, left: 'butler', right: 'pope' });
+    expect(label()).toBe('Butler · Pope');
+  });
+
+  it('Compare from the keyboard focuses the Left side chosen, never an unavailable one', () => {
+    mount();
+    // Murray saved on the right: Murray is unavailable on the left.
+    state('compare-state', { on: false, left: 'butler', right: 'murray' });
+    const cmp = $('[data-view-compare]');
+    cmp.focus();
+    cmp.click();
+    const f = document.activeElement as HTMLElement;
+    expect(f).toBe($('.rh-opt[data-side="left"] button[data-cmp="butler"]'));
+    expect(f.getAttribute('aria-disabled')).toBeNull();
   });
 
   it('Compare from the keyboard moves focus to the Left row; Escape returns it to Compare', () => {
@@ -309,7 +379,7 @@ describe('the picker script', () => {
     cmp.focus();
     cmp.click();
     expect($('#rh-texts').hidden).toBe(false);
-    expect(document.activeElement).toBe($('.rh-opt[data-side="left"] button'));
+    expect(document.activeElement).toBe($('.rh-opt[data-side="left"] button[aria-pressed="true"]'));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect($('#rh-texts').hidden).toBe(true);
     expect(document.activeElement).toBe(cmp);

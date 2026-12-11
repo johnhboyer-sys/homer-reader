@@ -5514,10 +5514,12 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   .reader-page .reader-controls .rc-ed-select { display: none; }
   :root:not([data-rview="greek"]):not([data-rposture]) .reader-page .reader-body:not(.view-greek):not(.trans-compare):not(.reading-mode) .reader-controls { display: none; }
 }
-/* A short window (wider than a phone, 500px tall or less) has no control
-   row: its Settings drawer carries View, Translation and Compare, as a
-   phone's sheet does. The complement of the gate above. */
-@media (min-width: 691px) and (max-height: 500px) {
+/* Wherever the gate above does not hold (a phone, or a window under 501px
+   tall) there is no control row: the Settings sheet or drawer carries View,
+   Translation and Compare. Written as `not all and` the gate's own text, so
+   no fractional size falls between the two; Reader.svelte's POPOVER_QUERY,
+   which decides whether Tab is held, is the same text. */
+@media not all and (min-width: 691px) and (min-height: 501px) {
   .reader-page .settings-body :is(.settings-trans, .settings-compact-only) { display: block; }
 }
 /* Two lines (691-1023px): panels and tools above; picker, views and

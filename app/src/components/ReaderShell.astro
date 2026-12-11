@@ -162,6 +162,12 @@ const pickerData = {
   trs: pickerTrs.map((t) => ({ id: t.id, short: t.short })),
   fits: Object.fromEntries(navTranslations.map((t) => [t.id,
     pickEds.filter((e) => fitsState(work, { trans: t.id, view: 'both' }, e.id) || !!e.pairs?.length).map((e) => e.id)])),
+  // Reader.svelte's default comparison (compareLeft/compareRight), shown
+  // before the island mounts when none is saved.
+  cmp: [
+    navTranslations.find((t) => t.slot === 'english')?.id ?? navTranslations[0]?.id ?? '',
+    navTranslations.find((t) => t.slot !== 'english')?.id ?? navTranslations[1]?.id ?? '',
+  ],
 };
 const ssrPickEd = pickerEds.find((e) => e.id === (ssrEdition ?? ''))?.short ?? '';
 const ssrPickTr = trShort(navDefaultTransId ?? '');
@@ -637,9 +643,10 @@ const intro =
            the Greek Drama Reader's head: one menu with the Greek text and
            the translation, Compare beside the views. Plain script, run as
            soon as the controls exist, so a pick before the reader island
-           hydrates is kept: a translation, view, comparison or Greek text
-           is recorded in __navPrehydrated (a translation also in its storage
-           key, as the select did) for the island to replay on mount. -->
+           hydrates is kept: each pick goes, in click order, on
+           __navPrehydrated.actions for the island to replay on mount (a
+           translation and a view also in __navPrehydrated.trans/.view and
+           their storage keys, as before). -->
       <script is:inline>
         (function () {
           var ctl = document.querySelector('.page-header .rh-ctl');
@@ -651,6 +658,11 @@ const intro =
           try { data = JSON.parse(ctl.getAttribute('data-picker') || ''); } catch (e) { return; }
           var each = function (sel, fn, el) { Array.prototype.forEach.call((el || ctl).querySelectorAll(sel), fn); };
           var pre = window.__navPrehydrated || (window.__navPrehydrated = {});
+          var actions = pre.actions || (pre.actions = []);
+          // A later action of the same click is marked `same`: the island
+          // replays one click's actions as one change, as it takes them after
+          // mount.
+          var act = function (a, same) { if (same) a.same = true; actions.push(a); };
           var persist = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
           var send = function (name, detail) { window.dispatchEvent(new CustomEvent(name, { detail: detail })); };
           var shortOf = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].short; return ''; };
@@ -666,6 +678,14 @@ const intro =
             on: false, left: '', right: '',
             reading: document.documentElement.getAttribute('data-rposture') === 'reading',
           };
+          // The pair the island will restore (its saved keys, else its
+          // default), so a comparison started before mount shows both sides.
+          var other = function (id) { for (var i = 0; i < data.trs.length; i++) if (data.trs[i].id !== id) return data.trs[i].id; return id; };
+          var saved = function (k) { try { var v = localStorage.getItem(k); return shortOf(data.trs, v) ? v : ''; } catch (e) { return ''; } };
+          var cmp = data.cmp || [];
+          state.left = saved('reader-cmpl-' + data.work) || cmp[0] || (data.trs[0] && data.trs[0].id) || '';
+          state.right = saved('reader-cmpr-' + data.work) || cmp[1] || other(state.left);
+          if (state.left === state.right) state.right = other(state.left);
           // The comparison on screen: a saved one waits behind the Greek view
           // and the Reading posture, which show no two columns.
           var shownOn = function () { return state.on && state.view !== 'greek' && !state.reading; };
@@ -701,39 +721,35 @@ const intro =
             window.addEventListener('settings-state', function (e) { if (e.detail && e.detail.open) setOpen(false); });
           }
 
-          var setView = function (v) {
+          var setView = function (v, same) {
             pre.view = v;
             persist('reader-view', v);
             state.view = v;
+            act({ type: 'view', view: v }, same);
             send('set-view', { view: v });
           };
+          // Compare on and off write no translation key: the island keeps the
+          // last single translation, which "One translation" returns to.
           var compareOff = function () {
             state.on = false;
-            pre.compare = { on: false };
-            persist('reader-trans-' + data.work, state.trans);
+            act({ type: 'compare', on: false });
             send('set-compare', { on: false });
           };
           // On at once in the menu (the island's compare-state confirms it),
           // so its Left and Right rows are there to move focus to.
           var compareOn = function () {
-            var d = state.left ? { on: true, left: state.left, right: state.right } : { on: true };
-            pre.compare = d;
-            persist('reader-trans-' + data.work, 'compare');
-            // Only the reference text stands beside two translations.
-            if (pre.ed && pre.ed !== data.ref) delete pre.ed;
-            send('set-compare', d);
+            act({ type: 'compare', on: true });
+            send('set-compare', { on: true });
             state.on = true;
-            if (state.view === 'greek') setView('both');
+            if (state.view === 'greek') setView('both', true);
           };
 
           each('button[data-tr]', function (b) {
             b.addEventListener('click', function () {
               var id = b.getAttribute('data-tr');
               pre.trans = id;
-              delete pre.compare;
               persist('reader-trans-' + data.work, id);
-              // A Greek text picked before that cannot stand beside it goes.
-              if (pre.ed && ((data.fits && data.fits[id]) || []).indexOf(pre.ed) < 0) delete pre.ed;
+              act({ type: 'trans', id: id });
               state.trans = id;
               state.on = false;
               send('set-trans', { id: id });
@@ -743,8 +759,9 @@ const intro =
           each('button[data-ed]', function (b) {
             b.addEventListener('click', function () {
               if (!data.editionsOn || b.getAttribute('aria-disabled') === 'true') return;
-              pre.ed = b.getAttribute('data-ed');
-              send('set-edition', { id: pre.ed });
+              var id = b.getAttribute('data-ed');
+              act({ type: 'edition', id: id });
+              send('set-edition', { id: id });
             });
           });
           each('button[data-compare="on"]', function (b) { b.addEventListener('click', function () { compareOn(); render(); }); });
@@ -753,10 +770,15 @@ const intro =
             each('button[data-cmp]', function (b) {
               b.addEventListener('click', function () {
                 if (b.getAttribute('aria-disabled') === 'true') return;
-                var d = { on: true, left: state.left, right: state.right };
-                d[row.getAttribute('data-side')] = b.getAttribute('data-cmp');
-                pre.compare = d;
-                send('set-compare', d);
+                var id = b.getAttribute('data-cmp');
+                var left = row.getAttribute('data-side') === 'left';
+                act({ type: 'side', side: left ? 0 : 1, id: id });
+                // The two sides never the same, as in the island.
+                if (left) { state.left = id; if (state.right === id) state.right = other(id); }
+                else { state.right = id; if (state.left === id) state.left = other(id); }
+                state.on = true;
+                send('set-compare', { on: true, left: state.left, right: state.right });
+                render();
               });
             }, row);
           });
@@ -764,20 +786,23 @@ const intro =
           // translation and sets that view (as Drama does).
           each('#nav-view-toggle button[data-view]', function (b) {
             b.addEventListener('click', function () {
-              if (shownOn()) compareOff();
-              setView(b.getAttribute('data-view'));
+              var leaving = shownOn();
+              if (leaving) compareOff();
+              setView(b.getAttribute('data-view'), leaving);
               render();
             });
           });
           // Compare: on (from the Greek view, in Both) with the menu open and
-          // focus on its Left row; pressed again, back to one translation.
+          // focus on its Left row (the side chosen, else the first one free);
+          // pressed again, back to one translation.
           if (cmpView) cmpView.addEventListener('click', function (e) {
             if (shownOn()) { compareOff(); render(); return; }
             compareOn();
             e.stopPropagation();
             render();
             setOpen(true, cmpView);
-            var first = ctl.querySelector('.rh-opt[data-side="left"] button');
+            var row = ctl.querySelector('.rh-opt[data-side="left"]');
+            var first = row && (row.querySelector('button[aria-pressed="true"]') || row.querySelector('button:not([aria-disabled="true"])'));
             if (first) first.focus();
           });
 
@@ -820,7 +845,9 @@ const intro =
             });
             var on = ctl.querySelector('.rh-cmp-on');
             var cmp = ctl.querySelector('.rh-cmp');
-            if (on) on.hidden = cmpOn;
+            // Reading shows one translation: no Compare there (a saved pair
+            // is kept for Scholar).
+            if (on) on.hidden = cmpOn || state.reading;
             if (cmp) cmp.hidden = !cmpOn;
             each('.rh-opt', function (row) {
               var side = row.getAttribute('data-side');
