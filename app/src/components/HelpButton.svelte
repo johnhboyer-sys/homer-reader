@@ -115,7 +115,7 @@
         </li>
         <li>
           <span class="feat-name">Greek text</span>
-          <span class="feat-desc">Where there is a choice of Greek text, a menu above the lines picks it.</span>
+          <span class="feat-desc">Where there is a choice of Greek text, a menu above the lines picks it. On a phone, switch to the <strong>Greek</strong> view to find it.</span>
         </li>
         <li>
           <span class="feat-name">Reader mode</span>
@@ -135,7 +135,7 @@
         </li>
         <li>
           <span class="feat-name">Cite &amp; share a line</span>
-          <span class="feat-desc">Copy some Greek and its line reference comes with it (you can turn this off in <strong>Settings</strong>). In Scholar view the address bar follows your place as you scroll, so you can copy it to link there.</span>
+          <span class="feat-desc">Copy some Greek and its line reference comes with it (you can turn this off in <strong>Settings</strong>). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
         </li>
         <li>
           <span class="feat-name">Notes</span>
