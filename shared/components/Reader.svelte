@@ -4214,7 +4214,7 @@
           {#if bothEditions.length > 1}
             <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
               {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
-            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+            </select><span class="rc-ed-sep"> · </span>{citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
           {/if}
