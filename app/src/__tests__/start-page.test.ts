@@ -5,7 +5,7 @@
 // says, and that the colour pairs the page sets text in read at AA (4.5:1) in
 // both themes.
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PATHS, NEW_EDITIONS, textsRow } from '../lib/start-guide';
 import { getWork, workPath, type Work } from '@shared/lib/works';
@@ -123,17 +123,31 @@ describe('the page', () => {
     expect(routeExists(workPath('odyssey', 9))).toBe(true);
   });
   it('has both themes of every screenshot it shows, with its size and a description', () => {
-    const shots = [...template.matchAll(/<GuideShot (?:narrow )?name="([a-z-]+)" alt="([^"]*)" \/>/g)];
+    const shots = [...template.matchAll(/<GuideShot (?:narrow )?name="([a-z-]+)" alt="([^"]*)"(?: phoneAlt="([^"]*)")? \/>/g)];
     expect(shots.length).toBe((template.match(/<GuideShot /g) ?? []).length);
     expect(shots.length).toBeGreaterThanOrEqual(8);
     const dir = path.resolve(process.cwd(), 'public/guide');
-    const sizes = JSON.parse(readFileSync(path.join(dir, 'shots.json'), 'utf-8')) as Record<string, { w: number; h: number }>;
-    for (const [, name, alt] of shots) {
+    interface Size { w: number; h: number }
+    const sizes = JSON.parse(readFileSync(path.join(dir, 'shots.json'), 'utf-8')) as Record<string, Size & { phone?: Size }>;
+    for (const [, name, alt, phoneAlt] of shots) {
       expect(alt.length, name).toBeGreaterThan(30);
       expect(sizes[name]?.w, name).toBeGreaterThan(300);
       expect(sizes[name]?.h, name).toBeGreaterThan(100);
       for (const theme of ['light', 'dark']) expect(existsSync(path.join(dir, `${name}-${theme}.webp`)), `${name}-${theme}`).toBe(true);
+      // A phone cut is as wide as a phone and has both themes; a phone
+      // description needs a phone cut to describe.
+      const phone = sizes[name]?.phone;
+      if (phoneAlt !== undefined) { expect(phone, name).toBeDefined(); expect(phoneAlt.length, name).toBeGreaterThan(30); }
+      if (!phone) continue;
+      expect(phone.w, name).toBe(390);
+      expect(phone.h, name).toBeGreaterThan(100);
+      for (const theme of ['light', 'dark']) expect(existsSync(path.join(dir, `${name}-phone-${theme}.webp`)), `${name}-phone-${theme}`).toBe(true);
     }
+    // The screens that differ most on a phone have a phone cut.
+    for (const name of ['reading-mode', 'word', 'scan', 'rails', 'differ', 'search', 'maps', 'timeline']) expect(sizes[name]?.phone, name).toBeDefined();
+    // No file in the folder is left over from a cut that was dropped.
+    const wanted = new Set(Object.entries(sizes).flatMap(([n, s]) => [n, ...(s.phone ? [`${n}-phone`] : [])]).flatMap((stem) => [`${stem}-light.webp`, `${stem}-dark.webp`]));
+    for (const f of readdirSync(dir)) if (f.endsWith('.webp')) expect(wanted.has(f), f).toBe(true);
     // No screenshot file is left over from an entry the page dropped.
     const named = new Set(shots.map((m) => m[1]));
     for (const name of Object.keys(sizes)) expect(named.has(name), name).toBe(true);
