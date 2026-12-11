@@ -453,3 +453,14 @@ def test_erratum_whose_marker_moved_stops(manifest, spine_lines, monkeypatch):
     monkeypatch.setattr(bw, "load_errata", moved)
     with pytest.raises(ValueError, match="pline erratum 2.811"):
         bi.parse_work(manifest, spine_lines)
+
+
+def test_misprint_that_never_reaches_the_corrections_stops(manifest, spine_lines, monkeypatch):
+    # Book 2's argument (p. 37) is recorded, not emitted: a rewrite there is
+    # counted but never applied.
+    assert _body(37).count("a lying dream to Agamemnon, who") == 1
+    monkeypatch.setattr(bi, "PRINT_MISPRINTS", [
+        (37, "a lying dream to Agamemnon, who", "a lying {{SIC|dream|dream}} to Agamemnon, who",
+         "test: inside the dropped argument")])
+    with pytest.raises(ValueError, match="misprint on p. 37 not applied"):
+        bi.parse_work(manifest, spine_lines)

@@ -681,8 +681,13 @@ def parse_work(manifest: Manifest, valid_lines_by_book: dict[int, set[int]]) -> 
         raise ValueError(f"pline errata not matched exactly once: {unmatched}")
     if len(log["scan_fixes"]) != len(SCAN_FIXES):
         raise ValueError("a scan fix names a page outside the scan")
-    if len(log["print_misprints"]) != len(PRINT_MISPRINTS):
-        raise ValueError("a misprint names a page outside the scan")
+    # Each ruled misprint must reach the corrections list, not just be
+    # rewritten (a rewrite inside a book's dropped heading would vanish).
+    sic_seen = {(e["page"], e["printed"], e["applied"]) for e in log["sic"]}
+    for p, _old, new, _why in PRINT_MISPRINTS:
+        for m in bw._SIC.finditer(new):
+            if (p, m.group(1), m.group(2)) not in sic_seen:
+                raise ValueError(f"misprint on p. {p} not applied: {new!r}")
     for book, r in books.items():
         if any(s in t for s in bw._SENTINELS for t in (r["text"], *r["notes"].values())):
             raise ValueError(f"book {book}: sentinel left in text")
