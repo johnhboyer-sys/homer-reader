@@ -268,7 +268,7 @@ SCAN_FIXES: list[tuple[int, str, str, str]] = [
 PRINT_MISPRINTS: list[tuple[int, str, str, str]] = [
     (122, "glad.{{SIC|'}}\"", "glad.{{SIC|'|}}\"",
      "the transcribers flag a stray quote mark ({{SIC|'}}, no reading): the saying "
-     "closes after \"father.\", so it closes nothing; removed as a misprint "
+     "closes after \"father.\", so the mark closes nothing; removed as a misprint "
      "(John, 2026-12-11)"),
     (250, "hold him' clasped", "hold him{{SIC|'|}} clasped",
      "a stray quote mark after \"him\" in the print (page image checked); "
