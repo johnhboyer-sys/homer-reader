@@ -278,8 +278,8 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
        figures are flat, so the ground is too.
        By day the fields are full colour and the figures bone; by night the
        fields go nearly black and the figures take a warm and a cool tint.
-       Four fifths of the screen: the heading of the next section still shows
-       below it on a laptop. Colours are the --hero-* tokens
+       Side by side on a tablet, four fifths of the screen tall; stacked on a
+       desktop and on a phone (below). Colours are the --hero-* tokens
        (shared/styles/global.css), one set for each theme. */
     .hero {
       display: grid;
@@ -440,6 +440,43 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
     @keyframes verses-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
       .epic-cta, .epic-cta svg, .epic-verses { transition: none; }
+    }
+
+    /* Desktop: the poems stack, each a band with its words on one half and its
+       figures on the other, the Odyssey the mirror of the Iliad. Both bands
+       fit the first screen under the header (4.4rem). The figures stand
+       centred in their half, clear of the band's edges. */
+    @media (min-width: 1000px) {
+      .hero {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+        height: clamp(40rem, calc(100svh - 4.4rem), 58rem);
+      }
+      .epic {
+        --gut: max(var(--space-5), calc((100% - 82rem) / 2 + var(--space-5)));
+        --lift: clamp(1.25rem, 3vh, 1.75rem);
+        align-items: flex-start;
+        justify-content: center;
+        padding: 0 52% 0 var(--gut);
+        text-align: left;
+      }
+      .epic-odyssey { padding: 0 var(--gut) 0 54%; }
+      .epic-art {
+        position: absolute;
+        top: var(--lift);
+        bottom: var(--lift);
+        right: var(--space-5);
+        width: calc(50% - var(--space-5));
+        height: auto;
+        margin: 0;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
+      .epic-odyssey .epic-art { right: auto; left: var(--space-5); }
+      .epic-verses { left: 50%; height: 100%; }
+      .epic-odyssey .epic-verses { left: 0; right: 50%; }
+      /* The hairline between the fields runs across, not down. */
+      .epic-odyssey::before { right: 0; bottom: auto; width: auto; height: 1px; }
     }
 
     /* On a tall tablet screen the full height would open a gap above the figures. */

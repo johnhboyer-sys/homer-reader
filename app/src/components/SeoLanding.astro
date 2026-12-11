@@ -136,7 +136,17 @@ const faqLd = faqs.length > 0 ? {
       .seo-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
     }
     /* Beside the figures the heading keeps to its own side. */
-    @media (min-width: 901px) { .seo-hero h1 { max-width: min(14em, 58%); } }
+    @media (min-width: 901px) {
+      .seo-hero h1 { max-width: min(14em, 58%); }
+      /* The figures stand centred in the band's height, clear of its edges. */
+      .seo-hero-art {
+        top: clamp(1.5rem, 4vh, 2.25rem);
+        bottom: clamp(1.5rem, 4vh, 2.25rem);
+        height: auto;
+        -webkit-mask-position: right center;
+        mask-position: right center;
+      }
+    }
     .seo-body { padding-top: var(--space-6); }
     .seo-prose :global(p:first-child) { grid-column: 1 / -1; max-width: 50rem; margin-bottom: var(--space-6); font-size: clamp(1.25rem, 1.7vw, 1.4375rem); line-height: 1.5; color: var(--text); }
     .seo-prose :global(em) { font-style: italic; }
