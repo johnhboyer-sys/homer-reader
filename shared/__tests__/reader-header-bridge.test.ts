@@ -36,7 +36,7 @@ const greek350 = (c: HTMLElement) => c.querySelector('#L1-350 .line-text')?.text
 const body = (c: HTMLElement) => c.querySelector('.reader-body')!;
 const send = (name: string, detail: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
 // global.css's gate for the desktop Aa popover (and the header's one line).
-const POPOVER = '(min-width: 691px) and (min-height: 501px)';
+const POPOVER = '(min-width: 691px) and (height > 500px)';
 
 beforeEach(() => {
   localStorage.clear();

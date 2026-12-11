@@ -455,7 +455,7 @@
   // desktop popover under Aa is not modal, and Tab may leave it (John,
   // 2026-12-11). The same text as global.css's popover gate, whose
   // complement (`not all and` it) is the sheet: one boundary, no gap.
-  const POPOVER_QUERY = '(min-width: 691px) and (min-height: 501px)';
+  const POPOVER_QUERY = '(min-width: 691px) and (height > 500px)';
   function onSettingsKey(e: KeyboardEvent) {
     if (e.key !== 'Tab') return;
     if (window.matchMedia?.(POPOVER_QUERY).matches) return;
