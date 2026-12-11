@@ -49,6 +49,7 @@ def validate(data_dir: Path, manifests_dir: Path) -> list[Problem]:
         _validate_public_domain_allowlist(manifest, problems)
         _validate_work_data(data_dir, manifest, problems)
     _validate_global_apparatus_emits(data_dir, manifests, problems)
+    _validate_vocab_pooled(data_dir, manifests, problems)
     return problems
 
 
@@ -1821,6 +1822,48 @@ def _validate_apparatus_vocab_emitted(
         json.loads(vocab_path.read_text(encoding="utf-8"))
     except Exception as exc:
         problems.append((manifest.work_id, "vocab.json", f"invalid JSON: {exc}"))
+
+
+def _validate_vocab_pooled(
+    data_dir: Path,
+    manifests: list[WorkManifest],
+    problems: list[Problem],
+) -> None:
+    """Each verse-line work's vocab.json equals the lists recomputed now,
+    with the stoplist pooled over every verse-line work's books in data_dir.
+    A full build makes the works one at a time, so a vocab step run before
+    the last work exists pools fewer works and drops different words (the
+    Iliad's lists, found 2026-12-11). A missing or unreadable vocab.json is
+    _validate_apparatus_vocab_emitted's to report, not this check's."""
+    from . import apparatus_vocab
+
+    work_ids = [
+        m.work_id for m in manifests
+        if scheme_mod.for_manifest(m.data).name == "verse-line"
+    ]
+    if not work_ids:
+        return
+    counts = {wid: apparatus_vocab.book_lemma_counts(data_dir / wid) for wid in work_ids}
+    for wid in work_ids:
+        vocab_path = data_dir / wid / "vocab.json"
+        try:
+            emitted = json.loads(vocab_path.read_text(encoding="utf-8")).get("books")
+        except Exception:
+            continue
+        if not isinstance(emitted, dict):
+            continue
+        expected, _stoplist, _proper = apparatus_vocab.vocab_books(data_dir, wid, counts)
+        if emitted != expected:
+            differing = sorted(
+                (b for b in set(expected) | set(emitted)
+                 if expected.get(b) != emitted.get(b)),
+                key=lambda b: int(b) if b.isdigit() else 0,
+            )
+            problems.append(
+                (wid, "vocab.json",
+                 f"lists differ from a rerun pooled over {work_ids} in books {differing}; "
+                 "the vocab stage ran before every work was built -- re-run it")
+            )
 
 
 def _validate_global_apparatus_emits(

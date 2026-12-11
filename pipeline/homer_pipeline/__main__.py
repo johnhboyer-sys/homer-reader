@@ -464,6 +464,11 @@ def _stage_vocab(manifest):
         f"{result['gloss_coverage']:.1%} stoplist_size={result['stoplist_size']} "
         f"proper_names_excluded={result['proper_names_excluded_distinct']}"
     )
+    if result["works_missing"]:
+        print(
+            f"  NOTE: stoplist pooled without {result['works_missing']} (no books in "
+            "build/dist yet); re-run the vocab stage once they are built"
+        )
 
 
 def _stage_repetitions(manifest):

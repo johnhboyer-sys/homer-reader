@@ -317,6 +317,53 @@ def _setup_two_work_fixture(tmp_path: Path, monkeypatch) -> tuple[Manifest, Path
     return manifest, fixture_dist
 
 
+def test_build_order_first_work_vocab_is_flagged_until_rerun(tmp_path, monkeypatch):
+    """scripts/build-public.mjs builds the works one at a time, so the first
+    work's vocab stage runs while the second has no books in dist yet and its
+    stoplist pools the first work alone (the Iliad's lists, 2026-12-11).
+    Preflight must catch that, and a re-run once every work is built must
+    clear it -- the re-run build-public.mjs now makes after its works loop."""
+    from homer_pipeline.preflight import WorkManifest, _validate_vocab_pooled
+
+    build_dir = tmp_path / "build"
+    monkeypatch.setattr(v, "BUILD_DIR", build_dir)
+    monkeypatch.setattr(v, "STOPLIST_SIZE", 1)
+    dist = build_dir / "dist"
+    work_ids = ["fixture", "other"]
+
+    # 'fixture' is built first: 'other' has nothing in dist yet. Alone,
+    # 'fixture' stoplists its own top lemma (commonword, 8) and lists
+    # targetword; pooled, 'other' makes otherword the top lemma instead, so
+    # commonword belongs back on the list.
+    _write_analyses(dist / "fixture", ANALYSES_FIXTURE)
+    _write_book(dist / "fixture", 1, ["k_common"] * 8 + ["k_target"] * 5)
+    first = v.run(_fixture_manifest(tmp_path, "fixture"), work_ids=work_ids)
+    assert first["works_missing"] == ["other"]
+
+    _write_analyses(dist / "other", {"k_other": [{"lemma": "otherword", "gloss": "x"}]})
+    _write_book(dist / "other", 1, ["k_other"] * 50)
+    second = v.run(_fixture_manifest(tmp_path, "other"), work_ids=work_ids)
+    assert second["works_missing"] == []
+
+    manifests = [
+        WorkManifest(work_id=wid, path=tmp_path / f"{wid}.yaml",
+                     data={"citation": {"scheme": "verse-line"}})
+        for wid in work_ids
+    ]
+    problems: list = []
+    _validate_vocab_pooled(dist, manifests, problems)
+    assert [(p[0], p[1]) for p in problems] == [("fixture", "vocab.json")]
+    assert "books ['1']" in problems[0][2]
+
+    rerun = v.run(_fixture_manifest(tmp_path, "fixture"), work_ids=work_ids)
+    assert rerun["works_missing"] == []
+    lemmas = [e["lemma"] for e in json.loads((dist / "fixture" / "vocab.json").read_text())["books"]["1"]]
+    assert lemmas == ["commonword", "targetword"]
+    problems = []
+    _validate_vocab_pooled(dist, manifests, problems)
+    assert problems == []
+
+
 def test_run_emits_vocab_json_with_draft_status_and_books(tmp_path, monkeypatch):
     manifest, fixture_dist = _setup_two_work_fixture(tmp_path, monkeypatch)
     monkeypatch.setattr(v, "STOPLIST_SIZE", 1)  # only 'commonword' should stoplist
