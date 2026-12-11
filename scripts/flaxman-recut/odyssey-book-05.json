@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. scales lowered: the old plate is a tighter print of the design (measured ratio about 5.41). Ground: the ruled gap between the chair's left back leg and left front leg (background ruling seen between the legs; the current cut held it cream). Open: a scrap of paper between the ruling lines under the stretcher (755-767, 432-434). Strap: the chair seat's front rail under the seat's lower edge (737-829, y 395-398), from the heavy line's lower edge to the lower line's outer edge (read off plate-2x columns at x 740, 790, 825); the script had opened it, the current cut keeps it. Round 1 (2026-12-10) grounds: the paper strip between the table apron's lowest contour and the first wall ruling, under the lyre (503-532, 388.5-391.5, either side of the lyre's point) and right of the right leg (541.5-562.4, 388.7-393); the ruled wedge of wall between the robe's right contour and the hanging scarf end (658-672, 415-450); the wall between the chair's back leg and front leg down to the footstool's top edge (712.8-729, 493-509.2), which the earlier ground stopped short of. Round 3 (2026-12-10 pm): ground, the wedge of background between the drapery's inner fold line and the leg contour above the open gap (193-204, 328-349; note 1); ground, the ruled triangle between the table's right scroll and the robe contour (547-562.6, 366.5-389.5; note 2); solid, the nose profile and tip to the engraved contour (579.7-586.2, 59-87.3; note 3); solid, the speck of paper where the two fold lines meet left of note 1's wedge (191.2-193.6, 346.5-349.6). Round 4 (2026-12-10 eve): ground, the paper between the first sphinx's neck and the second sphinx's head under the chair rail (725.3-734.3, 355-368.4; neg mark at 729,360).",
+ "note": "PLATE px. scales lowered: the old plate is a tighter print of the design (measured ratio about 5.41). Ground: the ruled gap between the chair's left back leg and left front leg (background ruling seen between the legs; the current cut held it cream). Open: a scrap of paper between the ruling lines under the stretcher (755-767, 432-434). Strap: the chair seat's front rail under the seat's lower edge (737-829, y 395-398), from the heavy line's lower edge to the lower line's outer edge (read off plate-2x columns at x 740, 790, 825); the script had opened it, the current cut keeps it. Round 1 (2026-12-10) grounds: the paper strip between the table apron's lowest contour and the first wall ruling, under the lyre (503-532, 388.5-391.5, either side of the lyre's point) and right of the right leg (541.5-562.4, 388.7-393); the ruled wedge of wall between the robe's right contour and the hanging scarf end (658-672, 415-450); the wall between the chair's back leg and front leg down to the footstool's top edge (712.8-729, 493-509.2), which the earlier ground stopped short of. Round 3 (2026-12-10 pm): ground, the wedge of background between the drapery's inner fold line and the leg contour above the open gap (193-204, 328-349; note 1); ground, the ruled triangle between the table's right scroll and the robe contour (547-562.6, 366.5-389.5; note 2); solid, the nose profile and tip to the engraved contour (579.7-586.2, 59-87.3; note 3); solid, the speck of paper where the two fold lines meet left of note 1's wedge (191.2-193.6, 346.5-349.6). Round 4 (2026-12-10 eve): ground, the paper between the first sphinx's neck and the second sphinx's head under the chair rail (725.3-734.3, 355-368.4; neg mark at 729,360). Round 9 (2026-12-10 night): ground, the ruled gap between the chair left front leg and the back leg ring, 712.4-723.7, 399.6-416.5, to the neck contour (723.7) and the back leg contour (722.7) (neg marks 717,404 and 718,413), meeting the earlier 416-502 ground; ground, the paper between the second sphinx head and its wing under the rail (745-750.2, 362.7-369.6; neg 748,367); ground, the paper column between the wing edge and the tail stem (751-755.5, 363-376.5; neg 753,372). Open: the double stroke between those two sphinx grounds, which the composition kept cream (749.6-753.5, 363.5-368.6).",
  "ground": [
   [
    [
@@ -434,6 +434,88 @@
     727.25,
     358
    ]
+  ],
+  [
+   [
+    712.4,
+    399.6
+   ],
+   [
+    720.4,
+    399.6
+   ],
+   [
+    719.3,
+    401.8
+   ],
+   [
+    718.3,
+    403.8
+   ],
+   [
+    717.6,
+    405.7
+   ],
+   [
+    723.7,
+    405.7
+   ],
+   [
+    723.7,
+    411
+   ],
+   [
+    722.7,
+    411
+   ],
+   [
+    722.7,
+    416.5
+   ],
+   [
+    712.4,
+    416.5
+   ]
+  ],
+  [
+   [
+    745,
+    362.7
+   ],
+   [
+    750.2,
+    362.7
+   ],
+   [
+    750.2,
+    369.6
+   ],
+   [
+    747,
+    368.9
+   ],
+   [
+    745.3,
+    369
+   ]
+  ],
+  [
+   [
+    751,
+    363
+   ],
+   [
+    755.5,
+    363
+   ],
+   [
+    755.5,
+    376.5
+   ],
+   [
+    751,
+    376.5
+   ]
   ]
  ],
  "open": [
@@ -453,6 +535,24 @@
    [
     740,
     434.8
+   ]
+  ],
+  [
+   [
+    749.6,
+    363.5
+   ],
+   [
+    753.5,
+    363.5
+   ],
+   [
+    753.5,
+    368.6
+   ],
+   [
+    749.6,
+    368.6
    ]
   ]
  ],
