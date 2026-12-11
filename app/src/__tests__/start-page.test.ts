@@ -101,7 +101,7 @@ describe('the page', () => {
   });
   it('has a section for each entry in its list of sections, in that order', () => {
     const listed = [...page.matchAll(/^  \{ id: '([a-z]+)', label: '[^']+' \},$/gm)].map((m) => m[1]);
-    expect(listed.length).toBeGreaterThanOrEqual(7);
+    expect(listed.length).toBeGreaterThanOrEqual(5);
     const built = [...template.matchAll(/<section class="gd-sec" id="([a-z]+)" aria-labelledby="\1-h">\s*<h2 class="st-h2" id="\1-h">/g)].map((m) => m[1]);
     expect(built).toEqual(listed);
     expect(template).toContain('{SECTIONS.map((x) => <a href={`#${x.id}`}>{x.label}</a>)}');
@@ -109,18 +109,34 @@ describe('the page', () => {
   it('links only to real pages', () => {
     const main = template.slice(template.indexOf('<main>'), template.indexOf('</main>'));
     const hrefs = [...main.matchAll(/href=\{`\$\{base\}(\/[^`$]*)`\}/g)].map((m) => m[1]);
-    expect(hrefs.length).toBeGreaterThanOrEqual(12);
+    expect(hrefs.length).toBeGreaterThanOrEqual(5);
     for (const h of hrefs) expect(routeExists(h), h).toBe(true);
     // Every other link is one of these, each built from workPath, the
     // section list or the site index; anything else fails here.
     const rest = [...main.matchAll(/href=\{(`[^`]*`|[^}`]*)\}/g)].map((m) => m[1]).filter((h) => !/^`\$\{base\}\/[^`$]*`$/.test(h));
     const known = ['iliad1', 'iliad1Scholar', '`${iliad1Scholar}&loc=1.1`', 'odyssey9Reading', '`#${x.id}`', 'i.href'];
-    expect(rest.length).toBeGreaterThanOrEqual(6);
+    expect(rest.length).toBeGreaterThanOrEqual(5);
     for (const h of rest) expect(known, h).toContain(h);
     expect(page).toContain("const iliad1 = `${base}${workPath('iliad', 1)}`;");
     expect(page).toContain("const odyssey9Reading = `${base}${workPath('odyssey', 9)}?mode=reading`;");
     expect(routeExists(workPath('iliad', 1))).toBe(true);
     expect(routeExists(workPath('odyssey', 9))).toBe(true);
+  });
+  it('has both themes of every screenshot it shows, with its size and a description', () => {
+    const shots = [...template.matchAll(/<GuideShot (?:narrow )?name="([a-z-]+)" alt="([^"]*)" \/>/g)];
+    expect(shots.length).toBe((template.match(/<GuideShot /g) ?? []).length);
+    expect(shots.length).toBeGreaterThanOrEqual(8);
+    const dir = path.resolve(process.cwd(), 'public/guide');
+    const sizes = JSON.parse(readFileSync(path.join(dir, 'shots.json'), 'utf-8')) as Record<string, { w: number; h: number }>;
+    for (const [, name, alt] of shots) {
+      expect(alt.length, name).toBeGreaterThan(30);
+      expect(sizes[name]?.w, name).toBeGreaterThan(300);
+      expect(sizes[name]?.h, name).toBeGreaterThan(100);
+      for (const theme of ['light', 'dark']) expect(existsSync(path.join(dir, `${name}-${theme}.webp`)), `${name}-${theme}`).toBe(true);
+    }
+    // No screenshot file is left over from an entry the page dropped.
+    const named = new Set(shots.map((m) => m[1]));
+    for (const name of Object.keys(sizes)) expect(named.has(name), name).toBe(true);
   });
   it('no longer carries the paths, which the home page shows from the same list', () => {
     expect(template).not.toContain('PATHS');
@@ -203,8 +219,8 @@ describe('the built page', () => {
   it('has its sections, a filled texts table and the site index', (ctx) => {
     if (!existsSync(built)) { console.warn('start-page: no dist/start/index.html; built-page checks skipped'); ctx.skip(); }
     const html = readFileSync(built, 'utf-8');
-    expect(html.match(/class="gd-sec"/g)?.length).toBe(8);
-    expect(html.match(/class="gd-row"/g)?.length).toBeGreaterThanOrEqual(12);
+    expect(html.match(/class="gd-sec"/g)?.length).toBe(6);
+    expect(html.match(/class="gd-row"/g)?.length).toBeGreaterThanOrEqual(10);
     const rows = [...html.matchAll(/<tr[^>]*>\s*<th scope="row"[^>]*>(\w+)<\/th>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul><\/td>\s*<td[^>]*><ul[^>]*>(<li[\s\S]*?)<\/ul>/g)];
     expect(rows.map((m) => m[1])).toEqual(['Iliad', 'Odyssey']);
     for (const m of rows) expect((m[3].match(/<li/g) ?? []).length, `${m[1]} translations`).toBe(4);

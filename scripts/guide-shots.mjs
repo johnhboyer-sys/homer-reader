@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Screenshots for the Start Here guide (app/src/pages/start/index.astro):
+// the reader's own screens, in both themes, cut to the part each entry is
+// about (John, 2026-12-11: "let's use screen shots where appropriate").
+// Run it again whenever the reader's look changes, so the guide does not
+// show an old screen.
+//
+// Needs: a running site (astro dev or preview), cwebp on the PATH, Node 22,
+// and playwright-core with a cached chrome-headless-shell. playwright-core is
+// not a dependency of this repo; pass where it is:
+//   node scripts/guide-shots.mjs --site http://localhost:4321 \
+//     --pw ~/.npm/_npx/<hash>/node_modules/playwright-core \
+//     --chrome ~/Library/Caches/ms-playwright/chromium_headless_shell-<n>/chrome-headless-shell-mac-arm64/chrome-headless-shell
+// Options: --only word,scan (some shots), --keep <dir> (keep the PNGs).
+// Writes app/public/guide/<name>-<theme>.webp and each picture's size, in
+// CSS px, to app/public/guide/shots.json (GuideShot.astro reads it).
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
+const site = arg('site', 'http://localhost:4321').replace(/\/$/, '');
+const pw = arg('pw'); const chrome = arg('chrome');
+if (!pw || !chrome) { console.error('usage: see the head of this file (--pw and --chrome are required)'); process.exit(2); }
+const only = arg('only')?.split(',');
+const { chromium } = createRequire(import.meta.url)(path.resolve(pw.replace(/^~/, process.env.HOME)));
+const out = path.resolve(import.meta.dirname, '../app/public/guide');
+const keep = arg('keep'); const tmp = keep ? path.resolve(keep) : mkdtempSync(path.join(tmpdir(), 'guide-shots-'));
+mkdirSync(out, { recursive: true }); mkdirSync(tmp, { recursive: true });
+
+const settle = (p, ms = 700) => p.waitForTimeout(ms);
+const press = (p, sel) => p.locator(`${sel}:visible`).first().click();
+const setting = async (p, name) => {
+  await press(p, '.settings-toggle'); await settle(p, 400);
+  await p.locator('.settings-check-row:visible', { hasText: name }).click();
+  await p.keyboard.press('Escape'); await settle(p, 600);
+};
+// Put a Greek line a little below the reader's bars.
+const toLine = async (p, id, gap = 12) => {
+  await p.evaluate(([id, gap]) => {
+    const bar = Math.max(0, ...[...document.querySelectorAll('header, .reader-nav, .book-nav')].filter((e) => getComputedStyle(e).position !== 'static').map((e) => e.getBoundingClientRect().bottom));
+    scrollBy(0, document.getElementById(id).getBoundingClientRect().top - bar - gap);
+  }, [id, gap]);
+  await settle(p, 500);
+};
+// The box round some elements, with a margin, kept inside the window;
+// `wide` takes the window's whole width.
+const around = async (p, sels, pad = 12, wide = false) => {
+  const v = p.viewportSize();
+  const r = await p.evaluate((sels) => {
+    const rs = sels.flatMap((s) => [...document.querySelectorAll(s)]).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    return rs.length ? { x0: Math.min(...rs.map((r) => r.left)), y0: Math.min(...rs.map((r) => r.top)), x1: Math.max(...rs.map((r) => r.right)), y1: Math.max(...rs.map((r) => r.bottom)) } : null;
+  }, sels);
+  if (!r) throw new Error(`nothing matches ${sels.join(', ')}`);
+  const x = wide ? 0 : Math.max(0, r.x0 - pad), y = Math.max(0, r.y0 - pad);
+  return { x, y, width: (wide ? v.width : Math.min(v.width, r.x1 + pad)) - x, height: Math.min(v.height, r.y1 + pad) - y };
+};
+
+// name, address, window size, what to do first, and what to cut out
+// (nothing = the whole window). The cuts keep to the page's own matter and
+// leave the reader's bars out where they can, so a change to the bars does
+// not date every picture.
+const SHOTS = [
+  { name: 'reading-mode', url: '/odyssey/book/9?mode=reading', size: [700, 900],
+    clip: async (p) => { const c = await around(p, ['.reader-controls'], 0, true); return { x: 0, y: c.y + c.height + 8, width: 700, height: 430 }; } },
+  { name: 'scenes', url: '/iliad/book/1?mode=scholar&view=both', size: [1100, 560],
+    prep: async (p) => { await press(p, '.scenes-toggle'); await settle(p); },
+    clip: (p) => around(p, ['#scene-rail'], 0) },
+  { name: 'word', url: '/iliad/book/1?mode=scholar&view=greek', size: [860, 700],
+    prep: async (p) => { await toLine(p, 'L1-1', 20); await p.locator('.tok').first().click(); await settle(p, 1500); await p.locator('.lexicon-panel').getByText('Cunliffe', { exact: true }).click(); await settle(p, 2500); },
+    clip: async (p) => { const c = await around(p, ['[id="L1-1"]'], 0, true); return { x: 0, y: 0, width: 860, height: Math.max(c.y + 300, 420) }; } },
+  { name: 'scan', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700],
+    prep: async (p) => { await setting(p, 'Show hexameter scansion'); await toLine(p, 'L1-1'); },
+    clip: (p) => around(p, ['[id="L1-1"]', '[id="L1-6"]'], 6, true) },
+  { name: 'rails', url: '/iliad/book/1?mode=scholar&view=both', size: [900, 700],
+    prep: async (p) => { await setting(p, 'Show speaker rails'); await toLine(p, 'L1-16', 16); },
+    clip: (p) => around(p, ['[id="L1-16"]', '[id="L1-23"]'], 4, true) },
+  { name: 'differ', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700],
+    prep: async (p) => { await toLine(p, 'L1-7', 40); await p.locator('.ed-mark').first().click(); await settle(p); },
+    clip: (p) => around(p, ['[id="L1-7"]', '.ed-note', '[id="L1-12"]'], 4, true) },
+  { name: 'goto', url: '/iliad', size: [900, 620],
+    prep: async (p) => { await p.keyboard.press('Control+k'); await settle(p, 600); await p.keyboard.type('Ithaca', { delay: 40 }); await settle(p, 1200); },
+    clip: (p) => around(p, ['.cp-box'], 4) },
+  { name: 'search', url: '/search', size: [900, 1100],
+    prep: async (p) => { await p.locator('textarea.greek-input').click(); await p.keyboard.type('μῆνις', { delay: 40 }); await p.keyboard.press('Enter'); await settle(p, 4000); },
+    clip: async (p) => { const c = await around(p, ['header'], 0, true); return { x: 0, y: c.y + c.height, width: 900, height: 770 }; } },
+  // The base map's tiles come from another host and can be slow.
+  { name: 'maps', url: '/maps/?map=wanderings', size: [900, 900], wait: 9000,
+    clip: async (p) => { const c = await around(p, ['.maps-island'], 0, true); return { x: 0, y: c.y, width: 900, height: Math.min(600, 900 - c.y) }; } },
+  { name: 'timeline', url: '/timeline/', size: [900, 800], wait: 1500,
+    prep: async (p) => { await p.evaluate(() => scrollTo(0, document.getElementById('iliad').getBoundingClientRect().top + scrollY - 140)); await settle(p); },
+    clip: async (p) => { const c = await around(p, ['#iliad .pg-h2', '#iliad .day-strip-scroll'], 14, true); return { ...c, height: c.height + 16 }; } },
+];
+
+const browser = await chromium.launch({ executablePath: chrome.replace(/^~/, process.env.HOME) });
+let failed = 0;
+const sizesFile = path.join(out, 'shots.json');
+const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf-8')) : {};
+for (const shot of SHOTS.filter((s) => !only || only.includes(s.name))) {
+  for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: shot.size[0], height: shot.size[1] }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
+    // The site keeps its theme in localStorage; set it before any page script runs.
+    await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme);
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(10000); p.setDefaultNavigationTimeout(45000);
+    try {
+      await p.goto(site + shot.url, { waitUntil: 'load' });
+      await settle(p, shot.wait ?? 2200);
+      await p.evaluate((t) => { document.documentElement.dataset.theme = t; document.querySelectorAll('astro-dev-toolbar').forEach((e) => e.remove()); }, theme);
+      if (shot.prep) await shot.prep(p);
+      const png = path.join(tmp, `${shot.name}-${theme}.png`);
+      const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
+      await p.screenshot({ path: png, clip });
+      sizes[shot.name] = { w: Math.round(clip.width), h: Math.round(clip.height) };
+      execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', path.join(out, `${shot.name}-${theme}.webp`)]);
+      console.log('ok  ', `${shot.name}-${theme}`);
+    } catch (e) {
+      failed++; console.error('FAIL', `${shot.name}-${theme}:`, String(e.message).split('\n')[0]);
+    }
+    await ctx.close();
+  }
+}
+await browser.close();
+writeFileSync(sizesFile, JSON.stringify(Object.fromEntries(Object.entries(sizes).sort()), null, 1) + '\n');
+if (!keep) rmSync(tmp, { recursive: true, force: true });
+process.exit(failed ? 1 : 0);
