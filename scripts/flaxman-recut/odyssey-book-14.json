@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Floor: the ruled ground under both figures comes off as in the current cut (open bands), and the current cut's single cream ground line is kept as a strap traced on the engraved line. Block bottom: straight edge as the current cut's (open below it). Tail: the short stroke at the block's lower-left, kept from the current cut. Ground: the ruled paper under Eumaeus's feet, below the soles' engraved contour (the current cut had it solid down to the ground line). Open: the background ruling either side of Eumaeus's staff (y 416-462), each polygon edge on the centre of the engraved contour, so the staff and robe keep their drawn edges without the stubs the ruling left. Eumaeus's staff is drawn knotted, so it is left to its contours, not strapped. Open: the paper under the wallet and above the block (140-158, 365-377), which the current cut held as a small cream box with no engraved line round it; a ruling stub at the front leg (668-679, 468). Odysseus's staff above his head: opened both sides, then one strap (measured, w 8.38, round top) on the engraved pair. Head top from the staff to the brow: open above the engraved contour (its fine line breaks up in the 1-bit scan and left a ragged edge). Round 3 (2026-12-10): open 15-17, edged at the contour centres: the wedge of paper left of the left jaw at 245-256,276-307 (neg mark 248,293), the notch between the two jaws at 259-267,288-307 (note 1), and the wedge right of the right jaw at 274-282,276-310 (neg mark 281,306); each opens into the paper already open below. Open 18: a cream scrap under the left jaw tip; open 19: below the right jaw tip, edged on the top of its contour (it was speckled cream and field).",
+ "note": "PLATE px. Floor: the ruled ground under both figures comes off as in the current cut (open bands), and the current cut's single cream ground line is kept as a strap traced on the engraved line. Block bottom: straight edge as the current cut's (open below it). Tail: the short stroke at the block's lower-left, kept from the current cut. Ground: the ruled paper under Eumaeus's feet, below the soles' engraved contour (the current cut had it solid down to the ground line). Open: the background ruling either side of Eumaeus's staff (y 416-462), each polygon edge on the centre of the engraved contour, so the staff and robe keep their drawn edges without the stubs the ruling left. Eumaeus's staff is drawn knotted, so it is left to its contours, not strapped. Open: the paper under the wallet and above the block (140-158, 365-377), which the current cut held as a small cream box with no engraved line round it; a ruling stub at the front leg (668-679, 468). Odysseus's staff above his head: opened both sides, then one strap (measured, w 8.38, round top) on the engraved pair. Head top from the staff to the brow: open above the engraved contour (its fine line breaks up in the 1-bit scan and left a ragged edge). Round 3 (2026-12-10): open 15-17, edged at the contour centres: the wedge of paper left of the left jaw at 245-256,276-307 (neg mark 248,293), the notch between the two jaws at 259-267,288-307 (note 1), and the wedge right of the right jaw at 274-282,276-310 (neg mark 281,306); each opens into the paper already open below. Open 18: a cream scrap under the left jaw tip; open 19: below the right jaw tip, edged on the top of its contour (it was speckled cream and field). Round 13 (2026-12-10, night): the two cream ground-line straps (250-372 at y 558, 449-648 at y 552) removed at John's neg marks, so the ground under the feet is field like the rest; open 20: a cream speck left of Eumaeus's heel (546-550, 543-548).",
  "open": [
   [
    [
@@ -898,56 +898,27 @@
     266,
     311.5
    ]
+  ],
+  [
+   [
+    545.5,
+    543
+   ],
+   [
+    550.6,
+    543
+   ],
+   [
+    550.6,
+    548.5
+   ],
+   [
+    545.5,
+    548.5
+   ]
   ]
  ],
  "strap": [
-  {
-   "pts": [
-    [
-     250,
-     558.6
-    ],
-    [
-     300,
-     558.9
-    ],
-    [
-     330,
-     558.3
-    ],
-    [
-     365,
-     558.0
-    ],
-    [
-     372,
-     557.4
-    ]
-   ],
-   "w": 1.2,
-   "round": true
-  },
-  {
-   "pts": [
-    [
-     449,
-     552.0
-    ],
-    [
-     494,
-     552.3
-    ],
-    [
-     556,
-     553.0
-    ],
-    [
-     648,
-     552.4
-    ]
-   ],
-   "w": 1.5
-  },
   {
    "pts": [
     [
