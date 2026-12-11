@@ -1,0 +1,115 @@
+---
+// Flaxman's plates: the site's solid figures, one to a book, each opening the
+// page that shows the engraved sheet (art/[plate].astro). All from
+// apparatus/art.json (lib/art.ts).
+import ThemeInit from '../../components/ThemeInit.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Pwa from '../../components/Pwa.astro';
+import { jsonLdSafe } from '../../lib/jsonld';
+import { artPath, artSections, plateImages, readArt } from '../../lib/art';
+import '@shared/styles/global.css';
+import '../../styles/edition-pages.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const art = readArt();
+const sections = artSections(art);
+
+const pageTitle = 'Flaxman’s plates — The Homer Reader';
+const metaDescription = 'John Flaxman’s outline designs for the Iliad and Odyssey, one plate to each of the 48 books, with the engraved sheets of the London edition of 1805.';
+const canonical = Astro.site ? new URL(`${base}/art/`, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: pageTitle, description: metaDescription, ...(canonical ? { url: canonical } : {}) };
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <ThemeInit greek={false} italic />
+  <title>{pageTitle}</title>
+  <meta name="description" content={metaDescription} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:site_name" content="The Homer Reader" />
+  {canonical && <meta property="og:url" content={canonical} />}
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <script type="application/ld+json" set:html={jsonLdSafe(jsonLd)} />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}/favicon.png`} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} sizes="180x180" />
+  <style is:global>
+    body { overflow-x: hidden; max-width: 100%; }
+    .art-h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; scroll-margin-top: 5rem; }
+    .pg .art-h2 { margin: var(--space-6) 0 var(--space-4); }
+    .pg .art-wall {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: var(--space-5) var(--space-4);
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    }
+    .pg .art-wall a { display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; color: var(--text); }
+    .art-tile { display: block; aspect-ratio: 4 / 3; padding: 0.75rem; border-radius: 2px; }
+    .art-tile.is-iliad { background: var(--hero-field-iliad); --figure: var(--hero-figure-iliad); }
+    .art-tile.is-odyssey { background: var(--hero-field-odyssey); --figure: var(--hero-figure-odyssey); }
+    .art-fig {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--figure);
+      -webkit-mask: var(--art) center / contain no-repeat;
+      mask: var(--art) center / contain no-repeat;
+    }
+    .art-fig[data-src] { visibility: hidden; }
+    .pg .art-wall a:hover .art-title { text-decoration: underline; text-underline-offset: 0.2em; }
+    .art-title { font-size: 1.0625rem; line-height: 1.4; }
+    .art-book { font: 500 0.875rem/1.45 var(--font-ui); color: var(--text-mid); }
+  </style>
+  <Pwa />
+</head>
+<body>
+  <SiteHeader section="Plates" />
+  <main class="pg">
+    <header class="pg-head">
+      <h1 class="pg-title">Flaxman’s plates {art.status === 'draft' && <span class="draft-badge" title="Captions and line numbers pending review">Draft</span>}</h1>
+      <p class="pg-intro">John Flaxman’s outline designs for Homer, one plate to each of the 48 books, from the London edition of 1805. Open a plate to see the whole engraved sheet.</p>
+      <p class="pg-intro">{art.credit}</p>
+    </header>
+    {sections.map(({ work, name, plates }) => (
+      <section aria-labelledby={`art-${work}`}>
+        <h2 class="art-h2" id={`art-${work}`}>{name}</h2>
+        <ul class="art-wall">
+          {plates.map((plate) => (
+            <li>
+              <a href={`${base}${artPath(plate.work, plate.book)}`}>
+                <span class:list={['art-tile', `is-${work}`]} aria-hidden="true"><span class="art-fig" data-src={`${base}/${plateImages(plate).cutSmall}`}></span></span>
+                <span class="art-title">{plate.title}</span>
+                <span class="art-book">Book {plate.book}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {/* Each picture loads as its tile comes within 300px of the window, as in
+        the poems' book lists (Landing.astro). */}
+    <script is:inline>
+      (function () {
+        var figs = document.querySelectorAll('.art-fig[data-src]');
+        var show = function (fig) {
+          fig.style.setProperty('--art', "url('" + fig.getAttribute('data-src') + "')");
+          fig.removeAttribute('data-src');
+        };
+        if (!('IntersectionObserver' in window)) { figs.forEach(show); return; }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } });
+        }, { rootMargin: '300px 0px' });
+        figs.forEach(function (fig) { io.observe(fig); });
+      })();
+    </script>
+  </main>
+  <SiteFooter />
+</body>
+</html>

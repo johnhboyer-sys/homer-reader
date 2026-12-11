@@ -353,8 +353,14 @@ def note_html(raw: str, book: int, report: dict) -> str:
 def parse_book(src: Path, book: int, valid_lines: set[int], errata: list[dict],
                log: dict) -> dict:
     """One book -> {text, bekker, notes, plines, report bits}."""
-    raw = assemble_book(src, book, log)
+    return parse_assembled(assemble_book(src, book, log), book, valid_lines, errata, log)
 
+
+def parse_assembled(raw: str, book: int, valid_lines: set[int], errata: list[dict],
+                    log: dict) -> dict:
+    """A book's assembled, corrected wikitext -> {text, bekker, notes, plines,
+    report bits}. Shared with the Iliad stage (stage1_butler_iliad), which
+    assembles its scan pages its own way."""
     # Footnotes out first (they hold templates and can cross pages).
     notes_raw: list[str] = []
     named: dict[str, int] = {}
@@ -450,6 +456,13 @@ def parse_book(src: Path, book: int, valid_lines: set[int], errata: list[dict],
         p["n"] = p["n_printed"]
         for e in errata:
             if e["book"] == book and e["printed"] == p["n_printed"] and e["occurrence"] == seen[p["n_printed"]]:
+                # The marker must still open the words the erratum records,
+                # or a lost or added marker would move the correction.
+                want = re.findall(r"\w+", e["english"].lower())
+                got = re.findall(r"\w+", text[p["offset"]:p["offset"] + 4 * len(e["english"])].lower())
+                if got[:len(want)] != want:
+                    raise ValueError(f"pline erratum {book}.{e['printed']}: marker opens "
+                                     f"{' '.join(got[:len(want)])!r}, not {e['english']!r}")
                 p["n"] = e["correct"]
                 e["_applied"] = e.get("_applied", 0) + 1
                 log["pline_errata_applied"].append({"book": book, "printed": e["printed"],

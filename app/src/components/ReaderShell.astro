@@ -16,6 +16,7 @@ import { getWork, bookLabel, isBookless, workPath, workLanding, visibleTranslati
 import { normalizeBookData, stripBookForClient } from '@shared/lib/data';
 import { fitsState, ownEdition } from '@shared/lib/edition-state';
 import { setSsrBook } from '@shared/lib/ssr-book';
+import { artPath } from '../lib/art';
 import { bookArguments, type BookArgument } from '../lib/book-apparatus';
 import { speakerRoster } from '../lib/speaker-roster';
 import { SUPPORT_URL } from '../lib/support';
@@ -119,8 +120,8 @@ const ssrEditionPath = work.greekEditions?.find((e) => e.id === ssrEdition)?.pat
 // Each credit carries its licence: an edition read whole from another source
 // (von der Mühll's Odyssey) is not under the work's greekSource licence.
 const greekCredits: Record<string, string> = Object.fromEntries((work.greekEditions ?? []).map((e, i, all) =>
-  [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`} (${work.greekSource.licence})`]));
-const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short} (${work.greekSource.licence})`;
+  [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`}${work.greekSource.licence ? ` (${work.greekSource.licence})` : ''}`]));
+const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short}${work.greekSource.licence ? ` (${work.greekSource.licence})` : ''}`;
 
 // The picker (John, 2026-12-11: the header "A2, Atlas left", after the Greek
 // Drama Reader's): the Greek text and the translation in one menu, every
@@ -211,8 +212,9 @@ const tocArguments: BookArgument[] = verseLine ? bookArguments(workId, work.book
 // feature — the plate joins the contour band, shrunk to the band's own
 // dimensions; desktop only, plateless books simply show the band as before).
 // Build-time read of the repo's art apparatus, same posture as the loaders
-// above; the asset is the plate cut to solid figures (scripts/hero-figures.py),
-// a static alpha mask under /art/solid/.
+// above; the asset is the plate cut to solid figures (scripts/flaxman-recut.py),
+// a static alpha mask under /art/solid/. Where the line weight picked for the
+// book head differs from the book list's, the head has its own file.
 interface ArtPlate { work: string; book: number; file: string; caption?: string; }
 let artPlate: ArtPlate | undefined;
 try {
@@ -220,6 +222,8 @@ try {
   artPlate = art.plates?.find((p) => p.work === workId && p.book === n);
 } catch { /* no art apparatus in this build — band renders as always */ }
 const artStem = artPlate?.file.replace(/\.png$/, '');
+const lineWeights = JSON.parse(readFileSync('../scripts/flaxman-weights.json', 'utf-8')) as Record<string, Record<string, string>>;
+const headCut = artStem && lineWeights[artStem]?.['480-head'] ? '-480-head' : '-480';
 const tocHasDraftArgument = tocArguments.some(({ argument, draft }) => Boolean(argument) && draft === true);
 // Apologoi day-honesty cue (John, phone session 2026-07-18): "where" carries
 // the pipeline's "(telling)" marker on a frame scene (Odysseus narrating at
@@ -288,7 +292,7 @@ const metaDescription =
   ` (${work.greekSource.short}) side by side with` +
   (translatorName ? ` ${translatorName}'s` : ' an') +
   ` English translation, with click-to-parse morphology, dictionary entries,` +
-  ` and Stephanus citation.`;
+  ` and the traditional book and line numbers.`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Book',
@@ -1464,12 +1468,9 @@ const intro =
         </div>
         {apparatus?.argument && <p class="bh-argument">{apparatus.argument}</p>}
         {artPlate && (
-          <span
-            class="bh-art"
-            aria-hidden="true"
-            style={`--art:url('${base}/art/solid/${artStem}-480.webp')`}
-            title={artPlate.caption}
-          ></span>
+          <a class="bh-art-link" href={`${base}${artPath(workId, n)}`} aria-label={`Flaxman’s plate for this book: ${artPlate.caption}`} title={artPlate.caption}>
+            <span class="bh-art" style={`--art:url('${base}/art/solid/${artStem}${headCut}.webp')`}></span>
+          </a>
         )}
         <div class="bh-foot">
           {apparatus && (apparatus.where || apparatus.who?.length || apparatus.day) && (

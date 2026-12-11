@@ -5,12 +5,8 @@
 // (Texts & Licences) already carries the full, precise licence text per
 // source, and duplicating it here would only let the two drift apart.
 //
-// Trademark note (see DEPLOY-STATUS.md "Trademark decision", 2026-07-17):
-// "Landmark" was removed from all user-facing chrome after a fair-use risk
-// assessment; the word survives ONLY here, once, in attributed prose
-// ("in the tradition of Robert Strassler's Landmark editions") — nominative
-// reference to a real, named series, not a claim to be part of it. Do not
-// add the word "Landmark" to any other page.
+// The print series this apparatus resembles is not named here or anywhere
+// else on the site (John, 2026-12-11).
 //
 // Hard rule (CLAUDE.md): no movie branding anywhere — no stills, no title
 // treatment, no director's name. The "good year to read Homer" line below
@@ -40,7 +36,7 @@ try {
 const pageTitle = 'About — The Homer Reader';
 const metaDescription =
   'What the Homer Reader is, who and what it draws on — Murray, Butler, Pope, ' +
-  'Perseus, LSJ, Cunliffe — and how to read its AI-drafted apparatus honestly.';
+  'LSJ, Cunliffe — and how to read its AI-drafted apparatus honestly.';
 const canonical = Astro.site ? new URL(`${base}/about/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = {
@@ -98,7 +94,7 @@ const jsonLd = {
       <em>Iliad</em> and the <em>Odyssey</em>: the full Greek text of both
       poems beside a public-domain English translation, with click-to-parse
       morphology, a Greek lexicon, exact vulgate line citation, and a growing
-      apparatus of maps, marginal scene summaries, timelines, and
+      apparatus of maps, scene summaries, timelines, and
       genealogies. There is no ad, no paywall, and no account.
     </p>
     </header>
@@ -107,14 +103,14 @@ const jsonLd = {
     <h2>Its sources</h2>
     <p>
       The Greek text comes from T.&nbsp;W. Allen&rsquo;s 1931 edition of the
-      <em>Iliad</em> and the Loeb <em>Odyssey</em> (1919), both via a licensed
-      export and the Perseus Digital Library. The English is A.&nbsp;T.
+      <em>Iliad</em> and the Loeb <em>Odyssey</em> (1919). The English is A.&nbsp;T.
       Murray&rsquo;s Loeb translation by default, with Samuel Butler&rsquo;s
-      and Alexander Pope&rsquo;s as alternates &mdash; all long in the public
-      domain under US copyright rules. Word lookups draw on the LSJ lexicon
-      and Cunliffe&rsquo;s <em>Lexicon of the Homeric Dialect</em>, with
-      Autenrieth&rsquo;s school dictionary as a second, simpler pane. Every
-      source, its edition, and its exact licence terms are on the
+      and Alexander Pope&rsquo;s as alternates &mdash; all three long in the
+      public domain under US copyright rules. A fourth, the Kosmos
+      Society&rsquo;s revision of Butler, is used under a Creative Commons
+      licence (CC BY-NC-ND 3.0). Word lookups draw on the LSJ lexicon and
+      Cunliffe&rsquo;s <em>Lexicon of the Homeric Dialect</em>. Every source,
+      its edition, and its exact licence terms are on the
       <a href={`${base}/attribution`}>Texts &amp; Licences</a> page &mdash;
       this page only introduces them.
     </p>
@@ -137,19 +133,6 @@ const jsonLd = {
       identification that comes from later tradition rather than the poems
       themselves says so and names that tradition; nothing is asserted the
       poems don&rsquo;t actually say.
-    </p>
-
-    <h2>Why the apparatus, and why now</h2>
-    <p>
-      Pairing the Greek and English is not new; pairing either with a real
-      apparatus &mdash; maps keyed to the text, marginal summaries, a
-      day-calendar, genealogies &mdash; is. This edition&rsquo;s apparatus is
-      built in the tradition of Robert Strassler&rsquo;s Landmark editions of the Greek historians, a series that has covered Herodotus, Thucydides, Xenophon,
-      Arrian, Caesar, and Polybius but never Homer; it tries to do for the two
-      epics what that series does for history &mdash; put the apparatus a
-      careful reader actually wants right next to the text, instead of in a
-      separate commentary volume. This is an independent project, not an
-      entry in that series.
     </p>
 
     <h2>Who's behind it</h2>

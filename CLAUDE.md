@@ -46,13 +46,18 @@ non-negotiable.
   `sources/INVENTORY.md`); keep Butler's own footnotes. PG #2199 carries none,
   so check a scan-backed source (Wikisource) for notes before calling it done.
   Decisions (John, 2026-10-26): ship the Odyssey (Wikisource scan, complete)
-  first; then fill Iliad XIV.487-XXIV from Gutenberg #2199's words with
+  first; then fill Iliad XIV.486-XXIV (the scan transcription stops after 14.485) from Gutenberg #2199's words with
   Perseus milestones at paragraph starts (rule tested on Books III-XIII
-  first), the missing notes marked missing, not hidden. Apply BOTH Butler's
+  first), the missing notes marked missing, not hidden. "Paragraph start"
+  means one of BUTLER's paragraphs (John, 2026-10-28): Perseus adds its own
+  <p> breaks inside them, and none carries a Butler number. Scan fixes read
+  off the page image may override a proofread transcription (same day);
+  Gutenberg's flattened æ/œ/diaereses are restored from Butler's own print
+  (`PRINT_SPELLINGS`). Apply BOTH Butler's
   own corrigenda (`{{errata}}`) and the transcribers' `{{SIC}}` fixes, each
   listed. The Power–Nagy revision leaves the site (John, same day: Kosmos is
   its finished form, 83-86% the same wording); its Perseus files stay in
-  `sources/perseus/` only as the source of Iliad XV-XXIV line markers.
+  `sources/perseus/` only as the source of Iliad XIV.486-XXIV line markers.
   Details: `sources/INVENTORY.md` (butler/).
 - **Vulgate lineation is sacred.** Never renumber. Numbering gaps and
   bracketed/athetized lines are preserved verbatim; a verifier asserts monotonic
@@ -291,8 +296,11 @@ non-negotiable.
   app-only change `cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_DATA_ROOT=… npm run
   build` over a copy of live's data. Then `npm run deploy:cloudflare:dry`, then
   `npm run deploy:cloudflare` (gates, changed data to R2, `wrangler deploy`).
-  No pipeline venv exists on this machine since 2026-11: `HOMER_PY=$(which
-  python3)` works for the gates. Greek editions are ON (John, 2026-12-05):
+  The gates need the pipeline's Python with `lxml` (preflight imports it since
+  the Greek editions): `uv sync` in the worktree's `pipeline/` makes the venv
+  the script looks for. `HOMER_PY=$(which python3)` stopped working 2026-12-11.
+  A copy of live's data must hold data only: a stray `list.txt` in
+  `build/dist` made the script refuse ("no content type"). Greek editions are ON (John, 2026-12-05):
   every deploy build also sets `PUBLIC_EDITIONS=1`. The auto-mode classifier may block an agent's
   live deploy; John then runs the one command. Rsync to
   `~/Developer/homer-reader-site` is retired.

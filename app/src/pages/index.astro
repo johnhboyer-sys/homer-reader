@@ -4,15 +4,15 @@
 // catalog cards — the corpus is exactly two works (SHELVES = one "The Epics"
 // shelf, per shared/lib/works.ts), so a shelf/card browser was always a
 // redundant middle step between the reader and a two-item list. This page IS
-// the front door: a hero panel per epic, three "ways in", and a factual
+// the front door: a hero panel per epic, four paths in, and a factual
 // apparatus band.
 import { readFileSync } from 'node:fs';
-import { getWork, workPath, workLanding } from '@shared/lib/works';
+import { getWork, workLanding } from '@shared/lib/works';
 import ThemeInit from '../components/ThemeInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Pwa from '../components/Pwa.astro';
-import DoorCards from '../components/DoorCards.astro';
+import ReaderPaths from '../components/ReaderPaths.astro';
 import { jsonLdSafe } from '../lib/jsonld';
 import { dayStrip } from '../lib/day-strip';
 import { excerptBeforeCf, greekRuns } from '../lib/lex-sample';
@@ -101,15 +101,11 @@ const iliadDays = dayStrip(
 );
 
 // ── Routes. Every href below resolves to a real, working page in this build.
-const iliadBook1Href = `${base}${workPath('iliad', 1)}`;
-const odysseyBook1Href = `${base}${workPath('odyssey', 1)}`;
-const odyssey9ReadingHref = `${base}${workPath('odyssey', 9)}?mode=reading`;
-const iliadScholarHref = `${base}${workPath('iliad', 1)}?mode=scholar`;
 const iliadLandingHref = `${base}${workLanding('iliad')}`;
 const odysseyLandingHref = `${base}${workLanding('odyssey')}`;
 const searchHref = `${base}/search`;
+const startHref = `${base}/start/`;
 const genealogiesHref = `${base}/genealogies/`;
-const mapsHref = `${base}/maps/`;
 const timelineHref = `${base}/timeline/`;
 const charactersHref = `${base}/characters/`;
 const placesHref = `${base}/places/`;
@@ -164,8 +160,10 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
   <section class="hero" aria-label="The two epics">
     <!-- Two fields of flat colour, wine and sea. On each: the poem's name in
          Greek and English, its first line, one way in, and a group of
-         Flaxman's figures as solid shapes. Each side is one link to Book 1. -->
-    <a class="epic epic-iliad" href={iliadBook1Href} aria-label="Read the Iliad, beginning at Book 1">
+         Flaxman's figures as solid shapes. Each side is one link to the poem's
+         own page (John, 2026-12-11: on a phone the header's links are in the
+         menu, so the hero is the way there). -->
+    <a class="epic epic-iliad" href={iliadLandingHref} aria-label="The Iliad: books and translations">
       <span class="epic-verses" aria-hidden="true" lang="grc"><span>{iliadRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΙΛΙΑΣ</span>
       <h2 class="epic-title">The Iliad</h2>
@@ -173,13 +171,13 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
         <span class="gk" lang="grc">{iliadGreekLine1}</span>
         <span class="gloss">Sing, goddess, the wrath of Peleus&rsquo; son Achilles</span>
       </span>
-      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="epic-cta">Books &amp; translations <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The duel of Hector and Ajax, which the heralds part at nightfall
            (Il. 7.244-282). -->
       <span class="epic-art" aria-hidden="true" style={mask('iliad-book-07')}></span>
     </a>
 
-    <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
+    <a class="epic epic-odyssey" href={odysseyLandingHref} aria-label="The Odyssey: books and translations">
       <span class="epic-verses" aria-hidden="true" lang="grc"><span>{odysseyRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΟΔΥΣΣΕΙΑ</span>
       <h2 class="epic-title">The Odyssey</h2>
@@ -187,7 +185,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
         <span class="gk" lang="grc">{odysseyGreekLine1}</span>
         <span class="gloss">Tell me, Muse, of the man of many turns, who wandered far</span>
       </span>
-      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="epic-cta">Books &amp; translations <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The Sirens in their flowered meadow, men's bones about them, and
            Odysseus' ship coming on (Od. 12.45-46, 158-200). -->
       <span class="epic-art" aria-hidden="true" style={mask('odyssey-book-12')}></span>
@@ -196,7 +194,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
 
   <main class="wrap">
 
-    <DoorCards hrefs={[odyssey9ReadingHref, iliadScholarHref, mapsHref]} eyebrow="Three ways in" />
+    <ReaderPaths />
 
     <section class="apparatus-section" aria-label="What this edition adds">
       <p class="section-eyebrow">What the edition adds</p>
@@ -227,8 +225,8 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
           )}
         </div>
         <div class="app-item">
-          <h3>Maps, honestly marked</h3>
-          <p>Every place plotted; identifications graded by how sure the tradition is.</p>
+          <h3>Maps</h3>
+          <p>Maps marking locations in the poems.</p>
           <div class="mini-tier-legend">
             <span class="item"><span class="mark certain" aria-hidden="true"></span>certain</span>
             <span class="item"><span class="mark traditional" aria-hidden="true"></span>traditional</span>
@@ -252,6 +250,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
           )}
         </div>
       </div>
+      <a class="guide-link" href={startHref}>Start Here: a guide to the reader’s tools, with pictures →</a>
     </section>
 
   </main>
@@ -512,12 +511,6 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .wrap { padding: 0 var(--space-4); }
     }
 
-    /* The three ways in start close under the hero, so their heading shows
-       above the fold on a laptop (DoorCards.astro is shared with /start;
-       only its spacing is tuned here). */
-    .wrap :global(.doors-section) { padding: var(--space-6) 0; }
-    .wrap :global(.doors-heading) { margin-bottom: var(--space-4); }
-
     /* ================= WHAT THE EDITION ADDS ================= */
     .section-eyebrow {
       font-family: var(--font-display);
@@ -529,6 +522,9 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       margin: 0 0 var(--space-5);
     }
     .apparatus-section { padding: var(--space-6) 0 var(--space-7); border-top: 1px solid var(--border); }
+    .guide-link { display: inline-block; margin-top: var(--space-6); padding: 0.5rem 0; font: 600 0.9375rem/1.2 var(--font-ui); color: var(--accent); text-decoration: none; }
+    .guide-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+    .guide-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
     .apparatus-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
