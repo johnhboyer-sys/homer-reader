@@ -20,6 +20,9 @@ plate's size and with hard edges. Each plate there has:
                      "src": "<key of another plate>" makes this a cut from that
                      plate's files (a card: part of a plate, with its own crop
                      and corrections).
+                     "from": "<key>", "box": [x0, y0, x1, y1] makes this a card
+                     cropped from that plate's finished full-size file (box in
+                     its pixels) and sized down here; nothing else is read.
                      "weight": {"full": w, "480": w, "320": w} sets the weight of
                      the thin cut lines in each file written: "s" brings the
                      faint ones up to full strength at the engraved width; "h",
@@ -88,11 +91,14 @@ def save(mask, name, weight, fade=None, quality=62):   # as hero-figures.py's sa
 
 
 only = sys.argv[1:]
-for cfgp in sorted(glob.glob(f'{CFG}/*.json')):
+for cfgp in sorted(sorted(glob.glob(f'{CFG}/*.json')), key=lambda p: 'from' in json.load(open(p))):   # crops after their plates
     key = os.path.basename(cfgp)[:-5]
     if only and key not in only:
         continue
     cfg = json.load(open(cfgp))
+    if 'from' in cfg:
+        save(Image.open(f'{OUT}/{cfg["from"]}.webp').getchannel('A').crop(cfg['box']), key, cfg.get('weight', {}))
+        continue
     with tempfile.TemporaryDirectory() as tmp:
         src = cfg.get('src', key)
         scan = f'{ROOT}/sources/flaxman-ia/{src}.tif'
