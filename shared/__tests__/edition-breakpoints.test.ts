@@ -80,8 +80,8 @@ describe('the reader phone breakpoint', () => {
 });
 
 // Codex review, 2026-12-05: on a phone the strip's citation line is hidden,
-// and with it the only Greek edition picker; and the picker's border was the
-// decorative --border (about 1.3:1), not the 3:1 control edge.
+// and with it went the only Greek edition picker. Since 2026-12-11 the
+// picker is a row of the Settings sheet and the strip holds none.
 describe('the Greek edition picker', () => {
   const style = reader.slice(reader.indexOf('<style>') + '<style>'.length).replace(/\/\*[\s\S]*?\*\//g, '');
   const hide = rulesMatching(css, (s) => s === '.rc-cite').filter((r) => /display:\s*none/.test(r.body));

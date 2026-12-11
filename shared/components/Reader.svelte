@@ -621,7 +621,7 @@
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     } catch {}
   }
-  // A pick (Greek view, or beside a translation in the bilingual strip) is
+  // A pick (Greek view, or beside a translation in the bilingual view) is
   // remembered for the work's other books (nav links carry no ?ed=) and
   // reloads, and forgotten when it is the translation's default.
   const ED_KEY = `reader-ed-${work}`;
@@ -645,7 +645,9 @@
   // less, where the header has no picker). John, 2026-12-11: "why is this
   // edition picker still on the page below the book band?" It offers what the
   // strip's selects did: every text in the Greek view, those that fit beside
-  // the translation in Both, none in English, compare or Reading Mode.
+  // the translation in Both, none in English or compare. None in Reading
+  // Mode either, which shows one translation and no Greek (the strip's
+  // select did show there on a window wider than 690px).
   $: sheetEditions = reading ? [] : view === 'greek' ? greekEditions
     : view === 'both' && trans !== 'compare' ? bothEditions : [];
   // The sheet's select and the header picker's set-edition event (John,
@@ -4793,8 +4795,7 @@
      global.css (avoids widening the shared-core drift surface tracked in
      DRIFT.md for a Homer-only feature — see the module docstring above). -->
 <style>
-  /* Greek edition picker (Greek-only view) and difference marks: see the
-     edition block in the script. Muted --text-light, as .spk-flag, which is
+  /* Greek edition difference marks: see the edition block in the script. Muted --text-light, as .spk-flag, which is
      AA in both themes; --accent on hover/focus/open. The mark sits in the
      line's left gutter, absolutely placed so the Greek never shifts; the
      gutters the speech rails and audio reserve push it right. */
