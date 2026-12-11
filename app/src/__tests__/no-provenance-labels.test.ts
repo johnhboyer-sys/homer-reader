@@ -57,10 +57,19 @@ describe('reader-visible labels name editions, not sources', () => {
 
   it('Texts & Licences names Perseus only as a licensor, and no other source', () => {
     const page = src('pages/attribution.astro');
-    const lines = page.split('\n').filter((l) => /Perseus/i.test(l));
-    expect(lines.length).toBe(3);
-    for (const l of lines) expect(l, l).toMatch(/[Ll]icensed by the|>Perseus Digital Library<\/a>/);
-    expect(page.replace(/Perseus Digital Library|perseus\.tufts\.edu/g, '')).not.toMatch(BANNED);
+    // Each paragraph, list item or quoted citation that names Perseus must
+    // be a licence credit: it says "licensed by" and links a CC BY-SA deed.
+    const blocks = page.split(/<(?:p|li|blockquote)\b[^>]*>/).filter((b) => /Perseus/i.test(b));
+    expect(blocks.length).toBe(3);
+    for (const b of blocks) {
+      expect(b, b).toMatch(/[Ll]icensed by the/);
+      expect(b, b).toContain('https://creativecommons.org/licenses/by-sa/');
+    }
+    // Outside the licensor's name and the two links those credits carry,
+    // no source is named anywhere on the page.
+    const credits = /Perseus Digital Library|https:\/\/www\.perseus\.tufts\.edu\/"|https:\/\/github\.com\/PerseusDL\/canonical-greekLit"/g;
+    expect(page.match(credits)?.length).toBe(5);
+    expect(page.replace(credits, '')).not.toMatch(BANNED);
     // The archive.org named on the page is where the recitation is hosted
     // (the audio credit), not where a text came from.
     const archive = page.split('\n').filter((l) => /archive\.org/.test(l));
