@@ -161,8 +161,9 @@ const tocArguments: BookArgument[] = verseLine ? bookArguments(workId, work.book
 // feature — the plate joins the contour band, shrunk to the band's own
 // dimensions; desktop only, plateless books simply show the band as before).
 // Build-time read of the repo's art apparatus, same posture as the loaders
-// above; the asset is the plate cut to solid figures (scripts/hero-figures.py),
-// a static alpha mask under /art/solid/.
+// above; the asset is the plate cut to solid figures (scripts/flaxman-recut.py),
+// a static alpha mask under /art/solid/. Where the line weight picked for the
+// book head differs from the book list's, the head has its own file.
 interface ArtPlate { work: string; book: number; file: string; caption?: string; }
 let artPlate: ArtPlate | undefined;
 try {
@@ -170,6 +171,8 @@ try {
   artPlate = art.plates?.find((p) => p.work === workId && p.book === n);
 } catch { /* no art apparatus in this build — band renders as always */ }
 const artStem = artPlate?.file.replace(/\.png$/, '');
+const lineWeights = JSON.parse(readFileSync('../scripts/flaxman-weights.json', 'utf-8')) as Record<string, Record<string, string>>;
+const headCut = artStem && lineWeights[artStem]?.['480-head'] ? '-480-head' : '-480';
 const tocHasDraftArgument = tocArguments.some(({ argument, draft }) => Boolean(argument) && draft === true);
 // Apologoi day-honesty cue (John, phone session 2026-07-18): "where" carries
 // the pipeline's "(telling)" marker on a frame scene (Odysseus narrating at
@@ -238,7 +241,7 @@ const metaDescription =
   ` (${work.greekSource.short}) side by side with` +
   (translatorName ? ` ${translatorName}'s` : ' an') +
   ` English translation, with click-to-parse morphology, dictionary entries,` +
-  ` and Stephanus citation.`;
+  ` and the traditional book and line numbers.`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Book',
@@ -1262,7 +1265,7 @@ const intro =
           <span
             class="bh-art"
             aria-hidden="true"
-            style={`--art:url('${base}/art/solid/${artStem}-480.webp')`}
+            style={`--art:url('${base}/art/solid/${artStem}${headCut}.webp')`}
             title={artPlate.caption}
           ></span>
         )}

@@ -28,13 +28,20 @@ plate's size and with hard edges. Each plate there has:
                      faint ones up to full strength at the engraved width; "h",
                      "c" and "d" also widen them by a quarter, a half and one
                      old-plate pixel. A size left out stays as engraved.
-  <key>.prior.webp   the cut as hero-figures.py last made it. It decides what is
+                     John's picks are kept apart from these settings, in
+                     scripts/flaxman-weights.json, and override them. A pick
+                     there may also name a second file for one place that
+                     loads the same size at another weight: "480-head" (head of
+                     a book), "480-phone" (list of books on a phone),
+                     "full-phone" (a large header on a phone).
+  <key>.prior.webp  the cut as hero-figures.py last made it. It decides what is
                      figure and what is ground; the new scan decides where the
                      edges and lines run.
 
 This runs scripts/flaxman-transfer.py on each and writes the same three files
-hero-figures.py writes (app/public/art/solid/<key>.webp, -480, -320); the full
-one is twice the old size. hero-figures.py skips these plates.
+hero-figures.py writes (app/public/art/solid/<key>.webp, -480, -320), plus any
+second file a pick names; the full one is twice the old size. hero-figures.py
+skips these plates.
 """
 import glob
 import json
@@ -52,6 +59,9 @@ CFG, OUT = f'{HERE}/flaxman-recut', f'{ROOT}/app/public/art/solid'
 
 
 WEIGHT = {'s': 0, 'h': 0.5, 'c': 1, 'd': 2}    # px of the full-size mask added to every thin line; 's' adds none
+with open(f'{HERE}/flaxman-weights.json') as f:
+    PICKS = json.load(f)
+EXTRA = {'480-head': ('-480-head', 480), '480-phone': ('-480-phone', 480), 'full-phone': ('-phone', None)}
 LO, HI = 40, 130                               # line strength (0-255) mapped to none and to full
 
 
@@ -77,10 +87,13 @@ def thicken(mask, n, maxw=9):
 
 
 def save(mask, name, weight, fade=None, quality=62):   # as hero-figures.py's save(), with a line weight for each file
-    if set(weight) - {'full', '480', '320'} or set(weight.values()) - set(WEIGHT):
-        sys.exit(f'{name}: weight must map full, 480, 320 to one of {"/".join(WEIGHT)}: {weight}')
-    for suffix, width, size in (('', mask.width, 'full'), ('-480', 480, '480'), ('-320', 320, '320')):
-        im = thicken(mask, WEIGHT[weight[size]]) if size in weight else mask
+    weight = {**weight, **PICKS.get(name, {})}
+    if set(weight) - {'full', '480', '320', *EXTRA} or set(weight.values()) - set(WEIGHT):
+        sys.exit(f'{name}: weight must map a file to one of {"/".join(WEIGHT)}: {weight}')
+    files = [('', mask.width, 'full'), ('-480', 480, '480'), ('-320', 320, '320')]
+    files += [(suffix, width or mask.width, size) for size, (suffix, width) in EXTRA.items() if size in weight]
+    for suffix, width, size in files:
+        im =thicken(mask, WEIGHT[weight[size]]) if size in weight else mask
         if fade:                               # after the weight, so a line inside the fade fades with the figure
             im = ImageChops.multiply(im, fade)
         if width != mask.width:

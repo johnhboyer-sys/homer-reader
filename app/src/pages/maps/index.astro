@@ -1,6 +1,6 @@
 ---
-// The four Landmark-style maps (Ships/Catalogue explorer, Troad, Wanderings,
-// Greece) — an apparatus/reference page like /genealogies or /attribution, so
+// The six maps (Ships/Catalogue explorer, Troad, Trojan Plain, Wanderings,
+// Greece, Journeys) — an apparatus/reference page like /genealogies or /attribution, so
 // it follows their simple-header + <main> pattern rather than ReaderShell.
 // Leaflet needs `window`/the DOM, so the whole explorer is one client:only
 // Svelte island (MapsPage) — it never runs during SSR, and Leaflet is never
@@ -48,9 +48,9 @@ const catalogueDraft = catalogueRaw.status === 'draft';
 
 const pageTitle = 'Maps — The Homer Reader';
 const metaDescription =
-  'Four Landmark-style maps of the Iliad and Odyssey: the Catalogue of Ships explorer, ' +
-  'the Troad, the Wanderings of Odysseus, and Greece — every place plotted with its ' +
-  'identification’s certainty honestly marked.';
+  'Six maps for the Iliad and Odyssey: the Catalogue of Ships, the Troad, the Trojan ' +
+  'Plain, the wanderings of Odysseus, Greece, and the journeys home, with each ' +
+  'identification’s certainty marked.';
 const canonical = Astro.site ? new URL(`${base}/maps/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = {
@@ -106,10 +106,10 @@ const jsonLd = {
     <Crumbs />
     <h1 class="pg-title">Maps</h1>
     <p class="pg-intro maps-intro">
-      Every place named in the Iliad and Odyssey that a real map can show:
-      the Catalogue of Ships as an explorable atlas, the country around Troy,
-      Odysseus&rsquo;s sea voyage, and the homes and homecomings of Greece
-      &mdash; each pin marked with how certain its identification actually is.
+      Six maps for the Iliad and Odyssey: the Catalogue of Ships, the country
+      around Troy, the Trojan Plain, Odysseus&rsquo;s wanderings, Greece, and
+      the journeys of Odysseus, Menelaus, Nestor, and Telemachus. Each place is
+      marked with how certain its identification is.
     </p>
     </header>
 
