@@ -56,9 +56,9 @@ describe('shared site footer', () => {
     expect(source.indexOf(`class="${cls}"`)).toBeLessThan(source.indexOf('<SiteFooter'));
   });
 
-  // The Iliad's Greek is Allen (TLG); only the Odyssey's is Perseus.
-  it('names both Greek sources by default', () => {
+  // The footer names each Greek text by its edition, not by where the copy came from.
+  it('names both Greek editions by default', () => {
     const source = readFileSync(path.resolve(process.cwd(), 'src/components/SiteFooter.astro'), 'utf8');
-    expect(source).toContain("'Greek text: Iliad, Allen (1931, TLG); Odyssey, Perseus (CC BY-SA)'");
+    expect(source).toContain("'Greek text: Iliad, Allen (1931); Odyssey, Murray (1919, CC BY-SA)'");
   });
 });

@@ -119,8 +119,8 @@ const ssrEditionPath = work.greekEditions?.find((e) => e.id === ssrEdition)?.pat
 // Each credit carries its licence: an edition read whole from another source
 // (von der Mühll's Odyssey) is not under the work's greekSource licence.
 const greekCredits: Record<string, string> = Object.fromEntries((work.greekEditions ?? []).map((e, i, all) =>
-  [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`} (${work.greekSource.licence})`]));
-const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short} (${work.greekSource.licence})`;
+  [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`}${work.greekSource.licence ? ` (${work.greekSource.licence})` : ''}`]));
+const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short}${work.greekSource.licence ? ` (${work.greekSource.licence})` : ''}`;
 
 // The book's reading data, read at build time and handed to the Reader island so
 // the Greek + English text is server-rendered into the static HTML (crawlable +

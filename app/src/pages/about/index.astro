@@ -40,7 +40,7 @@ try {
 const pageTitle = 'About — The Homer Reader';
 const metaDescription =
   'What the Homer Reader is, who and what it draws on — Murray, Butler, Pope, ' +
-  'Perseus, LSJ, Cunliffe — and how to read its AI-drafted apparatus honestly.';
+  'LSJ, Cunliffe — and how to read its AI-drafted apparatus honestly.';
 const canonical = Astro.site ? new URL(`${base}/about/`, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(`${base}/og-default.png`, Astro.site).href : undefined;
 const jsonLd = {
@@ -107,8 +107,7 @@ const jsonLd = {
     <h2>Its sources</h2>
     <p>
       The Greek text comes from T.&nbsp;W. Allen&rsquo;s 1931 edition of the
-      <em>Iliad</em> and the Loeb <em>Odyssey</em> (1919), both via a licensed
-      export and the Perseus Digital Library. The English is A.&nbsp;T.
+      <em>Iliad</em> and the Loeb <em>Odyssey</em> (1919). The English is A.&nbsp;T.
       Murray&rsquo;s Loeb translation by default, with Samuel Butler&rsquo;s
       and Alexander Pope&rsquo;s as alternates &mdash; all long in the public
       domain under US copyright rules. Word lookups draw on the LSJ lexicon
