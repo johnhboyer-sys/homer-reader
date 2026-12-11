@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. solid: left crest flower (237-247,19-38); band between the two arcs of horse 2's poll (426-465,49-62); paper bar in the ruled hind leg (561-576,431-437). open: outside the poll arc; the wedge between the chief's sceptre and the thin line left of it (809-818,65-86); two ruling strips the current cut leaves open beside Diomedes' knee (250-269,337-346; 242-253,369-376); bands either side of Odysseus's rein and spear. strap: Odysseus's two reins (w 2.5, 2.3; 3.4 below the spear) with the middle engraved line left as a cut line, his spear (w 4.36), the thin line by the sceptre (round 1.1), the lone line by Diomedes' knee (round 1.1). solid: the knot under the bit ring where the reins hang (607-619,141-154). strap: the chief's sceptre shaft (821-816, 55-100, w 4.6) with an open band on its right. open: bands either side of the lone line by Diomedes' knee. solid: the sceptre's bulb and ring under the finial (820-829,26-52). open: the paper strip under the lowest ground line at the plate's foot (y 458.6-461), which the current cut leaves open, except 675-705 where it keeps cream. Round 3 (owner 2026-12-10): notes 1-6, feet and hooves no longer cut by the foot strip: the strip under the ground line now opens from y 460.6 under the feet (224-266, 316-362, 386-428, 470-512, 765-802.5) and from 458.6 elsewhere; the ground box under Diomedes' heel (152-232, 455-462) now follows the sole line, and the foot inside it is solid (solid 212-236, 453-461.5). Note 7: the last mane lock (310-317, 113-122) is mane again (round 2's ground removed; solid inside). +: the wolf-skin's hanging leg (470-478, 151-208) solid (round 2's ground removed); the cloak corner at the right edge (885-900, 344-362) solid. -: sky between horse 1's nose and horse 2's mane (283-314, 59-67), the bleed beyond the hatched horse's forehead (592-630, 58-104), the strip right of the arm at the right edge (882-900, 150-184) ground. Round 4 (owner 2026-12-10 evening): note 1, the toes right of the leg at 380-400 solid below the instep line; note 2, the hatched foot and staff at 809-844 open from 460.6 only; notes 3-4, the sole bands (between two lines) at 206-225 and 462-482 solid, ground 7/8 and open 16 stop at the lower line; note 5, the cream sliver between the sky ground and the mane lock (314-316, 59-67) opened (ground 10 widened, and an open to the lock's outer edge); -: bleed right of the hatched horse's nose (620-652, 103-142) ground; note 6, nose tip of the profile (790-795, 118-128) solid; +: the drapery wedge right of the arm at the right edge (882-900, 155-184) solid again, up to the drapery's top line (878-900, 154.5-160); round 3's ground kept above it.",
+ "note": "PLATE px. solid: left crest flower (237-247,19-38); band between the two arcs of horse 2's poll (426-465,49-62); paper bar in the ruled hind leg (561-576,431-437). open: outside the poll arc; the wedge between the chief's sceptre and the thin line left of it (809-818,65-86); two ruling strips the current cut leaves open beside Diomedes' knee (250-269,337-346; 242-253,369-376); bands either side of Odysseus's rein and spear. strap: Odysseus's two reins (w 2.5, 2.3; 3.4 below the spear) with the middle engraved line left as a cut line, his spear (w 4.36), the thin line by the sceptre (round 1.1), the lone line by Diomedes' knee (round 1.1). solid: the knot under the bit ring where the reins hang (607-619,141-154). strap: the chief's sceptre shaft (821-816, 55-100, w 4.6) with an open band on its right. open: bands either side of the lone line by Diomedes' knee. solid: the sceptre's bulb and ring under the finial (820-829,26-52). open: the paper strip under the lowest ground line at the plate's foot (y 458.6-461), which the current cut leaves open, except 675-705 where it keeps cream. Round 3 (owner 2026-12-10): notes 1-6, feet and hooves no longer cut by the foot strip: the strip under the ground line now opens from y 460.6 under the feet (224-266, 316-362, 386-428, 470-512, 765-802.5) and from 458.6 elsewhere; the ground box under Diomedes' heel (152-232, 455-462) now follows the sole line, and the foot inside it is solid (solid 212-236, 453-461.5). Note 7: the last mane lock (310-317, 113-122) is mane again (round 2's ground removed; solid inside). +: the wolf-skin's hanging leg (470-478, 151-208) solid (round 2's ground removed); the cloak corner at the right edge (885-900, 344-362) solid. -: sky between horse 1's nose and horse 2's mane (283-314, 59-67), the bleed beyond the hatched horse's forehead (592-630, 58-104), the strip right of the arm at the right edge (882-900, 150-184) ground. Round 4 (owner 2026-12-10 evening): note 1, the toes right of the leg at 380-400 solid below the instep line; note 2, the hatched foot and staff at 809-844 open from 460.6 only; notes 3-4, the sole bands (between two lines) at 206-225 and 462-482 solid, ground 7/8 and open 16 stop at the lower line; note 5, the cream sliver between the sky ground and the mane lock (314-316, 59-67) opened (ground 10 widened, and an open to the lock's outer edge); -: bleed right of the hatched horse's nose (620-652, 103-142) ground; note 6, nose tip of the profile (790-795, 118-128) solid; +: the drapery wedge right of the arm at the right edge (882-900, 155-184) solid again, up to the drapery's top line (878-900, 154.5-160); round 3's ground kept above it. Round 5 (owner 2026-12-10 night, - mark at 600,232): the paper wedge under the sword hand, between the fist's lower contour (593.7-606, y 229.5), the wrist line (x 593.7) and the faint line below (597-606, 235-230.4), opened with a ground.",
  "solid": [
   [
    [
@@ -2772,6 +2772,56 @@
    [
     620,
     103.6
+   ]
+  ],
+  [
+   [
+    593.7,
+    229.6
+   ],
+   [
+    598,
+    229
+   ],
+   [
+    602,
+    229.6
+   ],
+   [
+    605.2,
+    229.3
+   ],
+   [
+    606.3,
+    229.6
+   ],
+   [
+    606.2,
+    230.4
+   ],
+   [
+    604,
+    231.4
+   ],
+   [
+    602,
+    232.4
+   ],
+   [
+    600,
+    233.4
+   ],
+   [
+    598.5,
+    234.2
+   ],
+   [
+    597,
+    235.0
+   ],
+   [
+    593.7,
+    235.1
    ]
   ]
  ]
