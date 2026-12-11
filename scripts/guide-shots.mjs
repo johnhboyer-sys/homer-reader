@@ -61,13 +61,15 @@ const below = async (p, height) => {
   return { x: 0, y, width: v.width, height: Math.min(height, v.height - y) };
 };
 
-// The window's whole width, from just above an element down.
-const from = async (p, sel, height, gap = 12) => {
+// The window's whole width, from just above an element down: `height` px,
+// or to the bottom of the element `to` names (`to: 'window'` = the window's).
+const from = async (p, sel, height, gap = 12, to = null) => {
   const v = p.viewportSize();
-  const top = await p.evaluate((sel) => document.querySelector(sel)?.getBoundingClientRect().top, sel);
+  const [top, end] = await p.evaluate(([sel, to]) => [document.querySelector(sel)?.getBoundingClientRect().top, to && to !== 'window' ? document.querySelector(to)?.getBoundingClientRect().bottom : null], [sel, to]);
   if (top == null) throw new Error(`nothing matches ${sel}`);
+  if (to && to !== 'window' && end == null) throw new Error(`nothing matches ${to}`);
   const y = Math.max(0, top - gap);
-  return { x: 0, y, width: v.width, height: Math.min(height, v.height - y) };
+  return { x: 0, y, width: v.width, height: (to === 'window' ? v.height : end ?? y + height) - y };
 };
 
 // The reader's own settings, set where it keeps them (localStorage), so a
@@ -86,7 +88,8 @@ const toIliadDays = async (p) => { await p.evaluate(() => scrollTo(0, document.g
 const SHOTS = [
   { name: 'reading-mode', url: '/odyssey/book/9?mode=reading', size: [700, 900],
     clip: (p) => from(p, '.reading-scene-head', 430),
-    phone: { size: [390, 800], clip: (p) => from(p, '.reading-scene-head', 520) } },
+    // A phone has the scene's strip at the foot; the cut ends with it.
+    phone: { size: [390, 800], clip: (p) => from(p, '.reading-scene-head', 0, 12, '.scene-context-sheet') } },
   { name: 'scenes', url: '/iliad/book/1?mode=scholar&view=both', size: [1100, 560],
     prep: async (p) => { await press(p, '.scenes-toggle'); await settle(p); },
     clip: (p) => around(p, ['#scene-rail'], 0) },
@@ -94,7 +97,7 @@ const SHOTS = [
     prep: async (p) => { await toLine(p, 'L1-1', 20); await openWord(p); await p.locator('.lexicon-panel').getByText('Cunliffe', { exact: true }).click(); await settle(p, 2500); },
     // At this width the card lies over the header, so the cut starts at the top.
     clip: () => ({ x: 0, y: 0, width: 860, height: 420 }),
-    phone: { size: [390, 760], prep: async (p) => { await toLine(p, 'L1-1', 20); await openWord(p); }, clip: (p) => from(p, '[id="L1-1"]', 640, 4) } },
+    phone: { size: [390, 760], prep: async (p) => { await toLine(p, 'L1-1', 20); await openWord(p); }, clip: (p) => from(p, '[id="L1-1"]', 0, 4, 'window') } },
   { name: 'scan', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700], store: METER,
     prep: (p) => toLine(p, 'L1-1'),
     clip: (p) => around(p, ['[id="L1-1"]', '[id="L1-6"]'], 6, true),
@@ -121,14 +124,16 @@ const SHOTS = [
     phone: { size: [390, 800],
       prep: async (p) => {
         await p.evaluate(() => scrollBy(0, document.querySelector('.leaflet-container').getBoundingClientRect().top - 150)); await settle(p);
-        const c = await around(p, ['.leaflet-marker-icon'], 0);
+        const span = () => p.evaluate(() => { const xs = [...document.querySelectorAll('.leaflet-marker-icon')].map((e) => e.getBoundingClientRect().left); return Math.max(...xs) - Math.min(...xs); });
+        const c = await around(p, ['.leaflet-marker-icon'], 0), was = await span();
         await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
         for (let i = 0; i < 2; i++) { await p.mouse.wheel(0, -240); await settle(p, 900); }
         await settle(p, 4000);
+        if (!(await span() > was * 1.5)) throw new Error('the map did not zoom in');
       },
       clip: (p) => from(p, '.leaflet-container', 520, 84) } },
   { name: 'timeline', url: '/timeline/', size: [900, 800], wait: 1500, prep: toIliadDays,
-    clip: async (p) => { const c = await around(p, ['#iliad .pg-h2', '#iliad .day-strip-scroll'], 14, true); return { ...c, height: c.height + 16 }; },
+    clip: async (p) => { const c = await around(p, ['#iliad .pg-h2', '#iliad .day-strip-scroll'], 14, true); return { ...c, height: Math.min(c.height + 16, p.viewportSize().height - c.y) }; },
     phone: { size: [390, 800] } },
 ];
 
@@ -137,8 +142,8 @@ let failed = 0;
 const sizesFile = path.join(out, 'shots.json');
 const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf-8')) : {};
 
-// One cut of a shot in both themes. Both are taken and converted before
-// either file is replaced, so a cut that fails keeps its old pair.
+// One cut of a shot in both themes, taken and converted in the temp folder.
+// Nothing in the output folder changes here.
 async function take(shot, stem, phone) {
   const taken = [];
   for (const theme of ['light', 'dark']) {
@@ -157,6 +162,8 @@ async function take(shot, stem, phone) {
       if (shown !== theme) throw new Error(`the page shows the ${shown} theme, not ${theme}`);
       const png = path.join(tmp, `${stem}-${theme}.png`);
       const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
+      // Playwright trims a cut that runs past the window; the size recorded would then be wrong.
+      if (!(clip.width >= 1 && clip.height >= 1 && clip.x >= 0 && clip.y >= 0 && clip.x + clip.width <= shot.size[0] + 0.5 && clip.y + clip.height <= shot.size[1] + 0.5)) throw new Error(`the cut ${JSON.stringify(clip)} does not lie inside the ${shot.size.join('×')} window`);
       await p.screenshot({ path: png, clip });
       taken.push({ theme, png, w: Math.round(clip.width), h: Math.round(clip.height) });
     } finally {
@@ -166,16 +173,17 @@ async function take(shot, stem, phone) {
   const [a, b] = taken;
   if (a.w !== b.w || a.h !== b.h) throw new Error(`light is ${a.w}×${a.h} and dark is ${b.w}×${b.h}; the page reserves one size for both`);
   for (const t of taken) execFileSync('cwebp', ['-quiet', '-q', '82', t.png, '-o', t.png.replace(/\.png$/, '.webp')]);
-  for (const t of taken) copyFileSync(t.png.replace(/\.png$/, '.webp'), path.join(out, `${stem}-${t.theme}.webp`));
-  return { w: a.w, h: a.h };
+  return { size: { w: a.w, h: a.h }, files: taken.map((t) => [t.png.replace(/\.png$/, '.webp'), path.join(out, `${stem}-${t.theme}.webp`)]) };
 }
 
 for (const shot of SHOTS.filter((s) => !only || only.includes(s.name))) {
-  // A shot's size is recorded only when every cut of it was taken.
+  // Every cut of a shot is taken before any of its files is replaced or
+  // its size recorded, so a shot that fails keeps what it had.
   try {
-    const size = await take(shot, shot.name, false);
-    if (shot.phone) size.phone = await take({ ...shot, ...shot.phone }, `${shot.name}-phone`, true);
-    sizes[shot.name] = size;
+    const wide = await take(shot, shot.name, false);
+    const phone = shot.phone && await take({ ...shot, ...shot.phone }, `${shot.name}-phone`, true);
+    for (const [src, dest] of [...wide.files, ...(phone?.files ?? [])]) copyFileSync(src, dest);
+    sizes[shot.name] = { ...wide.size, ...(phone ? { phone: phone.size } : {}) };
     console.log('ok  ', shot.name);
   } catch (e) {
     failed++; console.error('FAIL', `${shot.name}:`, String(e.message).split('\n')[0]);
