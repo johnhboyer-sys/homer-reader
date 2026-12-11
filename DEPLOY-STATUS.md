@@ -4,6 +4,52 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-11: Flaxman's plates as solid figures; the new heroes and book list, PRs #94–#97
+
+Worker `homer-reader` version `326d12c1` (source: main `1841ba73a`, tag `deploy/2026-12-11`). John:
+"Yes to both" (merge PR #95, then deploy). App-only build in a fresh worktree off main, over a copy
+of live's data: `cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_EDITIONS=1
+PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com npm run build`, then `npm run
+deploy:cloudflare:dry`, then `npm run deploy:cloudflare`. Data: 0 files to R2 (the copy matched
+the bucket, 5,372 files). `VERSION` stays `v7`: no data changed.
+
+**What shipped.**
+- **The plates (PR #95).** All 48 book plates and the two poem cards cut from the Internet Archive's
+  London 1805 scans as solid figures (`app/public/art/solid/`), every one signed off by John on
+  2026-12-10. They stand on wine for the Iliad and sea for the Odyssey, in both themes. A book's head
+  is a band of the poem's colour with its plate.
+- **Heroes and book list (PR #97).** John's choices of 2026-12-10/11. Desktop: text on one half, the
+  plate on the other; Home is two stacked bands, the Odyssey mirrored. Phones: text on top, the plate
+  edge to edge under it. The poem pages carry the Greek name once, in capitals. The book list gives
+  half of each row to the summary and half to the plate; on a phone "Book 1" is a heading across
+  the row.
+- **Start Here (PR #94).** An onboarding page: four paths in and a tour of the reader.
+- **Reader (PR #96).** The two legend lines are gone; the marks explain themselves.
+
+Gates: 4,687 pages built · 0 broken of 441,478 links · preflight ok · LSJ and Cunliffe keys all
+resolve · dry run 4,686 pages = live sitemap. CI green on the merged head, `shared` included.
+
+Review: Codex (gpt-6.2-sol, medium) read the part of PR #97 no other model family had. Two findings
+reproduced at a 32 px root font size and are fixed in `89351ff80` (the book list's head wraps, a long
+word in a summary breaks); Grok read that fix and found no defect. Left for later, all older than
+PR #97: between 900 and 901 px wide neither hero rule applies; the Start Here text is squeezed past
+about 3200 px wide; `svh` has no `vh` fallback (Safari before 15.4); the site header overflows at
+doubled text size.
+
+Looked at before the deploy, on the dev server: `/`, `/iliad/`, `/odyssey/`, `/start/` and
+`/read-the-iliad-online/` at 390 and 1440 px, both themes, in Chromium 159, WebKit 26.5 and
+Firefox 151 (Playwright). The three agree to within a pixel; no page scrolls sideways; no hero text
+meets a plate. Not checked: Safari itself, a real phone.
+
+Live-verified (Chromium, no service worker): `/`, `/iliad/`, `/odyssey/`, `/start/` and
+`/iliad/book/1/` answer 200 at 390 and 1440 px with the new heroes, all 24 rows of each book list
+with a plate, and the book-head band; the plate files answer 200; Book 1's data comes from the data
+address.
+
+Two snags on the way, both in CLAUDE.md now: the system `python3` has no `lxml`, which preflight has
+needed since the Greek editions, so the gates ran from `uv sync` in `pipeline/`; and the copy of
+live's data held a stray `list.txt`, which the deploy script refused until it was removed.
+
 ## Deploy — 2026-12-08: the redesign; Greek editions; edition search, PRs #78–#92
 
 Worker `homer-reader` version `b8b4f782` (source: main `4ad806710`, tag `deploy/2026-12-08`). John:
