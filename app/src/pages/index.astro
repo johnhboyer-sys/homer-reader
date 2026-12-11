@@ -491,10 +491,11 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-epigraph { min-height: 6.25rem; }
     }
     @media (max-width: 760px) {
-      /* Stacked: one field over the other. The figures run the width of a
-         phone, so the second field's figures start below its first screen. */
+      /* Stacked: one field over the other. The figures run the full width of
+         a phone, past the text's margins (John, 2026-12-10), so the second
+         field's figures start below its first screen. */
       .hero { grid-template-columns: 1fr; height: auto; }
-      .epic { --art: 12.5rem; padding: 1.75rem var(--space-4) 0; }
+      .epic { --art: 13.25rem; padding: 1.75rem var(--space-4) 0; }
       .epic-odyssey::before { display: none; }
       .epic-greek-sub { font-size: 0.75rem; }
       .epic-title { font-size: 2.75rem; margin-top: 0.375rem; }
@@ -502,7 +503,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
       .epic-epigraph .gk { font-size: 1.1875rem; }
       .epic-epigraph .gloss { font-size: 0.9375rem; }
       .epic-cta { margin-top: 1rem; }
-      .epic-art { margin-top: 1.25rem; }
+      .epic-art { align-self: stretch; width: auto; margin: 1.25rem calc(-1 * var(--space-4)) 0; }
       .epic-verses { height: calc(var(--art) + 0.75rem); padding: 0 var(--space-4) 0.25rem; font-size: 0.75rem; }
     }
     @media (max-width: 760px) {
