@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. See report.txt for what each correction is for. Round 3 (2026-12-10, note 1): open the straight-ruled background between the cloak hem and the left leg, 96-160 x 469-535, ruling and all, edged at the contour centres; the squiggled ground below y 535 stays solid.",
+ "note": "PLATE px. See report.txt for what each correction is for. Round 3 (2026-12-10, note 1): open the straight-ruled background between the cloak hem and the left leg, 96-160 x 469-535, ruling and all, edged at the contour centres; the squiggled ground below y 535 stays solid. Round 5 (notes 2, 3): open the tops of the two ruled background triangles between the legs, up to their apexes (263-269 x 466-482 and 315-324 x 466-483), ruling and all, edged at the lines' inner edges.",
  "solid": [
   [
    [
@@ -1637,6 +1637,114 @@
    [
     132.4,
     475
+   ]
+  ],
+  [
+   [
+    265,
+    465.8
+   ],
+   [
+    265.6,
+    467.2
+   ],
+   [
+    266.5,
+    470
+   ],
+   [
+    267.2,
+    474
+   ],
+   [
+    268.2,
+    478
+   ],
+   [
+    268.5,
+    481
+   ],
+   [
+    268.5,
+    482.2
+   ],
+   [
+    252.6,
+    482.2
+   ],
+   [
+    253,
+    481
+   ],
+   [
+    256,
+    478
+   ],
+   [
+    259,
+    474
+   ],
+   [
+    262,
+    470
+   ],
+   [
+    264.2,
+    467.2
+   ]
+  ],
+  [
+   [
+    320.6,
+    466.2
+   ],
+   [
+    322.6,
+    470
+   ],
+   [
+    323.3,
+    474
+   ],
+   [
+    324,
+    478
+   ],
+   [
+    324.3,
+    482
+   ],
+   [
+    323.9,
+    486
+   ],
+   [
+    323.4,
+    490
+   ],
+   [
+    322.7,
+    495
+   ],
+   [
+    316,
+    495
+   ],
+   [
+    313.8,
+    482
+   ],
+   [
+    315.3,
+    478
+   ],
+   [
+    317.2,
+    474
+   ],
+   [
+    318.6,
+    470
    ]
   ]
  ],

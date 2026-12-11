@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Straps (round, w 1.1): the two shore lines left of the lighthouse (H upper, L lower) and the far shore line F from the lighthouse to the city's left wing, all kept in the current cut as faint dashes, traced on the new engraving. Solid: the lighthouse lantern; the mole's pointed tip (415-441); the quay's lower band from the rocks to x 450, down to the engraved lower line; the wall top at the right building's corner (849-859.5, 440.6-450). Open: the lines right of x 859.5 at the right building (the current cut stops there). Lines: the bushes between the colonnade and the temple, as the current cut's dashes. Ground: the paper under Artemis's forearm between the left bow and her hand (the current cut held an unbounded cream lobe there). Solid: the head and arms of the kneeling figure at the right building's foot. The right building's corner block is solid down to the line at y 455.5. Round 2026-12-10: the city, hill and clouds (notes 5-19) solid to their outer contours, traced from the engraving by flooding the sky and harbour water (close 2.5 PLATE px); the bushes and the strip right of the right building now solid (the earlier lines/open corrections there removed). Ground: the harbour water between the shore line and the right boat; the paper between Apollo's chin and Artemis's shoulder and behind her neck; around Apollo's bow (the triangle under his arm, and the strips outside the bow's outer contour and between it and its string). Solid: the corner of the upper cloak (192-204, 126). Ground: the sky wedge under the left cloud at the hill slope (645-662, 400-408). Open: two strips beside Apollo's bow at his hand. Strap: Apollo's bowstring down to where it meets the bow (481.6,260.5)-(472,289.5). Round 3 (2026-12-10, owner's marks + at 87,452 / 191,454 / 394,447 / 455,450 and - at 349,454): the far land solid, the harbour strip open, the reverse of the earlier reading. Plain (flat cream, edged on the outer side of the lines): the land between the shore lines H and L left of the lighthouse (0-170.6), and the strip between the far shore F and line A from the lighthouse to the building at 460 (past the pointed tip at 443.8 down to the line at 454.5). Open: the water between A and the quay (B, the step at 272.8, B2, then X up to the pointed tip), edged at the line centres. Also: ground under Apollo's chin (437-443,111-116, note 2) and behind Artemis's neck down to her neckline (459-468,112-119, note 1); solid: the roof block of the building at 464-477,433-436 (+ at 473,435); open: the water wedge between the far boat's prow and the near boat at 571-593,502-510 (- at 581,506).",
+ "note": "PLATE px. Straps (round, w 1.1): the two shore lines left of the lighthouse (H upper, L lower) and the far shore line F from the lighthouse to the city's left wing, all kept in the current cut as faint dashes, traced on the new engraving. Solid: the lighthouse lantern; the mole's pointed tip (415-441); the quay's lower band from the rocks to x 450, down to the engraved lower line; the wall top at the right building's corner (849-859.5, 440.6-450). Open: the lines right of x 859.5 at the right building (the current cut stops there). Lines: the bushes between the colonnade and the temple, as the current cut's dashes. Ground: the paper under Artemis's forearm between the left bow and her hand (the current cut held an unbounded cream lobe there). Solid: the head and arms of the kneeling figure at the right building's foot. The right building's corner block is solid down to the line at y 455.5. Round 2026-12-10: the city, hill and clouds (notes 5-19) solid to their outer contours, traced from the engraving by flooding the sky and harbour water (close 2.5 PLATE px); the bushes and the strip right of the right building now solid (the earlier lines/open corrections there removed). Ground: the harbour water between the shore line and the right boat; the paper between Apollo's chin and Artemis's shoulder and behind her neck; around Apollo's bow (the triangle under his arm, and the strips outside the bow's outer contour and between it and its string). Solid: the corner of the upper cloak (192-204, 126). Ground: the sky wedge under the left cloud at the hill slope (645-662, 400-408). Open: two strips beside Apollo's bow at his hand. Strap: Apollo's bowstring down to where it meets the bow (481.6,260.5)-(472,289.5). Round 3 (2026-12-10, owner's marks + at 87,452 / 191,454 / 394,447 / 455,450 and - at 349,454): the far land solid, the harbour strip open, the reverse of the earlier reading. Plain (flat cream, edged on the outer side of the lines): the land between the shore lines H and L left of the lighthouse (0-170.6), and the strip between the far shore F and line A from the lighthouse to the building at 460 (past the pointed tip at 443.8 down to the line at 454.5). Open: the water between A and the quay (B, the step at 272.8, B2, then X up to the pointed tip), edged at the line centres. Also: ground under Apollo's chin (437-443,111-116, note 2) and behind Artemis's neck down to her neckline (459-468,112-119, note 1); solid: the roof block of the building at 464-477,433-436 (+ at 473,435); open: the water wedge between the far boat's prow and the near boat at 571-593,502-510 (- at 581,506). Round 5: solid: the curled tip of Apollo's lower bow limb (480-486, 317-328, note 1).",
  "strap": [
   {
    "pts": [
@@ -1661,6 +1661,40 @@
    [
     464,
     435.8
+   ]
+  ],
+  [
+   [
+    480.6,
+    317
+   ],
+   [
+    483.2,
+    317
+   ],
+   [
+    483.4,
+    323.6
+   ],
+   [
+    485.6,
+    325.4
+   ],
+   [
+    485.9,
+    327.2
+   ],
+   [
+    484.5,
+    328.3
+   ],
+   [
+    481,
+    328.3
+   ],
+   [
+    480.4,
+    324
    ]
   ]
  ],
