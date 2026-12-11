@@ -235,13 +235,17 @@ def test_corrections_accounted_for(parsed):
     log = parsed["log"]
     raw = "".join(_body(p) for p in range(bi.SCAN_FIRST, bi.SCAN_LAST + 1))
     assert len(log["errata"]) == len(re.findall(r"\{\{errata\|", raw)) == 0
-    # The transcribers' 8 {{SIC}}, plus the misprints corrected by ruling.
+    # The transcribers' 8 {{SIC}}, plus the misprints corrected by ruling
+    # (p. 250, unflagged; p. 122, flagged {{SIC|'}} with no reading).
     assert len(log["sic"]) == len(re.findall(r"\{\{(?:SIC|sic)\|[^{}|]*\|", raw)) + \
-        len(bi.PRINT_MISPRINTS) == 9
+        len(bi.PRINT_MISPRINTS) == 10
     assert len(log["print_misprints"]) == len(bi.PRINT_MISPRINTS)
     one_arg = re.findall(r"\{\{(?:SIC|sic)\|[^{}|]*\}\}", raw)
     bare = re.findall(r"\{\{(?:SIC|sic)\}\}", raw)
-    assert len(log["sic_bare"]) == len(one_arg) + len(bare) == 1
+    # The one flag with no reading (p. 122) is corrected by ruling, so it is
+    # listed once, as applied, and no longer as kept.
+    assert len(one_arg) + len(bare) == 1
+    assert log["sic_bare"] == []
     assert len(log["tooltips"]) == len(re.findall(r"\{\{Tooltip\|", raw)) == 0
     for e in log["sic"]:
         r = parsed["books"][e["book"]]
@@ -249,9 +253,11 @@ def test_corrections_accounted_for(parsed):
         assert e["applied"] in where and e["applied"] != e["printed"], e
     assert {(e["page"], e["printed"], e["applied"]) for e in log["sic"]} >= {
         (37, "thinkiug", "thinking"), (235, "Alphareus", "Aphareus")}
-    # {{SIC|'}} (p. 122) flags a stray printed quote and offers no reading.
-    assert log["sic_bare"][0]["page"] == 122 and log["sic_bare"][0]["printed"] == "'"
-    assert "mother's heart be glad.'\"" in parsed["books"][6]["text"]
+    # {{SIC|'}} (p. 122) flags a stray printed quote and offers no reading;
+    # removed by ruling (John, 2026-12-11).
+    assert "mother's heart be glad.\"" in parsed["books"][6]["text"]
+    assert "glad.'" not in parsed["books"][6]["text"]
+    assert (122, "'", "") in {(e["page"], e["printed"], e["applied"]) for e in log["sic"]}
     # Every scan fix applied exactly once (parse_work fails otherwise).
     assert len(log["scan_fixes"]) == len(bi.SCAN_FIXES)
     t14 = parsed["books"][14]["text"]
@@ -319,7 +325,7 @@ def test_scan_prose_round_trip(parsed, pages):
         src = ""
         for i, p in enumerate(pages[b]):
             body = _body(p)
-            for fp, old, new, _why in bi.SCAN_FIXES:
+            for fp, old, new, _why in (*bi.SCAN_FIXES, *bi.PRINT_MISPRINTS):
                 if fp == p:
                     body = body.replace(old, new)
             if i == 0:

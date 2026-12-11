@@ -241,13 +241,14 @@ Iliad as shipped (2026-10-28, `stage1_butler_iliad`; manifest
 `english.secondary.model: wikisource+gutenberg`):
 - Books I-XIII and XIV.1-485: the scan pages above, aligned by Butler's
   printed numbers (636 distinct; the Book 2 misprint 811 -> 807 from
-  `pline-errata.yaml`), his 16 footnotes kept, 8 `{{SIC}}` corrections applied;
-  `{{SIC|'}}` (p. 122, a stray printed quote, no reading offered) stands and
-  is listed. One misprint no transcriber flagged is corrected by ruling (John,
-  2026-12-11, `PRINT_MISPRINTS` in the stage): p. 250 (Il. 14, Hera to Sleep,
-  14.224-241), "hold him' clasped", a stray quote mark the page image shows
-  in the print, removed; applied as `{{SIC|'|}}` and listed with the 8. The
-  p. 122 mark is the same kind of thing and still stands, pending John.
+  `pline-errata.yaml`), his 16 footnotes kept, 8 `{{SIC}}` corrections applied.
+  Two stray quote marks in the print are removed by ruling (John,
+  2026-12-11; `PRINT_MISPRINTS` in the stage), each applied as `{{SIC|'|}}`
+  and listed with the 8: p. 122 (Il. 6, 6.475-481, "heart be glad.'"),
+  which the transcribers flag `{{SIC|'}}` with no reading (the saying closes
+  after "father.", so the mark closes nothing); and p. 250 (Il. 14,
+  14.224-241, "hold him' clasped"), which no transcriber flagged. Both checked
+  on the page image.
   The 1898 printing also sets numbers beside the first and last line of a
   page; Book XIV's transcribers keep them (Books I-XIII's do not), so XIV has
   mid-paragraph ticks, and page-foot numbers put after a page's last word are
