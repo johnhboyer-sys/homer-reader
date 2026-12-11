@@ -163,6 +163,46 @@
     if (compareRight === compareLeft) compareLeft = otherTrans(compareRight);
     saveCompare(); setTrans('compare');
   }
+  // The header picker's set-compare event (John, 2026-12-11): on, with the
+  // sides it names (the two never the same, as above); off, back to the last
+  // single translation.
+  function setCompare(d: { on: boolean; left?: string; right?: string }) {
+    if (!canCompare) return;
+    if (!d.on) { if (trans === 'compare') setTrans(lastSingle); return; }
+    const known = (id?: string) => !!id && translations.some(t => t.id === id);
+    if (known(d.left)) { compareLeft = d.left!; if (compareLeft === compareRight) compareRight = otherTrans(compareLeft); }
+    if (known(d.right)) { compareRight = d.right!; if (compareRight === compareLeft) compareLeft = otherTrans(compareRight); }
+    saveCompare(); setTrans('compare');
+  }
+  // The header picker's clicks before mount (ReaderShell.astro), replayed
+  // by onMount once the URL and storage are restored. A `same` action came
+  // from the click before it: the Greek text settles once per click, as the
+  // reactive syncEdition does after mount. A ?trans= still loading is the
+  // translation they start from (and "One translation" returns to); the
+  // result defers again as that one did, so no absent column flashes.
+  type PreAction = ({ type: 'trans'; id: string } | { type: 'view'; view: View } | { type: 'edition'; id: string }
+    | { type: 'compare'; on: boolean } | { type: 'side'; side: 0 | 1; id: string }) & { same?: boolean };
+  function replayPrehydrated(actions: PreAction[], validTrans: Set<string>) {
+    const before = deferredQueryTrans || trans;
+    const wasDeferred = !!deferredQueryTrans;
+    if (wasDeferred) {
+      trans = deferredQueryTrans;
+      deferredQueryTrans = '';
+      if (trans !== 'compare') lastSingle = trans;
+    }
+    actions.forEach((a, i) => {
+      if (a.type === 'trans') { if (validTrans.has(a.id) && a.id !== 'compare') setTrans(a.id); }
+      else if (a.type === 'view') { if (a.view === 'greek' || a.view === 'both' || a.view === 'english') void setView(a.view); }
+      else if (a.type === 'edition') pickEdition(a.id);
+      else if (a.type === 'compare') setCompare({ on: a.on });
+      else if (a.type === 'side') setCompare(a.side === 0 ? { on: true, left: a.id } : { on: true, right: a.id });
+      if (edReady && !actions[i + 1]?.same) syncEdition(trans, view);
+    });
+    if (!fullLoaded && trans !== engSlot?.id && (wasDeferred || trans !== before)) {
+      deferredQueryTrans = trans;
+      trans = engSlot?.id ?? translations[0]?.id ?? trans;
+    }
+  }
 
   // Client-hydrate helper: refill each Greek line's stripped `tokens` array from
   // the server-rendered token spans (`<span class="tok" data-k data-o>surface</span>`)
@@ -411,21 +451,38 @@
         )).filter((el) => el.offsetParent !== null)
       : [];
   }
+  // Only the phone sheet, and a short window's drawer, hold Tab inside; the
+  // desktop popover under Aa is not modal, and Tab may leave it (John,
+  // 2026-12-11). The same text as global.css's popover gate, whose
+  // complement (`not all and` it) is the sheet: one boundary, no gap.
+  const POPOVER_QUERY = '(min-width: 691px) and (height > 500px)';
   function onSettingsKey(e: KeyboardEvent) {
     if (e.key !== 'Tab') return;
+    if (window.matchMedia?.(POPOVER_QUERY).matches) return;
     const f = settingsFocusables();
     if (!f.length) { e.preventDefault(); settingsEl?.focus(); return; }
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
-  function closeSettings() {
+  // `focus` false: a click elsewhere, or the picker opening, closed it, and
+  // focus goes where that click put it.
+  function closeSettings(focus = true) {
     if (!settingsOpen) return;
     settingsOpen = false;
     window.dispatchEvent(new CustomEvent('settings-state', { detail: { open: false } }));
     // Restore focus to the header toggle that opened the drawer.
-    (settingsReturnFocus ?? document.querySelector<HTMLElement>('.settings-toggle'))?.focus();
+    if (focus) (settingsReturnFocus ?? document.querySelector<HTMLElement>('.settings-toggle'))?.focus();
     settingsReturnFocus = null;
+  }
+  // A click outside the panel closes it (John, 2026-12-11), except on the
+  // controls that toggle it: the header's Aa and the phone dock's Settings.
+  function onSettingsOutside(e: MouseEvent) {
+    if (!settingsOpen) return;
+    const t = e.target as Element | null;
+    // A target gone from the page was inside a part of the panel that re-rendered.
+    if (!t || !t.isConnected || settingsEl?.contains(t) || t.closest?.('.settings-toggle, .dock-btn[data-dock="settings"]')) return;
+    closeSettings(false);
   }
   function openSettings() {
     if (settingsOpen) return;
@@ -438,9 +495,17 @@
     // intercepts clicks meant for Settings. Mutually exclusive, like every
     // other drawer pair in this reader — opening one closes the other.
     if (popup) closePopup();
-    // Wait for the drawer to un-inert, then focus its close button.
-    tick().then(() => (settingsEl?.querySelector('.settings-close') as HTMLElement | null)?.focus());
+    // Wait for the drawer to un-inert, then focus its first control: the
+    // close button on a phone, the first choice where the head is hidden.
+    tick().then(() => settingsFocusables()[0]?.focus());
   }
+  // Each scale is a choice of three words (John, 2026-12-11), the Aa rows.
+  const FS_STEPS: [number, string][] = [[0.9, 'Smaller'], [1, 'Normal'], [1.15, 'Larger']];
+  const COLW_STEPS: [number, string][] = [[0.85, 'Narrow'], [1, 'Normal'], [1.15, 'Wide']];
+  const LH_STEPS: [number, string][] = [[0.9, 'Tighter'], [1, 'Normal'], [1.15, 'Looser']];
+  // A value saved by the old sliders loads as the nearest step (1.3 is Larger).
+  const snapTo = (v: number, steps: [number, string][]) =>
+    steps.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0];
   function saveFs() { try { localStorage.setItem(FS_KEY, String(fsScale)); } catch {} }
   function saveLh() { try { localStorage.setItem(LH_KEY, String(lhScale)); } catch {} }
   function saveColw() { try { localStorage.setItem(COLW_KEY, String(colScale)); } catch {} }
@@ -576,8 +641,11 @@
   // edition such as von der Mühll's Odyssey), and those that bring their own.
   $: bothEditions = greekEditions.filter((e) =>
     fitsState(workMeta, { trans: edTrans, view: 'both' }, e.id) || !!e.pairs?.length);
-  function onPickEdition(e: Event) {
-    const id = (e.currentTarget as HTMLSelectElement).value;
+  // The strip's select and the header picker's set-edition event (John,
+  // 2026-12-11) both come here.
+  function onPickEdition(e: Event) { pickEdition((e.currentTarget as HTMLSelectElement).value); }
+  function pickEdition(id: string) {
+    if (!greekEditions.some((e) => e.id === id)) return;
     // Beside a translation it cannot stand beside, the edition brings its
     // own (Murray's Greek brings Murray's English), as a link does.
     if (!fitsState(workMeta, { trans: edTrans, view: edView }, id)) {
@@ -661,6 +729,8 @@
   $: if (mounted) window.dispatchEvent(new CustomEvent('chart-room-state', { detail: { open: chartRoomOpen } }));
   // The Greek on screen, for the page footer's credit (ReaderShell.astro).
   $: if (mounted && greekEditions.length) window.dispatchEvent(new CustomEvent('edition-state', { detail: { id: bookEd } }));
+  // Whether two translations are side by side, and which, for the header picker.
+  $: if (mounted) window.dispatchEvent(new CustomEvent('compare-state', { detail: { on: trans === 'compare', left: compareLeft, right: compareRight } }));
 
   // `r` toggles posture; ←/→ page Reading Mode's current scene. Neither fires
   // while focus is in a text field (a reader typing in the Bekker jump /
@@ -2339,12 +2409,14 @@
   }
 
   let _onToggleSettings: () => void;
-  let _onCloseSettings: () => void;
+  let _onCloseSettings: (e: Event) => void;
   // Nav-bar bridge (ReaderShell.astro's server-rendered translation/view/
   // posture/Chart Room controls — John's nav-bar merge brief, 2026-07-24):
   // same window-CustomEvent pattern as toggle-settings/toggle-scenes above.
   let _onSetTrans: (e: Event) => void;
   let _onSetView: (e: Event) => void;
+  let _onSetEdition: (e: Event) => void;
+  let _onSetCompare: (e: Event) => void;
   let _onToggleReading: () => void;
   let _onToggleChartRoomNav: () => void;
 
@@ -2360,6 +2432,9 @@
       if (_onCloseScenes)  window.removeEventListener('close-scenes',  _onCloseScenes);
       if (_onSetTrans) window.removeEventListener('set-trans', _onSetTrans);
       if (_onSetView) window.removeEventListener('set-view', _onSetView);
+      if (_onSetEdition) window.removeEventListener('set-edition', _onSetEdition);
+      if (_onSetCompare) window.removeEventListener('set-compare', _onSetCompare);
+      document.removeEventListener('click', onSettingsOutside);
       if (_onToggleReading) window.removeEventListener('toggle-reading', _onToggleReading);
       if (_onToggleChartRoomNav) window.removeEventListener('toggle-chart-room', _onToggleChartRoomNav);
       window.removeEventListener('scroll', onSceneScroll);
@@ -2827,15 +2902,19 @@
     // guarding every read site (three earlier rounds each found a fresh
     // snap-back from exactly that scattered-guard shape).
     const navPrehydrated = (typeof window !== 'undefined'
-      && (window as unknown as { __navPrehydrated?: { view?: View; trans?: string; reading?: boolean } }).__navPrehydrated) || {};
+      && (window as unknown as { __navPrehydrated?: {
+        view?: View; trans?: string; reading?: boolean;
+        // The header picker's clicks, in order (John, 2026-12-11).
+        actions?: PreAction[];
+      } }).__navPrehydrated) || {};
 
     // Restore font-size / line-height prefs.
     const savedFs = (() => { try { return localStorage.getItem(FS_KEY); } catch { return null; } })();
-    if (savedFs) { const v = parseFloat(savedFs); if (!isNaN(v)) fsScale = v; }
+    if (savedFs) { const v = parseFloat(savedFs); if (!isNaN(v)) fsScale = snapTo(v, FS_STEPS); }
     const savedLh = (() => { try { return localStorage.getItem(LH_KEY); } catch { return null; } })();
-    if (savedLh) { const v = parseFloat(savedLh); if (!isNaN(v)) lhScale = v; }
+    if (savedLh) { const v = parseFloat(savedLh); if (!isNaN(v)) lhScale = snapTo(v, LH_STEPS); }
     const savedColw = (() => { try { return localStorage.getItem(COLW_KEY); } catch { return null; } })();
-    if (savedColw) { const v = parseFloat(savedColw); if (!isNaN(v)) colScale = v; }
+    if (savedColw) { const v = parseFloat(savedColw); if (!isNaN(v)) colScale = snapTo(v, COLW_STEPS); }
     const savedCite = (() => { try { return localStorage.getItem(CITE_KEY); } catch { return null; } })();
     if (savedCite !== null) citeCopy = savedCite === 'true';
     const savedSpk = (() => { try { return localStorage.getItem(SPK_KEY); } catch { return null; } })();
@@ -2860,9 +2939,10 @@
 
     // Settings sidebar events (dispatched by ReaderShell.astro and Escape handler).
     _onToggleSettings = () => { settingsOpen ? closeSettings() : openSettings(); };
-    _onCloseSettings  = () => { if (settingsOpen) closeSettings(); };
+    _onCloseSettings  = (e: Event) => { if (settingsOpen) closeSettings((e as CustomEvent<{ focus?: boolean } | null>).detail?.focus !== false); };
     window.addEventListener('toggle-settings', _onToggleSettings);
     window.addEventListener('close-settings',  _onCloseSettings);
+    document.addEventListener('click', onSettingsOutside);
     // Scene rail events (dispatched by ReaderShell.astro's .scenes-toggle + Esc).
     _onToggleScenes = () => { sceneRailOpen ? closeSceneRail() : openSceneRail(); };
     _onCloseScenes  = () => { if (sceneRailOpen) closeSceneRail(); };
@@ -2879,8 +2959,13 @@
     _onSetView = (e: Event) => { void setView((e as CustomEvent<{ view: View }>).detail.view); };
     _onToggleReading = () => toggleReading();
     _onToggleChartRoomNav = () => toggleChartRoom();
+    // The header picker (John, 2026-12-11): a Greek text, and compare.
+    _onSetEdition = (e: Event) => pickEdition((e as CustomEvent<{ id: string }>).detail.id);
+    _onSetCompare = (e: Event) => setCompare((e as CustomEvent<{ on: boolean; left?: string; right?: string }>).detail);
     window.addEventListener('set-trans', _onSetTrans);
     window.addEventListener('set-view', _onSetView);
+    window.addEventListener('set-edition', _onSetEdition);
+    window.addEventListener('set-compare', _onSetCompare);
     window.addEventListener('toggle-reading', _onToggleReading);
     window.addEventListener('toggle-chart-room', _onToggleChartRoomNav);
     // Delegated token interaction: one click + one keydown for the whole book,
@@ -3028,18 +3113,28 @@
     // Order matters: trans (with its own view side effect, mirrored from the
     // qTrans branch above) first, then view — so it always wins regardless
     // of what the trans branch just did to it — then reading.
-    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) {
-      if (!fullLoaded && navPrehydrated.trans !== engSlot?.id) {
-        // Same "don't flash absent overlay content" deferral qTrans uses.
-        deferredQueryTrans = navPrehydrated.trans;
-        if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
-      } else {
-        trans = navPrehydrated.trans;
-        if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
+    // The header picker (John, 2026-12-11) records every pick in click order
+    // (__navPrehydrated.actions); they replay here through the reader's own
+    // functions, so the page ends where the same clicks after mount would
+    // end. The queue carries the translation and view picks too, so when
+    // present it stands in for the .trans/.view replay below.
+    const preActions = Array.isArray(navPrehydrated.actions) ? navPrehydrated.actions : [];
+    if (preActions.length) {
+      replayPrehydrated(preActions, validTrans);
+    } else {
+      if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) {
+        if (!fullLoaded && navPrehydrated.trans !== engSlot?.id) {
+          // Same "don't flash absent overlay content" deferral qTrans uses.
+          deferredQueryTrans = navPrehydrated.trans;
+          if (trans === 'compare' || trans !== engSlot?.id) trans = engSlot?.id ?? translations[0]?.id ?? trans;
+        } else {
+          trans = navPrehydrated.trans;
+          if (navPrehydrated.trans !== 'compare') lastSingle = navPrehydrated.trans;
+        }
       }
+      if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
+      if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     }
-    if (navPrehydrated.trans && validTrans.has(navPrehydrated.trans)) dropLinkTrans(navPrehydrated.trans);
-    if (navPrehydrated.view) { view = navPrehydrated.view; dropLinkView(view); }
     if (navPrehydrated.reading !== undefined) reading = navPrehydrated.reading;
     // Reading Mode's initial scene: an explicit ?scene=N (1-based, written by
     // writeReadingUrl) wins; otherwise, opening directly in Reading Mode via a
@@ -3460,6 +3555,14 @@
 <!-- View toggle and Print control are rendered in the reader header on desktop
      and inside the ⚙ Settings sidebar on mobile (CSS scopes which is visible).
      Top-level snippets keep a single source of markup and one printMenuOpen. -->
+<!-- One row of the Aa panel: its label, then the choices as pressed buttons. -->
+{#snippet choiceRow(label: string, cls: string, choices: { name: string; on: boolean; pick: () => void }[], hint = '')}
+  <span class="settings-row-label {cls}" title={hint || undefined}>{label}</span>
+  <span class="settings-choices {cls}" role="group" aria-label={label}>
+    {#each choices as c (c.name)}<button type="button" aria-pressed={c.on} on:click={c.pick}>{c.name}</button>{/each}
+  </span>
+{/snippet}
+
 {#snippet viewToggle()}
   <div class="view-toggle" role="group" aria-label="Reading view">
     <button class:active={view === 'greek'} aria-pressed={view === 'greek'} on:click={() => setView('greek')}>Greek</button>
@@ -4111,7 +4214,7 @@
           {#if bothEditions.length > 1}
             <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
               {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
-            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+            </select><span class="rc-ed-sep"> · </span>{citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
           {/if}
@@ -4489,10 +4592,10 @@
   {/if}
 </div>
 
-<aside class="settings-sidebar" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
+<aside class="settings-sidebar" id="reader-settings" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
   <div class="settings-head">
     <span class="settings-title">Settings</span>
-    <button type="button" class="settings-close" on:click={closeSettings} aria-label="Close settings">×</button>
+    <button type="button" class="settings-close" on:click={() => closeSettings()} aria-label="Close settings">×</button>
   </div>
   <div class="settings-body">
     <!-- Compact-only (below 1100px): at/above 1100px the view toggle lives in
@@ -4521,7 +4624,7 @@
     {#if canCompare}
       <!-- Mode lives HERE, not in the picker: the dropdowns choose WHICH
            translation, this chooses single vs side-by-side comparison. -->
-      <div class="settings-section">
+      <div class="settings-section settings-mode">
         <div class="settings-section-label">Translations</div>
         <label class="settings-mode-row">
           <input
@@ -4545,7 +4648,7 @@
     {/if}
     {#if canCompare && trans === 'compare'}
       <!-- Compare pair: which two translations sit side by side. -->
-      <div class="settings-section">
+      <div class="settings-section settings-pair">
         <div class="settings-section-label">Compare</div>
         <!-- svelte-ignore a11y-label-has-associated-control -->
         <label class="settings-compare-row">
@@ -4568,159 +4671,67 @@
       </div>
     {/if}
 
-    <!-- Print lives ONLY here, at every width (John's nav-bar merge brief,
-         2026-07-24: dropped from the controls row entirely) — .settings-print
-         (global.css) widens what was a mobile-only gate so this section shows
-         on desktop too, unlike the compact-only sections above. -->
-    <div class="settings-section settings-print">
-      <div class="settings-section-label">Print</div>
-      {@render printControl()}
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-label">Text size</div>
-      <label class="settings-slider">
-        <div class="settings-slider-row">
-          <span class="settings-slider-name">Size</span>
-          <span class="settings-slider-val">{Math.round(fsScale * 100)}%</span>
-        </div>
-        <input type="range" min="0.75" max="1.4" step="0.05" bind:value={fsScale} style="--fill:{Math.round(((fsScale - 0.75) / 0.65) * 100)}%" on:change={saveFs} aria-label="Text size" />
-      </label>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-label">Line spacing</div>
-      <label class="settings-slider">
-        <div class="settings-slider-row">
-          <span class="settings-slider-name">Spacing</span>
-          <span class="settings-slider-val">{Math.round(lhScale * 100)}%</span>
-        </div>
-        <input type="range" min="0.8" max="1.4" step="0.05" bind:value={lhScale} style="--fill:{Math.round(((lhScale - 0.8) / 0.60) * 100)}%" on:change={saveLh} aria-label="Line spacing" />
-      </label>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-label">Column width</div>
-      <label class="settings-slider">
-        <div class="settings-slider-row">
-          <span class="settings-slider-name">Width</span>
-          <span class="settings-slider-val">{Math.round(colScale * 100)}%</span>
-        </div>
-        <input type="range" min="0.75" max="1.3" step="0.05" bind:value={colScale} style="--fill:{Math.round(((colScale - 0.75) / 0.55) * 100)}%" on:change={saveColw} aria-label="Column width" />
-      </label>
-    </div>
-
-    {#if spkSlots.size > 1}
-    <div class="settings-section">
-      <div class="settings-section-label">Speakers</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Color speaker names
-          <span class="settings-check-hint">A distinct hue per speaker</span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={spkColor} on:change={saveSpkColor} aria-label="Color speaker names by speaker" />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-    {/if}
-
-    {#if epicVerse}
-    <div class="settings-section">
-      <div class="settings-section-label">Speeches</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Show speaker rails
-          <span class="settings-check-hint">
-            Margin rail for who's speaking <span class="draft-badge dices-badge" title="Computed from DICES (Du Bois et al.), CC-BY 4.0">DICES</span>
+    <!-- The text and display settings as rows of words (John, 2026-12-11,
+         after the Greek Drama Reader's Aa menu): a label, then its choices,
+         the chosen one pressed. The saved keys are the sliders' and
+         checkboxes' own. Width has no row on a phone (global.css). -->
+    <div class="settings-section settings-rows-section">
+      <div class="settings-rows">
+        {@render choiceRow('Size', '', FS_STEPS.map(([v, name]) => ({ name, on: fsScale === v, pick: () => { fsScale = v; saveFs(); } })))}
+        {@render choiceRow('Width', 'settings-row-width', COLW_STEPS.map(([v, name]) => ({ name, on: colScale === v, pick: () => { colScale = v; saveColw(); } })))}
+        {@render choiceRow('Spacing', '', LH_STEPS.map(([v, name]) => ({ name, on: lhScale === v, pick: () => { lhScale = v; saveLh(); } })))}
+        <div class="settings-rule" aria-hidden="true"></div>
+        {#if spkSlots.size > 1}
+          {@render choiceRow('Speakers', '', [
+            { name: 'In colour', on: spkColor, pick: () => { spkColor = true; saveSpkColor(); } },
+            { name: 'Plain', on: !spkColor, pick: () => { spkColor = false; saveSpkColor(); } },
+          ], 'A distinct hue per speaker')}
+        {/if}
+        {#if epicVerse}
+          <!-- The DICES badge is an attribution: it stays beside the label. -->
+          <span class="settings-row-label" title="A margin rail for who is speaking">Speech rails<span class="draft-badge dices-badge" title="Computed from DICES (Du Bois et al.), CC-BY 4.0">DICES</span></span>
+          <span class="settings-choices" role="group" aria-label="Speech rails">
+            <button type="button" aria-pressed={speechesOn} on:click={() => { speechesOn = true; saveSpeeches(); }}>Shown</button>
+            <button type="button" aria-pressed={!speechesOn} on:click={() => { speechesOn = false; saveSpeeches(); }}>Hidden</button>
           </span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={speechesOn} on:change={saveSpeeches} aria-label="Show DICES speech rails in the Greek gutter" />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-    {/if}
-
-    {#if epicVerse}
-    <div class="settings-section">
-      <div class="settings-section-label">Meter</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Show hexameter scansion
-          <span class="settings-check-hint">Computed dactyl/spondee pattern beside each Greek line; on small screens, shown in Greek view and in Both view's stacked layout, hidden when comparing two translations</span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={meterOn} on:change={saveMeter} aria-label="Show computed hexameter scansion beside each Greek line, in Scholar view" />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-    {/if}
-
-    {#if verseGroupIds.size}
-    <div class="settings-section">
-      <div class="settings-section-label">Kosmos</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Show bracketed Greek
-          <span class="settings-check-hint">The revisers' transliterations, such as [mēnis]; their other brackets, such as [= Apollo], always show</span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={translitOn} on:change={saveTranslit} aria-label="Show the Kosmos revisers' bracketed Greek transliterations" />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-    {/if}
-
-    {#if audioAvailable}
-    <div class="settings-section">
-      <div class="settings-section-label">Audio</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Hear this passage
-          <span class="settings-check-hint">Recitation by {audioCreator}, hotlinked from archive.org</span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={audioOn} on:change={saveAudio} aria-label={`Show play buttons for ${audioCreator}'s recitation audio in the Greek gutter`} />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-    {/if}
-
-    <div class="settings-section">
-      <div class="settings-section-label">Copying</div>
-      <label class="settings-check-row">
-        <span class="settings-check-name">
-          Append citation on copy
-          <span class="settings-check-hint">Greek selections only</span>
-        </span>
-        <span class="settings-pill">
-          <input type="checkbox" bind:checked={citeCopy} on:change={saveCiteCopy} aria-label="Append citation when copying text" />
-          <span class="settings-pill-track"></span>
-          <span class="settings-pill-thumb"></span>
-        </span>
-      </label>
-    </div>
-
-    <div class="settings-section">
-      <button type="button" class="settings-reset" on:click={resetSettings}>Reset to defaults</button>
+          {@render choiceRow('Meter', '', [
+            { name: 'Shown', on: meterOn, pick: () => { meterOn = true; saveMeter(); } },
+            { name: 'Hidden', on: !meterOn, pick: () => { meterOn = false; saveMeter(); } },
+          ], 'Computed dactyl/spondee pattern beside each Greek line; on small screens, shown in Greek view and in Both view’s stacked layout, hidden when comparing two translations')}
+        {/if}
+        {#if verseGroupIds.size}
+          {@render choiceRow('Kosmos brackets', '', [
+            { name: 'Shown', on: translitOn, pick: () => { translitOn = true; saveTranslit(); } },
+            { name: 'Hidden', on: !translitOn, pick: () => { translitOn = false; saveTranslit(); } },
+          ], 'The revisers’ transliterations, such as [mēnis]; their other brackets, such as [= Apollo], always show')}
+        {/if}
+        {#if audioAvailable}
+          {@render choiceRow('Recitation', '', [
+            { name: 'Shown', on: audioOn, pick: () => { audioOn = true; saveAudio(); } },
+            { name: 'Hidden', on: !audioOn, pick: () => { audioOn = false; saveAudio(); } },
+          ], `Recitation by ${audioCreator}, hotlinked from archive.org`)}
+        {/if}
+        {@render choiceRow('Copying', '', [
+          { name: 'With citation', on: citeCopy, pick: () => { citeCopy = true; saveCiteCopy(); } },
+          { name: 'Plain', on: !citeCopy, pick: () => { citeCopy = false; saveCiteCopy(); } },
+        ], 'Appends the citation to copied Greek')}
+        <div class="settings-rule" aria-hidden="true"></div>
+      </div>
+      <div class="settings-foot">
+        {#if chaptersInBook.length > 1}
+          <span class="settings-print">{@render printControl()}</span>
+        {:else}
+          <button type="button" class="settings-print-page" on:click={() => { closeSettings(false); printReader(); }}>Print this page</button>
+        {/if}
+        <button type="button" class="settings-reset" on:click={resetSettings}>Reset</button>
+      </div>
     </div>
   </div>
 </aside>
 
 {#if settingsOpen}
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-  <div class="settings-backdrop" on:click={closeSettings} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
+  <div class="settings-backdrop" on:click={() => closeSettings()} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
 {/if}
 
 {#if popup}

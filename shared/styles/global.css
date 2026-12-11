@@ -3579,13 +3579,12 @@ body.toc-open .toc-sidebar { transform: translateX(0); }
 .toc-actions .bekker-toggle:hover { background: var(--border); }
 .toc-actions .bekker-jump { flex-wrap: wrap; padding: 0.45rem 1rem; gap: 0.4rem; }
 
-/* On desktop the header already carries Search + Bekker (top band) and Help (a
-   top-bar icon), so those are hidden here. Texts & Licences has no header home,
-   so its bottom-band row is kept — sitting at the foot of the outline, as on
-   mobile. */
+/* On desktop the header already carries Search + Bekker (top band), so that
+   band is hidden here. The bottom band stays at every width, at the foot of
+   the outline: Help left the header for it (John, 2026-12-11), and Texts &
+   Licences has no header home. */
 @media (min-width: 681px) {
   .toc-actions-top { display: none; }
-  .toc-actions-bottom .toc-help { display: none; }
 }
 
 .toc-outline {
@@ -5237,17 +5236,6 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 .page-header.rh .header-lexicon .hs-icon { display: none; }
 /* The Jump form repeats what "Go to" does. */
 .page-header.rh .nav-jump-wrap { display: none; }
-@media (min-width: 760px) and (max-width: 1023px) {
-  .page-header.rh .nav-chart-room-label { display: inline; }
-  .page-header.rh .nav-chart-room-icon { display: none; }
-}
-/* Tablet (two rows): the top row has room, so its tools carry their words. */
-@media (min-width: 691px) and (max-width: 1023px) and (min-height: 501px) {
-  .page-header.rh .command-palette-trigger .hs-text,
-  .page-header.rh .settings-text { display: inline; }
-  .page-header.rh .settings-aa { display: none; }
-  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
-}
 
 /* Second row (tablet); folded into the bar from 1024px. */
 .page-header.rh .nav-panel {
@@ -5345,83 +5333,11 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 .page-header.rh .nav-posture-action { border-color: var(--edge-ui); padding: 0 0.625rem; }
 .page-header.rh .nav-posture-action:hover { border-color: var(--accent); }
 
-/* ≥1024: everything on one 56px row. The wrappers dissolve so each control
-   is an item of the bar and can be ordered into its group. */
-@media (min-width: 1024px) and (min-height: 501px) {
-  .page-header.rh { flex-wrap: nowrap; gap: 0 0.25rem; min-height: var(--bar-h); }
-  .page-header.rh :is(.header-bar, .nav-panel, .nav-panel-inner, .nav-group-left, .nav-group-right) { display: contents; }
-  .page-header.rh .header-title { order: 1; margin-right: 0; flex: 0 0 auto; }
-  .page-header.rh .nav-toc-toggle { order: 3; }
-  .page-header.rh .nav-panel .scenes-toggle { order: 4; }
-  .page-header.rh .nav-chart-room { order: 5; }
-  .page-header.rh :is(.nav-trans-select, .nav-trans-label) { order: 6; margin-left: auto; }
-  .page-header.rh .nav-view-toggle { order: 7; margin-left: 0.375rem; }
-  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { order: 8; margin-left: 0.375rem; margin-right: auto; }
-  .page-header.rh .bar-actions { order: 9; }
-  /* What gives way as the bar narrows, least-needed first. */
-  .page-header.rh .header-lexicon { display: none; }
-  .page-header.rh .hs-kbd { display: none; }
-  .page-header.rh .wordmark-the { display: none; }
-  .page-header.rh .header-support { display: none; }
-  .page-header.rh .command-palette-trigger .hs-text { display: none; }
-  .page-header.rh .command-palette-trigger { padding: 0; }
-  .page-header.rh .nav-posture-seg { display: none; }
-  .page-header.rh .nav-posture-action { display: inline-flex; }
-}
-@media (min-width: 1024px) and (max-width: 1159px) and (min-height: 501px) {
-  .page-header.rh .help-trigger { display: none; }
-}
-@media (min-width: 1024px) and (max-width: 1099px) and (min-height: 501px) {
-  .page-header.rh { --header-pad-x: 0.75rem; gap: 0; }
-  .page-header.rh .header-title { gap: 0.375rem; }
-  .page-header.rh .header-title .home-link { font-size: 1.125rem; }
-  .page-header.rh .work-switcher { padding-left: 0.25rem; }
-  .page-header.rh :is(.toc-toggle, .scenes-toggle) { padding: 0 0.375rem; }
-  .page-header.rh :is(.nav-chart-room, .settings-toggle, .theme-toggle) { min-width: 2rem; padding: 0 0.375rem; }
-  .page-header.rh .view-toggle button { padding: 0 0.4375rem; }
-  .page-header.rh .nav-posture-action { padding: 0 0.5rem; }
-  .page-header.rh .command-palette-trigger { margin-right: 0; }
-  .page-header.rh .nav-view-toggle,
-  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { margin-left: 0.25rem; }
-}
-@media (min-width: 1220px) and (min-height: 501px) {
-  .page-header.rh .nav-chart-room-label { display: inline; }
-  .page-header.rh .nav-chart-room-icon { display: none; }
-}
-@media (min-width: 1260px) and (min-height: 501px) {
-  .page-header.rh .command-palette-trigger .hs-text { display: inline; }
-  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
-}
-@media (min-width: 1300px) and (min-height: 501px) {
-  .page-header.rh .nav-posture-seg { display: flex; }
-  .page-header.rh .nav-posture-action { display: none; }
-}
-@media (min-width: 1380px) and (min-height: 501px) {
-  .page-header.rh .settings-text { display: inline; }
-  .page-header.rh .settings-aa { display: none; }
-  .page-header.rh .header-support { display: inline-flex; }
-  .page-header.rh { gap: 0 0.375rem; }
-}
-@media (min-width: 1440px) and (min-height: 501px) {
-  .page-header.rh .wordmark-the { display: inline; }
-  .page-header.rh .header-title .home-link { font-size: 1.375rem; }
-}
-@media (min-width: 1560px) and (min-height: 501px) {
-  .page-header.rh .hs-kbd { display: inline-block; }
-  .page-header.rh .command-palette-trigger { padding-right: 0.5rem; }
-  .page-header.rh .header-lexicon { display: inline-flex; }
-  .page-header.rh .nav-view-toggle,
-  .page-header.rh :is(.nav-posture-seg, .nav-posture-action) { margin-left: 0.625rem; }
-}
 /* A phone on its side (short and wide): one row, with words for the two
    panels and for Settings, and the mode switch in the edition line. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 691px) {
-  .page-header.rh .header-mobile-toggles :is(.toc-toggle-icon, .scenes-toggle-icon),
-  .page-header.rh .settings-aa { display: none; }
-  .page-header.rh .header-mobile-toggles :is(.toc-toggle-text, .scenes-toggle-text),
-  .page-header.rh .settings-text,
-  .page-header.rh .command-palette-trigger .hs-text { display: inline; }
-  .page-header.rh .command-palette-trigger { padding: 0 0.625rem 0 0.6rem; }
+  .page-header.rh .header-mobile-toggles :is(.toc-toggle-icon, .scenes-toggle-icon) { display: none; }
+  .page-header.rh .header-mobile-toggles :is(.toc-toggle-text, .scenes-toggle-text) { display: inline; }
   .reader-page .reader-controls { display: flex; align-items: center; gap: 0.75rem; }
   .reader-page .reader-controls .posture-btn {
     display: inline-flex;
@@ -5457,6 +5373,214 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 }
 @media (max-width: 350px) {
   .page-header.rh .header-support { display: none; }
+}
+
+/* ── Reader header "A2, Atlas left" (John, 2026-12-11) ─────────────────────
+   After the Greek Drama Reader's head. From 1024px one line: the crumbs in
+   the display face, Contents, Scenes and the Atlas compass, open space, then
+   four groups between thin rules: the picker, the views, the posture, and
+   Aa, Go to and the theme. From 691px two lines: panels and tools above,
+   picker, views and posture below. Plain words and icons, no boxes. Phones,
+   and a phone on its side, keep the header above (these parts are hidden
+   there). */
+.page-header.rh :is(.rh-nav, .rh-ctl, .crumb-dot, .crumb-book, .rh-rule-tools) { display: none; }
+@media (min-width: 691px) and (height > 500px) {
+  .page-header.rh { min-height: 3.4rem; padding: 0 1.5rem; }
+  .page-header.rh .header-bar { min-height: 3.4rem; gap: 0 1.6rem; flex-wrap: nowrap; align-items: center; }
+  .page-header.rh .header-mobile-toggles { display: none; }
+  .page-header.rh :is(.rh-nav, .rh-ctl, .bar-actions) { display: flex; align-items: center; flex: 0 0 auto; }
+  .page-header.rh .rh-ctl { margin-left: auto; gap: 0 1.1rem; }
+  .page-header.rh .rh-nav { gap: 0 1.1rem; }
+  .page-header.rh .bar-actions { gap: 0 0.9rem; }
+
+  /* The crumbs: site, poem, book (the book in the accent, the page you are on). */
+  .page-header.rh .header-title { flex: 0 1 auto; min-width: 0; gap: 0; margin: 0; white-space: nowrap; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+  .page-header.rh .header-title .title-sep { display: none; }
+  .page-header.rh .crumb-dot { display: inline; margin: 0 0.45em; color: var(--text-mid); }
+  .page-header.rh .header-title .home-link,
+  .page-header.rh a.work-switcher {
+    height: auto; min-height: 0; padding: 0; border: 0;
+    font: inherit; letter-spacing: -0.01em; line-height: inherit;
+    text-decoration: none;
+  }
+  .page-header.rh .header-title .home-link { color: var(--text-mid); }
+  .page-header.rh a.work-switcher { color: var(--text); }
+  .page-header.rh .crumb-book { display: inline; color: var(--accent); }
+  .page-header.rh .header-title .home-link:hover,
+  .page-header.rh a.work-switcher:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; }
+
+  /* Every control: plain text or an icon. */
+  .page-header.rh :is(.rh-nav, .rh-ctl, .bar-actions) :is(button, .theme-toggle) {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 2.25rem; min-width: 0; min-height: 0; width: auto; padding: 0;
+    border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    font-family: var(--font-ui); font-size: 0.95rem; font-weight: 400; letter-spacing: 0; line-height: 1;
+    color: var(--text-mid); white-space: nowrap; cursor: pointer;
+  }
+  .page-header.rh :is(.rh-nav, .rh-ctl, .bar-actions) :is(button, .theme-toggle):hover { color: var(--text); background: transparent; border-color: transparent; }
+  .page-header.rh :is(.rh-nav, .rh-ctl, .bar-actions) :is(button, .theme-toggle):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page-header.rh :is(.nav-chart-room, .command-palette-trigger, .theme-toggle) { min-width: 1.5rem; }
+  .page-header.rh :is(.hs-icon, .theme-toggle svg, .nav-chart-room-icon) { color: currentColor; }
+  /* The current choice and an open panel: ink over an accent underline. */
+  .page-header.rh .rh-nav button[aria-expanded="true"],
+  .page-header.rh :is(.nav-view-toggle, .nav-posture-seg) button[aria-pressed="true"],
+  .page-header.rh .settings-toggle[aria-expanded="true"] {
+    color: var(--text);
+    font-weight: 400;
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 0.45em;
+  }
+  .page-header.rh .nav-chart-room[aria-expanded="true"] { color: var(--text); text-decoration: none; }
+
+  .page-header.rh .rh-rule { display: block; flex: 0 0 auto; width: 1px; height: 1.2rem; background: var(--border); }
+  .page-header.rh :is(.nav-view-toggle, .nav-posture-seg) { display: flex; align-items: center; gap: 0 1rem; padding: 0; background: transparent; }
+  .page-header.rh :is(.nav-view-toggle, .nav-posture-seg) button { background: transparent; }
+  .page-header.rh .rh-ctl .nav-posture-action { display: none; }
+  /* Reading posture: no views (Compare with them) and no rule after them. */
+  .page-header.rh .nav-view-toggle[hidden],
+  .page-header.rh .nav-view-toggle[hidden] + .rh-rule-views,
+  .page-header.rh .nav-chart-room[hidden],
+  :root[data-rposture="reading"] .page-header.rh :is(.nav-view-toggle, .rh-rule-views, .nav-chart-room) { display: none; }
+
+  .page-header.rh .settings-toggle .settings-aa { font-family: var(--font-english); font-size: 1.15rem; font-weight: 400; letter-spacing: 0; }
+  .page-header.rh .settings-toggle:hover .settings-aa { color: var(--text); }
+
+  /* The picker: what is on screen, then a small ▾. */
+  .page-header.rh .rh-pick { position: relative; display: inline-flex; }
+  .page-header.rh .rh-pick-btn { color: var(--text); }
+  .page-header.rh .rh-pick-btn .pk-sep { white-space: pre; }
+  .page-header.rh .rh-pick-btn i { font-style: normal; font-size: 0.7em; margin-left: 0.3em; color: var(--accent); }
+  .page-header.rh .rh-pick-btn[aria-expanded="true"] { text-decoration: underline 2px var(--accent); text-underline-offset: 0.45em; }
+
+  /* Its menu: two columns under the button, the ink frame. */
+  .page-header.rh .rh-menu {
+    position: absolute; top: calc(100% + 0.55rem); left: -1.3rem; z-index: 30;
+    width: 44rem; max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - var(--header-h, 3.4rem) - 2rem); overflow: auto;
+    padding: 1rem 1.3rem 1.1rem;
+    background: var(--col-bg); color: var(--text); border: 1.5px solid var(--text);
+    font: 400 0.95rem/1.35 var(--font-ui); text-align: left; white-space: normal;
+  }
+  .page-header.rh .rh-menu[hidden] { display: none; }
+  .page-header.rh .rh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+  .page-header.rh .rh-mh { margin: 0 0 0.35rem; color: var(--text-mid); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .page-header.rh .rh-menu ul { list-style: none; margin: 0; padding: 0; }
+  .page-header.rh .rh-menu li { padding: 0.35rem 0; }
+  /* (Under .rh-ctl, to out-rank the bar's own button rule above.) */
+  .page-header.rh .rh-ctl .rh-menu button {
+    display: inline; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; background: none;
+    font: inherit; color: var(--text); text-align: left; white-space: normal; cursor: pointer;
+  }
+  .page-header.rh .rh-ctl .rh-menu li button { font: 400 1.1rem/1.3 var(--font-english); }
+  .page-header.rh .rh-ctl .rh-menu button:hover { color: var(--accent); }
+  .page-header.rh .rh-ctl .rh-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page-header.rh .rh-ctl .rh-menu li button[aria-pressed="true"] { color: var(--accent); }
+  .page-header.rh .rh-ctl .rh-menu button[aria-disabled="true"] { color: var(--text-mid); cursor: default; }
+  .page-header.rh .rh-sub { display: block; color: var(--text-mid); font-size: 0.9rem; }
+  .page-header.rh .rh-note { margin: 0.7rem 0 0; max-width: 24em; color: var(--text-mid); font-size: 0.9rem; }
+  .page-header.rh :is(.rh-cmp-on, .rh-cmp-off) { margin: 0.7rem 0 0; }
+  .page-header.rh .rh-ctl :is(.rh-cmp-on, .rh-cmp-off) button { color: var(--accent); }
+  .page-header.rh .rh-ctl :is(.rh-cmp-on, .rh-cmp-off) button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .page-header.rh :is(.rh-cmp, .rh-cmp-on)[hidden] { display: none; }
+  .page-header.rh .rh-cmp { margin-top: 0.6rem; }
+  /* Names that wrap line up after "Left:" and "Right:", never under them. */
+  .page-header.rh .rh-opt { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; margin: 0; padding: 0.25rem 0 0.25rem 3.6rem; }
+  .page-header.rh .rh-opt-label { width: 3rem; margin-left: -3.6rem; color: var(--text-mid); }
+  .page-header.rh .rh-ctl .rh-opt button { color: var(--text-mid); }
+  .page-header.rh .rh-ctl .rh-opt button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  .page-header.rh .rh-ctl .rh-opt button[aria-disabled="true"] { color: var(--text-mid); text-decoration: line-through; }
+
+  /* Aa: a panel under the button, not a drawer; its head (title, ×) and the
+     view and translation sections go (they live in the bar and the picker). */
+  .reader-page .settings-sidebar {
+    top: calc(var(--header-h, 3.4rem) + 0.25rem); right: 1rem; bottom: auto; left: auto;
+    width: max-content; min-width: 22rem; max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - var(--header-h, 3.4rem) - 2rem); overflow: auto;
+    border: 1.5px solid var(--text); border-radius: 0; box-shadow: none;
+    transform: none; transition: visibility 0s;
+  }
+  .reader-page .settings-sidebar:not(.open) { transform: none; transition: visibility 0s; }
+  .reader-page :is(.settings-head, .settings-compact-only, .settings-trans, .settings-mode, .settings-pair) { display: none; }
+  .reader-page .settings-body .settings-trans,
+  .reader-page .settings-body .settings-compact-only { display: none; }
+  .reader-page .settings-backdrop { display: none; }
+  .reader-page .settings-body { overflow: visible; padding: 1rem 1.3rem 1.1rem; }
+  .reader-page .settings-body .settings-section { padding: 0; border: 0; }
+  /* The panel grows to keep each row's choices on one line. */
+  .reader-page .settings-body .settings-choices { flex-wrap: nowrap; }
+
+  /* The strip above the columns: the picker replaced its selects, so it
+     shows only the Greek view's citation and compare's column names. */
+  .reader-page .reader-controls :is(.rc-ed-select, .rc-ed-sep) { display: none; }
+  :root:not([data-rview="greek"]):not([data-rposture]) .reader-page .reader-body:not(.view-greek):not(.trans-compare):not(.reading-mode) .reader-controls { display: none; }
+}
+/* Wherever the gate above does not hold (a phone, or a window 500px
+   tall or less) there is no control row: the Settings sheet or drawer carries View,
+   Translation and Compare. Written as `not all and` the gate's own text, so
+   no fractional size falls between the two; Reader.svelte's POPOVER_QUERY,
+   which decides whether Tab is held, is the same text. */
+@media not all and (min-width: 691px) and (height > 500px) {
+  .reader-page .settings-body :is(.settings-trans, .settings-compact-only) { display: block; }
+}
+/* Two lines (691-1023px): panels and tools above; picker, views and
+   posture below. */
+@media (min-width: 691px) and (max-width: 1023px) and (height > 500px) {
+  .page-header.rh .header-bar { flex-wrap: wrap; padding: 0.4rem 0 0.15rem; }
+  .page-header.rh .bar-actions { order: 1; margin-left: auto; }
+  .page-header.rh .rh-ctl { order: 2; flex: 1 0 100%; margin: 0; min-height: 2.75rem; }
+  .page-header.rh .rh-rule-tools { display: none; }
+  .page-header.rh .rh-menu {
+    position: fixed; left: 1rem; right: 1rem; top: calc(var(--header-h, 6rem) + 2px);
+    width: auto; max-width: none; max-height: calc(100vh - var(--header-h, 6rem) - 2rem);
+  }
+}
+@media (min-width: 1024px) and (height > 500px) {
+  .page-header.rh .rh-rule-tools { display: block; }
+}
+/* Below 1200px the site's name leaves the crumbs, and the picker names the
+   translation only (the Greek text in the Greek view). */
+@media (min-width: 691px) and (max-width: 1199px) and (height > 500px) {
+  .page-header.rh .header-title :is(.home-link, .crumb-dot-site) { display: none; }
+  .page-header.rh .rh-pick:not([data-view="greek"]) :is(.pk-ed, .pk-sep) { display: none; }
+}
+@media (min-width: 691px) and (max-width: 760px) and (height > 500px) {
+  .page-header.rh .rh-two { grid-template-columns: 1fr; gap: 0.8rem; }
+}
+
+/* The Aa panel's rows (every width): a label, then its choices as words. */
+.reader-page .settings-rows {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.25rem; align-items: baseline;
+  font-family: var(--font-ui); font-size: 0.95rem;
+}
+.reader-page .settings-row-label { color: var(--text-mid); }
+.reader-page .settings-row-label .dices-badge { margin-left: 0.35rem; }
+.reader-page .settings-choices { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.reader-page .settings-choices button {
+  min-height: 1.9rem; padding: 0; border: 0; background: none;
+  font: inherit; color: var(--text-mid); cursor: pointer; white-space: nowrap;
+}
+.reader-page .settings-choices button:hover { color: var(--text); }
+.reader-page .settings-choices button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.reader-page :is(.settings-choices button, .settings-foot button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reader-page .settings-rows .settings-rule { grid-column: 1 / -1; height: 1px; margin: 0.45rem 0; background: var(--border); }
+.reader-page .settings-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; }
+.reader-page .settings-foot :is(.settings-print-page, .settings-reset) {
+  min-height: 1.9rem; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  font-family: var(--font-ui); font-size: 0.95rem; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--text); cursor: pointer;
+}
+.reader-page .settings-foot .settings-reset { margin-left: auto; color: var(--accent); }
+.reader-page .settings-foot :is(.settings-print-page, .settings-reset):hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 690px) {
+  /* A phone's text fills the screen: a width would change nothing. */
+  .reader-page .settings-row-width { display: none; }
+  .reader-page .settings-choices button,
+  .reader-page .settings-foot :is(.settings-print-page, .settings-reset) { min-height: 2.5rem; }
+}
+@media (max-width: 380px) {
+  /* The narrowest phones: each label above its choices, so no choice wraps alone. */
+  .reader-page .settings-rows { grid-template-columns: 1fr; row-gap: 0; }
+  .reader-page .settings-row-label { margin-top: 0.5rem; }
 }
 
 /* ── Book head: one block, then the poem ────────────────────────────────── */

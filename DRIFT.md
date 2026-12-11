@@ -1328,6 +1328,24 @@ ring, empty inside the wall and with no ground under it.
 - `shared/styles/global.css` — `--hero-*` tokens in both theme blocks (the poems' heroes: wine and sea fields, ink, figure tints; full colour in light, near-black in dark); `--figure-iliad/-odyssey` (the same figures small, on the page's own ground) and `.bh-art` in the poem's colour (a book's plate at the head of its page is the solid cut, not the line plate)
   (2026-12-08). Read by the home page, `/start/`, `Landing.astro`,
   `SeoLanding.astro`, `edition-pages.css` and the reader's book head.
+- `shared/components/Reader.svelte` — the reader header "A2, Atlas left"
+  (John, 2026-12-11): `pickEdition(id)` and `setCompare({on,left?,right?})`
+  answer the header picker's `set-edition` and `set-compare` events, and a
+  `compare-state` broadcast tells it the sides; the Aa panel's sliders and
+  checkboxes became rows of words (`choiceRow` snippet, buttons with
+  `aria-pressed` in a named group; Size/Width/Spacing in three steps, stored
+  values snapped to the nearest), Print this page and Reset at its foot; it
+  focuses its first control on opening and a click outside closes it.
+  Picks made in the header before the island mounts replay in click order
+  (`replayPrehydrated()` over `window.__navPrehydrated.actions`), and one
+  `POPOVER_QUERY`, `(min-width: 691px) and (height > 500px)`, decides
+  desktop popover vs phone sheet (Tab is held only in the sheet).
+- `shared/styles/global.css` — the reader header "A2, Atlas left" (John,
+  2026-12-11): the old one-row ≥1024 header block replaced by `.page-header.rh`
+  rules (one line ≥1024, two lines 691–1023, phones untouched), the picker's
+  two-column menu, the Aa panel as a popover under the header ≥691 (its View,
+  Translation and Compare sections hidden there), the edition strip shown ≥691
+  only in the Greek view and in compare, and the Aa rows' styles.
 - `shared/styles/global.css` — `.bh-art-link`: the reader's book-head plate is a link to its page under `/art/` (2026-12-11). Homer-only.
 - `app/src/components/ReaderShell.astro` — the book-head plate is wrapped in that link (2026-12-11).
 - `app/src/components/SiteFooter.astro` — footer link to `/art/` (2026-12-11).

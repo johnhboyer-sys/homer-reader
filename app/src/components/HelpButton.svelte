@@ -111,11 +111,11 @@
         </li>
         <li>
           <span class="feat-name">Views &amp; translations</span>
-          <span class="feat-desc">Choose <strong>Greek</strong>, <strong>Both</strong> or <strong>English</strong>, and pick Murray, Butler, Pope or the Kosmos revision of Butler. <strong>Settings ▸ Compare two translations</strong> shows two at once. On a phone the view and translation are in <strong>Settings</strong> too.</span>
+          <span class="feat-desc">Choose <strong>Greek</strong>, <strong>Both</strong> or <strong>English</strong> in the bar, and pick Murray, Butler, Pope or the Kosmos revision of Butler from the menu beside them. <strong>Compare</strong> shows two at once. On a phone the view, the translation and <strong>Compare two translations</strong> are in <strong>Settings</strong>.</span>
         </li>
         <li>
           <span class="feat-name">Greek text</span>
-          <span class="feat-desc">Where there is a choice of Greek text, a menu above the lines picks it. On a phone, switch to the <strong>Greek</strong> view to find it.</span>
+          <span class="feat-desc">Where there is a choice of Greek text, the same menu picks it. On a phone, switch to the <strong>Greek</strong> view and use the menu above the lines.</span>
         </li>
         <li>
           <span class="feat-name">Reader mode</span>
@@ -135,15 +135,15 @@
         </li>
         <li>
           <span class="feat-name">Cite &amp; share a line</span>
-          <span class="feat-desc">Copy some Greek and its line reference comes with it (you can turn this off in <strong>Settings</strong>). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
+          <span class="feat-desc">Copy some Greek and its line reference comes with it (to turn this off, choose <strong>Plain</strong> for <strong>Copying</strong> under <strong>Aa</strong>, or <strong>Settings</strong> on a phone). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
         </li>
         <li>
           <span class="feat-name">Notes</span>
           <span class="feat-desc">A small number in a translation opens a note.</span>
         </li>
         <li>
-          <span class="feat-name">Settings</span>
-          <span class="feat-desc">Text size, line spacing, column width, meter, speaker rails, recitation audio where there is a recording, and printing.</span>
+          <span class="feat-name">Aa (Settings on a phone)</span>
+          <span class="feat-desc">Size, Spacing, Width (not on a phone), Meter, Speech rails, Recitation where there is a recording, Copying, and printing.</span>
         </li>
         <li>
           <span class="feat-name">Night mode</span>
