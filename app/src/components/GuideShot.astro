@@ -1,18 +1,30 @@
 ---
 // One screenshot in the Start Here guide: the same screen in the light and
-// the dark theme, the one that matches the page shown. The files and their
+// the dark theme, the one that matches the page shown. A shot with a phone
+// cut shows that at 600px and under (the guide's own phone breakpoint), with
+// its own description where the phone's screen differs. The files and their
 // sizes come from scripts/guide-shots.mjs (public/guide/).
 import { readFileSync } from 'node:fs';
-interface Props { name: string; alt: string; narrow?: boolean }
-const { name, alt, narrow = false } = Astro.props;
-const sizes: Record<string, { w: number; h: number }> = JSON.parse(readFileSync('public/guide/shots.json', 'utf-8'));
+interface Props { name: string; alt: string; phoneAlt?: string; narrow?: boolean }
+const { name, alt, phoneAlt, narrow = false } = Astro.props;
+interface Size { w: number; h: number }
+const sizes: Record<string, Size & { phone?: Size }> = JSON.parse(readFileSync('public/guide/shots.json', 'utf-8'));
 const size = sizes[name];
 if (!size) throw new Error(`GuideShot: no screenshot named "${name}" in public/guide/shots.json; run scripts/guide-shots.mjs`);
+if (phoneAlt && !size.phone) throw new Error(`GuideShot: "${name}" has a phone description and no phone cut`);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cuts = [
+  { cls: 'wide', stem: name, size, alt },
+  ...(size.phone ? [{ cls: 'phone', stem: `${name}-phone`, size: size.phone, alt: phoneAlt ?? alt }] : []),
+];
 ---
-<figure class:list={['gd-shot', { narrow }]}>
-  <img class="lt" src={`${base}/guide/${name}-light.webp`} width={size.w} height={size.h} alt={alt} loading="lazy" decoding="async" />
-  <img class="dk" src={`${base}/guide/${name}-dark.webp`} width={size.w} height={size.h} alt={alt} loading="lazy" decoding="async" />
+<figure class:list={['gd-shot', { narrow, 'has-phone': !!size.phone }]}>
+  {cuts.map((c) => (
+    <div class={c.cls}>
+      <img class="lt" src={`${base}/guide/${c.stem}-light.webp`} width={c.size.w} height={c.size.h} alt={c.alt} loading="lazy" decoding="async" />
+      <img class="dk" src={`${base}/guide/${c.stem}-dark.webp`} width={c.size.w} height={c.size.h} alt={c.alt} loading="lazy" decoding="async" />
+    </div>
+  ))}
 </figure>
 
 <style>
@@ -21,4 +33,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .gd-shot img { display: block; width: 100%; height: auto; }
   .gd-shot .dk, :global([data-theme="dark"]) .gd-shot .lt { display: none; }
   :global([data-theme="dark"]) .gd-shot .dk { display: block; }
+  .gd-shot .phone { display: none; }
+  @media (max-width: 600px) {
+    .gd-shot.has-phone .wide { display: none; }
+    .gd-shot.has-phone .phone { display: block; }
+  }
 </style>

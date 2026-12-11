@@ -12,8 +12,10 @@
 //     --pw ~/.npm/_npx/<hash>/node_modules/playwright-core \
 //     --chrome ~/Library/Caches/ms-playwright/chromium_headless_shell-<n>/chrome-headless-shell-mac-arm64/chrome-headless-shell
 // Options: --only word,scan (some shots), --keep <dir> (keep the PNGs).
-// Writes app/public/guide/<name>-<theme>.webp and each picture's size, in
-// CSS px, to app/public/guide/shots.json (GuideShot.astro reads it).
+// Writes app/public/guide/<name>-<theme>.webp, and <name>-phone-<theme>.webp
+// for a shot that has a phone cut (taken at 390 px wide, shown at 600 px and
+// under), and each picture's size, in CSS px, to app/public/guide/shots.json
+// (GuideShot.astro reads it).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,15 +34,10 @@ mkdirSync(out, { recursive: true }); mkdirSync(tmp, { recursive: true });
 
 const settle = (p, ms = 700) => p.waitForTimeout(ms);
 const press = (p, sel) => p.locator(`${sel}:visible`).first().click();
-const setting = async (p, name) => {
-  await press(p, '.settings-toggle'); await settle(p, 400);
-  await p.locator('.settings-check-row:visible', { hasText: name }).click();
-  await p.keyboard.press('Escape'); await settle(p, 600);
-};
 // Put a Greek line a little below the reader's bars.
 const toLine = async (p, id, gap = 12) => {
   await p.evaluate(([id, gap]) => {
-    const bar = Math.max(0, ...[...document.querySelectorAll('header, .reader-nav, .book-nav')].filter((e) => getComputedStyle(e).position !== 'static').map((e) => e.getBoundingClientRect().bottom));
+    const bar = Math.max(0, ...[...document.querySelectorAll('header, .reader-nav, .book-nav, .reader-controls')].filter((e) => ['sticky', 'fixed'].includes(getComputedStyle(e).position) && e.getBoundingClientRect().top < 200).map((e) => e.getBoundingClientRect().bottom));
     scrollBy(0, document.getElementById(id).getBoundingClientRect().top - bar - gap);
   }, [id, gap]);
   await settle(p, 500);
@@ -57,79 +54,128 @@ const around = async (p, sels, pad = 12, wide = false) => {
   const x = wide ? 0 : Math.max(0, r.x0 - pad), y = Math.max(0, r.y0 - pad);
   return { x, y, width: (wide ? v.width : Math.min(v.width, r.x1 + pad)) - x, height: Math.min(v.height, r.y1 + pad) - y };
 };
+// The window's whole width, from the bottom of the page's top bars down.
+const below = async (p, height) => {
+  const v = p.viewportSize();
+  const y = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll('header, .reader-nav, .book-nav, .reader-controls')].filter((e) => ['sticky', 'fixed'].includes(getComputedStyle(e).position) && e.getBoundingClientRect().top < 200).map((e) => e.getBoundingClientRect().bottom)));
+  return { x: 0, y, width: v.width, height: Math.min(height, v.height - y) };
+};
 
-// name, address, window size, what to do first, and what to cut out
-// (nothing = the whole window). The cuts keep to the page's own matter and
-// leave the reader's bars out where they can, so a change to the bars does
-// not date every picture.
+// The window's whole width, from just above an element down.
+const from = async (p, sel, height, gap = 12) => {
+  const v = p.viewportSize();
+  const top = await p.evaluate((sel) => document.querySelector(sel)?.getBoundingClientRect().top, sel);
+  if (top == null) throw new Error(`nothing matches ${sel}`);
+  const y = Math.max(0, top - gap);
+  return { x: 0, y, width: v.width, height: Math.min(height, v.height - y) };
+};
+
+// The reader's own settings, set where it keeps them (localStorage), so a
+// shot does not depend on where a control sits.
+const METER = { 'reader-meter': 'true' };
+const RAILS = { 'reader-speeches': 'true' };
+const openWord = async (p) => { await p.locator('.tok').first().click(); await settle(p, 1500); };
+const search = async (p) => { await p.locator('textarea.greek-input').click(); await p.keyboard.type('μῆνις', { delay: 40 }); await p.keyboard.press('Enter'); await settle(p, 4000); };
+const toIliadDays = async (p) => { await p.evaluate(() => scrollTo(0, document.getElementById('iliad').getBoundingClientRect().top + scrollY - 140)); await settle(p); };
+
+// name, address, window size, what is stored first, what to do first, and
+// what to cut out (nothing = the whole window). The cuts keep to the page's
+// own matter and leave the reader's bars out where they can, so a change to
+// the bars does not date every picture. `phone` is the same shot at a
+// phone's width, with only what differs.
 const SHOTS = [
   { name: 'reading-mode', url: '/odyssey/book/9?mode=reading', size: [700, 900],
-    clip: async (p) => { const c = await around(p, ['.reader-controls'], 0, true); return { x: 0, y: c.y + c.height + 8, width: 700, height: 430 }; } },
+    clip: (p) => from(p, '.reading-scene-head', 430),
+    phone: { size: [390, 800], clip: (p) => from(p, '.reading-scene-head', 520) } },
   { name: 'scenes', url: '/iliad/book/1?mode=scholar&view=both', size: [1100, 560],
     prep: async (p) => { await press(p, '.scenes-toggle'); await settle(p); },
     clip: (p) => around(p, ['#scene-rail'], 0) },
   { name: 'word', url: '/iliad/book/1?mode=scholar&view=greek', size: [860, 700],
-    prep: async (p) => { await toLine(p, 'L1-1', 20); await p.locator('.tok').first().click(); await settle(p, 1500); await p.locator('.lexicon-panel').getByText('Cunliffe', { exact: true }).click(); await settle(p, 2500); },
-    clip: async (p) => { const c = await around(p, ['[id="L1-1"]'], 0, true); return { x: 0, y: 0, width: 860, height: Math.max(c.y + 300, 420) }; } },
-  { name: 'scan', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700],
-    prep: async (p) => { await setting(p, 'Show hexameter scansion'); await toLine(p, 'L1-1'); },
-    clip: (p) => around(p, ['[id="L1-1"]', '[id="L1-6"]'], 6, true) },
-  { name: 'rails', url: '/iliad/book/1?mode=scholar&view=both', size: [900, 700],
-    prep: async (p) => { await setting(p, 'Show speaker rails'); await toLine(p, 'L1-16', 16); },
-    clip: (p) => around(p, ['[id="L1-16"]', '[id="L1-23"]'], 4, true) },
+    prep: async (p) => { await toLine(p, 'L1-1', 20); await openWord(p); await p.locator('.lexicon-panel').getByText('Cunliffe', { exact: true }).click(); await settle(p, 2500); },
+    // At this width the card lies over the header, so the cut starts at the top.
+    clip: () => ({ x: 0, y: 0, width: 860, height: 420 }),
+    phone: { size: [390, 760], prep: async (p) => { await toLine(p, 'L1-1', 20); await openWord(p); }, clip: (p) => from(p, '[id="L1-1"]', 640, 4) } },
+  { name: 'scan', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700], store: METER,
+    prep: (p) => toLine(p, 'L1-1'),
+    clip: (p) => around(p, ['[id="L1-1"]', '[id="L1-6"]'], 6, true),
+    // On a phone the pattern sits under its line; stop short of line 7.
+    phone: { size: [390, 760], clip: async (p) => { const c = await around(p, ['[id="L1-1"]', '[id="L1-6"]'], 6, true); return { ...c, height: c.height - 10 }; } } },
+  { name: 'rails', url: '/iliad/book/1?mode=scholar&view=both', size: [900, 700], store: RAILS,
+    prep: (p) => toLine(p, 'L1-16', 16),
+    clip: (p) => around(p, ['[id="L1-16"]', '[id="L1-23"]'], 4, true),
+    phone: { size: [390, 760], url: '/iliad/book/1?mode=scholar&view=greek' } },
   { name: 'differ', url: '/iliad/book/1?mode=scholar&view=greek', size: [700, 700],
-    prep: async (p) => { await toLine(p, 'L1-7', 40); await p.locator('.ed-mark').first().click(); await settle(p); },
-    clip: (p) => around(p, ['[id="L1-7"]', '.ed-note', '[id="L1-12"]'], 4, true) },
+    prep: async (p) => { await toLine(p, 'L1-7', 40); await p.locator('.ed-mark').first().click(); await p.mouse.move(1, 1); await settle(p); },
+    clip: (p) => around(p, ['[id="L1-7"]', '.ed-note', '[id="L1-12"]'], 4, true),
+    phone: { size: [390, 760] } },
   { name: 'goto', url: '/iliad', size: [900, 620],
     prep: async (p) => { await p.keyboard.press('Control+k'); await settle(p, 600); await p.keyboard.type('Ithaca', { delay: 40 }); await settle(p, 1200); },
     clip: (p) => around(p, ['.cp-box'], 4) },
-  { name: 'search', url: '/search', size: [900, 1100],
-    prep: async (p) => { await p.locator('textarea.greek-input').click(); await p.keyboard.type('μῆνις', { delay: 40 }); await p.keyboard.press('Enter'); await settle(p, 4000); },
-    clip: async (p) => { const c = await around(p, ['header'], 0, true); return { x: 0, y: c.y + c.height, width: 900, height: 770 }; } },
+  { name: 'search', url: '/search', size: [900, 1100], prep: search,
+    clip: (p) => below(p, 770),
+    phone: { size: [390, 900], prep: async (p) => { await search(p); await p.evaluate(() => scrollBy(0, document.querySelector('.result-bar').getBoundingClientRect().top - 80)); await settle(p); }, clip: (p) => from(p, '.result-bar', 700) } },
   // The base map's tiles come from another host and can be slow.
   { name: 'maps', url: '/maps/?map=wanderings', size: [900, 900], wait: 9000,
-    clip: async (p) => { const c = await around(p, ['.maps-island'], 0, true); return { x: 0, y: c.y, width: 900, height: Math.min(600, 900 - c.y) }; } },
-  { name: 'timeline', url: '/timeline/', size: [900, 800], wait: 1500,
-    prep: async (p) => { await p.evaluate(() => scrollTo(0, document.getElementById('iliad').getBoundingClientRect().top + scrollY - 140)); await settle(p); },
-    clip: async (p) => { const c = await around(p, ['#iliad .pg-h2', '#iliad .day-strip-scroll'], 14, true); return { ...c, height: c.height + 16 }; } },
+    clip: async (p) => { const c = await around(p, ['.maps-island'], 0, true); return { x: 0, y: c.y, width: 900, height: Math.min(600, 900 - c.y) }; },
+    // A phone's map opens far out; bring the map up the window and zoom in on the route.
+    phone: { size: [390, 800],
+      prep: async (p) => {
+        await p.evaluate(() => scrollBy(0, document.querySelector('.leaflet-container').getBoundingClientRect().top - 150)); await settle(p);
+        const c = await around(p, ['.leaflet-marker-icon'], 0);
+        await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+        for (let i = 0; i < 2; i++) { await p.mouse.wheel(0, -240); await settle(p, 900); }
+        await settle(p, 4000);
+      },
+      clip: (p) => from(p, '.leaflet-container', 520, 84) } },
+  { name: 'timeline', url: '/timeline/', size: [900, 800], wait: 1500, prep: toIliadDays,
+    clip: async (p) => { const c = await around(p, ['#iliad .pg-h2', '#iliad .day-strip-scroll'], 14, true); return { ...c, height: c.height + 16 }; },
+    phone: { size: [390, 800] } },
 ];
 
 const browser = await chromium.launch({ executablePath: chrome.replace(/^~/, process.env.HOME) });
 let failed = 0;
 const sizesFile = path.join(out, 'shots.json');
 const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf-8')) : {};
-for (const shot of SHOTS.filter((s) => !only || only.includes(s.name))) {
-  // Both themes are taken before either file is replaced, so a shot that
-  // fails in one theme keeps its old pair and its old size.
+
+// One cut of a shot in both themes. Both are taken and converted before
+// either file is replaced, so a cut that fails keeps its old pair.
+async function take(shot, stem, phone) {
   const taken = [];
-  try {
-    for (const theme of ['light', 'dark']) {
-      const ctx = await browser.newContext({ viewport: { width: shot.size[0], height: shot.size[1] }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
-      try {
-        // The site keeps its theme in localStorage (ThemeInit.astro); set it before any page script runs.
-        await ctx.addInitScript((t) => { try { localStorage.setItem('ne-theme', t); } catch {} }, theme);
-        const p = await ctx.newPage();
-        p.setDefaultTimeout(10000); p.setDefaultNavigationTimeout(45000);
-        await p.goto(site + shot.url, { waitUntil: 'load' });
-        await settle(p, shot.wait ?? 2200);
-        await p.evaluate(() => document.querySelectorAll('astro-dev-toolbar').forEach((e) => e.remove()));
-        if (shot.prep) await shot.prep(p);
-        const shown = await p.evaluate(() => document.documentElement.dataset.theme);
-        if (shown !== theme) throw new Error(`the page shows the ${shown} theme, not ${theme}`);
-        const png = path.join(tmp, `${shot.name}-${theme}.png`);
-        const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
-        await p.screenshot({ path: png, clip });
-        taken.push({ theme, png, w: Math.round(clip.width), h: Math.round(clip.height) });
-      } finally {
-        await ctx.close();
-      }
+  for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: shot.size[0], height: shot.size[1] }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block', ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+    try {
+      // The site keeps its theme and the reader's settings in localStorage
+      // (ThemeInit.astro, Reader.svelte); set them before any page script runs.
+      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch {} }, { 'ne-theme': theme, ...shot.store });
+      const p = await ctx.newPage();
+      p.setDefaultTimeout(10000); p.setDefaultNavigationTimeout(45000);
+      await p.goto(site + shot.url, { waitUntil: 'load' });
+      await settle(p, shot.wait ?? 2200);
+      await p.evaluate(() => document.querySelectorAll('astro-dev-toolbar').forEach((e) => e.remove()));
+      if (shot.prep) await shot.prep(p);
+      const shown = await p.evaluate(() => document.documentElement.dataset.theme);
+      if (shown !== theme) throw new Error(`the page shows the ${shown} theme, not ${theme}`);
+      const png = path.join(tmp, `${stem}-${theme}.png`);
+      const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
+      await p.screenshot({ path: png, clip });
+      taken.push({ theme, png, w: Math.round(clip.width), h: Math.round(clip.height) });
+    } finally {
+      await ctx.close();
     }
-    const [a, b] = taken;
-    if (a.w !== b.w || a.h !== b.h) throw new Error(`light is ${a.w}×${a.h} and dark is ${b.w}×${b.h}; the page reserves one size for both`);
-    // Both are converted before either is put in place.
-    for (const t of taken) execFileSync('cwebp', ['-quiet', '-q', '82', t.png, '-o', t.png.replace(/\.png$/, '.webp')]);
-    for (const t of taken) copyFileSync(t.png.replace(/\.png$/, '.webp'), path.join(out, `${shot.name}-${t.theme}.webp`));
-    sizes[shot.name] = { w: a.w, h: a.h };
+  }
+  const [a, b] = taken;
+  if (a.w !== b.w || a.h !== b.h) throw new Error(`light is ${a.w}×${a.h} and dark is ${b.w}×${b.h}; the page reserves one size for both`);
+  for (const t of taken) execFileSync('cwebp', ['-quiet', '-q', '82', t.png, '-o', t.png.replace(/\.png$/, '.webp')]);
+  for (const t of taken) copyFileSync(t.png.replace(/\.png$/, '.webp'), path.join(out, `${stem}-${t.theme}.webp`));
+  return { w: a.w, h: a.h };
+}
+
+for (const shot of SHOTS.filter((s) => !only || only.includes(s.name))) {
+  // A shot's size is recorded only when every cut of it was taken.
+  try {
+    const size = await take(shot, shot.name, false);
+    if (shot.phone) size.phone = await take({ ...shot, ...shot.phone }, `${shot.name}-phone`, true);
+    sizes[shot.name] = size;
     console.log('ok  ', shot.name);
   } catch (e) {
     failed++; console.error('FAIL', `${shot.name}:`, String(e.message).split('\n')[0]);
