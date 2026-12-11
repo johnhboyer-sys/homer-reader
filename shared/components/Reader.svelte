@@ -4595,7 +4595,7 @@
 <aside class="settings-sidebar" id="reader-settings" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
   <div class="settings-head">
     <span class="settings-title">Settings</span>
-    <button type="button" class="settings-close" on:click={closeSettings} aria-label="Close settings">×</button>
+    <button type="button" class="settings-close" on:click={() => closeSettings()} aria-label="Close settings">×</button>
   </div>
   <div class="settings-body">
     <!-- Compact-only (below 1100px): at/above 1100px the view toggle lives in
@@ -4731,7 +4731,7 @@
 
 {#if settingsOpen}
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-  <div class="settings-backdrop" on:click={closeSettings} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
+  <div class="settings-backdrop" on:click={() => closeSettings()} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
 {/if}
 
 {#if popup}
