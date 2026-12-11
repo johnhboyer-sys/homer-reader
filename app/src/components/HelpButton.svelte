@@ -111,7 +111,7 @@
         </li>
         <li>
           <span class="feat-name">Views &amp; translations</span>
-          <span class="feat-desc">Choose <strong>Greek</strong>, <strong>Both</strong> or <strong>English</strong> in the bar, and pick Murray, Butler, Pope or the Kosmos revision of Butler from the menu beside them. <strong>Compare</strong> shows two at once. On a phone the view and translation are in <strong>Settings</strong>.</span>
+          <span class="feat-desc">Choose <strong>Greek</strong>, <strong>Both</strong> or <strong>English</strong> in the bar, and pick Murray, Butler, Pope or the Kosmos revision of Butler from the menu beside them. <strong>Compare</strong> shows two at once. On a phone the view, the translation and <strong>Compare two translations</strong> are in <strong>Settings</strong>.</span>
         </li>
         <li>
           <span class="feat-name">Greek text</span>
@@ -135,7 +135,7 @@
         </li>
         <li>
           <span class="feat-name">Cite &amp; share a line</span>
-          <span class="feat-desc">Copy some Greek and its line reference comes with it (you can turn this off under <strong>Aa</strong>, or <strong>Settings</strong> on a phone). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
+          <span class="feat-desc">Copy some Greek and its line reference comes with it (to turn this off, choose <strong>Plain</strong> for <strong>Copying</strong> under <strong>Aa</strong>, or <strong>Settings</strong> on a phone). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
         </li>
         <li>
           <span class="feat-name">Notes</span>
@@ -143,7 +143,7 @@
         </li>
         <li>
           <span class="feat-name">Aa (Settings on a phone)</span>
-          <span class="feat-desc">Text size, line spacing, column width, meter, speech rails, recitation audio where there is a recording, and printing.</span>
+          <span class="feat-desc">Size, Spacing, Width (not on a phone), Meter, Speech rails, Recitation where there is a recording, Copying, and printing.</span>
         </li>
         <li>
           <span class="feat-name">Night mode</span>

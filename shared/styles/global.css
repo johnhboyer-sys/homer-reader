@@ -5514,8 +5514,8 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   .reader-page .reader-controls .rc-ed-select { display: none; }
   :root:not([data-rview="greek"]):not([data-rposture]) .reader-page .reader-body:not(.view-greek):not(.trans-compare):not(.reading-mode) .reader-controls { display: none; }
 }
-/* Wherever the gate above does not hold (a phone, or a window under 501px
-   tall) there is no control row: the Settings sheet or drawer carries View,
+/* Wherever the gate above does not hold (a phone, or a window 500px
+   tall or less) there is no control row: the Settings sheet or drawer carries View,
    Translation and Compare. Written as `not all and` the gate's own text, so
    no fractional size falls between the two; Reader.svelte's POPOVER_QUERY,
    which decides whether Tab is held, is the same text. */
