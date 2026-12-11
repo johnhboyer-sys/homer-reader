@@ -65,9 +65,10 @@ describe('reader-visible labels name editions, not sources', () => {
       expect(b, b).toMatch(/[Ll]icensed by the/);
       expect(b, b).toContain('https://creativecommons.org/licenses/by-sa/');
     }
-    // Outside the licensor's name and the two links those credits carry,
-    // no source is named anywhere on the page.
-    const credits = /Perseus Digital Library|https:\/\/www\.perseus\.tufts\.edu\/"|https:\/\/github\.com\/PerseusDL\/canonical-greekLit"/g;
+    // Outside the licensor's name and the two links those credits carry
+    // (each to the licensed text itself), no source is named anywhere on
+    // the page.
+    const credits = /Perseus Digital Library|https:\/\/github\.com\/PerseusDL\/(?:lexica\/tree\/master\/CTS_XML_TEI\/perseus\/pdllex\/grc\/lsj|canonical-greekLit\/tree\/master\/data\/tlg0012)"/g;
     expect(page.match(credits)?.length).toBe(5);
     expect(page.replace(credits, '')).not.toMatch(BANNED);
     // The archive.org named on the page is where the recitation is hosted
