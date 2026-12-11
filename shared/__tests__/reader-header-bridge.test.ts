@@ -374,8 +374,8 @@ describe('the Aa panel’s rows', () => {
 });
 
 // ── The strip above the columns, Both view, two Greek texts ────────────────
-describe('the strip’s pair line at desktop width', () => {
-  it('hides the dot with the Greek-text select, leaving no bare " · " (Reading posture keeps the strip)', async () => {
+describe('the strip’s pair line', () => {
+  it('holds no select and no bare " · " (Reading posture keeps the strip)', async () => {
     const css = readFileSync(path.resolve(process.cwd(), 'styles/global.css'), 'utf8');
     const happy = (window as unknown as { happyDOM: { setViewport: (v: { width: number; height: number }) => void } }).happyDOM;
     happy.setViewport({ width: 1440, height: 900 });
@@ -388,11 +388,11 @@ describe('the strip’s pair line at desktop width', () => {
       const { container } = render(Reader, { props: props() });
       const pair = await waitFor(() => {
         const el = container.querySelector<HTMLElement>('.rc-pair');
-        expect(el?.querySelector('.rc-ed-select')).toBeTruthy();
+        expect(el).toBeTruthy();
         return el!;
       });
-      // The select is hidden at this width (the header's picker replaces it).
-      expect(getComputedStyle(pair.querySelector('.rc-ed-select')!).display).toBe('none');
+      // The Greek text is chosen in the header's picker or the Settings sheet.
+      expect(pair.querySelector('select')).toBeNull();
       // The text a reader sees: every node not inside a hidden element.
       const shown = (n: Node): string => n.nodeType === Node.TEXT_NODE ? n.textContent ?? ''
         : n instanceof HTMLElement && getComputedStyle(n).display === 'none' ? ''

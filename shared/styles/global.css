@@ -5514,9 +5514,8 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   /* The panel grows to keep each row's choices on one line. */
   .reader-page .settings-body .settings-choices { flex-wrap: nowrap; }
 
-  /* The strip above the columns: the picker replaced its selects, so it
-     shows only the Greek view's citation and compare's column names. */
-  .reader-page .reader-controls :is(.rc-ed-select, .rc-ed-sep) { display: none; }
+  /* The strip above the columns shows only the Greek view's citation and
+     compare's column names. */
   :root:not([data-rview="greek"]):not([data-rposture]) .reader-page .reader-body:not(.view-greek):not(.trans-compare):not(.reading-mode) .reader-controls { display: none; }
 }
 /* Wherever the gate above does not hold (a phone, or a window 500px
@@ -6018,13 +6017,6 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
   /* The mode switch lives in the dock on a phone, so the strip that held it
      is gone and the poem starts sooner. */
   .reader-page .reader-controls { display: none; }
-  /* Except in Greek-only view of a work with two Greek texts: the strip's
-     edition picker is the only way to change the Greek, so the strip stays
-     for it alone (Reader.svelte sets .ed-choice). Not in Reading Mode, which
-     keeps view-greek while it shows an English translation. */
-  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .reader-controls { display: flex; }
-  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) .rc-cite { display: block; flex: 0 1 auto; }
-  .reader-page .reader-body.view-greek.ed-choice:not(.reading-mode) :is(.rc-context, .rc-controls, .rc-greek) { display: none; }
   .reader-page .segment { clear: both; }
   .reader-page .site-footer { padding-bottom: 8.5rem; }
 

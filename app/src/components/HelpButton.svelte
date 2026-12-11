@@ -115,7 +115,7 @@
         </li>
         <li>
           <span class="feat-name">Greek text</span>
-          <span class="feat-desc">Where there is a choice of Greek text, the same menu picks it. On a phone, switch to the <strong>Greek</strong> view and use the menu above the lines.</span>
+          <span class="feat-desc">Where there is a choice of Greek text, the same menu picks it. On a phone it is <strong>Greek text</strong> in <strong>Settings</strong>.</span>
         </li>
         <li>
           <span class="feat-name">Reader mode</span>

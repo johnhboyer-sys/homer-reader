@@ -115,7 +115,7 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
   it('the bilingual view’s picker puts von der Mühll beside the translation', async () => {
     const { container } = render(Reader, { props: { work: 'odyssey', bookNum: 10, bookData: murrayBook(), edition: 'murray-loeb' } });
     await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('view-both'));
-    const select = container.querySelector('select.rc-ed-select') as HTMLSelectElement;
+    const select = container.querySelector('select.settings-ed-select') as HTMLSelectElement;
     expect([...select.options].map((o) => o.textContent)).toEqual(['Murray 1919', 'von der Mühll 1962']);
     const trans = new URL(window.location.href).searchParams.get('trans');
     select.value = 'von-der-muehll';
@@ -130,7 +130,7 @@ describe('Odyssey Greek editions (PUBLIC_EDITIONS=1)', () => {
     window.history.replaceState(null, '', '/odyssey/book/10?view=greek');
     const { container } = render(Reader, { props: { work: 'odyssey', bookNum: 10, bookData: murrayBook(), edition: 'murray-loeb' } });
     const select = await waitFor(() => {
-      const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+      const el = container.querySelector('select.settings-ed-select') as HTMLSelectElement | null;
       expect(el).not.toBeNull();
       return el!;
     });

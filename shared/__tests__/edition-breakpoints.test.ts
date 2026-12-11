@@ -80,8 +80,8 @@ describe('the reader phone breakpoint', () => {
 });
 
 // Codex review, 2026-12-05: on a phone the strip's citation line is hidden,
-// and with it the only Greek edition picker; and the picker's border was the
-// decorative --border (about 1.3:1), not the 3:1 control edge.
+// and with it went the only Greek edition picker. Since 2026-12-11 the
+// picker is a row of the Settings sheet and the strip holds none.
 describe('the Greek edition picker', () => {
   const style = reader.slice(reader.indexOf('<style>') + '<style>'.length).replace(/\/\*[\s\S]*?\*\//g, '');
   const hide = rulesMatching(css, (s) => s === '.rc-cite').filter((r) => /display:\s*none/.test(r.body));
@@ -179,46 +179,45 @@ describe('the Greek edition picker', () => {
     document.body.className = 'reader-page';
     document.body.innerHTML = `<div class="${bodyClass}"><div class="reader-controls">
       <span class="rc-context">Book 9</span>
-      <div class="rc-cite"><select class="rc-ed-select" aria-label="Greek text"><option>Allen</option></select><span class="rc-greek">Allen 1931</span></div>
+      <div class="rc-cite"><span class="rc-greek">Allen 1931</span></div>
       <div class="rc-controls"><button type="button" class="posture-btn">Reading Mode</button></div>
-    </div></div>`;
-    return document.querySelector('.rc-ed-select')!;
-  };
-  const chain = (el: Element) => {
-    const out: Element[] = [];
-    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) out.push(e);
-    return out;
+    </div></div>
+    <aside class="settings-sidebar"><div class="settings-body">
+      <div class="settings-section settings-trans settings-ed"><select class="settings-select settings-ed-select" aria-label="Greek text"><option>Allen</option></select></div>
+    </div></aside>`;
+    return document.querySelector('.settings-ed-select')!;
   };
 
-  it('is displayed at 390px in Greek-only view, with every ancestor displayed', () => {
-    const select = strip('reader-body view-greek ed-choice');
-    for (const el of chain(select)) expect(displayOf(el), el.className).not.toBe('none');
+  // John, 2026-12-11: "why is this edition picker still on the page below
+  // the book band?" The Greek text is chosen in the Settings sheet on a
+  // phone, as the translation is, and the strip holds no select at any size.
+  it('the strip above the columns holds no select', () => {
+    const cite = reader.slice(reader.indexOf('<div class="rc-cite">'), reader.indexOf('<div class="rc-controls">'));
+    expect(cite.length).toBeGreaterThan(100);
+    expect(cite).not.toMatch(/<select/);
+    expect(reader).not.toMatch(/rc-ed-select|rc-ed-sep/);
+    expect(css).not.toMatch(/rc-ed-select|rc-ed-sep|ed-choice/);
+    expect(reader).not.toMatch(/ed-choice/);
   });
 
-  it('shows the picker alone there: no chapter label, no second posture button, no edition name', () => {
-    strip('reader-body view-greek ed-choice');
-    for (const cls of ['rc-context', 'rc-controls', 'rc-greek']) {
-      expect(displayOf(document.querySelector(`.${cls}`)!), cls).toBe('none');
-    }
+  it('the Settings sheet carries the Greek text choice, above Translation, where the Translation row shows', () => {
+    const sheet = reader.slice(reader.indexOf('<div class="settings-body">'));
+    const ed = sheet.indexOf('class="settings-section settings-trans settings-ed"');
+    expect(ed).toBeGreaterThan(-1);
+    expect(sheet.indexOf('<div class="settings-section-label">Greek text</div>')).toBeGreaterThan(ed);
+    expect(ed).toBeLessThan(sheet.indexOf('<div class="settings-section-label">Translation</div>'));
+    expect(sheet).toMatch(/<select class="settings-select settings-ed-select"[^>]*aria-label="Greek text"/);
   });
 
-  // Codex check of 04e485c32: Reading Mode keeps view-greek while it shows
-  // an English translation, and the rule showed the picker there too.
-  it('leaves the strip hidden on a phone in the other views, in Reading Mode, and where there is one Greek text', () => {
-    for (const cls of ['reader-body view-both ed-choice', 'reader-body view-english ed-choice', 'reader-body view-greek',
-      'reader-body view-greek ed-choice reading-mode']) {
+  it('is displayed at 390px in the sheet', () => {
+    const select = strip('reader-body view-greek');
+    for (const el of [select, select.parentElement!]) expect(displayOf(el), el.className).not.toBe('none');
+  });
+
+  it('leaves the strip hidden on a phone in every view', () => {
+    for (const cls of ['reader-body view-greek', 'reader-body view-both', 'reader-body view-english', 'reader-body view-greek reading-mode']) {
       strip(cls);
       expect(displayOf(document.querySelector('.reader-controls')!), cls).toBe('none');
     }
-  });
-
-  it('Reader.svelte marks the body when the picker exists', () => {
-    expect(reader).toMatch(/class:ed-choice=\{greekEditions\.length > 1\}/);
-    expect(reader).toMatch(/\{#if view === 'greek'\}\s*\{#if greekEditions\.length > 1\}\s*<select class="rc-ed-select"/);
-  });
-
-  it('has a 3:1 control edge', () => {
-    const rule = rulesMatching(style, (s) => s === '.rc-ed-select')[0];
-    expect(rule.body).toMatch(/border:\s*1px solid var\(--edge-ui\)/);
   });
 });
