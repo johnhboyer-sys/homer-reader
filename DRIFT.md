@@ -1349,3 +1349,4 @@ ring, empty inside the wall and with no ground under it.
 - `shared/styles/global.css` — `.bh-art-link`: the reader's book-head plate is a link to its page under `/art/` (2026-12-11). Homer-only.
 - `app/src/components/ReaderShell.astro` — the book-head plate is wrapped in that link (2026-12-11).
 - `app/src/components/SiteFooter.astro` — footer link to `/art/` (2026-12-11).
+- `shared/lib/palette.ts` — `SITE_PAGES` lists the art page (`/art/`, "Flaxman’s plates"), which the header does not link (2026-12-11). Homer-only.

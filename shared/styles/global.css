@@ -5511,7 +5511,7 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 
   /* The strip above the columns: the picker replaced its selects, so it
      shows only the Greek view's citation and compare's column names. */
-  .reader-page .reader-controls .rc-ed-select { display: none; }
+  .reader-page .reader-controls :is(.rc-ed-select, .rc-ed-sep) { display: none; }
   :root:not([data-rview="greek"]):not([data-rposture]) .reader-page .reader-body:not(.view-greek):not(.trans-compare):not(.reading-mode) .reader-controls { display: none; }
 }
 /* Wherever the gate above does not hold (a phone, or a window 500px

@@ -128,7 +128,8 @@ export interface SiteEntry {
   mentions?: number;
 }
 
-/** The pages of the site a reader may want by name. Paths are the header's. */
+/** The pages of the site a reader may want by name. Paths are the header's,
+ * and the art page's, which the footer links (John, 2026-12-11: not the header). */
 export const SITE_PAGES: SiteEntry[] = [
   { kind: 'Page', label: 'Maps', path: '/maps/', also: ['atlas', 'map'] },
   { kind: 'Page', label: 'Places', path: '/places/', also: ['gazetteer'] },
@@ -142,6 +143,7 @@ export const SITE_PAGES: SiteEntry[] = [
   { kind: 'Page', label: 'Lexicon', path: '/lemma/', also: ['dictionary', 'greek words'] },
   { kind: 'Page', label: 'Search', path: '/search' },
   { kind: 'Page', label: 'Advanced search', path: '/advanced' },
+  { kind: 'Page', label: 'Flaxman’s plates', path: '/art/', also: ['art', 'plates', 'illustrations', 'drawings', 'engravings'] },
   { kind: 'Page', label: 'About', path: '/about' },
 ];
 

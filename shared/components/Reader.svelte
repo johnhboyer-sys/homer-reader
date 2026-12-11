@@ -4214,7 +4214,7 @@
           {#if bothEditions.length > 1}
             <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
               {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
-            </select> · {citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+            </select><span class="rc-ed-sep"> · </span>{citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
           {/if}
@@ -4595,7 +4595,7 @@
 <aside class="settings-sidebar" id="reader-settings" class:open={settingsOpen} aria-label="Reader settings" aria-hidden={!settingsOpen} inert={!settingsOpen} bind:this={settingsEl} on:keydown={onSettingsKey}>
   <div class="settings-head">
     <span class="settings-title">Settings</span>
-    <button type="button" class="settings-close" on:click={closeSettings} aria-label="Close settings">×</button>
+    <button type="button" class="settings-close" on:click={() => closeSettings()} aria-label="Close settings">×</button>
   </div>
   <div class="settings-body">
     <!-- Compact-only (below 1100px): at/above 1100px the view toggle lives in
@@ -4731,7 +4731,7 @@
 
 {#if settingsOpen}
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-  <div class="settings-backdrop" on:click={closeSettings} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
+  <div class="settings-backdrop" on:click={() => closeSettings()} transition:fade={{ duration: reduceMotion ? 0 : 180 }}></div>
 {/if}
 
 {#if popup}

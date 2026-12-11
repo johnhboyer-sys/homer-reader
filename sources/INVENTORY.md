@@ -243,10 +243,15 @@ Iliad as shipped (2026-10-28, `stage1_butler_iliad`; manifest
   printed numbers (636 distinct; the Book 2 misprint 811 -> 807 from
   `pline-errata.yaml`), his 16 footnotes kept, 8 `{{SIC}}` corrections applied;
   `{{SIC|'}}` (p. 122, a stray printed quote, no reading offered) stands and
-  is listed. The 1898 printing also sets numbers beside the first and last
-  line of a page; Book XIV's transcribers keep them (Books I-XIII's do not),
-  so XIV has mid-paragraph ticks, and page-foot numbers put after a page's
-  last word are dropped (14.67, 146, 221, 296, 486; 14.445 is the
+  is listed. One misprint no transcriber flagged is corrected by ruling (John,
+  2026-12-11, `PRINT_MISPRINTS` in the stage): p. 250 (Il. 14, Hera to Sleep,
+  14.224-241), "hold him' clasped", a stray quote mark the page image shows
+  in the print, removed; applied as `{{SIC|'|}}` and listed with the 8. The
+  p. 122 mark is the same kind of thing and still stands, pending John.
+  The 1898 printing also sets numbers beside the first and last line of a
+  page; Book XIV's transcribers keep them (Books I-XIII's do not), so XIV has
+  mid-paragraph ticks, and page-foot numbers put after a page's last word are
+  dropped (14.67, 146, 221, 296, 486; 14.445 is the
   page-break duplicate).
 - Scan pp. 247-254 (level 1, raw OCR) are read through `SCAN_FIXES` in the
   stage: 35 listed fixes (5 of them on level-3 pages: "cry of the battle"

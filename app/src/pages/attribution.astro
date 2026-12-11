@@ -7,6 +7,7 @@ import '@shared/styles/global.css';
 import '../styles/edition-pages.css';
 import { WORKS } from '@shared/lib/works';
 import { jsonLdSafe } from '../lib/jsonld';
+import { readArt } from '../lib/art';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // True only in the local/full build (PUBLIC_SHOW_PRIVATE=1), where copyright-
 // encumbered overlays are carried; every production/public build drops them
@@ -374,6 +375,17 @@ const jsonLd = {
       The scene-panel coastline is derived from
       <a href="https://www.naturalearthdata.com/">Natural Earth</a>
       (public domain).
+    </p>
+
+    <h2>
+      Flaxman’s Plates
+      <span class="licence-badge pd">Public domain</span>
+    </h2>
+    <p>
+      {readArt().credit} The figures at the head of each book, on the poem
+      pages and on the home page are cut from the engraved sheets and set as
+      solid shapes.
+      <a href={`${base}/art/`}>All 48 plates, each with its engraved sheet</a>.
     </p>
 
     <h2>Illustrated Plates</h2>

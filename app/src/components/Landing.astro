@@ -168,6 +168,8 @@ try {
   artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
 } catch { /* no art apparatus in this build */ }
 const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
+// The art page (/art/) has a heading for each poem that has plates.
+const hasPlates = artPlates.some((pl) => pl.work === workId);
 // The plate cut to solid figures (scripts/flaxman-recut.py), 480 px wide for
 // the book list.
 const plateStem = (pl: ArtPlate) => pl.file.replace(/\.png$/, '');
@@ -415,6 +417,11 @@ const breadcrumbLd = Astro.site
     .bl-band { --bl-band: var(--hero-wine); --bl-rule: color-mix(in srgb, var(--hero-ink) 28%, transparent); margin-top: var(--space-6); padding: 0.5rem 0 var(--space-6); background: var(--bl-band); box-shadow: 0 0 0 100vmax var(--bl-band); clip-path: inset(0 -100vmax); }
     body[data-work="odyssey"] .bl-band { --bl-band: var(--hero-sea); }
     .bl-band h2.lp-h { color: var(--hero-ink); margin-top: 0; border-top: 0; }
+    /* The way to the plates at full size (/art/), under the heading. */
+    .bl-plates { margin: calc(-1 * var(--space-4)) 0 var(--space-5); font: 600 0.9375rem/1.3 var(--font-ui); }
+    .bl-plates a { color: var(--hero-ink); text-decoration: underline 1px; text-underline-offset: 0.25em; padding: 0.375rem 0; display: inline-block; }
+    .bl-plates a:hover { text-decoration-thickness: 2px; }
+    .bl-plates a:focus-visible { outline-color: var(--hero-ink); }
     .bl-band h2.lp-h .draft-badge, .bl-band .bl-meta, .bl-band .bl-argument { color: var(--hero-ink-soft); }
     .bl-band .book-list a { color: var(--hero-ink); border-top-color: var(--bl-rule); }
     .bl-band .book-list .bl-right { border-left-color: var(--bl-rule); }
@@ -553,6 +560,7 @@ const breadcrumbLd = Astro.site
     {!bookless && (
       <div class="bl-band">
         <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
+        {hasPlates && <p class="bl-plates"><a href={`${base}/art/#art-${workId}`}>Flaxman’s plates for the {work.title}, at full size →</a></p>}
         <ul class="book-list" style={`grid-template-rows: repeat(${half}, auto)`}>
           {outline.map((b, i) => {
             const plate = verseLine ? plateFor(b.book) : undefined;

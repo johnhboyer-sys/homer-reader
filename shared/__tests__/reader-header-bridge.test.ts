@@ -372,3 +372,37 @@ describe('the Aa panel’s rows', () => {
     expect(css).not.toMatch(/@media \(min-width: 691px\) and \(max-height: 500px\)/);
   });
 });
+
+// ── The strip above the columns, Both view, two Greek texts ────────────────
+describe('the strip’s pair line at desktop width', () => {
+  it('hides the dot with the Greek-text select, leaving no bare " · " (Reading posture keeps the strip)', async () => {
+    const css = readFileSync(path.resolve(process.cwd(), 'styles/global.css'), 'utf8');
+    const happy = (window as unknown as { happyDOM: { setViewport: (v: { width: number; height: number }) => void } }).happyDOM;
+    happy.setViewport({ width: 1440, height: 900 });
+    const sheet = document.createElement('style');
+    sheet.textContent = css;
+    document.head.appendChild(sheet);
+    document.body.classList.add('reader-page');
+    try {
+      localStorage.setItem('reader-view', 'both');
+      const { container } = render(Reader, { props: props() });
+      const pair = await waitFor(() => {
+        const el = container.querySelector<HTMLElement>('.rc-pair');
+        expect(el?.querySelector('.rc-ed-select')).toBeTruthy();
+        return el!;
+      });
+      // The select is hidden at this width (the header's picker replaces it).
+      expect(getComputedStyle(pair.querySelector('.rc-ed-select')!).display).toBe('none');
+      // The text a reader sees: every node not inside a hidden element.
+      const shown = (n: Node): string => n.nodeType === Node.TEXT_NODE ? n.textContent ?? ''
+        : n instanceof HTMLElement && getComputedStyle(n).display === 'none' ? ''
+        : Array.from(n.childNodes).map(shown).join('');
+      expect(shown(pair).trim()).not.toMatch(/^·/);
+      expect(shown(pair)).toMatch(/Murray/);
+    } finally {
+      document.body.classList.remove('reader-page');
+      sheet.remove();
+      happy.setViewport({ width: 1024, height: 768 });
+    }
+  });
+});
