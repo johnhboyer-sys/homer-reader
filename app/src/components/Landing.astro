@@ -427,21 +427,26 @@ const breadcrumbLd = Astro.site
     .lp-support.support-card p { font-size: 1.0625rem; line-height: 1.55; margin: 0 0 var(--space-4); }
     .lp-support .btn-donate { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: var(--radius-1); }
     @media (max-width: 900px) {
-      /* No room beside the text: the figures stand under it, on the panel's
-         lower edge. */
-      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 0; }
-      .lp-hero-art { position: static; display: block; width: 100%; height: 14rem; margin-top: 1.75rem; }
+      /* No room beside the text: the figures stand under it, the full width
+         of the screen, with field below them (John, 2026-12-11). */
+      .lp-hero-inner { padding-left: var(--space-4); padding-right: var(--space-4); padding-bottom: 1.5rem; }
+      .lp-hero-art { position: static; display: block; width: calc(100% + 2 * var(--space-4)); height: 14rem; margin: 1.75rem calc(-1 * var(--space-4)) 0; }
       .book-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; grid-auto-flow: row; }
       .book-list li { padding-right: 0; }
       .book-list .bl-right { padding-left: 0; border-left: 0; }
     }
     @media (max-width: 560px) {
-      .lp-hero-art { height: 12rem; margin-top: 1.5rem; }
+      .lp-hero-art { height: 13.25rem; margin-top: 1.5rem; }
       .lp-title { font-size: clamp(3.25rem, 17vw, 4.25rem); }
       .lp-cta-row { gap: 0.5rem; }
       .lp-btn { padding: 0 1.125rem; }
-      .bl-art { height: 7rem; }
-      .book-list a { gap: 0.25rem var(--space-4); }
+      /* On a phone "Book 1" is a heading across the row; under it the summary
+         and the plate stand side by side, each centred on the other
+         (John, 2026-12-11). */
+      .book-list a { grid-template-rows: auto auto; gap: 0.25rem var(--space-4); }
+      .bl-head { grid-column: 1 / -1; }
+      .bl-argument { grid-row: 2; align-self: center; }
+      .bl-art { grid-row: 2; height: 7rem; }
       h2.lp-h { font-size: 1.75rem; margin-top: var(--space-6); padding-top: var(--space-5); margin-bottom: var(--space-4); }
     }
   </style>
