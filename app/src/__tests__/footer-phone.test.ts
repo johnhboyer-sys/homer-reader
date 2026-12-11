@@ -13,6 +13,6 @@ describe('site footer on a phone', () => {
   it('drops the separator dots and stacks the items at <= 600px', () => {
     expect(footer).toMatch(/@media \(max-width: 600px\) \{[^}]*\.site-footer \.footer-sep, \.site-footer br, \.home-foot \.foot-dot \{ display: none; \}/);
     expect(footer).toMatch(/\.site-footer > span, \.site-footer > a \{ display: block;/);
-    expect((footer.match(/class="foot-dot"/g) ?? []).length).toBe(3);
+    expect((footer.match(/class="foot-dot"/g) ?? []).length).toBe(4);
   });
 });

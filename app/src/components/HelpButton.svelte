@@ -100,42 +100,54 @@
       </div>
 
       <p class="help-intro">
-        A parallel-text reader with morphology, dictionary, and Stephanus citation. A few
-        things that aren't obvious:
+        The Greek beside an English translation, with grammar and dictionary
+        entries for the words. Some things that are easy to miss:
       </p>
 
       <ul class="help-feature">
         <li>
-          <span class="feat-name">Look up any word</span>
-          <span class="feat-desc">Click a Greek word for its lemma, gloss, grammatical parse, and full LSJ dictionary entry.</span>
-        </li>
-        <li>
-          <span class="feat-name">Cite &amp; share a section</span>
-          <span class="feat-desc">The address bar updates to the Stephanus section as you scroll — copy it to link straight to that place. Use <strong>Go to Stephanus page</strong> in the header to jump to a citation like <span class="feat-grk">17a</span>.</span>
+          <span class="feat-name">Look up a word</span>
+          <span class="feat-desc">Click a Greek word for its dictionary form and grammar. The <strong>LSJ</strong> and <strong>Cunliffe</strong> buttons open the dictionary entries; Cunliffe does not have every word.</span>
         </li>
         <li>
           <span class="feat-name">Views &amp; translations</span>
-          <span class="feat-desc">Switch <strong>Greek</strong> / <strong>Both</strong> / <strong>English</strong> with the view buttons, and choose which translation fills the English column — or show <strong>Compare both</strong> side by side — from the picker beside them. On a phone the view, translation, and print controls all live in the <strong>⚙ Settings</strong> menu (along with text size and line spacing). You can also pick a view or translation from the home page.</span>
+          <span class="feat-desc">Choose <strong>Greek</strong>, <strong>Both</strong> or <strong>English</strong>, and pick Murray, Butler, Pope or the Kosmos revision of Butler. <strong>Settings ▸ Compare two translations</strong> shows two at once. On a phone the view and translation are in <strong>Settings</strong> too.</span>
         </li>
         <li>
-          <span class="feat-name">Contents</span>
-          <span class="feat-desc">The <strong>☰ Contents</strong> drawer lists every book and chapter.</span>
+          <span class="feat-name">Greek text</span>
+          <span class="feat-desc">Where there is a choice of Greek text, a menu above the lines picks it. On a phone, switch to the <strong>Greek</strong> view to find it.</span>
         </li>
         <li>
-          <span class="feat-name">Search</span>
-          <span class="feat-desc">Open <strong>Search</strong> to find words across the corpus — in Greek (Greek letters or Beta Code) or English.</span>
+          <span class="feat-name">Reader mode</span>
+          <span class="feat-desc">One translation in a single column, a scene at a time where the translation allows. Press <strong>r</strong> to switch, and the left and right arrow keys to change scenes.</span>
         </li>
         <li>
-          <span class="feat-name">Jump anywhere</span>
-          <span class="feat-desc">Press <strong>⌘K</strong> (or <strong>Ctrl-K</strong>) for a quick launcher: type a Stephanus page like <span class="feat-grk">34b</span> to jump, a dialogue's name to open it, or a Greek word to look it up.</span>
+          <span class="feat-name">Scenes &amp; Atlas</span>
+          <span class="feat-desc"><strong>Scenes</strong> lists the book’s scenes and takes you to one. In Scholar view, <strong>Atlas</strong> shows the place of the scene you are on, with a map where there is one.</span>
         </li>
         <li>
-          <span class="feat-name">Color the speakers</span>
-          <span class="feat-desc">In a dialogue with more than one speaker, <strong>⚙ Settings ▸ Speakers ▸ Color speaker names</strong> tints each speaker's name (just the name, not their words) a distinct hue, so you can follow who is talking at a glance.</span>
+          <span class="feat-name">Go to</span>
+          <span class="feat-desc">Press <strong>⌘K</strong> (or <strong>Ctrl-K</strong>) and type a line such as <span class="feat-grk">Il. 1.1</span> or <span class="feat-grk">Od. 9.366</span>, a book, a person, a place or a Greek word.</span>
+        </li>
+        <li>
+          <span class="feat-name">Contents &amp; search</span>
+          <span class="feat-desc"><strong>Contents</strong> lists every book and links to <strong>Search</strong>, the <strong>Lexicon</strong> and the rest of the site.</span>
+        </li>
+        <li>
+          <span class="feat-name">Cite &amp; share a line</span>
+          <span class="feat-desc">Copy some Greek and its line reference comes with it (you can turn this off in <strong>Settings</strong>). With the Greek showing in Scholar view, the address bar follows the line you are at, so you can copy it to link there.</span>
+        </li>
+        <li>
+          <span class="feat-name">Notes</span>
+          <span class="feat-desc">A small number in a translation opens a note.</span>
+        </li>
+        <li>
+          <span class="feat-name">Settings</span>
+          <span class="feat-desc">Text size, line spacing, column width, meter, speaker rails, recitation audio where there is a recording, and printing.</span>
         </li>
         <li>
           <span class="feat-name">Night mode</span>
-          <span class="feat-desc">The <strong>☾</strong> button toggles a warm dark theme.</span>
+          <span class="feat-desc">The <strong>☾</strong> button switches to a dark theme.</span>
         </li>
       </ul>
     </div>

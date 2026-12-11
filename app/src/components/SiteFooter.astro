@@ -8,6 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const attributionHref = `${base}/attribution`;
 const startHref = `${base}/start/`;
 const aboutHref = `${base}/about`;
+const artHref = `${base}/art/`;
 const supportHref = `${base}/support`;
 // A licence in brackets, "(CC BY-NC-ND 3.0)", never breaks across lines
 // (not at its spaces, not at its hyphens): each bracket is its own nowrap span.
@@ -33,6 +34,8 @@ const bracketParts = (t: string) => t.split(/(\([^)]*\))/).filter(Boolean);
   <a href={startHref}>Start Here</a>
   <span class="foot-dot" aria-hidden="true">&middot;</span>
   <a href={aboutHref}>About</a>
+  <span class="foot-dot" aria-hidden="true">&middot;</span>
+  <a href={artHref}>Flaxman’s plates</a>
   <span class="foot-dot" aria-hidden="true">&middot;</span>
   <a href={supportHref}>Support</a>
   <span class="foot-dot" aria-hidden="true">&middot;</span>

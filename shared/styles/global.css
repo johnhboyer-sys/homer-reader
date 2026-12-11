@@ -5505,9 +5505,16 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
   line-height: 1.45;
   color: var(--text);
 }
-.bh-art {
+/* The plate is a link to its own page (/art/); the mask is on the span, so
+   the link's focus ring is not cut away with it. */
+.bh-art-link {
   grid-area: art;
   align-self: center;
+  border-radius: 2px;
+}
+.bh-art-link:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
+.bh-art {
+  display: block;
   width: 15rem;
   height: 7rem;
   /* The plate cut to solid figures (scripts/hero-figures.py), in the poem's
@@ -5873,7 +5880,7 @@ body:has(.scene-context-rail) .book-head { max-width: 1440px; }
 
   .book-head { padding: 0.75rem 0.875rem 0; }
   .bh-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "titles" "argument" "foot"; padding-bottom: 0.625rem; }
-  .bh-art { display: none; }
+  .bh-art-link { display: none; }
   .bh-greek { font-size: var(--step-2); }
   .bh-argument { font-size: 1rem; line-height: 1.4; }
   .bh-meta { font-size: 0.75rem; }
@@ -6190,7 +6197,7 @@ a.be-link:hover .be-book { color: var(--accent); }
 } /* end @media screen (Edition skin) */
 
 @media print {
-  .reader-dock, .bh-art, .book-end { display: none !important; }
+  .reader-dock, .bh-art-link, .book-end { display: none !important; }
   /* The book head on paper (its screen rules above are screen-only): the
      Greek title and English label on one line, the argument, the where /
      who / day line, and a hairline before the poem. Ink colours match the
