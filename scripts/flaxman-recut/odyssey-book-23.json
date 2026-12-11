@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Open: field left of the faint line behind Odysseus's head (hand edge); above the chair arm's faint top line; between the chair arm and the cushion's top line (the current cut held cream 3-5 px above that line); bands either side of the two chair rails; ruling stubs right of the footstool's side. Solid: the chair arm's top band. Straps: the two chair rails (measured). Strap round: the stray floor line under the chair the current cut kept (addendum 2). Open: ruling stubs right of Penelope's dress edge (435.5-445, 412-456). Round 2 (2026-12-10). Solid: stool top; basin rim; big toe. Ground: L gap above bracket; L right of back leg, top; L right of back leg, mid; L below rail; R left of front leg, top; under seat frame; R left of front leg, mid; R left of front leg, low; R between legs, top; R between legs, low; stool apron left; stool apron right; between tassels; tassel to leg; faces and chin; crater foot; right of toes.",
+ "note": "PLATE px. Open: field left of the faint line behind Odysseus's head (hand edge); above the chair arm's faint top line; between the chair arm and the cushion's top line (the current cut held cream 3-5 px above that line); bands either side of the two chair rails; ruling stubs right of the footstool's side. Solid: the chair arm's top band. Straps: the two chair rails (measured). Strap round: the stray floor line under the chair the current cut kept (addendum 2). Open: ruling stubs right of Penelope's dress edge (435.5-445, 412-456). Round 2 (2026-12-10). Solid: stool top; basin rim; big toe. Ground: L gap above bracket; L right of back leg, top; L right of back leg, mid; L below rail; R left of front leg, top; under seat frame; R left of front leg, mid; R left of front leg, low; R between legs, top; R between legs, low; stool apron left; stool apron right; between tassels; tassel to leg; faces and chin; crater foot; right of toes. Round 5 (2026-12-10, night). Note 3: the round-3 ground over the lower face's nose (389-393, 128-134.5) removed; a smaller ground stops the field at the profile line (387-392, 128.6-132.3). Note 4: the ground under the front table leg (604-641, 547-572) now stops at the leg's lower contour, so both faces of the leg are solid. - marks: floor between the two table legs (638-695, 538.8-570) ground, from the front leg's lower contour to the back leg's upper contour; its top edge on the floor ruling line at y 538.8, above which the hatched dress stays.",
  "solid": [
   [
    [
@@ -1749,62 +1749,184 @@
   ],
   [
    [
-    389,
-    128
+    604,
+    564.0
    ],
    [
-    393,
-    128.6
+    608,
+    563.8
    ],
    [
-    392.6,
-    130
+    612,
+    562.8
    ],
    [
-    392,
-    132
+    616,
+    562.2
    ],
    [
-    391.4,
-    134.5
+    620,
+    561.0
    ],
    [
-    389,
-    134.5
+    624,
+    559.8
+   ],
+   [
+    628,
+    557.8
+   ],
+   [
+    632,
+    555.5
+   ],
+   [
+    636,
+    554.0
+   ],
+   [
+    641,
+    551.6
+   ],
+   [
+    641,
+    572
+   ],
+   [
+    604,
+    572
    ]
   ],
   [
    [
-    604,
-    562.3
+    638,
+    553.0
    ],
    [
-    612,
-    559.5
+    640,
+    552.0
    ],
    [
-    620,
-    556.6
+    644,
+    550.2
    ],
    [
-    628,
-    553.5
+    648,
+    548.2
    ],
    [
-    636,
-    550
+    652,
+    545.5
+   ],
+   [
+    656,
+    543.2
+   ],
+   [
+    660,
+    540.8
+   ],
+   [
+    663,
+    538.8
+   ],
+   [
+    694.7,
+    538.8
+   ],
+   [
+    694,
+    539.5
+   ],
+   [
+    692,
+    542.0
+   ],
+   [
+    690,
+    543.5
+   ],
+   [
+    688,
+    546.0
+   ],
+   [
+    684,
+    549.2
+   ],
+   [
+    680,
+    552.5
+   ],
+   [
+    676,
+    555.8
+   ],
+   [
+    672,
+    558.5
+   ],
+   [
+    668,
+    560.5
+   ],
+   [
+    664,
+    563.0
+   ],
+   [
+    660,
+    565.0
+   ],
+   [
+    656,
+    566.8
+   ],
+   [
+    652,
+    569.0
+   ],
+   [
+    648,
+    570.0
    ],
    [
     641,
-    547.8
+    569.0
    ],
    [
-    641,
-    572
+    638,
+    569.0
+   ]
+  ],
+  [
+   [
+    388,
+    128.6
    ],
    [
-    604,
-    572
+    392,
+    128.6
+   ],
+   [
+    391.4,
+    129.5
+   ],
+   [
+    390.8,
+    130.5
+   ],
+   [
+    390.1,
+    131.5
+   ],
+   [
+    389.4,
+    132.3
+   ],
+   [
+    387,
+    132.3
    ]
   ]
  ],
