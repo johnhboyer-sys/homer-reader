@@ -1,6 +1,9 @@
 // John, 2026-12-11: the site names each text by its edition, never by where
 // the digital copy came from. This reads the labels a reader can see (the
-// Greek source and edition labels in works.ts, and the footer default).
+// Greek source and edition labels in works.ts, and the footer default) and
+// the pages that describe the texts. "Keep the one credit" (John, same day):
+// Texts & Licences alone names the Perseus Digital Library, and only as the
+// licensor in its Creative Commons credits.
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +12,7 @@ import path from 'node:path';
 vi.stubEnv('PUBLIC_EDITIONS', '1');
 const { WORKS } = await import('@shared/lib/works');
 
-const BANNED = /TLG|Diogenes|Perseus|Scaife|Gutenberg|Wikisource/i;
+const BANNED = /TLG|Thesaurus Linguae|Diogenes|Perseus|Scaife|greekLit|Gutenberg|Wikisource/i;
 
 describe('reader-visible labels name editions, not sources', () => {
   const labels: [string, string][] = [];
@@ -37,5 +40,30 @@ describe('reader-visible labels name editions, not sources', () => {
     const m = source.match(/greek = '([^']*)'/);
     expect(m).not.toBeNull();
     expect(m![1]).not.toMatch(BANNED);
+  });
+
+  const src = (rel: string) => readFileSync(path.resolve(process.cwd(), 'src', rel), 'utf8');
+
+  it.each([
+    'pages/about/index.astro',
+    'pages/the-iliad-in-greek-and-english/index.astro',
+    'pages/the-odyssey-in-greek-and-english/index.astro',
+    'components/Landing.astro',
+    'components/ReaderShell.astro',
+    'components/SiteFooter.astro',
+  ])('%s names none', (rel) => {
+    expect(src(rel)).not.toMatch(BANNED);
+  });
+
+  it('Texts & Licences names Perseus only as a licensor, and no other source', () => {
+    const page = src('pages/attribution.astro');
+    const lines = page.split('\n').filter((l) => /Perseus/i.test(l));
+    expect(lines.length).toBe(3);
+    for (const l of lines) expect(l, l).toMatch(/[Ll]icensed by the|>Perseus Digital Library<\/a>/);
+    expect(page.replace(/Perseus Digital Library|perseus\.tufts\.edu/g, '')).not.toMatch(BANNED);
+    // The archive.org named on the page is where the recitation is hosted
+    // (the audio credit), not where a text came from.
+    const archive = page.split('\n').filter((l) => /archive\.org/.test(l));
+    for (const l of archive) expect(l, l).toMatch(/his archive\.org uploads|archive\.org page for its exact version/);
   });
 });

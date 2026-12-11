@@ -176,16 +176,16 @@ const jsonLd = {
       <em>Odyssey</em> — the markup, milestones, and file structure — is
       licensed by the Perseus Digital Library, Tufts University, under
       <a href="https://creativecommons.org/licenses/by-sa/4.0/">
-        Creative Commons Attribution-ShareAlike 4.0 International</a>;
-      this site's data from it carries the same licence.
+        Creative Commons Attribution-ShareAlike 4.0 International</a>.
+      This site's copy carries the same licence, and is changed in two
+      places: 25 lines of the Greek <em>Odyssey</em> are corrected to
+      Murray's printed page, and the English of Book 1 of the
+      <em>Iliad</em> is Murray's text as printed in 1924, with his own
+      notes, set on the same line markers.
     </p>
     <p>
-      The English of Book 1 of the <em>Iliad</em> is Murray's text as printed
-      in the 1924 first printing, with his own notes.
-    </p>
-    <p>
-      Butler's and Pope's translations are long out of copyright and are
-      public domain. They do not carry the same milestone structure as
+      Butler's and Pope's translations are long out of copyright. They do
+      not carry the same milestone structure as
       Murray's text; each is aligned to the
       Greek independently (Pope's alignment is book-anchored only, with no
       intra-book proportional gutter — see the site's build notes).
@@ -194,7 +194,7 @@ const jsonLd = {
       Butler's <em>Odyssey</em> is his own text as printed in 1900 (London:
       Longmans, Green, and Co.). It is aligned to the Greek by the line numbers Butler printed in his
       own margins, and his footnotes are kept. Where Butler's own list of
-      corrigenda marks a misprint, or the printed page has an evident one,
+      corrigenda or the transcription's proofreaders mark a misprint,
       the corrected reading is shown, and two misprinted marginal line numbers are
       corrected against the Greek. Butler's plates and the one-line argument
       he set at the head of each book are not shown.
@@ -283,18 +283,19 @@ const jsonLd = {
       ))}
       {hasMurrayReadings && (
         <li><strong>Iliad</strong>, Murray’s readings — A. T. Murray’s Greek
-        (Loeb, 1924–25; public domain in the US), given as readings on
-        Allen’s text; the readings are released CC0.</li>
+        (Loeb, 1924–25; public domain in the US), transcribed as readings
+        and applied to Allen’s text; the transcription is released CC0.</li>
       )}
       {hasVonDerMuehll && (
         <li><strong>Odyssey</strong>, von der Mühll — the Greek text of P. von
         der Mühll, <em>Homeri Odyssea</em> (Basel: Helbing &amp; Lichtenhahn,
         1962), without his critical apparatus. His square brackets are shown as
         bracketed lines. He prints three lines Murray omits, 10.456, 16.101
-        and 23.48. The text is released under CC0 1.0 and its citation
-        structure under CC BY 4.0 by the <a
+        and 23.48. The <a
         href="https://gitlab.inria.fr/almanach/cllg/freed-corpus">Corpus
-        Liberatum Linguae Graecae</a> (Inria, ALMAnaCH; ANR-24-RRII-0002).</li>
+        Liberatum Linguae Graecae</a> (Inria, ALMAnaCH; ANR-24-RRII-0002)
+        releases the text under CC0 1.0 and its citation structure under
+        CC BY 4.0.</li>
       )}
     </ul>
     <p>
