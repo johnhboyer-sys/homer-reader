@@ -111,6 +111,16 @@ describe('the page', () => {
     const hrefs = [...main.matchAll(/href=\{`\$\{base\}(\/[^`$]*)`\}/g)].map((m) => m[1]);
     expect(hrefs.length).toBeGreaterThanOrEqual(12);
     for (const h of hrefs) expect(routeExists(h), h).toBe(true);
+    // Every other link is one of these, each built from workPath, the
+    // section list or the site index; anything else fails here.
+    const rest = [...main.matchAll(/href=\{(`[^`]*`|[^}`]*)\}/g)].map((m) => m[1]).filter((h) => !/^`\$\{base\}\/[^`$]*`$/.test(h));
+    const known = ['iliad1', 'iliad1Scholar', '`${iliad1Scholar}&loc=1.1`', 'odyssey9Reading', '`#${x.id}`', 'i.href'];
+    expect(rest.length).toBeGreaterThanOrEqual(6);
+    for (const h of rest) expect(known, h).toContain(h);
+    expect(page).toContain("const iliad1 = `${base}${workPath('iliad', 1)}`;");
+    expect(page).toContain("const odyssey9Reading = `${base}${workPath('odyssey', 9)}?mode=reading`;");
+    expect(routeExists(workPath('iliad', 1))).toBe(true);
+    expect(routeExists(workPath('odyssey', 9))).toBe(true);
   });
   it('no longer carries the paths, which the home page shows from the same list', () => {
     expect(template).not.toContain('PATHS');

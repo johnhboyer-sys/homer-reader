@@ -6,8 +6,11 @@
 // on mobile"). The paths are data in lib/start-guide.ts.
 //
 // Each path is a <details>, open in the markup so every stop shows without
-// script. The script below shuts them on a phone and takes the headings out
-// of the tab order on wider screens, where they open nothing.
+// script. The script below shuts them on a phone. On wider screens it takes
+// the headings out of the tab order and refuses their toggle (a click event
+// is also what Enter, Space and a screen reader send), so a path can never be
+// shut where there is no way shown to open it. Without script every heading
+// opens and shuts its path at any width.
 import { PATHS } from '../lib/start-guide';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -38,6 +41,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     });
     set();
     phone.addEventListener('change', set);
+    paths.forEach((d) => d.querySelector('summary').addEventListener('click', (e) => {
+      if (!phone.matches) e.preventDefault();
+    }));
   })();
 </script>
 
@@ -54,7 +60,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .paths-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
   .path { border-top: 2px solid var(--text); padding-top: var(--space-4); }
-  .path summary { list-style: none; pointer-events: none; }
+  .path summary { list-style: none; }
   .path summary::-webkit-details-marker { display: none; }
   .path-who { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; color: var(--text); margin: 0; }
   .path-why { display: block; font-family: var(--font-english); font-style: italic; font-size: 1.0625rem; color: var(--text-mid); margin: 0.35rem 0 var(--space-4); }
@@ -73,7 +79,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .path { padding-top: 0; }
     /* The heading is the control: a row at least 44px tall, a mark at its end. */
     .path summary {
-      pointer-events: auto;
       cursor: pointer;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;

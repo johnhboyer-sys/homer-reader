@@ -62,7 +62,13 @@ try {
 if (!scan1) console.warn('start: no scansion for Il. 1.1; the scansion sample is left out');
 
 // The Iliad's days, one cell each, off every book's day (as on the home page).
-const days = dayStrip(Array.from({ length: 24 }, (_, i) => (JSON.parse(readFileSync(bookFile(i + 1), 'utf-8')) as GuideBook).apparatus?.day));
+let days: ReturnType<typeof dayStrip> = null;
+try {
+  days = dayStrip(Array.from({ length: 24 }, (_, i) => (JSON.parse(readFileSync(bookFile(i + 1), 'utf-8')) as GuideBook).apparatus?.day));
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+}
+if (!days) console.warn('start: the Iliad\'s days could not be read; the timeline sample is left out');
 
 // The parse card's lexicon entry: Cunliffe on μῆνις, as the home page shows it.
 let menisRuns: { greek: boolean; text: string }[] = [];
@@ -363,20 +369,20 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Scholar view and Reading Mode</h3>
-            <p class="st-p"><strong>Scholar view</strong> sets the Greek and English side by side, with notes and line numbers. <strong>Reading Mode</strong> is one column of one translation, a scene at a time, for reading the story through.</p>
+            <p class="st-p"><strong>Scholar view</strong> is for study: the Greek, the English or both, with notes and line numbers. <strong>Reading Mode</strong> is one column of one translation, a scene at a time, for reading the story through. On a wide screen the switch reads <strong>Scholar</strong> | <strong>Reader</strong>.</p>
             <p class="st-p">Press <kbd class="st-key">r</kbd> to switch. In Reading Mode, <kbd class="st-key">←</kbd> and <kbd class="st-key">→</kbd> move between scenes.</p>
             <a class="st-go" href={odyssey9Reading}>Try Reading Mode in Odyssey 9 →</a>
           </div>
           <figure class="st-fig">
             <div class="st-seg" aria-hidden="true"><span class="on">Scholar</span><span>Reader</span></div>
-            <ul class="st-list"><li><b>Scholar</b> · Greek and English, notes, optional scansion</li><li><b>Reading Mode</b> · one translation, one scene at a time</li></ul>
+            <ul class="st-list"><li><b>Scholar</b> · the Greek, the English or both, with notes</li><li><b>Reader</b> · one translation, one scene at a time</li></ul>
           </figure>
         </div>
 
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Scene by scene</h3>
-            <p class="st-p">Every book is divided into scenes. <strong>Scenes</strong> lists them, each with its lines, its day in the poem, its place and a one-line summary. Reading Mode turns the pages a scene at a time.</p>
+            <p class="st-p">Every book is divided into scenes. <strong>Scenes</strong> lists them, each with its lines, its place and a one-line summary, and its day where the poem counts one. Reading Mode turns the pages a scene at a time.</p>
             <a class="st-go" href={iliad1Scholar}>Open Iliad 1 and press Scenes →</a>
           </div>
           {scenes.length > 0 && (
@@ -395,7 +401,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">The head of each book<span class="st-new">New</span></h3>
-            <p class="st-p">Each book opens with its Greek title, a one-line argument, where it happens, who is in it and its days in the poem, and John Flaxman’s drawing for that book: 48 plates, one to a book.</p>
+            <p class="st-p">Each book opens with its Greek title, a one-line argument, where it happens, who is in it and its days in the poem. On a screen wider than a phone it also shows John Flaxman’s drawing for that book: 48 plates, one to a book.</p>
             <a class="st-go" href={`${base}/iliad`}>See all 24 books of the Iliad →</a>
           </div>
           <figure class="st-fig gd-plate" style={`--art:url('${base}/art/solid/iliad-book-01-480.webp')`}>
@@ -420,7 +426,7 @@ const jsonLd = {
           <div>
             <h3 class="st-h3">Click any Greek word</h3>
             <p class="st-p">Click a Greek word to open its card, without leaving the page: its dictionary form and grammar, a short meaning, and the entries in <strong>LSJ</strong> and in <strong>Cunliffe’s</strong> lexicon of the Homeric dialect, as far as each covers the word. A link on the card counts the word’s appearances across Homer and opens its lexicon page.</p>
-            <p class="st-p">By keyboard: <kbd class="st-key">Tab</kbd> to a word, then <kbd class="st-key">Enter</kbd>.</p>
+            <p class="st-p">By keyboard: <kbd class="st-key">Tab</kbd> to the Greek, the arrow keys to move from word to word, then <kbd class="st-key">Enter</kbd>.</p>
             <a class="st-go" href={`${iliad1Scholar}&loc=1.1`}>Try it on <span lang="grc">μῆνιν</span> →</a>
           </div>
           <figure class="st-fig">
@@ -454,8 +460,8 @@ const jsonLd = {
         </div>
 
         <ul class="gd-more">
-          <li><h3>Who is speaking</h3><p><strong>Show speaker rails</strong>, under Settings, marks each speech in the margin with its speaker.</p></li>
-          <li><h3>Hear the Greek</h3><p><strong>Hear this passage</strong>, under Settings, plays David Chamberlain’s recitation: the whole Iliad, and Odyssey 1–7.</p></li>
+          <li><h3>Who is speaking</h3><p><strong>Show speaker rails</strong>, under Settings, marks speeches in the margin, each with its speaker and the one spoken to.</p></li>
+          <li><h3>Hear the Greek</h3><p><strong>Hear this passage</strong>, under Settings, plays David Chamberlain’s recitation: Iliad 1–24, with a few short gaps, and Odyssey 1–7.</p></li>
           <li><h3>Disputed lines</h3><p>Lines the tradition doubts stand in square brackets. None is dropped, and no line is renumbered.</p></li>
         </ul>
       </section>
@@ -468,8 +474,8 @@ const jsonLd = {
             {hasEditions ? (
               <>
                 <h3 class="st-h3">Two Greek texts of each poem<span class="st-new">New</span></h3>
-                <p class="st-p">The <strong>Greek text</strong> menu above the text chooses between them. Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
-                <p class="st-p">Where the second text departs from the first, a <strong>≠</strong> on the line opens what the first one reads.</p>
+                <p class="st-p">The <strong>Greek text</strong> menu above the text chooses between them (on a phone, switch to the <strong>Greek</strong> view to see it). Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
+                <p class="st-p">Where the second text has different words, or a line the first lacks, a <strong>≠</strong> on the line opens a note: what the first one reads, or that the line is not in it.</p>
               </>
             ) : (
               <>
@@ -499,7 +505,7 @@ const jsonLd = {
         <ul class="gd-more">
           <li><h3>Four translations</h3><p>Choose one from the <strong>English translation</strong> menu (under Settings on a small screen).</p></li>
           <li><h3>Two at once</h3><p><strong>Compare two translations</strong>, under Settings, sets any two side by side.</p></li>
-          <li><h3>The Kosmos revision</h3><p>The Kosmos Society’s revision of Butler is set in verse groups beside the Greek it renders. <strong>Show bracketed Greek</strong> shows or hides the revisers’ Greek terms.</p></li>
+          <li><h3>The Kosmos revision</h3><p>The Kosmos Society’s revision of Butler is set in verse groups beside the Greek it renders. <strong>Show bracketed Greek</strong> shows or hides the Greek words the revisers set in brackets, such as [mēnis].</p></li>
         </ul>
       </section>
 
@@ -526,13 +532,13 @@ const jsonLd = {
           </div>
           <figure class="st-fig">
             <figcaption class="sr-only">The choices beside the search box:</figcaption>
-            <ul class="st-list" style="margin-top: 0"><li><b>Match</b> · all words, any word, or the exact phrase</li><li><b>Forms</b> · any form of a word, or the exact form</li><li><b>In</b> · both poems or one, a book, a Greek text</li><li><b>Wildcards</b> · * and ?</li></ul>
+            <ul class="st-list" style="margin-top: 0"><li><b>Match</b> · all words, any word, or the exact phrase</li><li><b>Forms</b> · any form of a word, or the exact form</li><li><b>In</b> · both poems or one, then a book</li><li><b>Greek text</b> · which of a poem’s Greek texts to search</li><li><b>Wildcards</b> · * and ?</li></ul>
           </figure>
         </div>
 
         <ul class="gd-more">
           <li><h3>Words near each other</h3><p><strong>Proximity</strong> finds words near, before or after one another, within a set number of words or in the same line.</p></li>
-          <li><h3>By grammar</h3><p>Find a kind of word by its case, number, tense and so on, without typing a spelling.</p></li>
+          <li><h3>By grammar</h3><p>Find a kind of word by its case, number, tense and so on, without typing a spelling, in one poem or in one speaker’s lines.</p></li>
           <li><h3>In speeches</h3><p>Hold the results to speeches, or to the lines of one speaker.</p></li>
           <li><h3>Saved searches</h3><p><strong>Save search</strong> keeps a search in this browser. <a href={`${base}/saved`}>Saved searches</a> renames them, adds notes, and exports or imports them as a file.</p></li>
           <li><h3>A search has an address</h3><p>The whole search is in the page’s address, so it can be bookmarked or sent to someone.</p></li>
@@ -587,7 +593,7 @@ const jsonLd = {
 
         <ul class="gd-more">
           <li><h3>The map for the scene you are in</h3><p>In Scholar view, <strong>Atlas</strong> opens the scene on screen: its summary, day and place, and its map where it has one.</p></li>
-          <li><h3>Places</h3><p><a href={`${base}/places/`}>Places</a> is a gazetteer: each place with its grade, its spot on the map and every mention in the Greek.</p></li>
+          <li><h3>Places</h3><p><a href={`${base}/places/`}>Places</a> is a gazetteer: each place with its grade and its chief passages, a link to the map where it is plotted, and a search for every mention in the Greek.</p></li>
         </ul>
       </section>
 
@@ -608,7 +614,7 @@ const jsonLd = {
 
         <ul class="gd-more">
           <li><h3>Vocabulary</h3><p><a href={`${base}/vocabulary/`}>Vocabulary</a> gives 25 words to know before each book.</p></li>
-          <li><h3>Repetitions</h3><p><a href={`${base}/repetitions/`}>Repetitions</a> sets lines and passages that recur side by side.</p></li>
+          <li><h3>Repetitions</h3><p><a href={`${base}/repetitions/`}>Repetitions</a> lists the lines and passages that recur, each with its count and links to where it stands.</p></li>
           <li><h3>Phrases</h3><p><a href={`${base}/phrases/`}>Phrases</a> counts every run of two to five words that recurs, in the Greek or in the English.</p></li>
           <li><h3>Lexicon</h3><p><a href={`${base}/lemma/`}>Lexicon</a> has a page for each of its Greek headwords: how often it appears, where, and its LSJ entry.</p></li>
         </ul>
@@ -620,7 +626,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Your place is kept</h3>
-            <p class="st-p">In Scholar view the page’s address follows the line you are on, so a link you copy opens at that line. The reader also remembers where you stopped in each poem, and the poem’s page offers <strong>Resume</strong>.</p>
+            <p class="st-p">In Scholar view, with the Greek on screen, the page’s address follows the line you are on, so a link you copy opens at that line. The reader also remembers where you stopped in each poem, and the poem’s page offers <strong>Resume</strong>.</p>
             <p class="st-p">Pages you have read are kept on your device for reading offline.</p>
           </div>
           <div class="st-fig">
@@ -630,7 +636,8 @@ const jsonLd = {
                 <tr><th scope="row"><kbd class="st-key">⌘K</kbd> <kbd class="st-key">Ctrl K</kbd></th><td>Go to, on any page</td></tr>
                 <tr><th scope="row"><kbd class="st-key">r</kbd></th><td>Scholar view or Reading Mode</td></tr>
                 <tr><th scope="row"><kbd class="st-key">←</kbd> <kbd class="st-key">→</kbd></th><td>The scene before or after, in Reading Mode</td></tr>
-                <tr><th scope="row"><kbd class="st-key">Tab</kbd> <kbd class="st-key">Enter</kbd></th><td>Move to a Greek word and open its card</td></tr>
+                <tr><th scope="row"><kbd class="st-key">Tab</kbd></th><td>Move to the Greek; the arrow keys then move from word to word</td></tr>
+                <tr><th scope="row"><kbd class="st-key">Enter</kbd></th><td>Open the card for the word you are on</td></tr>
                 <tr><th scope="row"><kbd class="st-key">Esc</kbd></th><td>Close a card or a panel</td></tr>
               </tbody>
             </table>
