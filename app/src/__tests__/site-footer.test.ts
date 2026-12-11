@@ -15,6 +15,8 @@ const pages = [
   'pages/places/index.astro',
   'pages/saved.astro',
   'pages/about/index.astro',
+  'pages/art/index.astro',
+  'pages/art/[plate].astro',
   'pages/start/index.astro',
   'pages/lemma/index.astro',
   'pages/characters/index.astro',

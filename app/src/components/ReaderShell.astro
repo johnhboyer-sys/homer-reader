@@ -16,6 +16,7 @@ import { getWork, bookLabel, isBookless, workPath, workLanding, visibleTranslati
 import { normalizeBookData, stripBookForClient } from '@shared/lib/data';
 import { ownEdition } from '@shared/lib/edition-state';
 import { setSsrBook } from '@shared/lib/ssr-book';
+import { artPath } from '../lib/art';
 import { bookArguments, type BookArgument } from '../lib/book-apparatus';
 import { speakerRoster } from '../lib/speaker-roster';
 import { SUPPORT_URL } from '../lib/support';
@@ -1262,12 +1263,9 @@ const intro =
         </div>
         {apparatus?.argument && <p class="bh-argument">{apparatus.argument}</p>}
         {artPlate && (
-          <span
-            class="bh-art"
-            aria-hidden="true"
-            style={`--art:url('${base}/art/solid/${artStem}${headCut}.webp')`}
-            title={artPlate.caption}
-          ></span>
+          <a class="bh-art-link" href={`${base}${artPath(workId, n)}`} aria-label={`Flaxman’s plate for this book: ${artPlate.caption}`} title={artPlate.caption}>
+            <span class="bh-art" style={`--art:url('${base}/art/solid/${artStem}${headCut}.webp')`}></span>
+          </a>
         )}
         <div class="bh-foot">
           {apparatus && (apparatus.where || apparatus.who?.length || apparatus.day) && (
