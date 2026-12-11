@@ -97,6 +97,20 @@ describe('the grid and the plate pages', () => {
     expect(existsSync(path.resolve(process.cwd(), 'src/pages/[work]/book/[n].astro'))).toBe(true);
   });
 
+  // John, 2026-12-11: also from each poem's page, Go to, Texts & Licences
+  // and Start Here's index; not from under the home heroes.
+  it('is linked from the poem pages, Texts & Licences and Start Here', () => {
+    // The poem page's link lands on that poem's heading in the grid.
+    expect(source('components/Landing.astro')).toContain('href={`${base}/art/#art-${workId}`}');
+    expect(source('pages/art/index.astro')).toContain('id={`art-${work}`}');
+    expect(source('pages/attribution.astro')).toContain('<a href={`${base}/art/`}>');
+    expect(source('pages/attribution.astro')).toContain('{readArt().credit}');
+    expect(source('pages/start/index.astro')).toContain("{ label: 'Flaxman’s plates', path: '/art/' }");
+    // The home page names /art/solid/ for its images and links no art page.
+    expect(source('pages/index.astro')).not.toMatch(/\/art(?!\/solid\/)/);
+    expect(source('pages/index.astro')).toMatch(/\/art\/solid\//);
+  });
+
   it('is not linked from the header', () => {
     for (const file of ['lib/site-nav.ts', 'components/SiteHeader.astro']) {
       expect(source(file), file).not.toMatch(/['"`}]\/art\b|artPath/);
