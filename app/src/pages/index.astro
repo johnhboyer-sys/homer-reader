@@ -278,7 +278,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
        figures are flat, so the ground is too.
        By day the fields are full colour and the figures bone; by night the
        fields go nearly black and the figures take a warm and a cool tint.
-       Side by side on a tablet, four fifths of the screen tall; stacked on a
+       Side by side on a tablet, about half the screen tall; stacked on a
        desktop and on a phone (below). Colours are the --hero-* tokens
        (shared/styles/global.css), one set for each theme. */
     .hero {
@@ -444,7 +444,8 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
 
     /* Desktop: the poems stack, each a band with its words on one half and its
        figures on the other, the Odyssey the mirror of the Iliad. Both bands
-       fit the first screen under the header (4.4rem). The figures stand
+       fit the first screen under the header (4.4rem) when the window is
+       at least 44.4rem tall. The figures stand
        centred in their half, clear of the band's edges. */
     @media (min-width: 1000px) {
       .hero {

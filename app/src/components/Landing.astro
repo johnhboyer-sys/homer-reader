@@ -168,7 +168,7 @@ try {
   artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
 } catch { /* no art apparatus in this build */ }
 const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
-// The plate cut to solid figures (scripts/hero-figures.py), 320 px wide for
+// The plate cut to solid figures (scripts/hero-figures.py), 480 px wide for
 // the book list.
 const plateSrc = (pl: ArtPlate) => `${base}/art/solid/${pl.file.replace(/\.png$/, '')}-480.webp`;
 // Flaxman's figures for the poem, cut to a mask by scripts/hero-figures.py:
@@ -389,10 +389,12 @@ const breadcrumbLd = Astro.site
     .book-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0.25rem var(--space-5); align-content: start; height: 100%; text-decoration: none; color: var(--text); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
     .book-list a:hover { border-top-color: var(--accent); }
     .book-list a:hover .bl-label { color: var(--accent); }
-    .bl-head { grid-column: 1; display: flex; align-items: baseline; gap: 0.75rem; }
+    /* At large text sizes the line count drops under the label, and a long
+       word in the summary breaks, so neither runs into the plate. */
+    .bl-head { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; }
     .bl-label { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.01em; }
     .bl-meta { font: 500 var(--step--1)/1 var(--font-ui); color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+    .bl-argument { grid-column: 1; color: var(--text-mid); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
     /* The book's plate cut to solid figures: a mask over the figures' colour. */
     .bl-art { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; height: 10rem; background: var(--hero-figure-iliad); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
     body[data-work="odyssey"] .bl-art { background: var(--hero-figure-odyssey); }
