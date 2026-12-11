@@ -20,7 +20,7 @@ import Pwa from '../../components/Pwa.astro';
 import { jsonLdSafe } from '../../lib/jsonld';
 import GuideShot from '../../components/GuideShot.astro';
 import { textsRow } from '../../lib/start-guide';
-import { POEMS, GROUPS, SEARCH } from '../../lib/site-nav';
+import { POEMS, GROUPS, SEARCH, ABOUT } from '../../lib/site-nav';
 import { WORKS, workPath } from '@shared/lib/works';
 import '@shared/styles/global.css';
 import '../../styles/edition-pages.css';
@@ -47,6 +47,8 @@ const SECTIONS = [
 const sitemap = [
   { label: 'Read', items: [...POEMS, SEARCH] },
   ...GROUPS,
+  // Pages the footer links and the header does not.
+  { label: 'More', items: [{ label: 'Flaxman’s plates', path: '/art/' }, ABOUT, { label: 'Texts & Licences', path: '/attribution' }] },
 ].map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: `${base}${i.path}` })) }));
 
 const pageTitle = 'Start Here — The Homer Reader';
@@ -207,7 +209,7 @@ const jsonLd = {
     .gd-keys tr + tr th, .gd-keys tr + tr td { border-top: 1px solid var(--border); }
 
     /* ── Every page ── */
-    .st-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6) 0 0; border-top: 2px solid var(--text); }
+    .st-index { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6) 0 0; border-top: 2px solid var(--text); }
     .st-index h2 { font: 600 var(--step--1)/1.3 var(--font-ui); color: var(--text); margin-bottom: 0.5rem; }
     .st-index ul { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
     .st-index a { font-size: 1.0625rem; }
