@@ -101,8 +101,6 @@ const iliadDays = dayStrip(
 );
 
 // ── Routes. Every href below resolves to a real, working page in this build.
-const iliadBook1Href = `${base}${workPath('iliad', 1)}`;
-const odysseyBook1Href = `${base}${workPath('odyssey', 1)}`;
 const odyssey9ReadingHref = `${base}${workPath('odyssey', 9)}?mode=reading`;
 const iliadScholarHref = `${base}${workPath('iliad', 1)}?mode=scholar`;
 const iliadLandingHref = `${base}${workLanding('iliad')}`;
@@ -164,8 +162,10 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
   <section class="hero" aria-label="The two epics">
     <!-- Two fields of flat colour, wine and sea. On each: the poem's name in
          Greek and English, its first line, one way in, and a group of
-         Flaxman's figures as solid shapes. Each side is one link to Book 1. -->
-    <a class="epic epic-iliad" href={iliadBook1Href} aria-label="Read the Iliad, beginning at Book 1">
+         Flaxman's figures as solid shapes. Each side is one link to the poem's
+         own page (John, 2026-12-11: on a phone the header's links are in the
+         menu, so the hero is the way there). -->
+    <a class="epic epic-iliad" href={iliadLandingHref} aria-label="The Iliad: books and translations">
       <span class="epic-verses" aria-hidden="true" lang="grc"><span>{iliadRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΙΛΙΑΣ</span>
       <h2 class="epic-title">The Iliad</h2>
@@ -173,13 +173,13 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
         <span class="gk" lang="grc">{iliadGreekLine1}</span>
         <span class="gloss">Sing, goddess, the wrath of Peleus&rsquo; son Achilles</span>
       </span>
-      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="epic-cta">Books &amp; translations <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The duel of Hector and Ajax, which the heralds part at nightfall
            (Il. 7.244-282). -->
       <span class="epic-art" aria-hidden="true" style={mask('iliad-book-07')}></span>
     </a>
 
-    <a class="epic epic-odyssey" href={odysseyBook1Href} aria-label="Read the Odyssey, beginning at Book 1">
+    <a class="epic epic-odyssey" href={odysseyLandingHref} aria-label="The Odyssey: books and translations">
       <span class="epic-verses" aria-hidden="true" lang="grc"><span>{odysseyRunOn}</span></span>
       <span class="epic-greek-sub" lang="grc">ΟΔΥΣΣΕΙΑ</span>
       <h2 class="epic-title">The Odyssey</h2>
@@ -187,7 +187,7 @@ const mask = (name: string) => `--m:url('${base}/art/solid/${name}-480.webp');--
         <span class="gk" lang="grc">{odysseyGreekLine1}</span>
         <span class="gloss">Tell me, Muse, of the man of many turns, who wandered far</span>
       </span>
-      <span class="epic-cta">Read Book 1 <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="epic-cta">Books &amp; translations <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <!-- The Sirens in their flowered meadow, men's bones about them, and
            Odysseus' ship coming on (Od. 12.45-46, 158-200). -->
       <span class="epic-art" aria-hidden="true" style={mask('odyssey-book-12')}></span>
