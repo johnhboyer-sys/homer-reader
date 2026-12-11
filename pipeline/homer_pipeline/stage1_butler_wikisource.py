@@ -456,6 +456,13 @@ def parse_assembled(raw: str, book: int, valid_lines: set[int], errata: list[dic
         p["n"] = p["n_printed"]
         for e in errata:
             if e["book"] == book and e["printed"] == p["n_printed"] and e["occurrence"] == seen[p["n_printed"]]:
+                # The marker must still open the words the erratum records,
+                # or a lost or added marker would move the correction.
+                want = re.findall(r"\w+", e["english"].lower())
+                got = re.findall(r"\w+", text[p["offset"]:p["offset"] + 4 * len(e["english"])].lower())
+                if got[:len(want)] != want:
+                    raise ValueError(f"pline erratum {book}.{e['printed']}: marker opens "
+                                     f"{' '.join(got[:len(want)])!r}, not {e['english']!r}")
                 p["n"] = e["correct"]
                 e["_applied"] = e.get("_applied", 0) + 1
                 log["pline_errata_applied"].append({"book": book, "printed": e["printed"],

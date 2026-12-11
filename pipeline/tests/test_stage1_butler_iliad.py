@@ -393,3 +393,57 @@ def test_print_spellings_restored_in_gutenberg_books(parsed):
     t14 = parsed["books"][14]["text"]
     assert "Achaeans" not in t14[t14.index("His taunts infuriated"):]
     assert len(parsed["log"]["print_spellings"]) == 411
+
+
+# Fail loudly (Codex review, 2026-12-11): a source change that would move or
+# lose ticks stops the stage instead of shipping quietly.
+
+def test_duplicate_gutenberg_heading_stops(tmp_path):
+    raw = GUT.read_text(encoding="ascii")
+    assert raw.count("\nBOOK XVI\n") == 1
+    bad = tmp_path / "butler-iliad.txt"
+    bad.write_text(raw.replace("\nBOOK XVI\n", "\nBOOK XV\n\nAn argument.\n\nA paragraph.\n\nBOOK XVI\n"),
+                   encoding="ascii")
+    with pytest.raises(ValueError, match="BOOK XV occurs twice"):
+        bi.gutenberg_books(bad)
+
+
+def test_rule_milestone_with_two_candidate_paragraphs_stops():
+    pers = [{"text": "alpha beta gamma", "ms": [("1", 0)]},
+            {"text": "zeta eta theta", "ms": [("5", 0)]},
+            {"text": "delta epsilon", "ms": [("9", 0)]}]
+    gut = ["alpha beta gamma", "kappa lambda", "mu nu", "delta epsilon"]
+    with pytest.raises(ValueError, match="milestone 5 could open paragraphs"):
+        bi.rule_numbers(pers, gut)
+
+
+def test_tick_outside_the_book_stops():
+    with pytest.raises(ValueError, match="milestone 9999 outside"):
+        bi._validate_ticks([{"n": 5, "offset": 0}, {"n": 9999, "offset": 10}],
+                           15, set(range(1, 523)), bi._new_log())
+
+
+def test_join_without_a_tick_on_its_first_paragraph_stops(manifest, spine_lines, monkeypatch):
+    orig = bi.rule_numbers
+
+    def drop_486(pers, paras):
+        r = orig(pers, paras)
+        r["ticks"] = [t for t in r["ticks"] if t[0] != 486]
+        return r
+
+    monkeypatch.setattr(bi, "rule_numbers", drop_486)
+    with pytest.raises(ValueError, match="no rule tick on the first paragraph after the join"):
+        bi.parse_work(manifest, spine_lines)
+
+
+def test_erratum_whose_marker_moved_stops(manifest, spine_lines, monkeypatch):
+    orig = bw.load_errata
+
+    def moved(work_key="odyssey"):
+        es = orig(work_key)
+        es[0] = dict(es[0], english="the mound Batieia")
+        return es
+
+    monkeypatch.setattr(bw, "load_errata", moved)
+    with pytest.raises(ValueError, match="pline erratum 2.811"):
+        bi.parse_work(manifest, spine_lines)

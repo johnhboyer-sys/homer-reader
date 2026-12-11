@@ -403,6 +403,8 @@ def gutenberg_books(path: Path) -> dict[int, dict]:
     for i in range(1, len(parts), 2):
         paras = [" ".join(p.split()) for p in re.split(r"\n[ \t]*\n", parts[i + 1]) if p.strip()]
         paras = [re.sub(r"\s*--\s*", "—", p) for p in paras]
+        if ROMAN[parts[i]] in out:
+            raise ValueError(f"gutenberg: heading BOOK {parts[i]} occurs twice")
         out[ROMAN[parts[i]]] = {"argument": paras[0], "paras": paras[1:]}
     if sorted(out) != list(range(1, 25)):
         raise ValueError(f"gutenberg: books {sorted(out)}")
@@ -515,6 +517,11 @@ def rule_numbers(perseus_paras: list[dict], gut_paras: list[str]) -> dict:
     for nn, wi in cands:
         lo, hi = al.span(wi)
         hits = [k for k, s in enumerate(starts) if lo <= s <= hi]
+        if len(hits) > 1:
+            # None in the current sources (measured 2026-12-11): a milestone
+            # in an unaligned stretch that holds two Butler paragraph starts
+            # has no defensible paragraph, so the stage stops.
+            raise ValueError(f"rule: milestone {nn} could open paragraphs {hits}")
         if hits:
             ticks.append((nn, hits[0]))
         else:
@@ -536,6 +543,9 @@ def _validate_ticks(raw: list[dict], book: int, valid_lines: set[int], log: dict
     out: list[dict] = []
     for t in raw:
         n = t["n"]
+        if not valid_sorted[0] <= n <= valid_sorted[-1]:
+            raise ValueError(f"book {book}: milestone {n} outside the book's lines "
+                             f"{valid_sorted[0]}-{valid_sorted[-1]}")
         if n not in valid_lines:
             snapped = _nearest_line(valid_sorted, n)
             log["anomalies"].append({"kind": "rule_gap_snap", "book": book, "n_raw": n,
@@ -603,12 +613,17 @@ def parse_work(manifest: Manifest, valid_lines_by_book: dict[int, set[int]]) -> 
             last_n = r["bekker"][-1]["n"]
             cand = [{"n": n, "offset": base + offs[k - k0]} for n, k in rule["ticks"]
                     if k >= k0 and n > last_n]
-            ticks = r["bekker"] + _validate_ticks(cand, b, valid, log)
-            log["join"]["first_rule_tick"] = cand[0]["n"] if cand else None
+            rule_ticks = _validate_ticks(cand, b, valid, log)
+            # The first Gutenberg paragraph must carry a tick, or its words
+            # would sit under the scan's last number.
+            if not rule_ticks or rule_ticks[0]["offset"] != base:
+                raise ValueError(f"book {b}: no rule tick on the first paragraph after the join")
+            ticks = r["bekker"] + rule_ticks
+            log["join"]["first_rule_tick"] = rule_ticks[0]["n"]
             log["rule"][b] = {"ticks": len(cand), "rejected": rule["rejected"]}
             log["tick_sources"][b]["perseus_rule"] = len(ticks) - len(r["bekker"])
             r = dict(r, text=scan_text + "\n" + "\n".join(paras[k0:]), bekker=ticks)
-            log["books_missing_notes"].append({"book": b, "from_line": cand[0]["n"] if cand else None,
+            log["books_missing_notes"].append({"book": b, "from_line": rule_ticks[0]["n"],
                                                "whole_book": False})
             books[b] = r
             continue
