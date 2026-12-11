@@ -168,13 +168,19 @@ try {
   artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
 } catch { /* no art apparatus in this build */ }
 const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
-// The plate cut to solid figures (scripts/hero-figures.py), 480 px wide for
+// The plate cut to solid figures (scripts/flaxman-recut.py), 480 px wide for
 // the book list.
-const plateSrc = (pl: ArtPlate) => `${base}/art/solid/${pl.file.replace(/\.png$/, '')}-480.webp`;
-// Flaxman's figures for the poem, cut to a mask by scripts/hero-figures.py:
-// Achilles' chariot (Il. 22), Odysseus with the bow (Od. 22).
+const plateStem = (pl: ArtPlate) => pl.file.replace(/\.png$/, '');
+// Line weights are picked by eye for each place (scripts/flaxman-weights.json).
+// Where the pick for a phone differs, the plate has a second file for it.
+const lineWeights = JSON.parse(readFileSync('../scripts/flaxman-weights.json', 'utf-8')) as Record<string, Record<string, string>>;
+const plateSrc = (pl: ArtPlate) => `${base}/art/solid/${plateStem(pl)}-480.webp`;
+const phoneSrc = (pl: ArtPlate) => lineWeights[plateStem(pl)]?.['480-phone'] ? `${base}/art/solid/${plateStem(pl)}-480-phone.webp` : undefined;
+// Flaxman's figures for the poem, cut to a mask: Achilles' chariot (Il. 22),
+// Odysseus with the bow (Od. 22).
 const heroPlate = workId === 'iliad' ? 'iliad-book-22' : workId === 'odyssey' ? 'odyssey-book-22' : null;
-const heroArt = heroPlate ? `--art:url('${base}/art/solid/${heroPlate}-480.webp');--art-2x:url('${base}/art/solid/${heroPlate}.webp')` : null;
+const heroPhone = heroPlate && lineWeights[heroPlate]?.['full-phone'] ? `;--art-phone:url('${base}/art/solid/${heroPlate}-phone.webp')` : '';
+const heroArt = heroPlate ? `--art:url('${base}/art/solid/${heroPlate}-480.webp');--art-2x:url('${base}/art/solid/${heroPlate}.webp')${heroPhone}` : null;
 // The site header's Greek capitals for the two poems, as on the home page.
 const heroGreek = work.greekTitle ? work.greekTitle.normalize('NFD').replace(/\p{Mn}/gu, '').replace(/[ʼ'᾽’]/g, '').toUpperCase() : null;
 
@@ -297,6 +303,10 @@ const breadcrumbLd = Astro.site
        high-density screen. */
     @media (min-width: 761px), (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
       .lp-hero-art { -webkit-mask-image: var(--art-2x); mask-image: var(--art-2x); }
+    }
+    /* A phone's own line weight, where the plate has one. */
+    @media (max-width: 560px) {
+      .lp-hero-art[style*="--art-phone"] { -webkit-mask-image: var(--art-phone); mask-image: var(--art-phone); }
     }
     /* Desktop: the words on one side, the figures on the other, centred in
        the band and clear of its edges. Two columns of one grid: the text has
@@ -559,7 +569,7 @@ const breadcrumbLd = Astro.site
                 {verseLine && bookApparatus[b.book - 1]?.argument && (
                   <span class="bl-argument">{bookApparatus[b.book - 1].argument}</span>
                 )}
-                {plate && <span class="bl-art" data-src={plateSrc(plate)} title={plate.caption}></span>}
+                {plate && <span class="bl-art" data-src={plateSrc(plate)} data-phone={phoneSrc(plate)} title={plate.caption}></span>}
               </a>
             </li>
             );
@@ -573,7 +583,7 @@ const breadcrumbLd = Astro.site
           (function () {
             var imgs = document.querySelectorAll('.bl-art[data-src]');
             var show = function (img) {
-              var src = img.getAttribute('data-src');
+              var src = (window.matchMedia('(max-width: 560px)').matches && img.getAttribute('data-phone')) || img.getAttribute('data-src');
               img.style.setProperty('--art', "url('" + src + "')");
               img.removeAttribute('data-src');
             };
