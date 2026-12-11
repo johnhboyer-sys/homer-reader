@@ -189,7 +189,7 @@ const jsonLd = {
     .gd-more h3 { font: 600 1rem/1.3 var(--font-ui); color: var(--text); margin-bottom: 0.3rem; }
     .gd-more p { font-size: 1.0625rem; line-height: 1.5; color: var(--text-mid); }
     .gd-more p strong { color: var(--text); font-weight: 600; }
-    /* The pictures: small parts of the reader, drawn with its own tokens. */
+    /* A framed table beside an entry (the texts, the keys). */
     .st-fig { margin: 0; background: var(--col-bg); border: 1px solid var(--border); border-radius: var(--radius-2); padding: var(--space-4); box-shadow: var(--shadow-1); }
     /* The Greek lines, then the English: side by side on a wide screen,
        stacked on a phone, in the same order in the source. */
@@ -200,10 +200,6 @@ const jsonLd = {
     .st-texts td, .st-texts tbody th { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
     .st-texts ul { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
     .st-texts .yr { color: var(--text-mid); }
-    /* The scenes of a book, as the Scenes list gives them. */
-    /* A book's plate: Flaxman's figures on the poem's field, as in the heroes. */
-    /* A line with its scansion beside it. */
-    /* The days of a poem, one cell each (the home page's strip). */
     /* The keys. */
     .gd-keys { width: 100%; border-collapse: collapse; font: 0.9375rem/1.4 var(--font-ui); color: var(--text-mid); }
     .gd-keys th { text-align: left; font-weight: 400; white-space: nowrap; padding: 0.45rem 1rem 0.45rem 0; vertical-align: top; }
@@ -258,7 +254,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Reading Mode</h3>
-            <p class="st-p">For reading the story through: one column of one translation, a scene at a time, each scene headed by its day, its place and a one-line summary. <strong>Scholar view</strong> is the other way to read, for study: the Greek, the English or both, with notes and line numbers.</p>
+            <p class="st-p">For reading the story through: one column of one translation, a scene at a time, each scene headed by its place and a one-line summary, and by its day where the poem counts one. <strong>Scholar view</strong> is the other way to read, for study: the Greek, the English or both, with notes and line numbers.</p>
             <p class="st-p">Press <kbd class="st-key">r</kbd> to switch. In Reading Mode, <kbd class="st-key">←</kbd> and <kbd class="st-key">→</kbd> move between scenes.</p>
             <a class="st-go" href={odyssey9Reading}>Try Reading Mode in Odyssey 9 →</a>
           </div>
@@ -276,7 +272,7 @@ const jsonLd = {
 
         <ul class="gd-more">
           <li><h3>Jump to a line</h3><p>Type a citation such as <strong>Od. 9.366</strong> into <strong>Jump to…</strong> to go to that line.</p></li>
-          <li><h3>Copy with the reference</h3><p>Copy some Greek and its reference, such as (Il. 1.1–2), comes with it.</p></li>
+          <li><h3>Copy with the reference</h3><p>Copy some Greek, and its reference comes with it: (Il. 1.1–1.2).</p></li>
         </ul>
       </section>
 
@@ -296,7 +292,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Scan the hexameter</h3>
-            <p class="st-p"><strong>Show hexameter scansion</strong>, under Settings, sets each line’s pattern of long and short syllables beside it. It is off until you turn it on.</p>
+            <p class="st-p"><strong>Show hexameter scansion</strong>, under Settings, sets the pattern of long and short syllables beside each Greek line, and a dash beside a line it cannot scan with confidence. It is off until you turn it on.</p>
           </div>
           <GuideShot name="scan" alt="Iliad 1.1–6 with the scansion of each line beside it, in long and short marks." />
         </div>
@@ -304,7 +300,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Who is speaking</h3>
-            <p class="st-p"><strong>Show speaker rails</strong>, under Settings, marks speeches in the margin, each with its speaker and the one spoken to.</p>
+            <p class="st-p"><strong>Show speaker rails</strong>, under Settings, marks speeches in the margin, each with its speaker and those spoken to. A † marks a speech it cannot set a rail beside, such as one that runs across several books.</p>
           </div>
           <GuideShot name="rails" alt="Iliad 1.17–21 with a rail in the margin and the label Chryses to Agamemnon and the Greeks." />
         </div>
@@ -323,7 +319,7 @@ const jsonLd = {
             {hasEditions ? (
               <>
                 <h3 class="st-h3">Two Greek texts of each poem<span class="st-new">New</span></h3>
-                <p class="st-p">The <strong>Greek text</strong> menu above the text chooses between them (on a phone, switch to the <strong>Greek</strong> view to see it). Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
+                <p class="st-p">The <strong>Greek text</strong> menu above the Greek chooses between them (on a phone, switch to the <strong>Greek</strong> view to see it). Murray’s translation of the Iliad comes with his own readings of the Greek, where they differ from Allen’s; Allen’s text and both Odyssey texts stand beside any translation.</p>
               </>
             ) : (
               <>
@@ -354,9 +350,9 @@ const jsonLd = {
           <div class="gd-row">
             <div>
               <h3 class="st-h3">Where the two texts differ</h3>
-              <p class="st-p">Where the second text has different words, or a line the first lacks, a <strong>≠</strong> stands beside the line. It opens a note: what the first text reads, or that the line is not in it.</p>
+              <p class="st-p">In the second text, a <strong>≠</strong> stands beside each line whose letters differ from the first text’s, and each line the first lacks. It opens a note: what the first text reads, or that the line is not in it.</p>
             </div>
-            <GuideShot name="differ" alt="Iliad 1.10 in Murray’s Greek, marked ≠, with the note under it: Allen (1931) reads ὄρσε where Murray prints ὦρσε." />
+            <GuideShot name="differ" alt="Iliad 1.10 in Murray’s Greek, marked ≠, with the note under it giving Allen’s line (1931), which reads ὄρσε where Murray prints ὦρσε." />
           </div>
         )}
 
@@ -388,7 +384,7 @@ const jsonLd = {
 
         <ul class="gd-more">
           <li><h3>Words near each other</h3><p><strong>Proximity</strong> finds words near, before or after one another, within a set number of words or in the same line.</p></li>
-          <li><h3>By grammar</h3><p>Find a kind of word by its case, number, tense and so on, without typing a spelling, in one poem or in one speaker’s lines.</p></li>
+          <li><h3>By grammar</h3><p>Find a kind of word by its case, number, tense and so on, without typing a spelling, one book at a time.</p></li>
           <li><h3>In speeches</h3><p>Hold the results to speeches, or to the lines of one speaker.</p></li>
           <li><h3>Saved searches</h3><p><strong>Save</strong> keeps a search in this browser. <a href={`${base}/saved`}>Saved searches</a> renames them, adds notes, and exports or imports them as a file.</p></li>
           <li><h3>A search has an address</h3><p>The whole search is in the page’s address, so it can be bookmarked or sent to someone.</p></li>
@@ -403,7 +399,7 @@ const jsonLd = {
           <div>
             <h3 class="st-h3">Six maps</h3>
             <p class="st-p"><strong>Maps</strong> has the Catalogue of Ships, the Troad, the Trojan Plain, the Wanderings, Greece and the Journeys. Every place carries one of four grades of certainty, and the places with no fixed site are listed as such, not given a guessed position.</p>
-            <p class="st-p">In the reader’s Scholar view, <strong>Atlas</strong> opens the scene you are in: its summary, day and place, and its map where it has one.</p>
+            <p class="st-p">In the reader’s Scholar view, <strong>Atlas</strong> opens the scene you are in: its summary and place, and its day and its map where it has them. On a phone, the same details open from the strip at the foot of the screen.</p>
             <a class="st-go" href={`${base}/maps/`}>Open the maps →</a>
           </div>
           <GuideShot name="maps" alt="The Wanderings map: Odysseus’s route from Troy across the Mediterranean, each station marked certain, traditional, speculative or mythical." />
@@ -412,7 +408,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">The timeline</h3>
-            <p class="st-p">The <strong>Timeline</strong> sets out each poem day by day: which days the poem tells at length, which it passes over in a line, and which books each falls in.</p>
+            <p class="st-p">The <strong>Timeline</strong> sets out each poem day by day: which days the poem tells at length, which it passes over in a few lines, and which books each falls in.</p>
             <a class="st-go" href={`${base}/timeline/`}>Open the timeline →</a>
           </div>
           <GuideShot name="timeline" alt="The Iliad’s 51 days as a strip: Book 1 on days 1 to 21, with two stretches of days passed over; Books 2 to 22 on days 22 to 27; Book 24 to day 41." />
@@ -425,7 +421,7 @@ const jsonLd = {
         <div class="gd-row">
           <div>
             <h3 class="st-h3">Your place is kept</h3>
-            <p class="st-p">In Scholar view, with the Greek on screen, the page’s address follows the line you are on, so a link you copy opens at that line. The reader also remembers where you stopped in each poem, and the poem’s page offers <strong>Resume</strong>.</p>
+            <p class="st-p">In Scholar view, with the Greek on screen, the page’s address follows the line you are on as you scroll, so a link you copy opens at that line. The reader remembers that line for each poem, and the poem’s page offers <strong>Resume</strong>.</p>
             <p class="st-p">Pages you have read are kept on your device for reading offline.</p>
           </div>
           <div class="st-fig">
@@ -437,7 +433,7 @@ const jsonLd = {
                 <tr><th scope="row"><kbd class="st-key">←</kbd> <kbd class="st-key">→</kbd></th><td>The scene before or after, in Reading Mode</td></tr>
                 <tr><th scope="row"><kbd class="st-key">Tab</kbd></th><td>Move to the Greek; the arrow keys then move from word to word</td></tr>
                 <tr><th scope="row"><kbd class="st-key">Enter</kbd></th><td>Open the card for the word you are on</td></tr>
-                <tr><th scope="row"><kbd class="st-key">Esc</kbd></th><td>Close a card or a panel</td></tr>
+                <tr><th scope="row"><kbd class="st-key">Esc</kbd></th><td>Close a word card, the contents, Scenes or Settings</td></tr>
               </tbody>
             </table>
           </div>

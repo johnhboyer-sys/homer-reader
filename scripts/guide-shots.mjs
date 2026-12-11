@@ -16,7 +16,7 @@
 // CSS px, to app/public/guide/shots.json (GuideShot.astro reads it).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -99,27 +99,40 @@ let failed = 0;
 const sizesFile = path.join(out, 'shots.json');
 const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf-8')) : {};
 for (const shot of SHOTS.filter((s) => !only || only.includes(s.name))) {
-  for (const theme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ viewport: { width: shot.size[0], height: shot.size[1] }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
-    // The site keeps its theme in localStorage; set it before any page script runs.
-    await ctx.addInitScript((t) => { try { localStorage.setItem('theme', t); } catch {} }, theme);
-    const p = await ctx.newPage();
-    p.setDefaultTimeout(10000); p.setDefaultNavigationTimeout(45000);
-    try {
-      await p.goto(site + shot.url, { waitUntil: 'load' });
-      await settle(p, shot.wait ?? 2200);
-      await p.evaluate((t) => { document.documentElement.dataset.theme = t; document.querySelectorAll('astro-dev-toolbar').forEach((e) => e.remove()); }, theme);
-      if (shot.prep) await shot.prep(p);
-      const png = path.join(tmp, `${shot.name}-${theme}.png`);
-      const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
-      await p.screenshot({ path: png, clip });
-      sizes[shot.name] = { w: Math.round(clip.width), h: Math.round(clip.height) };
-      execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', path.join(out, `${shot.name}-${theme}.webp`)]);
-      console.log('ok  ', `${shot.name}-${theme}`);
-    } catch (e) {
-      failed++; console.error('FAIL', `${shot.name}-${theme}:`, String(e.message).split('\n')[0]);
+  // Both themes are taken before either file is replaced, so a shot that
+  // fails in one theme keeps its old pair and its old size.
+  const taken = [];
+  try {
+    for (const theme of ['light', 'dark']) {
+      const ctx = await browser.newContext({ viewport: { width: shot.size[0], height: shot.size[1] }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
+      try {
+        // The site keeps its theme in localStorage (ThemeInit.astro); set it before any page script runs.
+        await ctx.addInitScript((t) => { try { localStorage.setItem('ne-theme', t); } catch {} }, theme);
+        const p = await ctx.newPage();
+        p.setDefaultTimeout(10000); p.setDefaultNavigationTimeout(45000);
+        await p.goto(site + shot.url, { waitUntil: 'load' });
+        await settle(p, shot.wait ?? 2200);
+        await p.evaluate(() => document.querySelectorAll('astro-dev-toolbar').forEach((e) => e.remove()));
+        if (shot.prep) await shot.prep(p);
+        const shown = await p.evaluate(() => document.documentElement.dataset.theme);
+        if (shown !== theme) throw new Error(`the page shows the ${shown} theme, not ${theme}`);
+        const png = path.join(tmp, `${shot.name}-${theme}.png`);
+        const clip = shot.clip ? await shot.clip(p) : { x: 0, y: 0, width: shot.size[0], height: shot.size[1] };
+        await p.screenshot({ path: png, clip });
+        taken.push({ theme, png, w: Math.round(clip.width), h: Math.round(clip.height) });
+      } finally {
+        await ctx.close();
+      }
     }
-    await ctx.close();
+    const [a, b] = taken;
+    if (a.w !== b.w || a.h !== b.h) throw new Error(`light is ${a.w}×${a.h} and dark is ${b.w}×${b.h}; the page reserves one size for both`);
+    // Both are converted before either is put in place.
+    for (const t of taken) execFileSync('cwebp', ['-quiet', '-q', '82', t.png, '-o', t.png.replace(/\.png$/, '.webp')]);
+    for (const t of taken) copyFileSync(t.png.replace(/\.png$/, '.webp'), path.join(out, `${shot.name}-${t.theme}.webp`));
+    sizes[shot.name] = { w: a.w, h: a.h };
+    console.log('ok  ', shot.name);
+  } catch (e) {
+    failed++; console.error('FAIL', `${shot.name}:`, String(e.message).split('\n')[0]);
   }
 }
 await browser.close();

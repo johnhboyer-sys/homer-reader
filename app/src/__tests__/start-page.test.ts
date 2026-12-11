@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PATHS, NEW_EDITIONS, textsRow, clip, openingSample, splitFirstWord } from '../lib/start-guide';
+import { PATHS, NEW_EDITIONS, textsRow } from '../lib/start-guide';
 import { getWork, workPath, type Work } from '@shared/lib/works';
 
 const pages = path.resolve(process.cwd(), 'src/pages');
@@ -225,33 +225,5 @@ describe('the built page', () => {
     expect(rows.map((m) => m[1])).toEqual(['Iliad', 'Odyssey']);
     for (const m of rows) expect((m[3].match(/<li/g) ?? []).length, `${m[1]} translations`).toBe(4);
     expect(html).toContain('aria-label="Site index"');
-  });
-});
-
-describe('the opening sample', () => {
-  const seg = (greek: [number, string][], english?: string) => ({ greek: greek.map(([n, text]) => ({ n, text })), english: english == null ? undefined : { text: english } });
-
-  it('finds lines 1 and 2 across segments, with line 1’s English, footnote markers removed', () => {
-    const got = openingSample({ segments: [seg([[1, 'Μῆνιν ἄειδε θεὰ']], 'Sing,[^1.1.1] goddess'), seg([[2, 'οὐλομένην']])] });
-    expect(got).toEqual({ lines: [{ n: '1', text: 'Μῆνιν ἄειδε θεὰ' }, { n: '2', text: 'οὐλομένην' }], english: 'Sing, goddess' });
-  });
-  it('is null when a line is missing, so the page leaves the picture out', () => {
-    expect(openingSample({ segments: [seg([[1, 'Μῆνιν']])] })).toBeNull();
-    expect(openingSample({ segments: [seg([[1, 'a']]), seg([[1, 'a']])] })).toBeNull();
-    expect(openingSample({ segments: [] })).toBeNull();
-  });
-  it('has no English when the segment has none', () => {
-    expect(openingSample({ segments: [seg([[1, 'a'], [2, 'b']])] })?.english).toBeNull();
-    expect(openingSample({ segments: [seg([[1, 'a'], [2, 'b']], '   ')] })?.english).toBeNull();
-  });
-  it('clips at a word boundary, or hard-cuts when there is none, never past the limit', () => {
-    expect(clip('short', 120)).toBe('short');
-    expect(clip('the wrath do thou sing, O goddess', 20)).toBe('the wrath do thou…');
-    expect(clip('x'.repeat(200), 120)).toBe('x'.repeat(120) + '…');
-    expect(clip('ab ' + 'x'.repeat(200), 120)).toBe('ab…');
-  });
-  it('splits a line’s first word without repeating a one-word line', () => {
-    expect(splitFirstWord('Μῆνιν ἄειδε θεὰ')).toEqual(['Μῆνιν', ' ἄειδε θεὰ']);
-    expect(splitFirstWord('Μῆνιν')).toEqual(['Μῆνιν', '']);
   });
 });
