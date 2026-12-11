@@ -106,7 +106,9 @@ describe('the grid and the plate pages', () => {
     expect(source('pages/attribution.astro')).toContain('<a href={`${base}/art/`}>');
     expect(source('pages/attribution.astro')).toContain('{readArt().credit}');
     expect(source('pages/start/index.astro')).toContain("{ label: 'Flaxman’s plates', path: '/art/' }");
-    expect(source('pages/index.astro')).not.toMatch(/\/art\/[`'"]/);
+    // The home page names /art/solid/ for its images and links no art page.
+    expect(source('pages/index.astro')).not.toMatch(/\/art(?!\/solid\/)/);
+    expect(source('pages/index.astro')).toMatch(/\/art\/solid\//);
   });
 
   it('is not linked from the header', () => {

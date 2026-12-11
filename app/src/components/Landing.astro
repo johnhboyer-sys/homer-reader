@@ -168,6 +168,8 @@ try {
   artPlates = (JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] }).plates ?? [];
 } catch { /* no art apparatus in this build */ }
 const plateFor = (book: number) => artPlates.find((pl) => pl.work === workId && pl.book === book);
+// The art page (/art/) has a heading for each poem that has plates.
+const hasPlates = artPlates.some((pl) => pl.work === workId);
 // The plate cut to solid figures (scripts/flaxman-recut.py), 480 px wide for
 // the book list.
 const plateStem = (pl: ArtPlate) => pl.file.replace(/\.png$/, '');
@@ -558,7 +560,7 @@ const breadcrumbLd = Astro.site
     {!bookless && (
       <div class="bl-band">
         <h2 class="lp-h is-first">Books {hasDraftArgument && <span class="draft-badge" title="Book summaries are AI-drafted apparatus, pending review">Draft</span>}</h2>
-        {verseLine && <p class="bl-plates"><a href={`${base}/art/#art-${workId}`}>Flaxman’s plates for the {work.title}, at full size →</a></p>}
+        {hasPlates && <p class="bl-plates"><a href={`${base}/art/#art-${workId}`}>Flaxman’s plates for the {work.title}, at full size →</a></p>}
         <ul class="book-list" style={`grid-template-rows: repeat(${half}, auto)`}>
           {outline.map((b, i) => {
             const plate = verseLine ? plateFor(b.book) : undefined;

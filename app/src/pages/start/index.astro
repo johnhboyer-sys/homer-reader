@@ -47,7 +47,7 @@ const SECTIONS = [
 const sitemap = [
   { label: 'Read', items: [...POEMS, SEARCH] },
   ...GROUPS,
-  // Pages the footer links and the header does not.
+  // Pages outside the header's groups.
   { label: 'More', items: [{ label: 'Flaxman’s plates', path: '/art/' }, ABOUT, { label: 'Texts & Licences', path: '/attribution' }] },
 ].map((g) => ({ label: g.label, items: g.items.map((i) => ({ label: i.label, href: `${base}${i.path}` })) }));
 
