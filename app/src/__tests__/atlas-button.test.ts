@@ -7,8 +7,10 @@ const shell = readFileSync(path.resolve(process.cwd(), 'src/components/ReaderShe
 const reader = readFileSync(path.resolve(process.cwd(), '../shared/components/Reader.svelte'), 'utf-8');
 
 describe('reader map control is named Atlas', () => {
-  it('labels the toolbar button Atlas, with a tooltip saying what it opens', () => {
-    expect(shell).toContain('<span class="nav-chart-room-label">Atlas</span>');
+  // John, 2026-12-11: in the header "A2, Atlas left" the button is its
+  // compass alone; the name is in its label and tooltip.
+  it('names the toolbar button Atlas, with a tooltip saying what it opens', () => {
+    expect(shell).not.toContain('nav-chart-room-label');
     expect(shell).toContain('title="Atlas: maps for this scene"');
     expect(shell).toContain('aria-label="Atlas: maps for this scene"');
     expect(shell).not.toMatch(/aria-label="Chart Room"|title="Chart Room"/);

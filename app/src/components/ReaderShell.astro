@@ -14,7 +14,7 @@ import ThemeInit from './ThemeInit.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { getWork, bookLabel, isBookless, workPath, workLanding, visibleTranslations, HOUSE_AUTHOR, GREEK_BOOK_LETTERS } from '@shared/lib/works';
 import { normalizeBookData, stripBookForClient } from '@shared/lib/data';
-import { ownEdition } from '@shared/lib/edition-state';
+import { fitsState, ownEdition } from '@shared/lib/edition-state';
 import { setSsrBook } from '@shared/lib/ssr-book';
 import { bookArguments, type BookArgument } from '../lib/book-apparatus';
 import { speakerRoster } from '../lib/speaker-roster';
@@ -121,6 +121,50 @@ const ssrEditionPath = work.greekEditions?.find((e) => e.id === ssrEdition)?.pat
 const greekCredits: Record<string, string> = Object.fromEntries((work.greekEditions ?? []).map((e, i, all) =>
   [e.id, e.credit ?? `${i === 0 ? e.short : `${e.short}, on ${all[0].short}`} (${work.greekSource.licence})`]));
 const footerGreek = (ssrEdition && greekCredits[ssrEdition]) || `${work.greekSource.short} (${work.greekSource.licence})`;
+
+// The picker (John, 2026-12-11: the header "A2, Atlas left", after the Greek
+// Drama Reader's): the Greek text and the translation in one menu, every
+// line of it composed from the registry. Editions off, the Greek column
+// names the one text.
+const pickEds = work.greekEditions ?? [];
+const editionsOn = pickEds.length > 0;
+const trShort = (id: string) => navTranslations.find((t) => t.id === id)?.short ?? id;
+const edEditor = (id: string | null) => pickEds.find((e) => e.id === id)?.editor ?? '';
+const pickerEds = editionsOn
+  ? pickEds.map((e, i) => {
+      const pairs = (e.pairs ?? []).filter((id) => navTranslations.some((t) => t.id === id));
+      const what = i === 0 ? 'the reference text'
+        : pairs.length ? `the text ${pairs.map(trShort).join(' and ')} translated`
+        : e.besideAny ? 'beside any translation' : '';
+      return { id: e.id, short: e.short, sub: [what, i > 0 ? 'differences marked ≠' : ''].filter(Boolean).join('; ') };
+    })
+  : [{ id: '', short: work.greekLabel ?? work.greekSource.short, sub: 'the reference text' }];
+const pairedEd = pickEds.find((e) => e.pairs?.some((id) => navTranslations.some((t) => t.id === id)));
+const besideEd = pickEds.find((e, i) => i > 0 && e.besideAny);
+const pickerNote = !editionsOn ? ''
+  : pairedEd ? `${trShort(pairedEd.pairs!.find((id) => navTranslations.some((t) => t.id === id))!)}’s translation comes with ${pairedEd.editor}’s Greek, the others with ${pickEds[0].editor}’s. The Greek view can show ${pickEds.length === 2 ? 'either' : 'any'}.`
+  : besideEd ? `Every translation comes with ${pickEds[0].editor}’s Greek; ${besideEd.editor}’s text can stand beside any.`
+  : '';
+const pickerTrs = navTranslations.map((t) => ({
+  id: t.id,
+  name: t.name,
+  short: t.short,
+  sub: editionsOn ? `with ${edEditor(ownEdition(work, t.id))}’s Greek` : '',
+}));
+// What the script needs: the short names, and per translation the Greek
+// texts the Both and English views may offer beside it (Reader.svelte's
+// bothEditions: those that fit, and those that bring their own translation).
+const pickerData = {
+  work: workId,
+  editionsOn,
+  ref: pickEds[0]?.id ?? '',
+  eds: pickerEds.map((e) => ({ id: e.id, short: e.short })),
+  trs: pickerTrs.map((t) => ({ id: t.id, short: t.short })),
+  fits: Object.fromEntries(navTranslations.map((t) => [t.id,
+    pickEds.filter((e) => fitsState(work, { trans: t.id, view: 'both' }, e.id) || !!e.pairs?.length).map((e) => e.id)])),
+};
+const ssrPickEd = pickerEds.find((e) => e.id === (ssrEdition ?? ''))?.short ?? '';
+const ssrPickTr = trShort(navDefaultTransId ?? '');
 
 // The book's reading data, read at build time and handed to the Reader island so
 // the Greek + English text is server-rendered into the static HTML (crawlable +
@@ -409,161 +453,110 @@ const intro =
           </button>
         )}
       </div>
+      <!-- The reader header (John, 2026-12-11: "A2, Atlas left"). One line
+           from 1024px: the crumbs, the book's panels (Contents, Scenes,
+           Atlas), then four groups between thin rules: the picker, the
+           views, the posture, and Aa, Go to and the theme. Two lines from
+           691px: the panels and the tools above, picker, views and posture
+           below. Phones (<=690px) keep their header: crumbs and the theme,
+           the rest in the dock. Help is at the foot of Contents; Support in
+           the footer. The DOM runs in the one-line order, so Tab follows
+           the line. -->
       <div class="header-title">
         <a class="home-link home-wordmark" href={`${base}/`} aria-label="The Homer Reader — all works">
           <span class="wordmark-name"><span class="wordmark-the">The </span>Homer Reader</span>
         </a>
         <span class="title-sep" aria-hidden="true"></span>
+        <span class="crumb-dot crumb-dot-site" aria-hidden="true">·</span>
         <a class="work-switcher" href={`${base}${workLanding(workId)}/`}>{work.title}</a>
+        {!bookless && (
+          <>
+            <span class="crumb-dot" aria-hidden="true">·</span>
+            <span class="crumb-book" aria-current="page">Book {label}</span>
+          </>
+        )}
       </div>
-      <!-- #14 (2026-07-18): the bar reads as two groups, not a flat row of equal
-           buttons — reading tools (Go to · Lexicon), then a hairline, then the
-           app/meta cluster (Settings · Help · Theme). Support is demoted from a
-           loud filled CTA to a quiet ghost and pinned last, so it no longer
-           out-weighs the reading tools. -->
-      <div class="bar-actions">
-        <button type="button" class="header-search command-palette-trigger" aria-label="Go to book, scene, or citation">
-          <svg class="hs-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><line x1="10.4" y1="10.4" x2="14" y2="14"/></svg>
-          <span class="hs-text">Go to</span>
-          <kbd class="hs-kbd" aria-hidden="true">⌘K</kbd>
-        </button>
-        <a class="header-search header-lexicon" href={`${base}/lemma/`} aria-label="Greek Lexicon">
-          <svg class="hs-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3.6C6.6 2.6 4.2 2.6 2.6 3.1v9C4.2 11.6 6.6 11.6 8 12.6M8 3.6C9.4 2.6 11.8 2.6 13.4 3.1v9C11.8 11.6 9.4 11.6 8 12.6M8 3.6v9"/></svg>
-          <span class="hs-text">Lexicon</span>
-        </a>
-        <span class="bar-divider" aria-hidden="true"></span>
-        <button type="button" class="settings-toggle" aria-label="Reader settings" aria-expanded="false">
-          <span class="settings-icon settings-aa" aria-hidden="true">Aa</span>
-          <span class="settings-text">Settings</span>
-        </button>
-        <HelpButton client:load />
-        <ThemeToggle />
-        <a class="header-support" href={SUPPORT_URL} target="_blank" rel="noopener" title="Support the site" aria-label="Support the site">
-          <span class="hsup-heart" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 13S1.5 9.2 1.5 4.9A3.4 3.4 0 0 1 8 3.4a3.4 3.4 0 0 1 6.5 1.5C14.5 9.2 8 13 8 13z"/></svg></span>
-          <span class="hsup-text">Support</span>
-        </a>
-      </div>
-    </div>
-    <!-- Control row (John's layout, 2026-07-25): two groups — navigation
-         (left: Contents, Scenes, Jump to…, book stepper) and reading
-         controls (right: translation, view, posture, Chart Room) — split by
-         `justify-content: space-between`, wrapping BETWEEN groups rather
-         than mid-group if the row can't fit both (see global.css: the
-         container wraps, each group itself doesn't). Visible >=681px;
-         phones (<=680px) are unchanged (Contents drawer is the sole nav hub,
-         translation/view live in the ⚙ Settings sidebar, the reader-controls
-         strip carries only the posture toggle). -->
-    <div class="nav-panel" id="nav-panel">
-      <!-- Row edges (John's call, 2026-07-26): the two groups sit at this
-           row's own outer edges — no max-width/centring on .nav-panel-inner
-           — so they line up with the header bar's wordmark (left) and
-           Support button (right) above, sharing one set of edges with the
-           band above instead of the narrower reading column's. (Until
-           2026-07-26 this wrapper capped the row's content to the reading
-           column's own measure; see global.css's `.nav-panel-inner` comment
-           and DRIFT.md's "Merged nav bar" entry for what changed.) -->
-      <div class="nav-panel-inner">
-      <div class="nav-group-left">
-        <!-- Contents, control-row copy (John, 2026-07-25, final form:
-             "Contents lives in the control row at every width" — an
-             earlier 681-899/900+ split with a THIRD, beside-the-wordmark
-             markup copy was scrapped the same day). This is a SECOND
-             .toc-toggle instance — the phone drawer's own copy in
-             .header-mobile-toggles is the other one, and it also doubles as
-             the short-landscape header's own Contents (Job 4, same day) —
-             see this file's own <style> block and the .toc-toggle-driving
-             script below, both already treat every `.toc-toggle` in the
-             header as one interchangeable group, so no script change was
-             needed here. CSS keeps exactly one of the two visible at any
-             width via `display: none` — which (unlike `hidden`/
-             `visibility:hidden`) fully drops a matched element from the
-             accessibility tree and tab order, so there is never more than
-             one focusable "Contents" control despite two markup copies
-             existing. First item in the group, before Scenes, per the
-             brief. Icon-only below the row's full-label boundary, full
-             label at/above it (global.css's `.nav-toc-label`, grouped with
-             `.nav-scenes-label`/`.nav-chart-room-label`). -->
-        <button type="button" class="toc-toggle nav-toc-toggle" aria-expanded="false" aria-controls="toc-sidebar" aria-label="Contents" title="Contents">
-          <span class="toc-toggle-icon" aria-hidden="true"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1h16M1 7h16M1 13h10"/></svg></span><span class="nav-toc-label">Contents</span>
-        </button>
+      <!-- The book's panels, as words; Atlas as its compass alone. -->
+      <div class="rh-nav">
+        <button type="button" class="toc-toggle nav-toc-toggle" aria-expanded="false" aria-controls="toc-sidebar">Contents</button>
         {sceneCount > 0 && (
-          <button type="button" class="scenes-toggle" aria-expanded="false" aria-controls="scene-rail" aria-label="Scenes" title="Scenes">
-            <span class="scenes-toggle-icon" aria-hidden="true"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="16" height="4.5" rx="1"/><rect x="1" y="8" width="16" height="7" rx="1"/></svg></span><span class="nav-scenes-label">Scenes</span>
+          <button type="button" class="scenes-toggle" aria-expanded="false" aria-controls="scene-rail">Scenes</button>
+        )}
+        {sceneCount > 0 && (
+          // No static `aria-controls` (P3 fix, adversarial review,
+          // 2026-07-25): Reader.svelte renders `#scene-context-rail` only
+          // while the Atlas is open, so the script below sets it then.
+          <button type="button" class="nav-chart-room" id="nav-chart-room" aria-expanded="false" aria-label="Atlas: maps for this scene" title="Atlas: maps for this scene">
+            <span class="nav-chart-room-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7.5"/><path d="M12.2 5.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg></span>
           </button>
         )}
-        {!busse && (
-          // "Jump to…" (John's call, off a preview) replaces this instance's
-          // default "Go to {label}" wording — TEXT label, no icon-only variant
-          // (an icon tested as unreadable). Scoped to the nav-bar instance
-          // only via the optional `toggleLabel` prop; the Contents drawer's
-          // own BekkerJump below keeps the shared default, and every
-          // sibling-fork call site is untouched. Wrapped so it can be cut
-          // entirely at 691–774px (John, 2026-07-25; cutover moved to 775
-          // the same day, coordinator's measured-table fix) without
-          // touching the component itself.
-          <span class="nav-jump-wrap">
-            <BekkerJump work={workId} inputId="bekker-input-nav" toggleLabel="Jump to…" client:load />
-          </span>
-        )}
       </div>
-      <!-- Translation / view / posture / Chart Room — server-rendered so they
-           paint in the initial HTML; interactivity is a plain-script bridge to
-           Reader.svelte (see the <script> below and the computed values
-           above). -->
-      <div class="nav-group-right nav-controls" data-work={workId}>
-        {navTranslations.length === 1 ? (
-          <span class="nav-trans-label" title={navTranslations[0].name}>{navTranslations[0].name}</span>
-        ) : navTranslations.length > 1 ? (
-          <select
-            class="rc-trans-select nav-trans-select"
-            id="nav-trans-select"
-            aria-label="English translation"
-            title={navTranslations.find((t) => t.id === navDefaultTransId)?.name}
-          >
-            {navTranslations.map((t) => (
-              <option value={t.id} selected={t.id === navDefaultTransId} data-name={t.name}>{t.short}</option>
-            ))}
-          </select>
-        ) : null}
+      <!-- Picker | views | posture. Reader.svelte owns the state; the
+           scripts below drive it through window events and follow it. -->
+      <div class="rh-ctl nav-controls" data-work={workId} data-picker={JSON.stringify(pickerData)}>
+        <span class="rh-pick" data-view="both">
+          <button type="button" class="rh-pick-btn" aria-expanded="false" aria-controls="rh-texts"><span class="sr-only">Greek text and translation: </span><span class="pk-ed">{editionsOn ? ssrPickEd : ''}</span><span class="pk-sep">{editionsOn && ssrPickEd ? ' · ' : ''}</span><span class="pk-tr">{ssrPickTr}</span><i aria-hidden="true">▾</i></button>
+          <div class="rh-menu rh-texts" id="rh-texts" hidden>
+            <div class="rh-two">
+              <div class="rh-col">
+                <p class="rh-mh" id="rh-mh-ed">Greek text</p>
+                <ul aria-labelledby="rh-mh-ed">
+                  {pickerEds.map((e) => (
+                    <li><button type="button" data-ed={e.id} aria-pressed={String(!editionsOn || e.id === ssrEdition)}>{e.short}</button><span class="rh-sub">{e.sub}</span></li>
+                  ))}
+                </ul>
+                {pickerNote && <p class="rh-note">{pickerNote}</p>}
+              </div>
+              <div class="rh-col">
+                <p class="rh-mh" id="rh-mh-tr">Translation</p>
+                <ul aria-labelledby="rh-mh-tr">
+                  {pickerTrs.map((t) => (
+                    <li><button type="button" data-tr={t.id} aria-pressed={String(t.id === navDefaultTransId)}>{t.name}</button>{t.sub && <span class="rh-sub">{t.sub}</span>}</li>
+                  ))}
+                </ul>
+                {pickerTrs.length > 1 && (
+                  <>
+                    <p class="rh-cmp-on"><button type="button" data-compare="on">Compare two translations</button></p>
+                    <div class="rh-cmp" hidden>
+                      <p class="rh-opt" role="group" aria-label="Left column" data-side="left"><span class="rh-opt-label" aria-hidden="true">Left:</span>{pickerTrs.map((t) => <button type="button" data-cmp={t.id} aria-pressed="false">{t.short}</button>)}</p>
+                      <p class="rh-opt" role="group" aria-label="Right column" data-side="right"><span class="rh-opt-label" aria-hidden="true">Right:</span>{pickerTrs.map((t) => <button type="button" data-cmp={t.id} aria-pressed="false">{t.short}</button>)}</p>
+                      <p class="rh-cmp-off"><button type="button" data-compare="off">One translation</button></p>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </span>
+        <span class="rh-rule" aria-hidden="true"></span>
         <div class="view-toggle nav-view-toggle" id="nav-view-toggle" role="group" aria-label="Reading view">
           <button type="button" data-view="greek" aria-pressed="false">Greek</button>
           <button type="button" data-view="both" class="active" aria-pressed="true">Both</button>
           <button type="button" data-view="english" aria-pressed="false">English</button>
+          {navTranslations.length >= 2 && <button type="button" data-view-compare aria-pressed="false">Compare</button>}
         </div>
-        <!-- Two presentations of the SAME posture state (John, 2026-07-24;
-             boundary moved 1280->900->960->1024->1040 on 2026-07-25 — see
-             global.css's .nav-toc-label note for the full crossover
-             history, most recently Contents joining the row and Chart
-             Room's visibility fix pushing the true crossover to 1028px):
-             >=1040px a segmented Scholar|Reader control (a STATE control,
-             aria-pressed on each); below that a single action button naming
-             the posture you'd switch TO, with the swap glyph after the word
-             (an ACTION control, no aria-pressed — its accessible name IS
-             the verb phrase). Both drive the same `reading` boolean via
-             toggle-reading; CSS
-             (global.css) shows only one per width. -->
+        <span class="rh-rule rh-rule-views" aria-hidden="true"></span>
         <div class="nav-posture-seg" id="nav-posture-seg" role="group" aria-label="Reading posture">
           <button type="button" data-posture="scholar" class="active" aria-pressed="true">Scholar</button>
           <button type="button" data-posture="reader" aria-pressed="false">Reader</button>
         </div>
+        <!-- The phone dock's Reader button forwards here (hidden from 691px,
+             where the segmented control above shows). -->
         <button type="button" class="nav-posture-action" id="nav-posture-action" aria-label="Switch to reader mode" title="Switch to reader mode (r)">Reader ⇄</button>
-        {sceneCount > 0 && (
-          // No static `aria-controls` (P3 fix, adversarial review,
-          // 2026-07-25): Reader.svelte only renders `#scene-context-rail`
-          // while chartRoomOpen is true ({#if scenes.length && !reading &&
-          // chartRoomOpen}), so a hardcoded aria-controls pointed assistive
-          // tech at a nonexistent IDREF the entire time the rail is closed —
-          // which is the default, including every static/pre-hydration
-          // load. Set only while genuinely open, by the same script that
-          // already tracks that state for aria-expanded (see
-          // applyChartRoomState below) — one state, one place it drives
-          // both attributes, rather than a second, out-of-sync source.
-          <button type="button" class="nav-chart-room" id="nav-chart-room" aria-expanded="false" aria-label="Atlas: maps for this scene" title="Atlas: maps for this scene">
-            <span class="nav-chart-room-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7.5"/><path d="M12.2 5.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg></span><span class="nav-chart-room-label">Atlas</span>
-          </button>
-        )}
       </div>
+      <div class="bar-actions">
+        <span class="rh-rule rh-rule-tools" aria-hidden="true"></span>
+        <!-- Aa opens the text and display settings (Reader.svelte's panel);
+             the phone dock's Settings button forwards here. -->
+        <button type="button" class="settings-toggle" aria-label="Aa: text and display settings" aria-expanded="false">
+          <span class="settings-icon settings-aa" aria-hidden="true">Aa</span>
+        </button>
+        <button type="button" class="command-palette-trigger" aria-label="Go to book, scene, or citation" title="Go to book, scene, or citation">
+          <svg class="hs-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><line x1="10.4" y1="10.4" x2="14" y2="14"/></svg>
+        </button>
+        <ThemeToggle />
       </div>
+    </div>
       <!-- P2 fix (Codex adversarial review, 2026-07-24): the head's pre-
            hydration view bridge above computes the actual view (saved/`?view=`/
            narrow-width default) and stamps it on <html data-rview> BEFORE
@@ -640,7 +633,196 @@ const intro =
           } catch (e) { /* no bridge: the island's own broadcast corrects it on hydration */ }
         })();
       </script>
+      <!-- The picker, the views and Compare (John, 2026-12-11), modelled on
+           the Greek Drama Reader's head: one menu with the Greek text and
+           the translation, Compare beside the views. Plain script, run as
+           soon as the controls exist, so a pick before the reader island
+           hydrates is kept: a translation or view is recorded in
+           __navPrehydrated and its storage key, as the select did. -->
+      <script is:inline>
+        (function () {
+          var ctl = document.querySelector('.page-header .rh-ctl');
+          if (!ctl) return;
+          var data;
+          try { data = JSON.parse(ctl.getAttribute('data-picker') || ''); } catch (e) { return; }
+          var each = function (sel, fn, el) { Array.prototype.forEach.call((el || ctl).querySelectorAll(sel), fn); };
+          var pre = window.__navPrehydrated || (window.__navPrehydrated = {});
+          var persist = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+          var send = function (name, detail) { window.dispatchEvent(new CustomEvent(name, { detail: detail })); };
+          var shortOf = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].short; return ''; };
+          var pick = ctl.querySelector('.rh-pick');
+          var btn = ctl.querySelector('.rh-pick-btn');
+          var menu = document.getElementById('rh-texts');
+          var cmpView = ctl.querySelector('[data-view-compare]');
+          var pressed = function (attr) { var b = ctl.querySelector('button[' + attr + '][aria-pressed="true"]'); return b ? b.getAttribute(attr) : ''; };
+          var state = {
+            view: document.documentElement.getAttribute('data-rview') || 'both',
+            trans: pressed('data-tr') || (data.trs[0] && data.trs[0].id) || '',
+            ed: pressed('data-ed'),
+            on: false, left: '', right: '',
+          };
 
+          // Open and close: one menu at a time (the Aa panel closes when this
+          // opens, and this when it opens); a click outside or Escape closes.
+          var setOpen = function (open) {
+            if (!menu || !btn) return;
+            menu.hidden = !open;
+            btn.setAttribute('aria-expanded', String(open));
+            if (!open) return;
+            send('close-settings', { focus: false });
+            // Hung from the button, the menu may run past the window's right
+            // edge on a narrow desktop: move it back in.
+            menu.style.left = '';
+            if (getComputedStyle(menu).position !== 'absolute') return;
+            var over = menu.getBoundingClientRect().right - (document.documentElement.clientWidth - 16);
+            if (over > 0) menu.style.left = 'calc(-1.3rem - ' + Math.ceil(over) + 'px)';
+          };
+          if (btn && menu) {
+            btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+            menu.addEventListener('click', function (e) { e.stopPropagation(); });
+            document.addEventListener('click', function () { if (!menu.hidden) setOpen(false); });
+            document.addEventListener('keydown', function (e) {
+              if (e.key !== 'Escape' || menu.hidden) return;
+              e.stopImmediatePropagation();
+              setOpen(false);
+              btn.focus();
+            });
+            window.addEventListener('settings-state', function (e) { if (e.detail && e.detail.open) setOpen(false); });
+          }
+
+          var setView = function (v) {
+            pre.view = v;
+            persist('reader-view', v);
+            state.view = v;
+            send('set-view', { view: v });
+          };
+          var compareOff = function () {
+            state.on = false;
+            send('set-compare', { on: false });
+          };
+          var compareOn = function () {
+            send('set-compare', state.left ? { on: true, left: state.left, right: state.right } : { on: true });
+            if (state.view === 'greek') setView('both');
+          };
+
+          each('button[data-tr]', function (b) {
+            b.addEventListener('click', function () {
+              var id = b.getAttribute('data-tr');
+              pre.trans = id;
+              persist('reader-trans-' + data.work, id);
+              state.trans = id;
+              state.on = false;
+              send('set-trans', { id: id });
+              render();
+            });
+          });
+          each('button[data-ed]', function (b) {
+            b.addEventListener('click', function () {
+              if (!data.editionsOn || b.getAttribute('aria-disabled') === 'true') return;
+              send('set-edition', { id: b.getAttribute('data-ed') });
+            });
+          });
+          each('button[data-compare="on"]', function (b) { b.addEventListener('click', compareOn); });
+          each('button[data-compare="off"]', function (b) { b.addEventListener('click', function () { compareOff(); render(); }); });
+          each('.rh-opt', function (row) {
+            each('button[data-cmp]', function (b) {
+              b.addEventListener('click', function () {
+                if (b.getAttribute('aria-disabled') === 'true') return;
+                var d = { on: true, left: state.left, right: state.right };
+                d[row.getAttribute('data-side')] = b.getAttribute('data-cmp');
+                send('set-compare', d);
+              });
+            }, row);
+          });
+          // A view word leaves a comparison for the last single translation
+          // and sets that view (as Drama does).
+          each('#nav-view-toggle button[data-view]', function (b) {
+            b.addEventListener('click', function () {
+              if (state.on) compareOff();
+              setView(b.getAttribute('data-view'));
+              render();
+            });
+          });
+          // Compare: on (from the Greek view, in Both) with the menu open at
+          // its Left and Right rows; pressed again, back to one translation.
+          if (cmpView) cmpView.addEventListener('click', function (e) {
+            if (state.on) { compareOff(); render(); return; }
+            compareOn();
+            e.stopPropagation();
+            setOpen(true);
+          });
+
+          function render() {
+            var greek = state.view === 'greek';
+            var ed = data.editionsOn ? shortOf(data.eds, state.ed) : '';
+            var tr = state.on
+              ? [shortOf(data.trs, state.left), shortOf(data.trs, state.right)].filter(Boolean).join(' · ')
+              : shortOf(data.trs, state.trans);
+            if (greek && ed) tr = '';
+            else if (state.on) ed = '';
+            if (btn) {
+              btn.querySelector('.pk-ed').textContent = ed;
+              btn.querySelector('.pk-sep').textContent = ed && tr ? ' · ' : '';
+              btn.querySelector('.pk-tr').textContent = tr;
+            }
+            if (pick) pick.setAttribute('data-view', greek ? 'greek' : state.on ? 'compare' : 'one');
+            each('#nav-view-toggle button[data-view]', function (b) {
+              var on = !state.on && b.getAttribute('data-view') === state.view;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-pressed', String(on));
+            });
+            if (cmpView) cmpView.setAttribute('aria-pressed', String(state.on));
+            // The Greek texts the state allows: all in the Greek view, the
+            // reference in compare, else those Reader.svelte's bothEditions
+            // offers beside the translation.
+            var fits = (data.fits && data.fits[state.trans]) || [];
+            each('button[data-ed]', function (b) {
+              var id = b.getAttribute('data-ed');
+              if (!data.editionsOn) return;
+              b.setAttribute('aria-pressed', String(id === state.ed));
+              var off = !greek && (state.on ? id !== data.ref : fits.indexOf(id) < 0);
+              if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+            });
+            each('button[data-tr]', function (b) {
+              b.setAttribute('aria-pressed', String(!state.on && b.getAttribute('data-tr') === state.trans));
+            });
+            var on = ctl.querySelector('.rh-cmp-on');
+            var cmp = ctl.querySelector('.rh-cmp');
+            if (on) on.hidden = state.on;
+            if (cmp) cmp.hidden = !state.on;
+            each('.rh-opt', function (row) {
+              var side = row.getAttribute('data-side');
+              var mine = side === 'left' ? state.left : state.right;
+              var other = side === 'left' ? state.right : state.left;
+              each('button[data-cmp]', function (b) {
+                var id = b.getAttribute('data-cmp');
+                b.setAttribute('aria-pressed', String(state.on && id === mine));
+                if (state.on && id === other) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+              }, row);
+            });
+            // Entering or leaving the comparison hides the button just
+            // pressed: focus moves to what took its place.
+            var f = document.activeElement;
+            if (f && menu && menu.contains(f) && f.closest('[hidden]')) {
+              var to = state.on ? cmp && cmp.querySelector('button[aria-pressed="true"]') : on && on.querySelector('button');
+              if (to) to.focus();
+            }
+          }
+
+          window.addEventListener('trans-state', function (e) { state.trans = e.detail.id; render(); });
+          window.addEventListener('view-state', function (e) { state.view = e.detail.view; render(); });
+          window.addEventListener('edition-state', function (e) { state.ed = e.detail.id; render(); });
+          window.addEventListener('compare-state', function (e) {
+            state.on = !!e.detail.on;
+            state.left = e.detail.left || '';
+            state.right = e.detail.right || '';
+            render();
+          });
+          render();
+        })();
+      </script>
+    {((stephanus && pages.length > 0) || (!stephanus && chapters.length > 0)) && (
+      <div class="nav-panel" id="nav-panel">
       {stephanus && pages.length > 0 && (
         <nav class="chapter-nav pages-nav" aria-label={bookless ? 'Stephanus pages' : `Book ${label} pages`}>
           <details class="pages-details" id="pages-details">
@@ -676,7 +858,8 @@ const intro =
           </span>
         </nav>
       )}
-    </div>
+      </div>
+    )}
   </header>
 
   <div class="toc-backdrop" id="toc-backdrop" hidden></div>
@@ -852,6 +1035,9 @@ const intro =
       </button>
     </div>
   </aside>
+  <!-- The Help window, opened from the foot of Contents (open-help). Its
+       own "?" button left the header (John, 2026-12-11) and is hidden here. -->
+  <div class="reader-help"><HelpButton client:load /></div>
 
   <script>
     import { initGoto, type GotoBook } from '../lib/goto';
@@ -861,10 +1047,6 @@ const intro =
     const header = document.querySelector('.page-header');
     const tocToggles = Array.from(header?.querySelectorAll<HTMLButtonElement>('.toc-toggle') ?? []);
 
-    // The Go to button's ⌘K hint is rendered ⌘K (macOS) by default; the command
-    // palette binds Ctrl+K on non-Mac platforms, so correct the visible label there.
-    const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
-    if (!isMac) header?.querySelector('.hs-kbd')?.replaceChildren('Ctrl K');
     // Go to (the palette) loads on first use, as on every other page: the bar's
     // button, the dock's (which clicks it) and Cmd/Ctrl+K. The book's scenes
     // ride in #goto-book for it.
@@ -975,8 +1157,6 @@ const intro =
     // CustomEvent dispatch stays (still the only way to update Reader.svelte
     // once it HAS mounted); the localStorage write only matters for the
     // narrow pre-mount window.
-    const navControls = document.querySelector('.nav-controls');
-    const navWork = navControls?.getAttribute('data-work') ?? '';
     const persist = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} };
 
     // P1 fix, restructured (3rd Codex adversarial review, 2026-07-25 — the
@@ -1000,52 +1180,17 @@ const intro =
     // it just stops being the carrier of pre-hydration INTENT. A plain
     // window flag (not a URL/history mutation) so `loc`/`hlg` — deep-link
     // targets, not preferences — are never at risk of being stripped.
-    const navPrehydrated: { view?: 'greek' | 'both' | 'english'; trans?: string; reading?: boolean } = {};
-    (window as unknown as { __navPrehydrated?: typeof navPrehydrated }).__navPrehydrated = navPrehydrated;
+    // The picker and the views' plain script (in the header, above) may
+    // already have made this object and recorded a pick in it.
+    type NavPrehydrated = { view?: 'greek' | 'both' | 'english'; trans?: string; reading?: boolean };
+    const navWin = window as unknown as { __navPrehydrated?: NavPrehydrated };
+    const navPrehydrated: NavPrehydrated = navWin.__navPrehydrated ?? (navWin.__navPrehydrated = {});
 
-    const navTransSelect = document.getElementById('nav-trans-select') as HTMLSelectElement | null;
-    navTransSelect?.addEventListener('change', () => {
-      const id = navTransSelect.value;
-      navTransSelect.title = navTransSelect.selectedOptions[0]?.dataset.name ?? '';
-      // A <select> only fires `change` on an actual value change, so there is
-      // no no-op/early-return case here to worry about (audited per John's
-      // request — see the posture handler below for the one that had it).
-      navPrehydrated.trans = id;
-      if (navWork) persist(`reader-trans-${navWork}`, id);
-      window.dispatchEvent(new CustomEvent('set-trans', { detail: { id } }));
-    });
-    window.addEventListener('trans-state', (e) => {
-      const id = (e as CustomEvent<{ id: string }>).detail.id;
-      if (!navTransSelect || navTransSelect.value === id) return;
-      navTransSelect.value = id;
-      navTransSelect.title = navTransSelect.selectedOptions[0]?.dataset.name ?? '';
-    });
-
+    // The translation, the views and Compare are driven by the header's
+    // plain script (above, John 2026-12-11); posture and Atlas stay here.
     // Declared early (used by applyReadingState's Reader-posture hide below).
     const navChartRoom = document.getElementById('nav-chart-room');
-
     const navViewToggle = document.getElementById('nav-view-toggle');
-    const navViewButtons = Array.from(navViewToggle?.querySelectorAll<HTMLButtonElement>('button') ?? []);
-    const applyViewState = (view: string | undefined) => {
-      navViewButtons.forEach((btn) => {
-        const active = btn.dataset.view === view;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-    };
-    // No early-return/no-op case here either (audited per John's request):
-    // every click runs this whole handler, even a click on the already-
-    // active button, so intent is always recorded.
-    navViewButtons.forEach((btn) => btn.addEventListener('click', () => {
-      applyViewState(btn.dataset.view);
-      const view = btn.dataset.view;
-      if (view === 'greek' || view === 'both' || view === 'english') navPrehydrated.view = view;
-      if (view) persist('reader-view', view);
-      window.dispatchEvent(new CustomEvent('set-view', { detail: { view } }));
-    }));
-    window.addEventListener('view-state', (e) => {
-      applyViewState((e as CustomEvent<{ view: string }>).detail.view);
-    });
 
     // Posture: two presentations, one boolean. `navReading` mirrors the last
     // known state so a segmented click on the ALREADY-active button is a
@@ -1498,6 +1643,8 @@ const intro =
 </style>
 
 <style is:global>
+  /* The Help window's own trigger is not shown: Contents opens it. */
+  .reader-help .help-trigger.help-trigger { display: none; }
   /* Verse-work contents rows keep their single anchor target while adding the
      optional book argument as a compact secondary line. */
   .toc-book-link.has-argument { display: flex; flex-direction: column; gap: 0.14rem; }
