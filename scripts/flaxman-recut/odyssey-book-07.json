@@ -11,7 +11,7 @@
   0.02
  ],
  "gap": 1,
- "note": "PLATE px. Straps: the left jar handle's lower pair, two reins and the whip as engraved pairs, the whip's lash down to the mule's neck, spoke c. Ground: right jar handle lens (mark 2), paper either side of the rail post,  Solid: the near mule's muzzle inside its contour; the strip between the lash and the mule's chest line, solid in the current cut. Open + thin strap: the floor's top edge in the open spans, kept as the current cut's thin cream line, the ruling under it removed. Round 1 (2026-12-10): ground for the paper under the driver's hand between reins and whip, right of the lash to the rump (the strip once kept solid is dropped; the lash is a strap to the pole), above the pole by the box, chin/shoulder, wheel wedges under the hub; solid for the rail's outer band, the rim's inner band, the foot, the strips down to the floor line; the far leg's right contour as a solid/ground pair. Round 3 (2026-12-10 pm): open, the paper between the youth's chin and his shoulder (367.6-380, 51-66; note 1); open, the paper between the near horse's hind legs (537-559, 312-411; neg); open, the paper between the cloak's edge and the man's leg (757-781.5, 341-442; neg); ground, the paper under the man's raised heel (818-840, 430-443; neg). Round 5 (2026-12-10 night): solid for the beard notch (1), the bun (+), the left jar handle's loop and both posts (3, 2), the right handle lens (2; its round-1 ground dropped), under the chin (4), the wedge between the raised hand and the jar (5), the sleeve edge (+, solid/ground pair), the notch under the fingers (6), the space under the driver's fist above the lower rein (11); the lower rein strap runs to the hand (10), the round-1 ground under the hand now starts below the rein; plain strips to the outer edge of the profiles (8, 9, 12), the round-1 chin/shoulder ground now follows the profile (12); the round-3 cloak/leg opening now tapers to the line at 768-769 and stops at the hem line (both +). Round 9 (2026-12-10 night): open (all neg marks, reversing round 5's solids at the same spots): the paper under the beard right of the outer drapery line (69,117); inside the left handle loop (191,33); the right handle lens (232,30); under the chin to the neck and cloak line (263,143); the sliver between the two hands (433,131); the wedge between the fist and the lower rein (445,141).",
+ "note": "PLATE px. Straps: the left jar handle's lower pair, two reins and the whip as engraved pairs, the whip's lash down to the mule's neck, spoke c. Ground: right jar handle lens (mark 2), paper either side of the rail post,  Solid: the near mule's muzzle inside its contour; the strip between the lash and the mule's chest line, solid in the current cut. Open + thin strap: the floor's top edge in the open spans, kept as the current cut's thin cream line, the ruling under it removed. Round 1 (2026-12-10): ground for the paper under the driver's hand between reins and whip, right of the lash to the rump (the strip once kept solid is dropped; the lash is a strap to the pole), above the pole by the box, chin/shoulder, wheel wedges under the hub; solid for the rail's outer band, the rim's inner band, the foot, the strips down to the floor line; the far leg's right contour as a solid/ground pair. Round 3 (2026-12-10 pm): open, the paper between the youth's chin and his shoulder (367.6-380, 51-66; note 1); open, the paper between the near horse's hind legs (537-559, 312-411; neg); open, the paper between the cloak's edge and the man's leg (757-781.5, 341-442; neg); ground, the paper under the man's raised heel (818-840, 430-443; neg). Round 5 (2026-12-10 night): solid for the beard notch (1), the bun (+), the left jar handle's loop and both posts (3, 2), the right handle lens (2; its round-1 ground dropped), under the chin (4), the wedge between the raised hand and the jar (5), the sleeve edge (+, solid/ground pair), the notch under the fingers (6), the space under the driver's fist above the lower rein (11); the lower rein strap runs to the hand (10), the round-1 ground under the hand now starts below the rein; plain strips to the outer edge of the profiles (8, 9, 12), the round-1 chin/shoulder ground now follows the profile (12); the round-3 cloak/leg opening now tapers to the line at 768-769 and stops at the hem line (both +). Round 9 (2026-12-10 night): open (all neg marks, reversing round 5's solids at the same spots): the paper under the beard right of the outer drapery line (69,117); inside the left handle loop (191,33); the right handle lens (232,30); under the chin to the neck and cloak line (263,143); the sliver between the two hands (433,131); the wedge between the fist and the lower rein (445,141). Round 15 (2026-12-10 night): ground, the paper between the jar's right contour and the raised arm's inner line (224-237.6, 56-88; neg at 234,74), reversing round 5's solid wedge (5) there.",
  "strap": [
   {
    "pts": [
@@ -990,6 +990,56 @@
     272.8,
     172
    ]
+  ],
+  [
+   [
+    233.6,
+    55
+   ],
+   [
+    235,
+    56.5
+   ],
+   [
+    235.5,
+    59.5
+   ],
+   [
+    237.3,
+    63
+   ],
+   [
+    237.6,
+    87.5
+   ],
+   [
+    232,
+    88
+   ],
+   [
+    227,
+    87
+   ],
+   [
+    224.3,
+    86
+   ],
+   [
+    224.8,
+    82
+   ],
+   [
+    226.5,
+    76
+   ],
+   [
+    229.5,
+    66
+   ],
+   [
+    231.3,
+    61
+   ]
   ]
  ],
  "solid": [
@@ -1875,32 +1925,6 @@
    [
     256,
     148
-   ]
-  ],
-  [
-   [
-    232.5,
-    58
-   ],
-   [
-    237,
-    58
-   ],
-   [
-    238,
-    89
-   ],
-   [
-    224,
-    89
-   ],
-   [
-    222.5,
-    85
-   ],
-   [
-    228,
-    70
    ]
   ],
   [
