@@ -290,6 +290,76 @@ Provenance and the partial state are in `autenrieth/PROVENANCE.md`.
 Public domain in the US (Odyssey 1919; Iliad 1924 and 1925). Provenance in
 `loeb-notes/README.md`.
 
+## flaxman-ia/ — Flaxman's Homer plates, London 1805, large scans (public domain)
+
+One page scan per plate, for the plates whose solid cut is made from it
+(`scripts/flaxman-recut.py`; the others are still cut from the smaller scans in
+`app/public/art/flaxman/`, which came from Wikimedia Commons). Fetched
+2026-12-09 from the Internet Archive item
+[`classical-illustrations-john-flaxman-iliad-and-odyssey`](https://archive.org/details/classical-illustrations-john-flaxman-iliad-and-odyssey)
+(folder "Flaxman Iliad & Odyssey": 40 Iliad and 35 Odyssey pages, each
+7,014 x 5,100 px, as 1-bit LZW TIFF). The files here are those TIFFs
+unaltered, renamed to the plate's key.
+
+| File | Internet Archive file |
+|---|---|
+| iliad-book-01.tif | Flaxman Iliad Image0416.TIF |
+| iliad-book-02.tif | Flaxman Iliad Image0413.TIF |
+| iliad-book-03.tif | Flaxman Iliad Image0411.TIF |
+| iliad-book-04.tif | Flaxman Iliad Image0410.TIF |
+| iliad-book-05.tif | Flaxman Iliad Image0409.TIF |
+| iliad-book-06.tif | Flaxman Iliad Image0406.TIF |
+| iliad-book-07.tif | Flaxman Iliad Image0404.TIF |
+| iliad-book-08.tif | Flaxman Iliad Image0403.TIF |
+| iliad-book-09.tif | Flaxman Iliad Image0401.TIF |
+| iliad-book-10.tif | Flaxman Iliad Image0400.TIF |
+| iliad-book-11.tif | Flaxman Iliad Image0399.TIF |
+| iliad-book-12.tif | Flaxman Iliad Image0398.TIF |
+| iliad-book-13.tif | Flaxman Iliad Image0397.TIF |
+| iliad-book-14.tif | Flaxman Iliad Image0396.TIF |
+| iliad-book-15.tif | Flaxman Iliad Image0395.TIF |
+| iliad-book-16.tif | Flaxman Iliad Image0394.TIF |
+| iliad-book-17.tif | Flaxman Iliad Image0393.TIF |
+| iliad-book-18.tif | Flaxman Iliad Image0392.TIF |
+| iliad-book-19.tif | Flaxman Iliad Image0388.TIF |
+| iliad-book-20.tif | Flaxman Iliad Image0387.TIF |
+| iliad-book-21.tif | Flaxman Iliad Image0386.TIF |
+| iliad-book-22.tif | Flaxman Iliad Image0383.TIF |
+| iliad-book-23.tif | Flaxman Iliad Image0384.TIF |
+| iliad-book-24.tif | Flaxman Iliad Image0380.TIF |
+| odyssey-book-01.tif | Flaxman Odyssey Image0378.TIF |
+| odyssey-book-02.tif | Flaxman Odyssey Image0375.TIF |
+| odyssey-book-03.tif | Flaxman Odyssey Image0374.TIF |
+| odyssey-book-04.tif | Flaxman Odyssey Image0372.TIF |
+| odyssey-book-05.tif | Flaxman Odyssey Image0371.TIF |
+| odyssey-book-06.tif | Flaxman Odyssey Image0369.TIF |
+| odyssey-book-07.tif | Flaxman Odyssey Image0368.TIF |
+| odyssey-book-08.tif | Flaxman Odyssey Image0366.TIF |
+| odyssey-book-09.tif | Flaxman Odyssey Image0364.TIF |
+| odyssey-book-10.tif | Flaxman Odyssey Image0362.TIF |
+| odyssey-book-11.tif | Flaxman Odyssey Image0361.TIF |
+| odyssey-book-12.tif | Flaxman Odyssey Image0359.TIF |
+| odyssey-book-13.tif | Flaxman Odyssey Image0356.TIF |
+| odyssey-book-14.tif | Flaxman Odyssey Image0355.TIF |
+| odyssey-book-15.tif | Flaxman Odyssey Image0354.TIF |
+| odyssey-book-16.tif | Flaxman Odyssey Image0353.TIF |
+| odyssey-book-17.tif | Flaxman Odyssey Image0352.TIF |
+| odyssey-book-18.tif | Flaxman Odyssey Image0351.TIF |
+| odyssey-book-19.tif | Flaxman Odyssey Image0350.TIF |
+| odyssey-book-20.tif | Flaxman Odyssey Image0349.TIF |
+| odyssey-book-21.tif | Flaxman Odyssey Image0348.TIF |
+| odyssey-book-22.tif | Flaxman Odyssey Image0347.TIF |
+| odyssey-book-23.tif | Flaxman Odyssey Image0346.TIF |
+| odyssey-book-24.tif | Flaxman Odyssey Image0345.TIF |
+
+Rights: Flaxman died in 1826 and the plates are the London 1805 edition, so
+the engravings are in the public domain in the US. The item carries the
+Public Domain Mark 1.0, set by the person who uploaded it; it names no source
+book. John approved it for the site on 2026-12-09. These are a different
+engraving of each design from the Commons files for most Odyssey plates
+(another engraver's copy of the same drawing), which is why a cut is carried
+over by registration and not pixel for pixel.
+
 ## Still to vendor (later phases)
 
 - CAWM map tiles are hotlinked (CC BY 4.0), not vendored.

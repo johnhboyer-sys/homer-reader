@@ -161,13 +161,15 @@ const tocArguments: BookArgument[] = verseLine ? bookArguments(workId, work.book
 // feature — the plate joins the contour band, shrunk to the band's own
 // dimensions; desktop only, plateless books simply show the band as before).
 // Build-time read of the repo's art apparatus, same posture as the loaders
-// above; the asset itself is a static alpha mask under /art/flaxman/.
+// above; the asset is the plate cut to solid figures (scripts/hero-figures.py),
+// a static alpha mask under /art/solid/.
 interface ArtPlate { work: string; book: number; file: string; caption?: string; }
 let artPlate: ArtPlate | undefined;
 try {
   const art = JSON.parse(readFileSync('../apparatus/art.json', 'utf-8')) as { plates?: ArtPlate[] };
   artPlate = art.plates?.find((p) => p.work === workId && p.book === n);
 } catch { /* no art apparatus in this build — band renders as always */ }
+const artStem = artPlate?.file.replace(/\.png$/, '');
 const tocHasDraftArgument = tocArguments.some(({ argument, draft }) => Boolean(argument) && draft === true);
 // Apologoi day-honesty cue (John, phone session 2026-07-18): "where" carries
 // the pipeline's "(telling)" marker on a frame scene (Odysseus narrating at
@@ -1260,7 +1262,7 @@ const intro =
           <span
             class="bh-art"
             aria-hidden="true"
-            style={`--art:url('${base}/art/flaxman-sm/${artPlate.file.replace(/\.png$/, '.webp')}')`}
+            style={`--art:url('${base}/art/solid/${artStem}-480.webp')`}
             title={artPlate.caption}
           ></span>
         )}

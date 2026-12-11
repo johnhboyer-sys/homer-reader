@@ -1325,3 +1325,6 @@ ring, empty inside the wall and with no ground under it.
   offsets; the passage is the edition's book; a group heading names the
   text; the reader link carries `ed` (a main-text Greek hit names the
   reference), and `view=greek` when that edition has no paired translation. Ported from greek-plays.
+- `shared/styles/global.css` — `--hero-*` tokens in both theme blocks (the poems' heroes: wine and sea fields, ink, figure tints; full colour in light, near-black in dark); `--figure-iliad/-odyssey` (the same figures small, on the page's own ground) and `.bh-art` in the poem's colour (a book's plate at the head of its page is the solid cut, not the line plate)
+  (2026-12-08). Read by the home page, `/start/`, `Landing.astro`,
+  `SeoLanding.astro`, `edition-pages.css` and the reader's book head.

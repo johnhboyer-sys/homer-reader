@@ -1,4 +1,4 @@
-// The night heroes (home, /start/, the poem indexes, the landing pages, the
+// The poems' heroes (home, /start/, the poem indexes, the landing pages, the
 // poem cards) take their colours from --hero-* tokens in
 // shared/styles/global.css, so the skin reverts by a variable swap. Round-3
 // review finding: the values were written into the selectors, five times over.
@@ -58,7 +58,10 @@ describe('hero colours are tokens', () => {
       const local = new Set(Array.from(css.matchAll(/(--hero-[\w-]+)\s*:/g)).map((m) => m[1]));
       for (const m of css.matchAll(/var\((--hero-[\w-]+)/g)) if (!local.has(m[1])) used.add(m[1]);
     }
-    expect(used.size).toBeGreaterThan(8);
+    // Not a vacuous scan: the fields, the two inks and the figures are all read.
+    for (const name of ['--hero-field-iliad', '--hero-field-odyssey', '--hero-ink', '--hero-ink-soft', '--hero-figure-iliad', '--hero-figure-odyssey']) {
+      expect(used, `${name} is read by no hero`).toContain(name);
+    }
     for (const name of used) {
       expect(light, `${name} missing from :root`).toMatch(new RegExp(`${name}\\s*:`));
       expect(dark, `${name} missing from the dark block`).toMatch(new RegExp(`${name}\\s*:`));
