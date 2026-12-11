@@ -291,8 +291,11 @@ non-negotiable.
   app-only change `cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_DATA_ROOT=… npm run
   build` over a copy of live's data. Then `npm run deploy:cloudflare:dry`, then
   `npm run deploy:cloudflare` (gates, changed data to R2, `wrangler deploy`).
-  No pipeline venv exists on this machine since 2026-11: `HOMER_PY=$(which
-  python3)` works for the gates. Greek editions are ON (John, 2026-12-05):
+  The gates need the pipeline's Python with `lxml` (preflight imports it since
+  the Greek editions): `uv sync` in the worktree's `pipeline/` makes the venv
+  the script looks for. `HOMER_PY=$(which python3)` stopped working 2026-12-11.
+  A copy of live's data must hold data only: a stray `list.txt` in
+  `build/dist` made the script refuse ("no content type"). Greek editions are ON (John, 2026-12-05):
   every deploy build also sets `PUBLIC_EDITIONS=1`. The auto-mode classifier may block an agent's
   live deploy; John then runs the one command. Rsync to
   `~/Developer/homer-reader-site` is retired.
