@@ -79,7 +79,7 @@ const lineText = (container: HTMLElement, id: string) =>
   container.querySelector(`#${id} .line-text`)?.textContent ?? null;
 const pickEdition = async (container: HTMLElement, id: string) => {
   const select = await waitFor(() => {
-    const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+    const el = container.querySelector('select.settings-ed-select') as HTMLSelectElement | null;
     expect(el).not.toBeNull();
     return el!;
   });
@@ -167,8 +167,8 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
 
   it('names Murray’s readings in the bilingual strip', async () => {
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
-    expect((container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('murray-loeb');
-    const sel = container.querySelector('.rc-pair select') as HTMLSelectElement;
+    expect((container.querySelector('select.settings-ed-select') as HTMLSelectElement).value).toBe('murray-loeb');
+    const sel = container.querySelector('select.settings-ed-select') as HTMLSelectElement;
     expect(sel.options[sel.selectedIndex].textContent).toBe('Murray 1924–25');
   });
 
@@ -176,7 +176,7 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     localStorage.setItem('reader-view', 'greek');
     const { container } = render(Reader, { props: { work: 'iliad', bookNum: 1, bookData: murrayBook(), edition: 'murray-loeb' } });
     const select = await waitFor(() => {
-      const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+      const el = container.querySelector('select.settings-ed-select') as HTMLSelectElement | null;
       expect(el).not.toBeNull();
       return el!;
     });
@@ -215,7 +215,7 @@ describe('Reader.svelte — Greek editions (PUBLIC_EDITIONS=1)', () => {
     // Allen's book replaces the SSR one (fetched, or from fetchBook's cache
     // when an earlier test here loaded it): his label, no marks.
     await waitFor(() => expect(lineText(container, 'L1-350')).toBe('ἐπ’ ἀπείρονα πόντον'));
-    expect((container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('allen');
+    expect((container.querySelector('select.settings-ed-select') as HTMLSelectElement).value).toBe('allen');
     expect(container.querySelectorAll('.ed-mark')).toHaveLength(0);
     expect(container.querySelector('.reader-body')).toHaveClass('trans-butler');
     expect(new URL(window.location.href).searchParams.has('ed')).toBe(false);
@@ -240,7 +240,7 @@ describe('Reader.svelte — Greek editions, review fixes', () => {
     const again = render(Reader, { props: murrayProps(1) });
     await settle();
     await waitFor(() => expect(again.container.querySelector('.reader-body')).toHaveClass('trans-murray'));
-    expect((again.container.querySelector('.rc-pair select') as HTMLSelectElement).value).toBe('murray-loeb');
+    expect((again.container.querySelector('select.settings-ed-select') as HTMLSelectElement).value).toBe('murray-loeb');
     expect(again.container.querySelectorAll('.ed-mark')).toHaveLength(2);
     expect(fetchMock).not.toHaveBeenCalledWith('/data/iliad/book-01.json');
   });
@@ -467,21 +467,25 @@ describe('Reader.svelte — Greek editions, second review (Grok, a264bbaad)', ()
     expect(t === null || t === 'butler').toBe(true);
   });
 
-  it('c. Escape on the edition select closes the note without cancelling the select’s own Escape', async () => {
+  // The select moved from the strip into the Settings sheet (John,
+  // 2026-12-11), outside the reader body: the notes' Escape handler leaves a
+  // key from the sheet to the sheet.
+  it('c. Escape on the sheet’s edition select is left to the sheet: not cancelled, the note stays', async () => {
     localStorage.setItem('reader-view', 'greek');
     const { container } = render(Reader, { props: murrayProps(1) });
     const select = await waitFor(() => {
-      const el = container.querySelector('select.rc-ed-select') as HTMLSelectElement | null;
+      const el = container.querySelector('select.settings-ed-select') as HTMLSelectElement | null;
       expect(el).not.toBeNull();
       return el!;
     });
+    expect(select.closest('.reader-body')).toBeNull();
     await fireEvent.click(container.querySelector('#L1-10 .ed-mark') as HTMLButtonElement);
-    select.focus();
+    await waitFor(() => expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull());
     const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     select.dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(false);
-    await waitFor(() => expect(container.querySelector('#L1-10 .ed-note')).toBeNull());
-    expect(document.activeElement).toBe(select);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container.querySelector('#L1-10 .ed-note')).not.toBeNull();
   });
 
   it('e. a click or an arrow key on a word during the fetch does not cancel the jump', async () => {
@@ -784,7 +788,7 @@ describe('Reader.svelte — Greek editions, Codex review of PR #87', () => {
     localStorage.setItem('reader-ed-iliad', 'allen');
     window.history.replaceState(null, '', '/iliad/book/1?ed=murray-loeb');
     const { container } = render(Reader, { props: murrayProps(1) });
-    await waitFor(() => expect(container.querySelector('select.rc-ed-select')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('select.settings-ed-select')).not.toBeNull());
     expect(lineText(container, 'L1-350')).toBe('ἐπὶ οἴνοπα πόντον');
     expect(new URL(window.location.href).searchParams.get('ed')).toBe('murray-loeb');
   });
@@ -815,7 +819,7 @@ describe('Reader.svelte — Greek editions, Codex review of PR #87', () => {
 
 describe('Reader.svelte — Greek editions, the picker in the bilingual view (John, 2026-12-05)', () => {
   const murrayProps = (b: number) => ({ work: 'iliad', bookNum: b, bookData: murrayBook(b), edition: 'murray-loeb' });
-  const select = (container: HTMLElement) => container.querySelector('.rc-pair select.rc-ed-select') as HTMLSelectElement | null;
+  const select = (container: HTMLElement) => container.querySelector('select.settings-ed-select') as HTMLSelectElement | null;
 
   it('beside Murray’s English, picking Allen loads his Greek, keeps Murray’s English, and is remembered', async () => {
     localStorage.setItem('reader-view', 'both');
@@ -869,16 +873,16 @@ describe('Reader.svelte — Greek editions, the picker in the bilingual view (Jo
   it('no picker in the English-only view', async () => {
     localStorage.setItem('reader-view', 'english');
     const { container } = render(Reader, { props: murrayProps(1) });
-    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+    expect(container.querySelector('select.settings-ed-select')).toBeNull();
   });
 
   it('no picker beside the translations in compare', async () => {
     localStorage.setItem('reader-view', 'both');
     const { container } = render(Reader, { props: murrayProps(1) });
-    await waitFor(() => expect(container.querySelector('.rc-pair select.rc-ed-select')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('select.settings-ed-select')).not.toBeNull());
     window.dispatchEvent(new CustomEvent('set-trans', { detail: { id: 'compare' } }));
     await waitFor(() => expect(container.querySelector('.reader-body')).toHaveClass('trans-compare'));
-    expect(container.querySelector('select.rc-ed-select')).toBeNull();
+    expect(container.querySelector('select.settings-ed-select')).toBeNull();
   });
 });
 

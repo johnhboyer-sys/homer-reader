@@ -641,7 +641,14 @@
   // edition such as von der Mühll's Odyssey), and those that bring their own.
   $: bothEditions = greekEditions.filter((e) =>
     fitsState(workMeta, { trans: edTrans, view: 'both' }, e.id) || !!e.pairs?.length);
-  // The strip's select and the header picker's set-edition event (John,
+  // The Settings sheet's Greek-text row (a phone, or a window 500px tall or
+  // less, where the header has no picker). John, 2026-12-11: "why is this
+  // edition picker still on the page below the book band?" It offers what the
+  // strip's selects did: every text in the Greek view, those that fit beside
+  // the translation in Both, none in English, compare or Reading Mode.
+  $: sheetEditions = reading ? [] : view === 'greek' ? greekEditions
+    : view === 'both' && trans !== 'compare' ? bothEditions : [];
+  // The sheet's select and the header picker's set-edition event (John,
   // 2026-12-11) both come here.
   function onPickEdition(e: Event) { pickEdition((e.currentTarget as HTMLSelectElement).value); }
   function pickEdition(id: string) {
@@ -4188,7 +4195,6 @@
     class:word-open={!!popup}
     class:speeches-on={speechesOn}
     class:audio-on={audioOn}
-    class:ed-choice={greekEditions.length > 1}
     class:hide-translit={!translitOn}
     style="--fs-greek:{fsGreek}rem;--fs-english:{fsEng}rem;--lh-greek:{lhGreek};--lh-english:{lhEng};--colw-scale:{colScale};--fs-scale:{fsScale}"
     on:copy={handleCopy}>
@@ -4200,11 +4206,6 @@
       {/if}
       <div class="rc-cite">
         {#if view === 'greek'}
-          {#if greekEditions.length > 1}
-            <select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
-              {#each greekEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
-            </select>
-          {/if}
           {#if greekFull}<span class="rc-greek">{greekFull}</span>{/if}
         {:else if trans === 'compare'}
           {#if view === 'both'}<span class="rc-col-spacer" aria-hidden="true"></span>{/if}
@@ -4212,9 +4213,9 @@
           <span class="rc-col-name">{citeShort(transById(compareRight))}{@render licenceNote(transById(compareRight))}</span>
         {:else if view === 'both'}
           {#if bothEditions.length > 1}
-            <span class="rc-pair"><select class="rc-ed-select" aria-label="Greek text" on:change={onPickEdition}>
-              {#each bothEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
-            </select><span class="rc-ed-sep"> · </span>{citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
+            <!-- The Greek text is named in the header's picker, or in the
+                 Settings sheet where there is no header picker. -->
+            <span class="rc-pair">{citeShort(selectedTrans)}{@render licenceNote(selectedTrans)}</span>
           {:else}
             <span class="rc-pair">{pairText}{@render licenceNote(selectedTrans)}</span>
           {/if}
@@ -4605,6 +4606,16 @@
       <div class="settings-section-label">View</div>
       {@render viewToggle()}
     </div>
+    {#if sheetEditions.length > 1}
+      <!-- Shown where the Translation row is (.settings-trans in global.css):
+           the header's picker carries both choices everywhere else. -->
+      <div class="settings-section settings-trans settings-ed">
+        <div class="settings-section-label">Greek text</div>
+        <select class="settings-select settings-ed-select" aria-label="Greek text" on:change={onPickEdition}>
+          {#each sheetEditions as e (e.id)}<option value={e.id} selected={e.id === ed}>{e.short}</option>{/each}
+        </select>
+      </div>
+    {/if}
     {#if translations.length > 1}
       <!-- Mobile-only: on desktop the picker sits beside the view toggle in the
            header (see .settings-trans in global.css). -->
@@ -4787,16 +4798,6 @@
      AA in both themes; --accent on hover/focus/open. The mark sits in the
      line's left gutter, absolutely placed so the Greek never shifts; the
      gutters the speech rails and audio reserve push it right. */
-  .rc-ed-select {
-    font: inherit;
-    font-size: 0.78rem;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--edge-ui);
-    border-radius: 0.2rem;
-    margin-right: 0.5rem;
-  }
-  .rc-pair .rc-ed-select { margin-right: 0; }
   .greek-line.ed-line { position: relative; }
   .ed-mark {
     position: absolute;
