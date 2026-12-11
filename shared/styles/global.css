@@ -5377,13 +5377,18 @@ body[data-work="odyssey"] { --work-accent: var(--odyssey); }
 
 /* ── Reader header "A2, Atlas left" (John, 2026-12-11) ─────────────────────
    After the Greek Drama Reader's head. From 1024px one line: the crumbs in
-   the display face, Contents, Scenes and the Atlas compass, open space, then
-   four groups between thin rules: the picker, the views, the posture, and
-   Aa, Go to and the theme. From 691px two lines: panels and tools above,
+   the display face, Contents and Scenes, open space, then four groups
+   between thin rules: the picker, the views, the posture, and Aa, the Atlas
+   compass, Go to and the theme. From 691px two lines: panels and tools above,
    picker, views and posture below. Plain words and icons, no boxes. Phones,
    and a phone on its side, keep the header above (these parts are hidden
    there). */
 .page-header.rh :is(.rh-nav, .rh-ctl, .crumb-dot, .crumb-book, .rh-rule-tools) { display: none; }
+/* Atlas sits beside Aa (John, 2026-12-11 13:17); it shows only where this
+   header does, as it did in .rh-nav. */
+@media not all and (min-width: 691px) and (height > 500px) {
+  .page-header.rh .nav-chart-room { display: none; }
+}
 @media (min-width: 691px) and (height > 500px) {
   .page-header.rh { min-height: 3.4rem; padding: 0 1.5rem; }
   .page-header.rh .header-bar { min-height: 3.4rem; gap: 0 1.6rem; flex-wrap: nowrap; align-items: center; }

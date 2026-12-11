@@ -439,3 +439,16 @@ describe('Help in Contents', () => {
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
   });
 });
+
+// ── Atlas beside Aa (John, 2026-12-11 13:17) ───────────────────────────────
+describe('Atlas', () => {
+  it('sits right of Aa and left of Go to, in the tools group, not with Contents and Scenes', () => {
+    const tools = shell.slice(shell.indexOf('<div class="bar-actions">'));
+    const at = (s: string) => tools.indexOf(s);
+    expect(at('class="settings-toggle"')).toBeGreaterThan(-1);
+    expect(at('id="nav-chart-room"')).toBeGreaterThan(at('class="settings-toggle"'));
+    expect(at('class="command-palette-trigger"')).toBeGreaterThan(at('id="nav-chart-room"'));
+    const nav = shell.slice(shell.indexOf('<div class="rh-nav">'), shell.indexOf('<div class="bar-actions">'));
+    expect(nav).not.toContain('nav-chart-room');
+  });
+});
