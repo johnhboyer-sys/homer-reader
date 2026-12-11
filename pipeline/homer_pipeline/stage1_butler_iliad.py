@@ -48,6 +48,10 @@ The scan, decisions beyond the Odyssey stage's (each visible in
   - ``{{SIC|printed}}`` with no correction (once: Il. 6, p. 122, a stray
     ``'`` before the closing quote) is a flag only: the printed text stands
     and the flag is listed with the bare ``{{sic}}``.
+  - A misprint no transcriber flagged is corrected only by ruling, through
+    ``PRINT_MISPRINTS``: the entry is rewritten as ``{{SIC|printed|correct}}``
+    and listed with the transcribers' corrections (once: Il. 14, p. 250, a
+    stray quote mark in "hold him' clasped"; John, 2026-12-11).
   - Scan pp. 247-254 are proofreading level 1: raw OCR, never proofread. They
     are used, but read through ``SCAN_FIXES``: every OCR misreading (``CEneus``
     for "Œneus", ``Achseans`` for "Achæans"), the running head OCR'd into the
@@ -253,6 +257,17 @@ SCAN_FIXES: list[tuple[int, str, str, str]] = [
 ]
 
 
+# Misprints in the 1898 print that no transcriber flagged, corrected by
+# ruling. Each is rewritten into the transcribers' own {{SIC|printed|correct}}
+# form, so it is applied and listed with their corrections (log "sic"); it
+# must match its page exactly once.
+PRINT_MISPRINTS: list[tuple[int, str, str, str]] = [
+    (250, "hold him' clasped", "hold him{{SIC|'|}} clasped",
+     "a stray quote mark after \"him\" in the print (page image checked); "
+     "removed as a misprint (John, 2026-12-11)"),
+]
+
+
 def scan_dir(manifest: Manifest) -> Path:
     return SOURCES_DIR / manifest.data["english"]["secondary"]["source"]
 
@@ -310,6 +325,17 @@ def _apply_fixes(body: str, page: int, log: dict) -> str:
     return body
 
 
+def _flag_misprints(body: str, page: int, log: dict) -> str:
+    for p, old, new, why in PRINT_MISPRINTS:
+        if p != page:
+            continue
+        if body.count(old) != 1:
+            raise ValueError(f"misprint on p. {page} matches {body.count(old)} times: {old!r}")
+        body = body.replace(old, new)
+        log["print_misprints"].append({"page": page, "printed": old, "why": why})
+    return body
+
+
 def _close_ocr_spacing(body: str, page: int, log: dict) -> str:
     """Level-1 pages: close up the OCR's spaces before ; : ? !, after an
     opening quote and around an em dash."""
@@ -335,6 +361,7 @@ def assemble_scan_book(src: Path, book: int, pages: list[int], levels: dict[int,
         body = _apply_fixes(body, page, log)
         if levels[page] == 1:
             body = _close_ocr_spacing(body, page, log)
+        body = _flag_misprints(body, page, log)
         if i == 0:
             paras = re.split(r"\n[ \t]*\n", body.strip())
             if not _BOOK_HEAD.search(paras[0]):
@@ -565,7 +592,7 @@ def _new_log() -> dict:
     log = bw._new_log()
     log.update({"scan_fixes": [], "ocr_spacing_closed": {}, "join": {}, "rule": {},
                 "gutenberg_openings": [], "tick_sources": {}, "books_missing_notes": [],
-                "print_spellings": []})
+                "print_spellings": [], "print_misprints": []})
     return log
 
 
@@ -654,6 +681,8 @@ def parse_work(manifest: Manifest, valid_lines_by_book: dict[int, set[int]]) -> 
         raise ValueError(f"pline errata not matched exactly once: {unmatched}")
     if len(log["scan_fixes"]) != len(SCAN_FIXES):
         raise ValueError("a scan fix names a page outside the scan")
+    if len(log["print_misprints"]) != len(PRINT_MISPRINTS):
+        raise ValueError("a misprint names a page outside the scan")
     for book, r in books.items():
         if any(s in t for s in bw._SENTINELS for t in (r["text"], *r["notes"].values())):
             raise ValueError(f"book {book}: sentinel left in text")

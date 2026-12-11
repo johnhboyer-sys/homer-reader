@@ -235,7 +235,10 @@ def test_corrections_accounted_for(parsed):
     log = parsed["log"]
     raw = "".join(_body(p) for p in range(bi.SCAN_FIRST, bi.SCAN_LAST + 1))
     assert len(log["errata"]) == len(re.findall(r"\{\{errata\|", raw)) == 0
-    assert len(log["sic"]) == len(re.findall(r"\{\{(?:SIC|sic)\|[^{}|]*\|", raw)) == 8
+    # The transcribers' 8 {{SIC}}, plus the misprints corrected by ruling.
+    assert len(log["sic"]) == len(re.findall(r"\{\{(?:SIC|sic)\|[^{}|]*\|", raw)) + \
+        len(bi.PRINT_MISPRINTS) == 9
+    assert len(log["print_misprints"]) == len(bi.PRINT_MISPRINTS)
     one_arg = re.findall(r"\{\{(?:SIC|sic)\|[^{}|]*\}\}", raw)
     bare = re.findall(r"\{\{(?:SIC|sic)\}\}", raw)
     assert len(log["sic_bare"]) == len(one_arg) + len(bare) == 1
@@ -256,6 +259,9 @@ def test_corrections_accounted_for(parsed):
                 "HECTOR LEADS", "[iuad", "Satniödeis"):
         assert bad not in t14, bad
     assert "the knight Œneus" in t14 and "Satniöeis" in t14
+    # The print's stray quote mark (p. 250), removed by ruling (John, 2026-12-11).
+    assert "while I hold him clasped in my embrace" in t14 and "him'" not in t14
+    assert (250, "'", "") in {(e["page"], e["printed"], e["applied"]) for e in log["sic"]}
     # Slips on proofread pages, each read off the page image (John, 2026-10-28).
     assert "father to Diocles" in parsed["books"][5]["text"]
     assert "let Idæus go" in parsed["books"][7]["text"]
