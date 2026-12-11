@@ -45,13 +45,15 @@ The scan, decisions beyond the Odyssey stage's (each visible in
   - ``{{pline}}`` with a space after it (Book XIV's transcribers write
     ``{{pline|458|l}} The``) puts the space before the number, so a tick
     never opens on a space.
-  - ``{{SIC|printed}}`` with no correction (once: Il. 6, p. 122, a stray
-    ``'`` before the closing quote) is a flag only: the printed text stands
-    and the flag is listed with the bare ``{{sic}}``.
-  - A misprint no transcriber flagged is corrected only by ruling, through
-    ``PRINT_MISPRINTS``: the entry is rewritten as ``{{SIC|printed|correct}}``
-    and listed with the transcribers' corrections (once: Il. 14, p. 250, a
-    stray quote mark in "hold him' clasped"; John, 2026-12-11).
+  - ``{{SIC|printed}}`` with no correction is a flag only: the printed text
+    stands and the flag is listed with the bare ``{{sic}}``. (Its one use, Il.
+    6, p. 122, a stray ``'`` before the closing quote, is now corrected by
+    ruling; see the next item.)
+  - A misprint is corrected by ruling through ``PRINT_MISPRINTS``, whether no
+    transcriber flagged it or their flag offered no reading: the entry is
+    rewritten as ``{{SIC|printed|correct}}`` and listed with the transcribers'
+    corrections (John, 2026-12-11: two stray quote marks, Il. 6, p. 122,
+    "heart be glad.'", and Il. 14, p. 250, "hold him' clasped").
   - Scan pp. 247-254 are proofreading level 1: raw OCR, never proofread. They
     are used, but read through ``SCAN_FIXES``: every OCR misreading (``CEneus``
     for "Œneus", ``Achseans`` for "Achæans"), the running head OCR'd into the
@@ -257,11 +259,17 @@ SCAN_FIXES: list[tuple[int, str, str, str]] = [
 ]
 
 
-# Misprints in the 1898 print that no transcriber flagged, corrected by
-# ruling. Each is rewritten into the transcribers' own {{SIC|printed|correct}}
-# form, so it is applied and listed with their corrections (log "sic"); it
-# must match its page exactly once.
+# Misprints in the 1898 print corrected by ruling: ones no transcriber
+# flagged, and transcribers' flags that offered no correction ({{SIC|x}}).
+# Each is rewritten into the transcribers' own {{SIC|printed|correct}} form,
+# so it is applied and listed with their corrections (log "sic"), and a
+# rewritten flag is no longer listed as kept (log "sic_bare"); it must match
+# its page exactly once.
 PRINT_MISPRINTS: list[tuple[int, str, str, str]] = [
+    (122, "glad.{{SIC|'}}\"", "glad.{{SIC|'|}}\"",
+     "the transcribers flag a stray quote mark ({{SIC|'}}, no reading): the saying "
+     "closes after \"father.\", so the mark closes nothing; removed as a misprint "
+     "(John, 2026-12-11)"),
     (250, "hold him' clasped", "hold him{{SIC|'|}} clasped",
      "a stray quote mark after \"him\" in the print (page image checked); "
      "removed as a misprint (John, 2026-12-11)"),
