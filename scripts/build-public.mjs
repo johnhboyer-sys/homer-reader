@@ -74,6 +74,18 @@ for (const work of works) {
   });
 }
 
+// The vocab lists' stoplist pools every work's books (apparatus_vocab.py),
+// but each 'all' above ran its vocab stage before the later works existed in
+// the freshly cleaned build/dist, so the first work's lists were pooled over
+// itself alone. Re-run it for every work now that all are built; preflight
+// checks the result (_validate_vocab_pooled).
+console.log('\nRe-running the vocab lists over every built work');
+for (const work of works) {
+  run(PY, ['-m', 'homer_pipeline', 'vocab', '--work', work, '--public'], {
+    cwd: join(ROOT, 'pipeline'),
+  });
+}
+
 // Stage 8 is the one corpus-wide stage: it merges every work's token stream
 // from build/ngrams into the shared phrase browser. It takes no --work and so
 // is not part of 'all', and its output lives under build/dist, which this

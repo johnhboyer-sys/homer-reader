@@ -325,22 +325,16 @@ def book_vocab_entries(
     return entries, proper_lemmas
 
 
-def run(manifest: Manifest, work_ids: list[str] | None = None) -> dict:
-    """work_ids overrides cross-epic discovery (used by tests to run against
-    a small fixture corpus without touching the real manifests/ directory);
-    production calls (via __main__) always pass None, which discovers every
-    manifests/*.yaml the same way apparatus_repetitions.py does."""
-    work_id = manifest.work_id
-    dist_root = BUILD_DIR / "dist"
-
-    if work_ids is None:
-        from .apparatus_repetitions import discover_work_ids
-
-        work_ids = discover_work_ids()
-    if work_id not in work_ids:
-        work_ids = [*work_ids, work_id]
-
-    per_work_book_counts = {wid: book_lemma_counts(dist_root / wid) for wid in work_ids}
+def vocab_books(
+    dist_root: Path,
+    work_id: str,
+    per_work_book_counts: dict[str, dict[int, Counter]],
+) -> tuple[dict[str, list[dict]], set[str], set[str]]:
+    """work_id's {book: entries} as vocab.json carries them, with the
+    stoplist pooled over every work in per_work_book_counts; also returns
+    the stoplist and the proper-name lemmata excluded. Shared by run() and
+    preflight, which recomputes it to catch a list built before every work
+    was in dist."""
     pooled = pooled_lemma_counts(per_work_book_counts)
     # STOPLIST_SIZE/MAX_ENTRIES_PER_BOOK are passed explicitly (rather than
     # relying on top_stoplist's/book_vocab_entries' default parameters) so a
@@ -355,16 +349,42 @@ def run(manifest: Manifest, work_ids: list[str] | None = None) -> dict:
 
     books_out: dict[str, list[dict]] = {}
     all_proper_lemmas: set[str] = set()
-    total_entries = 0
-    entries_with_gloss = 0
     for book_n in sorted(own_book_counts):
         entries, proper_lemmas = book_vocab_entries(
             own_book_counts[book_n], stoplist, gloss_map, MAX_ENTRIES_PER_BOOK
         )
         books_out[str(book_n)] = entries
         all_proper_lemmas |= proper_lemmas
-        total_entries += len(entries)
-        entries_with_gloss += sum(1 for e in entries if "gloss" in e)
+    return books_out, stoplist, all_proper_lemmas
+
+
+def run(manifest: Manifest, work_ids: list[str] | None = None) -> dict:
+    """work_ids overrides cross-epic discovery (used by tests to run against
+    a small fixture corpus without touching the real manifests/ directory);
+    production calls (via __main__) always pass None, which discovers every
+    manifests/*.yaml the same way apparatus_repetitions.py does.
+
+    The stoplist pools only the works whose books are in dist when this
+    runs. A full build makes the works one at a time, so the first work's
+    list is pooled over itself alone; scripts/build-public.mjs re-runs this
+    stage for every work once all are built. The result names any work
+    left out (`works_missing`) so a lone `all --work <W>` can say so."""
+    work_id = manifest.work_id
+    dist_root = BUILD_DIR / "dist"
+
+    if work_ids is None:
+        from .apparatus_repetitions import discover_work_ids
+
+        work_ids = discover_work_ids()
+    if work_id not in work_ids:
+        work_ids = [*work_ids, work_id]
+
+    per_work_book_counts = {wid: book_lemma_counts(dist_root / wid) for wid in work_ids}
+    books_out, stoplist, all_proper_lemmas = vocab_books(dist_root, work_id, per_work_book_counts)
+    total_entries = sum(len(entries) for entries in books_out.values())
+    entries_with_gloss = sum(
+        1 for entries in books_out.values() for e in entries if "gloss" in e
+    )
 
     out_dir = dist_root / work_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -383,4 +403,5 @@ def run(manifest: Manifest, work_ids: list[str] | None = None) -> dict:
         "gloss_coverage": round(entries_with_gloss / total_entries, 4) if total_entries else 0.0,
         "stoplist_size": len(stoplist),
         "proper_names_excluded_distinct": len(all_proper_lemmas),
+        "works_missing": [wid for wid in work_ids if not per_work_book_counts[wid]],
     }
