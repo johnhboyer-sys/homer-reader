@@ -4,6 +4,28 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-12: Flaxman plates on the OG cards, PR #120
+
+Worker `homer-reader` version `950c490e` (source: main `68134ab4a`, tag `deploy/2026-12-12`). John:
+"update the homer og card and the support og card with flaxman plates"; a first split card was
+"UGLY" and "Too busy"; he picked the duel on wine with a short description like the Plato and
+Aristotle cards, then "go live" and "and merge". App-only build over a copy of live's data (all
+5,372 keys in the bucket's `_deploy/keys.json`, downloaded from homer-data.johnhboyer.com):
+`cd app && PUBLIC_SHOW_PRIVATE=0 PUBLIC_EDITIONS=1 PUBLIC_DATA_ROOT=https://homer-data.johnhboyer.com
+npm run build`, then `npm run deploy:cloudflare:dry` (4,735 pages against 4,735 live, 0 broken
+links, preflight and lexicon gates ok, 0 data files to upload), then `npm run deploy:cloudflare`.
+`VERSION` stays `v8`.
+
+**What shipped.** `og-default.png`: "The Homer Reader", Iliad 7 (the duel parted by the heralds)
+whole on wine, "The Iliad and the Odyssey in Greek and English. Click any Greek word to parse
+it.", homer.johnhboyer.com. `og-support.png`: "Support the Homer Reader", the bard with his lyre,
+"The Homer Reader is free, with no ads. Your gift keeps it that way.", homer.johnhboyer.com/support.
+Sources: `docs/og-default-card.html`, `docs/og-support-card.html`.
+
+**Checked live.** Both PNGs served byte-identical to the build; `/`, `/support/`, `/iliad/`,
+`/iliad/book/1/` answer 200; the data root answers. X and Facebook keep their cached cards for
+links they have already seen until their caches expire.
+
 ## Deploy — 2026-12-11 (third): the Greek-text choice moves into the Settings sheet, PR #117
 
 Worker `homer-reader` version `99fb3bbe` (source: main `da534bc6a`, tag `deploy/2026-12-11.3`). John,
