@@ -1,31 +1,30 @@
 <!doctype html>
 <!-- Source for app/public/og-default.png (1200x630): headless Chrome screenshot
-     of #card at 1x. The plates are the home page's own masks (art/solid),
-     filled in paper, on the home page's wine and sea. -->
+     of #card at 1x. The plate is the home page's own mask
+     (art/solid/iliad-book-07), filled in paper, on the home page's wine. -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
   @font-face { font-family: News; src: url(../app/public/fonts/newsreader-display-core.woff2) format('woff2'); }
   html, body { margin: 0; }
-  #card { position: relative; width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; font-family: News, serif; color: #f6f0e4; }
-  .half { position: relative; overflow: hidden; }
-  .wine { background: #621c35; }
-  .sea { background: #22567a; }
-  .plate { position: absolute; left: 50%; bottom: -8px; width: 720px; transform: translateX(-50%); background: #f6f0e4;
-           -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: bottom center; }
-  .il { aspect-ratio: 1800 / 1030; -webkit-mask-image: url(../app/public/art/solid/iliad-book-07.webp); }
-  .od { aspect-ratio: 1800 / 940; -webkit-mask-image: url(../app/public/art/solid/odyssey-book-12.webp); }
-  .tx { position: absolute; left: 0; right: 0; top: 40px; text-align: center; }
-  .title { font-size: 104px; line-height: 1; letter-spacing: -0.01em; }
-  .sub { font-size: 40px; margin-top: 16px; opacity: 0.94; }
+  #card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #621c35; font-family: News, serif; color: #f6f0e4; }
+  .plate { position: absolute; right: 40px; bottom: 34px; width: 700px; aspect-ratio: 1800 / 1030; background: #f6f0e4;
+           -webkit-mask: url(../app/public/art/solid/iliad-book-07.webp) bottom center / contain no-repeat; }
+  .tx { position: absolute; left: 72px; top: 72px; }
+  .title { font-size: 92px; line-height: 1; letter-spacing: -0.01em; }
+  .desc { width: 380px; margin-top: 28px; font-size: 27px; line-height: 1.35; opacity: 0.9; }
+  .url { position: absolute; left: 72px; bottom: 44px; font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
 </style>
 </head>
 <body>
 <div id="card">
-  <div class="half wine"><div class="plate il"></div></div>
-  <div class="half sea"><div class="plate od"></div></div>
-  <div class="tx"><div class="title">The Homer Reader</div><div class="sub">The Iliad and the Odyssey in Greek and English</div></div>
+  <div class="plate"></div>
+  <div class="tx">
+    <div class="title">The Homer<br>Reader</div>
+    <div class="desc">The Iliad and the Odyssey in Greek and English. Click any Greek word to parse it.</div>
+  </div>
+  <div class="url">homer.johnhboyer.com</div>
 </div>
 </body>
 </html>
