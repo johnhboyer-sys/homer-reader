@@ -10,3 +10,5 @@ parrish-*.json
 prompts/od5*.txt
 prompts8/od5*.txt
 out7-od5*.json
+scratch8-*/
+out8-od5*.json
