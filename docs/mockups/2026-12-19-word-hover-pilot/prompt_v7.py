@@ -28,7 +28,8 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from table import index  # noqa: E402
 
-CUTS = ["il1a", "il1b", "il1c", "il1d", "il1e", "il1f", "od1a"]
+CUTS = ["il1a", "il1b", "il1c", "il1d", "il1e", "il1f", "od1a",
+        "ilp1a", "ilp1b", "ilp1c", "ilp1d", "ilp1e", "ilp1f"]
 
 PLATO_V7 = """You are aligning Plato's Greek with one English translation, for a bilingual reader, many of whom have no Greek. When a reader points at a Greek word, the page shows the English that renders it and the phrase it belongs to; when they point at an English word, the Greek behind it. The marks must not lead a reader without Greek to think a Greek word means more, or other, than it does.
 

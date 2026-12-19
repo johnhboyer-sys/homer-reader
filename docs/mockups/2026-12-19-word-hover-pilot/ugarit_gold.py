@@ -1,7 +1,7 @@
 """Ugarit's expert alignments of Iliad 1.1-268 and Odyssey 1.1-50, mapped onto our cuts.
 
 Iliad: the grc-eng gold standard (Palladino, Shamsian and Yousef; CC BY-SA), sentences 0-147,
-aligned against Wyatt's 1999 revision of Murray. Sure (S) = their Sure links; P = Sure ∪ Possible.
+aligned against Perseus's Book 1 of Murray (a light modernisation of the 1924 text; not Wyatt's 1999 revision). Sure (S) = their Sure links; P = Sure ∪ Possible.
 Odyssey: the four separate alignments of Od. 1.1-50 against Murray 1919 from Palladino and
 Yousef's DSH study (files 28447, 28466, 28451, 28458). S = links at least 3 of the 4 annotators
 made; P = links any of them made.
@@ -16,16 +16,17 @@ never Ugarit's own English.
 Tokens are matched by sequence (accents, breathings, punctuation and case ignored). Where the two
 tokenizations differ but spell the same letters (Ugarit's τ᾽ ἄρ for our τάρ), the tokens are matched by
 their letters. Any other difference is left out and counted: for the Iliad's English, those are
-the places where Wyatt changed Murray's words.
+the places where Perseus's Book 1 differs from Murray's 1924 words (on the il1 cuts; the ilp cuts carry that English itself).
 """
-import collections, difflib, itertools, json, re, sys, unicodedata
+import collections, difflib, itertools, json, os, re, sys, unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from score_links import score  # noqa: E402
 
-IL_CUTS = ["il1a", "il1b", "il1c", "il1d", "il1e", "il1f"]
+# IL_CUTS=ilp1a,...,ilp1f maps the gold onto the cuts made with Perseus's Book 1 English (prep_perseus.py)
+IL_CUTS = os.environ.get("IL_CUTS", "il1a,il1b,il1c,il1d,il1e,il1f").split(",")
 OD_CUTS = ["od1a"]
 IL_SENTENCES = range(0, 148)                 # Iliad 1.1-268 in grc-eng-goldstandards.json
 OD_FILES = ["28447", "28466", "28451", "28458"]
@@ -36,7 +37,7 @@ def norm(w):
     return re.sub(r"[^\w]", "", w.replace("ς", "σ"))
 
 
-# English function words. A match of one or two of these alone, between stretches where Wyatt
+# English function words. A match of one or two of these alone, between stretches where the modernised text
 # rewrote Murray, is as likely chance as the same word ("fight amain with warriors" against
 # "fight against men with force"), so it counts only between word-for-word substitutions.
 FUNC = set("""a an the of to and or nor but with in on at by for from as so that this these those
@@ -134,7 +135,7 @@ def iliad(gold_dir):
                     S[c].add((gid, e))
     gcov, ecov = M.covered()
     write(cuts, S, P, gcov, ecov)
-    report("Iliad 1.1-268 (Ugarit grc-eng gold, sentences 0-147; English is Wyatt's revision)", cuts, S, P, gcov, ecov, why)
+    report("Iliad 1.1-268 (Ugarit grc-eng gold, sentences 0-147; English is Perseus's Book 1 of Murray)", cuts, S, P, gcov, ecov, why)
     return cuts, gcov, ecov
 
 

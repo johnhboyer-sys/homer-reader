@@ -44,7 +44,7 @@ Each part ends at a Greek full stop or question mark at the end of a line, at or
 
 ## The gold
 
-For the Iliad we use Ugarit's grc-eng gold standard, sentences 0–147 (Il. 1.1–268). Its English is Wyatt's 1999 revision of Murray, so we match it to Murray's 1924 text word by word and leave out every word Wyatt changed. A match of one or two function words alone between rewritten stretches is also left out, since it is often chance ("fight amain with warriors" against "fight against men with force"). S is their Sure links; P is Sure and Possible.
+For the Iliad we use Ugarit's grc-eng gold standard, sentences 0–147 (Il. 1.1–268). Its English is Perseus's Book 1 of Murray (`sources/perseus/tlg0012.tlg001.perseus-eng3.xml`), a light modernisation of the 1924 text that names no reviser; it is not Wyatt's 1999 revision. Every word of Ugarit's English matches it. The scored test uses cuts made with that English (`prep_perseus.py` → `ilp1a` … `ilp1f`), so the model aligns the same translation the annotators did: Greek 100%, English 99.8–100% covered. The `il1a` … `il1f` cuts carry the site's 1924 Murray; mapped onto them the gold covers only 56–79% of the English, so their scores leave out Murray's archaic words. S is their Sure links; P is Sure and Possible.
 
 For the Odyssey we use four separate annotators' alignments of Od. 1.1–50 against Murray's 1919 English, our own text. S is the links at least three of the four made; P is the links any of them made.
 
@@ -86,6 +86,6 @@ Homer. *The Iliad*. Translated by A. T. Murray. 2 vols. Loeb Classical Library. 
 
 Homer. *The Odyssey*. Translated by A. T. Murray. 2 vols. Loeb Classical Library. London: William Heinemann; New York: G. P. Putnam's Sons, 1919.
 
-Homer. *Iliad*. Translated by A. T. Murray, revised by William F. Wyatt. 2 vols. Loeb Classical Library 170–71. Cambridge, MA: Harvard University Press, 1999. Ugarit's Iliad English. We use it only to match words; none of its words are stored here.
+Homer. *Iliad*, Book 1. Translated by A. T. Murray (1924), in the modernised form of the Perseus Digital Library's `tlg0012.tlg001.perseus-eng3.xml` (CC BY-SA). Ugarit's Iliad English and the English of the `ilp` cuts.
 
 Prompt v7, the construction table and the checker: the Plato pilot, plato-reader branch `claude/aligner-guide-1797349471`, `docs/mockups/2026-12-12-word-hover-pilot/`.
