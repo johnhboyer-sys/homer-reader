@@ -46,3 +46,18 @@ Literal alone, pooled: Opus 0.079, Sonnet 0.100. All three lists: Opus 0.067, So
 - The aligners' reports added to the list above: tmesis on every cut, with three different treatments; the article as relative; epic τε, ἤτοι, ἦ, Homeric μέν = μήν; epic κε with the subjunctive or future; directional -δε split off as its own token; πόδας ὠκύς and εὐρὺ κρείων as one English word; ὦ πόποι rendered "Comrades"; Murray's clefts; and a checker bug (the o-english check strips accents, so ᾧ and ὤ are flagged as vocative ὦ).
 
 Files: `out7-<cut>-claude-{opus,sonnet}-5-5.json`.
+
+## The Parrish test: all of Od. 5 in Parrish's English
+
+The cuts `od5a`–`od5j` give the aligner Parrish's literal English and the Perseus grc2 Greek she aligned, and score against her hand alignment (Perseus, Beyond Translation). Her repository states no licence, so the cuts, her gold and the runs on them are local only; this table is our own numbers. Same blind brief; the prompt names Parrish as translator. Twenty runs, pooled over 4,399 of her records.
+
+| | Opus | Sonnet |
+|---|---|---|
+| Literal + Loose, raw | 0.150 | 0.154 |
+| Literal + Loose, her unlinked English left out | **0.064** | **0.069** |
+| per cut, adjusted | 0.045–0.079 | 0.053–0.097 |
+
+- Raw precision is 0.79 for both. Parrish leaves "the", "he", "a", "his" and the like unlinked on purpose (about a fifth of her English); v7 links them by rule, so every such link counts as a wrong one. The adjusted rows drop the run's links to those words and keep everything else.
+- Adjusted, both models land where they did on the Iliad (Opus 0.051, Sonnet 0.061), on a different translator, a different book and a different annotator.
+- Recall is 0.92 (Opus) and 0.91 (Sonnet); the rest is mostly particles and epic τε that v7 leaves without English where Parrish links them.
+- The reports repeat the Iliad list (tmesis, the article as pronoun, epic τε and κε, the checker's ὤ/ᾧ bug) and add: iterative -σκ-, the infinitive as imperative, verbless clauses, δῖα θεάων, αὐτὰρ ὁ "as for him", and two words rendered by one English compound (πατρίδα γαῖαν "fatherland").
