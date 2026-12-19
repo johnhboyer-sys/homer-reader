@@ -1,2 +1,5 @@
 prompts/
 scratch-*/
+# Ugarit manual-alignments states no licence; local only until John rules
+ugarit-od1a.json
+ugarit-od-annotators.json
