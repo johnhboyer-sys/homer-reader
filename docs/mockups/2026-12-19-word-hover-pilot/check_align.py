@@ -1,6 +1,8 @@
 """Check an aligner's output against the rules a program can test (guide Step 3).
-Copied unchanged from the Plato pilot (plato-reader docs/mockups/2026-12-12-word-hover-pilot/),
-except for these usage lines. The ἆρα and ὦ checks are Plato's rulings; see README.md.
+Copied from the Plato pilot (plato-reader docs/mockups/2026-12-12-word-hover-pilot/), changed only
+in these usage lines and in the ὦ test (2026-12-19, for Homer): o-english now looks at accents and
+breathings, so ᾧ 'to whom' and the cry ὤ, ὢ are no longer taken for the vocative ὦ, and ὦ in
+ὦ πόποι (a cry, not an address) may have English. The ἆρα and ὦ checks are Plato's rulings; see README.md.
 
     python3 -I check_align.py il1a out7-il1a-claude-opus-5-5.json
     python3 -I check_align.py od1a out7-od1a-claude-opus-5-5.json --quiet      # counts only
@@ -19,7 +21,8 @@ No model cost. Each flag is (code, where, message). Codes:
   phrase-split    a phrase takes part of a unit (it must group whole units)
   phrase-small    a phrase of one unit with no English of its own (it groups nothing)
   ara-english     ἆρα with English of its own (John 2026-12-15: a note, no English)
-  o-english       ὦ with English of its own (it goes with its vocative; Fowler has no "O")
+  o-english       ὦ with English of its own (it goes with its vocative; Fowler has no "O").
+                  Only ὦ itself: smooth breathing and circumflex, no iota subscript; not ὦ before πόποι
   note-greek-quoted   Greek inside quotes in a note (house style: Greek bare)
   note-smyth      a Smyth citation not written (Smyth N)
   note-tag        a note of three words or fewer (a bare tag, not a sentence)
@@ -37,6 +40,13 @@ GREEK = re.compile(r"[Ͱ-Ͽἀ-῿]")
 def bare(w):
     """Greek word without accents or breathings, lower case."""
     return "".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c)).lower()
+
+
+def is_o(w):
+    """The vocative particle ὦ (Ὦ): omega with smooth breathing and circumflex, nothing else.
+    Not ᾧ (relative, rough breathing and iota subscript), ὤ / ὢ (the cry), or ὧ."""
+    d = unicodedata.normalize("NFD", w)
+    return d[:1] in ("ω", "Ω") and sorted(d[1:]) == sorted("\u0313\u0342")
 
 
 def note_flags(where, why):
@@ -64,6 +74,8 @@ def check(cut, al):
     if not units:
         raise SystemExit("check_align: the alignment has no units; nothing examined")
     flags, gseen, eseen = [], {}, {}
+    order = [t for t, _ in cut["greek"]]
+    after = {t: bare(toks[order[i + 1]]) for i, t in enumerate(order[:-1])}  # the next token, bare
     for n, u in enumerate(units):
         where = "+".join(u["g"]) or f"unit {n}"
         for t in u["g"]:
@@ -91,7 +103,7 @@ def check(cut, al):
         if eng and len(u["g"]) == 1 and forms[0] == "αρα" and "\u0342" in unicodedata.normalize("NFD", toks.get(u["g"][0], "")):
             flags.append(("ara-english", where, "ἆρα has English"))
         own = u.get("lit", []) + u.get("loose", [])
-        if own and u["g"] and all(f == "ω" for f in forms):
+        if own and u["g"] and all(is_o(toks.get(t, "")) for t in u["g"]) and not any(after.get(t) == "ποποι" for t in u["g"]):
             flags.append(("o-english", where, "ὦ alone has English"))
         flags += note_flags(where, why)
     unit_of = {t: n for n, u in enumerate(units) for t in u["g"]}

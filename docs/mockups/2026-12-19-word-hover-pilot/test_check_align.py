@@ -1,5 +1,5 @@
 """Each check in check_align.py, shown failing on a made-up case first, then a clean case passing.
-Copied unchanged from the Plato pilot; the made-up ids ("1a1.0") are only labels.
+Copied from the Plato pilot, with the accent-aware ὦ cases added (2026-12-19); the made-up ids ("1a1.0") are only labels.
 
     python3 -I test_check_align.py
 """
@@ -74,6 +74,16 @@ for code, fn in cases.items():
 CUT2 = {"greek": CUT["greek"][:2] + [["1a1.2", "ἄρα"]] + CUT["greek"][3:], "words": CUT["words"]}
 al = broken(cases["ara-english"])
 assert "ara-english" not in codes(al, CUT2), "ἄρα with English must not be flagged"
+# o-english looks at accents (2026-12-19): ᾧ 'to whom' and the cry ὤ / ὢ may have English; so may ὦ in ὦ πόποι
+for form in ("ᾧ", "ὤ", "ὢ", "Ὤ"):
+    cut_o = {"greek": [["1a1.0", form]] + CUT["greek"][1:], "words": CUT["words"]}
+    assert "o-english" not in codes(broken(cases["o-english"]), cut_o), f"{form} with English must not be flagged"
+for form in ("ὦ", "Ὦ"):
+    cut_o = {"greek": [["1a1.0", form]] + CUT["greek"][1:], "words": CUT["words"]}
+    assert "o-english" in codes(broken(cases["o-english"]), cut_o), f"{form} alone with English must be flagged"
+CUT_POPOI = {"greek": [["1a1.0", "ὦ"], ["1a1.1", "πόποι"]] + CUT["greek"][2:], "words": CUT["words"]}
+assert "o-english" not in codes(broken(cases["o-english"]), CUT_POPOI), "ὦ in ὦ πόποι is a cry and may have English"
 assert raises({"units": [], "free": []}), "empty alignment must stop"
 assert raises(CLEAN, {"greek": [], "words": []}), "empty cut must stop"
-print(f"all {len(cases)} checks (and 3 two-level cases) fail on their broken case; the clean case passes; empty input stops")
+print(f"all {len(cases)} checks (and 3 two-level cases) fail on their broken case; the clean case passes; "
+      "ᾧ, ὤ, ὢ, Ὤ and ὦ πόποι are not flagged as vocative ὦ; empty input stops")
