@@ -124,6 +124,20 @@ Homer. *The Odyssey*. Edited by A. T. Murray. Perseus Digital Library, `tlg0012.
 
 All pass: every Greek token of each cut appears once; the cuts' token ids and forms are the live book file's tokens in order; the parts' English, joined, is Murray's text with nothing lost or doubled; the gold covers 100% of each cut's Greek tokens and names only the cut's ids and word numbers; a planted perfect output (the sure links as units) scores AER 0 and one planted wrong link raises it; each prompt names every token id and word.
 
+## Reference tools
+
+`lex.py` and `gram.py` are for aligners working a hard case. `python3 -I lex.py il1a 1.1.0` prints the token's word in Cunliffe, then Autenrieth, then the LSJ, and marks each sense that cites this line. `--short` keeps only the sense headings and the citing senses. `python3 -I gram.py monro 176`, `gram.py smyth 1099` and `gram.py search <words>` read Monro and Smyth. Each tool stops with an error naming the file when a source is missing. The docstrings give the details.
+
+The sources stay outside git, in `/home/user/homer-refs/` or the folder named by `$HOMER_REFS`.
+
+- Cunliffe, *A Lexicon of the Homeric Dialect* (1924), is the repo's own copy, `sources/cunliffe/`. Provenance is in `sources/INVENTORY.md`.
+- Autenrieth, *A Homeric Dictionary*, tr. Keep (New York: Harper, 1891), is `autenrieth/autenrieth.xml`. It is the Perseus TEI (text 1999.04.0073, 9,824 entries), taken on 2026-12-19 from https://raw.githubusercontent.com/gregorycrane/Homerica/d71ed43cc912d3e053cbb0dd6341f798ea058378/autenrieth.xml. The book is public domain in the US. The encoding is Perseus's, CC BY-SA. The Homerica repository states no licence of its own.
+- The LSJ is `diogenes/grc.lsj.xml`, the Perseus LSJ (CC BY-SA) as shipped in Diogenes 4.7.2 (GPL). It was fetched on 2026-12-19 by `python -m homer_pipeline.inputs fetch` from https://github.com/pjheslin/diogenes/releases/download/4.7.2/diogenes-mac-arm64-4.7.2.zip, and it matches the pipeline's pinned hash. The same fetch brought `greek-analyses.txt`, which the tools do not read. `lex.py` writes an index of the LSJ beside it on first use.
+- The parse table is `reader/iliad-analyses.json` and `reader/odyssey-analyses.json`, the reader's own files, taken on 2026-12-19 from https://homer-data.johnhboyer.com/iliad/analyses.json and `/odyssey/analyses.json`. It gives each form its lemma and its LSJ and Cunliffe keys.
+- Monro, *A Grammar of the Homeric Dialect*, 2nd ed. (Oxford, 1891), and Smyth, *A Greek Grammar for Colleges* (1920), are the section files of the grammars repo, `grammars/data/monro/sections.jsonl` and `grammars/data/smyth/sections.jsonl`. The repo is github.com/johnhboyer-sys/grammars, cloned on 2026-12-19 at commit b0b20e3d70683e1e245d74d1bd4d697c93d6b8f8. Monro's text is the Dickinson College Commentaries edition, CC BY-SA 4.0. Smyth's is the Perseus TEI, CC BY-SA. The Monro text drops some of the print's line references (§ 176 quotes its examples without them).
+
+No clean text was found for Seymour, *Introduction to the Language and Verse of Homer* (1885), or Pharr, *Homeric Greek* (1920). The archive.org copies (`homericlanguagev0000thom`, `homericgreekabo00phargoog`) have OCR in which the Greek is unreadable, and neither book is on Project Gutenberg or in Perseus.
+
 ## Sources
 
 Ugarit Iliad gold: Palladino, Chiara, Farnoosh Shamsian, Tariq Yousef, David J. Wright, Anise d'Orange Ferreira, and Michel Ferreira dos Reis. "Translation Alignment for Ancient Greek: Annotation Guidelines and Gold Standards." *Journal of Open Humanities Data* 9 (2023): 22. https://doi.org/10.5334/johd.131. Data: Palladino, Chiara, Farnoosh Shamsian, and Tariq Yousef. *Translation Alignment: Ancient Greek to English. Annotation Style Guide and Gold Standard*. Version 1.0. Zenodo, 2022. https://doi.org/10.5281/zenodo.7362097. CC BY-SA 4.0, from [UgaritAlignment/Alignment-Gold-Standards](https://github.com/UgaritAlignment/Alignment-Gold-Standards) (`grc-eng/grc-eng-goldstandards.json`).
