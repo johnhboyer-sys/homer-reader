@@ -3,3 +3,8 @@ scratch-*/
 # Ugarit manual-alignments states no licence; local only until John rules
 ugarit-od1a.json
 ugarit-od-annotators.json
+# Parrish and Crane's Odyssey 5 alignment (beyond-translation-site) states no licence; local only
+od5*.json
+parrish-*.json
+prompts/od5*.txt
+out7-od5*.json

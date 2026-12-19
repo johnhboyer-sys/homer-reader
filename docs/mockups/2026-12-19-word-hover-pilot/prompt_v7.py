@@ -29,7 +29,8 @@ sys.path.insert(0, str(HERE))
 from table import index  # noqa: E402
 
 CUTS = ["il1a", "il1b", "il1c", "il1d", "il1e", "il1f", "od1a",
-        "ilp1a", "ilp1b", "ilp1c", "ilp1d", "ilp1e", "ilp1f"]
+        "ilp1a", "ilp1b", "ilp1c", "ilp1d", "ilp1e", "ilp1f",
+        "od5a", "od5b", "od5c", "od5d", "od5e", "od5f", "od5g", "od5h", "od5i", "od5j"]
 
 PLATO_V7 = """You are aligning Plato's Greek with one English translation, for a bilingual reader, many of whom have no Greek. When a reader points at a Greek word, the page shows the English that renders it and the phrase it belongs to; when they point at an English word, the Greek behind it. The marks must not lead a reader without Greek to think a Greek word means more, or other, than it does.
 
@@ -85,7 +86,12 @@ def data(d, title):
 
 def prompt(d, title):
     """As Plato's prompt_v7.prompt(d, title, tools=False) builds it."""
-    return INSTRUCTIONS + "\n\n<construction_table>\n" + index() + "\n</construction_table>" + data(d, title)
+    ins = INSTRUCTIONS
+    if not d.get("translator", "").startswith("A. T. Murray"):
+        # The Parrish cuts: name the translator the English really is.
+        ins = ins.replace("one English translation, A. T. Murray's,",
+                          "one English translation, Amelia Parrish's literal one (Perseus, Beyond Translation),")
+    return ins + "\n\n<construction_table>\n" + index() + "\n</construction_table>" + data(d, title)
 
 
 if __name__ == "__main__":

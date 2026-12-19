@@ -72,6 +72,54 @@ The human ceiling on the Odyssey, as AER between annotators (each pair, one take
 
 Each annotator against the other three (S = links two of the three made, P = links any made): 28447 0.114, 28466 0.146, 28451 0.081, 28458 0.098. These are the numbers to set a model's AER against.
 
+## Parrish Odyssey 5 test
+
+This test scores an aligner against a second human alignment: Amelia Parrish and Gregory Crane's word alignment of all of Odyssey 5, made for Perseus's Beyond Translation site. The aligner gets Parrish's English and the Greek Parrish aligned it to, so it is a test of aligning skill, not of our site's text. Parrish's English is a literal translation, one English line for each Greek line. Her Greek is Perseus's `tlg0012.tlg002.perseus-grc2` (Murray's 1919 text), which is also `sources/perseus/tlg0012.tlg002.perseus-grc2.xml` here.
+
+The alignment was made by hand. The source document (`backend/data/raw/homer-parrish/od-5-content.xml`, headed "A.T. Murray edit") puts each English word or phrase before the Greek she typed in brackets, `[0]` for English with no Greek, and about 500 brackets carry a parse note ("3rd sg imperf ind mp: ὤρνυθ᾽").
+
+None of these files is committed. The beyond-translation-site repository states no licence, so the cuts, the gold and the prompts made from them stay on this machine (`.gitignore`). The scripts are committed.
+
+- `prep_parrish.py` writes `od5a.json` … `od5j.json`. Token ids are `5.<line>.<k>`. Scaife-viewer numbers each line's tokens by splitting its text on spaces (`t1`, `t2` …), and our `k` is that number less one. Each part ends at a Greek line ending in `.`, `;` or `·` and holds at most 370 Greek tokens.
+- `parrish_gold.py` writes `parrish-od5a.json` … in the format of `ugarit-<cut>.json`. Parrish's links have no Sure or Possible, so S and P are the same.
+- `score_parrish.py` is `score_links.py` reading `parrish-<cut>.json`.
+
+```
+python3 -I prep_parrish.py <beyond-translation-site> ../../../sources/perseus/tlg0012.tlg002.perseus-grc2.xml [odyssey book-05.json]
+python3 -I parrish_gold.py <beyond-translation-site>
+python3 -I score_parrish.py od5a <run.json> ...
+```
+
+The gold covers every Greek token and every English word, because they are the texts Parrish aligned. Of the 4,399 records, 3,348 link English to Greek and 1,051 mark English she left unlinked. A Greek token she linked to nothing counts as a word with no English, so a model that links it loses precision.
+
+| cut | lines | Greek tokens | Greek unlinked | English words | English unlinked | links |
+|---|---|---|---|---|---|---|
+| od5a | Od. 5.1–49 | 365 | 15 (4.1%) | 607 | 124 (20.4%) | 506 |
+| od5b | Od. 5.50–102 | 366 | 26 (7.1%) | 627 | 127 (20.3%) | 516 |
+| od5c | Od. 5.103–153 | 366 | 9 (2.5%) | 658 | 112 (17.0%) | 568 |
+| od5d | Od. 5.154–200 | 358 | 24 (6.7%) | 603 | 110 (18.2%) | 515 |
+| od5e | Od. 5.201–251 | 370 | 31 (8.4%) | 642 | 112 (17.4%) | 555 |
+| od5f | Od. 5.252–299 | 352 | 30 (8.5%) | 607 | 127 (20.9%) | 502 |
+| od5g | Od. 5.300–350 | 370 | 24 (6.5%) | 672 | 141 (21.0%) | 543 |
+| od5h | Od. 5.351–399 | 359 | 28 (7.8%) | 604 | 127 (21.0%) | 502 |
+| od5i | Od. 5.400–449 | 367 | 23 (6.3%) | 623 | 129 (20.7%) | 509 |
+| od5j | Od. 5.450–493 | 350 | 32 (9.1%) | 557 | 111 (19.9%) | 462 |
+| all | Od. 5.1–493 | 3623 | 242 (6.7%) | 6200 | 1220 (19.7%) | 5178 |
+
+Parrish leaves unlinked most English that spells out a Greek form: the 328, he 121, a 83, his 58, I 49, of 45, it 44. Prompt v7 calls such English Literal and links it, so on this gold a v7 run loses precision there by design. The unlinked Greek is mostly particles: δʼ 53, τʼ 22, δέ/δὲ 31, δή/δὴ 23, καί 12, ἄρα/ἄρʼ 15. She links 53 Greek tokens in two records, where the English splits them (οὐδʼ at 5.43 is "and" in one and "did not" in the other).
+
+Perseus's Greek and our live book file differ at one token. At Od. 5.312 Perseus has νῦν δέ λευγαλέῳ, without με; the site has νῦν δέ με λευγαλέῳ. Parrish's "for me" there is unlinked, which shows she aligned Perseus's text. The cuts keep Perseus's.
+
+Checks, all passing: each cut's Greek is Perseus's tokens in order, each once, and the parts together are all of Book 5; the parts' English, joined, is all of Parrish's; a planted output with one unit per Parrish record scores AER 0 on every cut, and one added wrong link raises it; `check_align.py` runs on it.
+
+Sources:
+
+Parrish, Amelia, and Gregory Crane. "Odyssey Word Alignment" (Odyssey 5) and "Towards a grammatically literal translation of the Odyssey, starting with Odyssey 5" (`tlg0012.tlg002.parrish-eng1`). *Beyond Translation*. Perseus Digital Library. Data from [scaife-viewer/beyond-translation-site](https://github.com/scaife-viewer/beyond-translation-site), commit 5481e95, 2025-03-04: `backend/data/annotations/text-alignments/odyssey-word-alignment-parrish-998078bc3bab42978b47fa8e8b852cae.json`, `backend/data/library/tlg0012/tlg002/tlg0012.tlg002.parrish-eng1.txt`, `backend/data/raw/homer-parrish/od-5-content.xml`. The repository states no licence.
+
+Token numbering: `Token.tokenize` in `atlas/scaife_viewer/atlas/models.py`, [scaife-viewer/backend](https://github.com/scaife-viewer/backend), commit 3328a96, 2026-04-16.
+
+Homer. *The Odyssey*. Edited by A. T. Murray. Perseus Digital Library, `tlg0012.tlg002.perseus-grc2` ([PerseusDL/canonical-greekLit](https://github.com/PerseusDL/canonical-greekLit)), from Homer, *The Odyssey*, translated by A. T. Murray, Loeb Classical Library (London: William Heinemann; New York: G. P. Putnam's Sons, 1919).
+
 ## Checks (`verify.py`)
 
 All pass: every Greek token of each cut appears once; the cuts' token ids and forms are the live book file's tokens in order; the parts' English, joined, is Murray's text with nothing lost or doubled; the gold covers 100% of each cut's Greek tokens and names only the cut's ids and word numbers; a planted perfect output (the sure links as units) scores AER 0 and one planted wrong link raises it; each prompt names every token id and word.
