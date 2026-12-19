@@ -10,7 +10,7 @@ v7 as ported from the Plato pilot, with only the Plato framing changed. The Apol
 | Od. 1.1–50, Sonnet | 0.964 / 0.828 / 0.103 | 0.940 / 0.963 / **0.050** |
 
 - Human ceiling on Od. 1.1–50: each Ugarit annotator against the other three scores 0.081–0.146. The models are scored against all four, which is a little easier, so read this as "as good as the annotators", not better.
-- The Iliad gold reaches only 79% of Murray's English in Il. 1.1–52. Ugarit used Wyatt's 1999 revision, so Murray's archaic words ("thou", "spake") are not scored.
+- The Iliad gold reaches only 79% of Murray's English in Il. 1.1–52. Ugarit used Perseus's Book 1 of Murray, a light modernisation of the 1924 text (not Wyatt, as first written here), so Murray's archaic words ("thou", "spake") are not scored. The scored Iliad test is the next section.
 - Plato's Crito under v7 scored 0.148 (Opus) and 0.143 (Sonnet).
 - Opus and Sonnet give a token the same Literal English on 90% of tokens (Iliad) and 87% (Odyssey). They give the same English in all three lists on 87% and 82%.
 - All four outputs pass `check_align.py` with 0 flags.
@@ -23,5 +23,26 @@ v7 as ported from the Plato pilot, with only the Plato framing changed. The Apol
 - Optative of wish: Sonnet marked δοῖεν Literal and λύσαιτε Loose.
 - "sing thou thereof" (Il. 1.6): Supplied under ἐξ οὗ (Opus), or free (Sonnet).
 - New phrase kinds the models made up: tmesis, μέν … ἀλλά / αὐτάρ, μή … οὐ, an adverb with its genitive (τηλόθι πάτρης).
+
+## The scored Iliad test: Il. 1.1–268 in Perseus's English
+
+The cuts `ilp1a`–`ilp1f` give the aligner the same English Ugarit's annotators aligned (Perseus's Book 1 of Murray), so the gold covers 99.8–100% of it. Same blind brief, one run per model per cut. AER on Literal + Loose; lower is better.
+
+| lines | Opus | Sonnet |
+|---|---|---|
+| Il. 1.1–52 | 0.027 | 0.036 |
+| Il. 1.53–100 | 0.073 | 0.089 |
+| Il. 1.101–147 | 0.048 | 0.048 |
+| Il. 1.148–192 | 0.052 | 0.075 |
+| Il. 1.193–232 | 0.061 | 0.066 |
+| Il. 1.233–268 | 0.050 | 0.051 |
+| **all, pooled** | **0.051** (prec 0.932, rec 0.968) | **0.061** (prec 0.921, rec 0.960) |
+
+Literal alone, pooled: Opus 0.079, Sonnet 0.100. All three lists: Opus 0.067, Sonnet 0.075.
+
+- Every run is under the Ugarit annotators' range against each other (0.081–0.146), with the same caveat as above.
+- Opus is level with Sonnet or ahead on every cut.
+- The Opus runs on the site's 1924 Murray (`il1b`–`il1f`, gold covering only part of the English) scored 0.038–0.069; they are background, not the test.
+- The aligners' reports added to the list above: tmesis on every cut, with three different treatments; the article as relative; epic τε, ἤτοι, ἦ, Homeric μέν = μήν; epic κε with the subjunctive or future; directional -δε split off as its own token; πόδας ὠκύς and εὐρὺ κρείων as one English word; ὦ πόποι rendered "Comrades"; Murray's clefts; and a checker bug (the o-english check strips accents, so ᾧ and ὤ are flagged as vocative ὦ).
 
 Files: `out7-<cut>-claude-{opus,sonnet}-5-5.json`.
