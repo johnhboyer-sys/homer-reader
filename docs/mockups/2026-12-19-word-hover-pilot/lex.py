@@ -5,6 +5,8 @@ cites the passage being aligned.
     python3 -I lex.py od1a 1.8.2 --short    # sense headings plus the senses that cite this line
     python3 -I lex.py μῆνις Il.1.1          # a headword (Unicode) and a passage
     python3 -I lex.py μῆνις                 # a headword alone
+    python3 -I lex.py 1.1.0 il1a            # either order; also Il.1.1 μῆνις
+    python3 -I lex.py od5j δύσετʼ           # a form of the cut: looked up as its token
 
 Order: Cunliffe, A Lexicon of the Homeric Dialect (1924); Autenrieth, A Homeric Dictionary
 (1891 tr.); LSJ. Each sense that cites the passage is marked "<-- cites this passage".
@@ -17,7 +19,13 @@ Sources (see README.md, "Reference tools"). $HOMER_REFS, default /home/user/home
   reader/<work>-analyses.json     the reader's own parse table (form -> lemma, LSJ and Cunliffe keys)
 Cunliffe is in the repo: sources/cunliffe/cunliffe-{1-lex,2-hompers}.jsonl.
 Token keys come from $UGARIT (default /home/user/ugarit)/<work>-<book>.json; failing that,
-from the cut's own Greek.
+from the cut's own Greek. A cut is any name in prompt_v7.CUTS (read when this runs) that has a <cut>.json here.
+
+Beyond the parse table's own keys, Cunliffe is searched for: the elided vowel of the surface form
+restored (δύσετʼ -> δύσετο, πρόφρασσʼ -> πρόφρασσα); the Ionic -η of an Attic -α lemma (σχεδία -> σχεδίη);
+entries that give the lemma as a second headword (δύνω δύω); and, failing all of these, an entry that
+names the form in its head (πρόφρασσα under πρόφρων). When several Cunliffe entries share the lemma's
+spelling and the parse is a verb, only the entries that read as verbs are shown, and the others are named.
 """
 import html, json, os, re, sys, unicodedata
 from pathlib import Path
@@ -109,12 +117,30 @@ def bare(key):
     return re.sub(r"[/\\=_^*\d]", "", key)
 
 
+USAGE = "usage: lex.py <cut> <token id> [--short] (either order) | lex.py <cut> <form> | lex.py <headword> [Il.1.1] (either order)"
+
+
+def cuts():
+    """The cut names prompt_v7 knows, read when this runs (new cuts need no edit here)."""
+    sys.path.insert(0, str(HERE))
+    try:
+        import prompt_v7
+        return list(prompt_v7.CUTS)
+    except Exception:
+        return []
+
+
+def is_cut(name):
+    if name in cuts():
+        return True
+    return bool(re.fullmatch(r"(il|od)[a-z]?\d+[a-z]?", name)) and (HERE / f"{name}.json").is_file()
+
+
 # ---------- the token ----------
 def token(cut, tid):
-    m = re.match(r"(il|od)[pq]?\d", cut)
-    if not m:
-        sys.exit(f"lex.py: cut '{cut}' is not il…/od…")
-    work = m.group(1)
+    if not is_cut(cut) or cut[:2] not in WORKS:
+        sys.exit(f"lex.py: '{cut}' is not a cut (prompt_v7.CUTS)\n{USAGE}")
+    work = cut[:2]
     cutfile = HERE / f"{cut}.json"
     need(cutfile)
     greek = dict(json.loads(cutfile.read_text())["greek"])
@@ -397,21 +423,91 @@ def _lsj_heading(body, room=120):
     return (h[:room] + "…") if len(h) > room else h
 
 
+# ---------- Cunliffe candidates beyond the parse table's keys ----------
+_GREEKWORD = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]+$")
+_VERB_ENTRY = re.compile(r"\b(?:aor|fut|pf|plupf|impf|infin|pple|pres|subj|opt|iterative)\.", re.I)
+_VERB_PARSE = re.compile(r"\b(?:ind|subj|opt|imperat|inf|part)\b")
+
+
+def ungreek(w):
+    """Unicode Greek without accents or breathings, lower case, final sigma as sigma."""
+    d = "".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c))
+    return d.lower().replace("ς", "σ")
+
+
+def cunliffe_aliases(cidx):
+    """bare key -> Cunliffe keys whose entry gives it as a second headword ("δύνω δύω 3 sing. …").
+    Only a Greek word straight after the headword, of three letters or more, with no comma after it
+    (that is a genitive: "ἅλς ἁλός, ἡ"), in a full entry, not a one-line form note."""
+    out = {}
+    for k, es in cidx.items():
+        for e in es:
+            words = e["definition"].split()
+            w = words[1] if len(words) > 2 else ""
+            if _GREEKWORD.match(w) and len(ungreek(w)) >= 3 and len(e["definition"]) >= 200:  # not a form note ("εἶς εἰς 2 sing. …")
+                out.setdefault(bare(u2b(w)), set()).add(k)
+    return out
+
+
+def ionic(key):
+    """The Ionic spelling of an Attic lemma in -α, -ας (σχεδία -> σχεδίη, νεανίας -> νεηνίης is not tried)."""
+    b = bare(key)
+    if b.endswith("as"):
+        return {b[:-2] + "hs"}
+    if b.endswith("a"):
+        return {b[:-1] + "h"}
+    return set()
+
+
+def cunliffe_keys(an, cidx, by_bare):
+    """Cunliffe keys for the parse's analyses: their own keys, else the lemma or its Ionic form by spelling."""
+    keys = []
+    for x in an:
+        if x["cunliffe"]:
+            keys += x["cunliffe"]
+            continue
+        lem = x["lemma"].lstrip("*")
+        for b in {bare(lem)} | ionic(lem):
+            keys += by_bare.get(b, [])
+    return list(dict.fromkeys(keys))
+
+
+def is_verb_entry(e):
+    return bool(_VERB_ENTRY.search(e["definition"][:300]))
+
+
 # ---------- driver ----------
-def lookup(cands, surface_keys, passage, short):
-    """cands: Cunliffe/LSJ/Autenrieth keys from the parse; surface_keys: keys of the form itself."""
+def lookup(cands, surface_keys, passage, short, verbal=None):
+    """cands: Cunliffe/LSJ/Autenrieth keys from the parse; surface_keys: keys of the form itself.
+    verbal: True when every analysis is a verb form (then Cunliffe entries spelt alike that are not verbs are left out)."""
     pred = cites_here(*passage) if passage else None
     cidx, aidx, lidx = cunliffe_index(), autenrieth_index(), lsj_index()
     c_keys = list(dict.fromkeys(cands["cunliffe"]))
+    aliases = cunliffe_aliases(cidx)
+    c_keys += [k for c in list(c_keys) for k in sorted(aliases.get(bare(c), ())) if k not in c_keys]
     extra_c = [k for k in cidx if k not in c_keys and bare(k) in surface_keys]
+    entries = [(k, e) for k in c_keys + extra_c for e in cidx.get(k, [])]
     print("--- Cunliffe")
+    if verbal and len({k for k, _ in entries}) > 1:
+        keep = [(k, e) for k, e in entries if is_verb_entry(e) or k in extra_c]
+        if keep and len(keep) < len(entries):
+            gone = [e["definition"][:60] for k, e in entries if (k, e) not in keep]
+            print("(the parse is a verb; left out the entries spelt alike: " + " | ".join(gone) + ")")
+            entries = keep
+    if not entries:  # last resort, for an elided form: an entry that names it restored in its head (πρόφρασσα under πρόφρων)
+        want = {ungreek(b2u(v)) for v in surface_keys if v[:-1] in surface_keys and len(v) >= 5}  # elided forms only
+        for k, es in cidx.items():
+            for e in es:
+                head = re.split(r"\b(?:Il|Od)\.", e["definition"], maxsplit=1)[0]
+                if want & {ungreek(w.strip(".,;:()[]")) for w in head.split()[1:]}:
+                    entries.append((k, e))
+                    extra_c.append(k)
     shown = 0
-    for k in c_keys + extra_c:
-        for e in cidx.get(k, []):
-            if k in extra_c:
-                print("(headword matching the surface form)")
-            show_cunliffe(e, pred, short)
-            shown += 1
+    for k, e in entries:
+        if k in extra_c:
+            print("(headword matching the surface form)" if bare(k) in surface_keys else "(an entry that names the surface form in its head)")
+        show_cunliffe(e, pred, short)
+        shown += 1
     if not shown:
         print("Cunliffe: no entry for " + (", ".join(b2u(k) for k in c_keys) or "this word"))
     print("--- Autenrieth")
@@ -431,9 +527,13 @@ def lookup(cands, surface_keys, passage, short):
         print("Autenrieth: no entry")
     print("--- LSJ")
     l_keys = list(dict.fromkeys(cands["lsj"])) or [k for k in dict.fromkeys(cands["lemma"]) if k in lidx]
+    restored = {v for v in surface_keys if v[:-1] in surface_keys and len(v) >= 5}  # elided forms, vowel put back
+    extra_l = [k for k in lidx if k not in l_keys and bare(k) in restored] if restored else []
     shown = 0
-    for k in l_keys:
+    for k in l_keys + extra_l:
         for raw in lsj_entry(lidx, k):
+            if k in extra_l:
+                print("(headword matching the surface form)")
             show_lsj(k, raw, pred, short)
             shown += 1
     if not shown:
@@ -441,20 +541,61 @@ def lookup(cands, surface_keys, passage, short):
 
 
 def surface_variants(key):
+    """Bare keys the surface form may stand for: itself; with movable nu; with an elided vowel restored."""
+    elided = key.rstrip().endswith("'")
     b = bare(key).rstrip("'")
     out = {b}
     if b and b[-1] in "ei":
         out.add(b + "n")                     # movable nu: κε -> κεν
+    if elided and len(b) >= 3:               # not δʼ, τʼ, γʼ: too short to tell
+        out |= {b + v for v in "aeoi"}       # δύσετʼ -> δύσετο, πρόφρασσʼ -> πρόφρασσα
     return out
+
+
+TID = re.compile(r"\d+\.\d+\.\d+$")
+PASSAGE = re.compile(r"(Il|Od)\.?\s*(\d+)\.(\d+)$")
+
+
+def norm_form(w):
+    return unicodedata.normalize("NFC", w).replace("’", "ʼ").replace("'", "ʼ").replace("᾽", "ʼ")
+
+
+def parse_args(a):
+    """("token", cut, tid) | ("word", word, passage or None). Either order; a cut with a form finds its token.
+    Exits with the one-line usage on anything else."""
+    if len(a) == 2:
+        x, y = a
+        if is_cut(y) and not is_cut(x):
+            x, y = y, x
+        if is_cut(x) and TID.match(y):
+            return "token", x, y
+        if is_cut(x) and not PASSAGE.match(y):
+            f = HERE / f"{x}.json"
+            need(f)
+            hits = [t for t, g in json.loads(f.read_text())["greek"] if norm_form(g) == norm_form(y)]
+            if not hits:
+                sys.exit(f"lex.py: {x} has no token whose form is {y}\n{USAGE}")
+            if len(hits) > 1:
+                print(f"(form {y} is tokens {', '.join(hits)} of {x}; showing {hits[0]})")
+            return "token", x, hits[0]
+        if PASSAGE.match(x) and not PASSAGE.match(y):
+            x, y = y, x
+        if PASSAGE.match(y) and not is_cut(x) and not TID.match(x):
+            return "word", x, y
+    if len(a) == 1 and not is_cut(a[0]) and not TID.match(a[0]) and not PASSAGE.match(a[0]):
+        return "word", a[0], None
+    sys.exit(USAGE)
 
 
 def main(a):
     short = "--short" in a
     a = [x for x in a if x != "--short"]
-    if not a:
+    if not a or a[0] in ("-h", "--help"):
         sys.exit(__doc__)
+    mode, x, y = parse_args(a)
     need(*CUNLIFFE, AUT, LSJ)
-    if re.match(r"(il|od)[pq]?\d", a[0]) and len(a) == 2 and re.match(r"\d+\.\d+\.\d+$", a[1]):
+    if mode == "token":
+        a = [x, y]
         work, book, line, surface, key = token(*a)
         an = analyses(work, key, surface)
         print(f"=== {a[0]} {a[1]} {surface}  ({WORKS[work][1]} {book}.{line})  key {key}")
@@ -462,20 +603,23 @@ def main(a):
             print(f"parse: {b2u(x['lemma'].rstrip('0123456789'))} — {x['parse']}; {x['gloss']}")
         if not an:
             print("parse: none in the reader's table; looking up the form itself")
-        cands = {"cunliffe": [k for x in an for k in x["cunliffe"]], "lsj": [k for x in an for k in x["lsj"]],
+        cidx = cunliffe_index()
+        by_bare = {}
+        for k in cidx:
+            by_bare.setdefault(bare(k), []).append(k)
+        cands = {"cunliffe": cunliffe_keys(an, cidx, by_bare), "lsj": [k for x in an for k in x["lsj"]],
                  "lemma": [x["lemma"].lstrip("*") for x in an]}
         lemmas = {bare(k) for k in cands["cunliffe"] + cands["lemma"]}
         surf = {v for v in surface_variants(key) if v not in lemmas}
         if not an:
             cands = {"cunliffe": [], "lsj": [], "lemma": []}
-        lookup(cands, surf, (WORKS[work][1], book, line), short)
+        kinds = {bool(_VERB_PARSE.search(x["parse"])) for x in an}
+        lookup(cands, surf, (WORKS[work][1], book, line), short, verbal=kinds.pop() if len(kinds) == 1 else None)
         return
-    word = a[0]
+    word = x
     passage = None
-    if len(a) > 1:
-        m = re.match(r"(Il|Od)\.?\s*(\d+)\.(\d+)$", a[1])
-        if not m:
-            sys.exit(f"lex.py: passage '{a[1]}' should look like Il.1.1 or Od.1.8")
+    if y:
+        m = PASSAGE.match(y)
         passage = (m.group(1) + ".", int(m.group(2)), int(m.group(3)))
     k = u2b(word) if not word.isascii() else word
     print(f"=== {b2u(k)}" + (f"  (passage {passage[0]} {passage[1]}.{passage[2]})" if passage else ""))
