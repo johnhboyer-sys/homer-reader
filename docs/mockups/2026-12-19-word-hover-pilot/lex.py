@@ -23,9 +23,17 @@ from the cut's own Greek. A cut is any name in prompt_v7.CUTS (read when this ru
 
 Beyond the parse table's own keys, Cunliffe is searched for: the elided vowel of the surface form
 restored (δύσετʼ -> δύσετο, πρόφρασσʼ -> πρόφρασσα); the Ionic -η of an Attic -α lemma (σχεδία -> σχεδίη);
-entries that give the lemma as a second headword (δύνω δύω); and, failing all of these, an entry that
-names the form in its head (πρόφρασσα under πρόφρων). When several Cunliffe entries share the lemma's
-spelling and the parse is a verb, only the entries that read as verbs are shown, and the others are named.
+the epic or Ionic spelling LSJ's head names (Παιάν "Ep. Παιήων", ἔρομαι "Ion. and Ep. εἴρομαι");
+entries that give the lemma as a second headword (δύνω δύω, ἐΰ εὖ); failing all of these, an entry that
+names the form in its head (πρόφρασσα under πρόφρων); and last, headwords spelt one letter differently
+(ἄνωγα -> ἀνώγω), labelled so. A headword Cunliffe does not have as typed is read as a form in the
+reader's parse table (ἤ -> ἦ, ἠέ), then tried by the same routes.
+
+Every Cunliffe candidate is printed; none is left out as "spelt alike". A "candidates, best first" line
+lists them in this order: the entry that cites this passage; then a full entry before a "See X" stub;
+the form's own entry (its headword or second headword, or "ἀντίον as adv." inside ἀντίος); for a verb
+form, an entry that reads as a verb; a prefix entry (εὐ-) last; else the parse's order. A "See X" stub
+is followed one level (ἤτοι -> ἦ2). In --short, an entry with no numbered senses keeps its gloss.
 """
 import html, json, os, re, sys, unicodedata
 from pathlib import Path
@@ -267,11 +275,92 @@ def show_cunliffe(e, pred, short):
         if not body:
             continue
         tag = MARK if i in cited else ""
-        if short and i not in cited:
-            body = _heading(body)
+        if short and i not in cited and (senses or len(body) > 700):
+            g = 0 if senses else _gloss_at(body)  # no numbered senses: keep the gloss (χώομαι, χράω2), not the forms line alone
+            body = _heading(body) + (" … " + _heading(body[g:], 300) if g else "")
         print(f"  {lab + ' ' if lab != 'head' else ''}{body}{tag}")
     if pred and not hits:
         print("  (cites this passage, but its sense was not located)" if by_urn else "  (does not cite this passage)")
+
+
+_GLOSS = re.compile(r"(?:\([^()]*-\.?\)\s*)?(?<![\w.])(?:To [a-z]|(?!(?:Also|From|With|Except|Genit|Pple|Infin|Contr|Comp|Superl)\b)[A-Z][a-z]{3,}\b(?!\.))")
+
+
+def _gloss_at(body):
+    """Where the English gloss of an entry with no numbered senses starts: "(περι-) To be angry", "Skilfully"; 0 if not found."""
+    m = _GLOSS.search(body, 1)
+    return m.start() if m else 0
+
+
+def entry_cites(e, pred):
+    if not pred:
+        return False
+    text = e["definition"]
+    return bool(cunliffe_hits(text, cunliffe_senses(text), pred)) or \
+        any(pred(*_urn(c["data"]["urn"])) for c in e["citations"] if _urn(c["data"]["urn"]))
+
+
+def _acute(w):
+    """NFC, grave turned acute, elision mark and homonym digits dropped: for comparing a form with a headword."""
+    w = unicodedata.normalize("NFD", w).replace("\u0300", "\u0301")
+    return unicodedata.normalize("NFC", w).strip("†.,;:()[]ʼ’'").rstrip("0123456789")
+
+
+def heads_form(e, form):
+    """The entry is the form's own: the form is its headword or second headword (ἐπισταμένως; ἐΰ εὖ),
+    or the entry gives the form "as adv." (ἀντίος: "In neut. sing. ἀντίον as adv.")."""
+    if not form:
+        return False
+    f = _acute(form)
+    if f in [_acute(w) for w in e["definition"].split()[:2]]:
+        return True
+    d = unicodedata.normalize("NFC", unicodedata.normalize("NFD", e["definition"]).replace("\u0300", "\u0301"))
+    return bool(re.search(r"(?<![\u0370-\u03ff\u1f00-\u1fff])" + re.escape(f) + r" as adv", d))
+
+
+def one_edit(a, b):
+    """a and b differ by one letter added, dropped or changed."""
+    if len(a) > len(b):
+        a, b = b, a
+    if len(b) - len(a) > 1 or a == b:
+        return False
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    return a[i + (len(a) == len(b)):] == b[i + 1:]
+
+
+def near_keys(word, by_bare):
+    """Cunliffe keys spelt one letter away from a bare key of five letters or more (ἀπεῖπον -> ἀποεῖπον, ἄνωγα -> ἀνώγω)."""
+    if len(word) < 5:
+        return []
+    near = [b for b in by_bare if one_edit(b, word)]
+    near.sort(key=lambda b: len(b) == len(word))  # a letter added or dropped before a letter changed
+    return [k for b in near for k in by_bare[b]]
+
+
+_SEE = re.compile(r"\bSee\s+([\u0370-\u03ff\u1f00-\u1fff]+)(\d?)")
+
+
+def is_stub(e):
+    d = e["definition"].strip()
+    return len(d) <= 80 and bool(_SEE.search(d))
+
+
+def see_target(e, cidx, by_bare):
+    """The entries a cross-reference stub points to ("ἤτοι See ἦ2." -> ἦ2; "ἠΰς See ἐΰς."). One level only."""
+    d = e["definition"].strip()
+    m = _SEE.search(d) if is_stub(e) else None
+    if not m:
+        return []
+    word, num = _acute(m.group(1)), m.group(2)
+    out = []
+    for k in by_bare.get(bare(u2b(m.group(1))), []):
+        for t in cidx[k]:
+            hw = t["headword"].lstrip("†").rstrip(".")
+            if _acute(hw) == word and (not num or hw.endswith(num)) and t is not e:
+                out.append((k, t))
+    return out
 
 
 def _urn(u):
@@ -425,7 +514,7 @@ def _lsj_heading(body, room=120):
 
 # ---------- Cunliffe candidates beyond the parse table's keys ----------
 _GREEKWORD = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]+$")
-_VERB_ENTRY = re.compile(r"\b(?:aor|fut|pf|plupf|impf|infin|pple|pres|subj|opt|iterative)\.", re.I)
+_VERB_ENTRY = re.compile(r"\b(?:aor|fut|pf|plupf|impf|infin|pple|pres|subj|opt)\.|\biterative\b|\bTo [a-z]", re.I)
 _VERB_PARSE = re.compile(r"\b(?:ind|subj|opt|imperat|inf|part)\b")
 
 
@@ -435,16 +524,19 @@ def ungreek(w):
     return d.lower().replace("ς", "σ")
 
 
+ARTICLES = {"ὁ", "ἡ", "τό", "τά", "οἱ", "αἱ", "τώ"}
+
+
 def cunliffe_aliases(cidx):
-    """bare key -> Cunliffe keys whose entry gives it as a second headword ("δύνω δύω 3 sing. …").
-    Only a Greek word straight after the headword, of three letters or more, with no comma after it
-    (that is a genitive: "ἅλς ἁλός, ἡ"), in a full entry, not a one-line form note."""
+    """bare key -> Cunliffe keys whose entry gives it as a second headword ("δύνω δύω 3 sing. …", "ἐΰ εὖ").
+    Only a Greek word straight after the headword, of two letters or more and not an article (ἡ, τό: "ἄκοιτις ἡ"),
+    with no comma after it (that is a genitive: "ἅλς ἁλός, ἡ"), in a full entry, not a one-line form note."""
     out = {}
     for k, es in cidx.items():
         for e in es:
             words = e["definition"].split()
             w = words[1] if len(words) > 2 else ""
-            if _GREEKWORD.match(w) and len(ungreek(w)) >= 3 and len(e["definition"]) >= 200:  # not a form note ("εἶς εἰς 2 sing. …")
+            if _GREEKWORD.match(w) and len(ungreek(w)) >= 2 and w not in ARTICLES and len(e["definition"]) >= 200:  # not a form note ("εἶς εἰς 2 sing. …")
                 out.setdefault(bare(u2b(w)), set()).add(k)
     return out
 
@@ -459,16 +551,32 @@ def ionic(key):
     return set()
 
 
-def cunliffe_keys(an, cidx, by_bare):
-    """Cunliffe keys for the parse's analyses: their own keys, else the lemma or its Ionic form by spelling."""
+_EPIC = re.compile(r"\b(?:Ep|Ion|Hom)\.(?:\s+(?:and|or)\s+(?:Ep|Ion|Hom)\.)?(?:\s+also)?\s+([\u0370-\u03ff\u1f00-\u1fff\u0300-\u036f]{2,})")
+
+
+def lsj_epic(lidx, keys):
+    """Bare keys of the epic or Ionic spellings an LSJ entry's head names (Παιάν "Ep. Παιήων"; ἔρομαι "Ion. and Ep. εἴρομαι")."""
+    out = []
+    for k in keys:
+        for raw in lsj_entry(lidx, k):
+            head = lsj_plain(re.split(r"(?=<sense )", raw)[0])[:400]
+            out += [bare(u2b(w)) for w in _EPIC.findall(head)]
+    return list(dict.fromkeys(out))
+
+
+def cunliffe_keys(an, cidx, by_bare, lidx=None):
+    """Cunliffe keys for the parse's analyses: their own keys, else the lemma, its Ionic form, or the epic
+    spelling LSJ names for it, by spelling."""
     keys = []
     for x in an:
         if x["cunliffe"]:
             keys += x["cunliffe"]
             continue
         lem = x["lemma"].lstrip("*")
-        for b in {bare(lem)} | ionic(lem):
-            keys += by_bare.get(b, [])
+        found = [k for b in {bare(lem)} | ionic(lem) for k in by_bare.get(b, [])]
+        if not found and lidx is not None:
+            found = [k for b in lsj_epic(lidx, x["lsj"] or [lem]) for k in by_bare.get(b, [])]
+        keys += found
     return list(dict.fromkeys(keys))
 
 
@@ -477,57 +585,91 @@ def is_verb_entry(e):
 
 
 # ---------- driver ----------
-def lookup(cands, surface_keys, passage, short, verbal=None):
+def lookup(cands, surface_keys, passage, short, verbal=None, form=None, fallback=(), near=()):
     """cands: Cunliffe/LSJ/Autenrieth keys from the parse; surface_keys: keys of the form itself.
-    verbal: True when every analysis is a verb form (then Cunliffe entries spelt alike that are not verbs are left out)."""
+    verbal: True when every analysis is a verb form, False when none is; form: the surface form (Unicode).
+    These rank the Cunliffe entries, best first; no entry is left out. fallback: Cunliffe keys to try when nothing else is found; near: bare keys whose
+    one-letter neighbours are tried after that."""
     pred = cites_here(*passage) if passage else None
     cidx, aidx, lidx = cunliffe_index(), autenrieth_index(), lsj_index()
+    by_bare = {}
+    for k in cidx:
+        by_bare.setdefault(bare(k), []).append(k)
     c_keys = list(dict.fromkeys(cands["cunliffe"]))
     aliases = cunliffe_aliases(cidx)
     c_keys += [k for c in list(c_keys) for k in sorted(aliases.get(bare(c), ())) if k not in c_keys]
+    c_keys = list(dict.fromkeys(c_keys))
     extra_c = [k for k in cidx if k not in c_keys and bare(k) in surface_keys]
+    why = {k: "(headword matching the surface form)" for k in extra_c}
     entries = [(k, e) for k in c_keys + extra_c for e in cidx.get(k, [])]
     print("--- Cunliffe")
-    if verbal and len({k for k, _ in entries}) > 1:
-        keep = [(k, e) for k, e in entries if is_verb_entry(e) or k in extra_c]
-        if keep and len(keep) < len(entries):
-            gone = [e["definition"][:60] for k, e in entries if (k, e) not in keep]
-            print("(the parse is a verb; left out the entries spelt alike: " + " | ".join(gone) + ")")
-            entries = keep
     if not entries:  # last resort, for an elided form: an entry that names it restored in its head (πρόφρασσα under πρόφρων)
-        want = {ungreek(b2u(v)) for v in surface_keys if v[:-1] in surface_keys and len(v) >= 5}  # elided forms only
+        want = {ungreek(b2u(v)) for v in surface_keys if v[-1] in "aeoi" and v[:-1] in surface_keys and len(v) >= 5}  # elided forms only (not κε -> κεν)
         for k, es in cidx.items():
             for e in es:
                 head = re.split(r"\b(?:Il|Od)\.", e["definition"], maxsplit=1)[0]
                 if want & {ungreek(w.strip(".,;:()[]")) for w in head.split()[1:]}:
                     entries.append((k, e))
-                    extra_c.append(k)
-    shown = 0
+                    why[k] = "(an entry that names the surface form in its head)"
+    if not entries:  # the headword route: the parse table's keys for a headword, or LSJ's epic spelling
+        for k in dict.fromkeys(fallback):
+            for e in cidx.get(k, []):
+                entries.append((k, e))
+                why[k] = "(found from the headword: the reader's parse table or LSJ's epic spelling)"
+    if not entries:
+        for k in dict.fromkeys(k for w in near for k in near_keys(w, by_bare)):
+            for e in cidx[k]:
+                entries.append((k, e))
+                why[k] = "(spelt one letter differently: check it is the same word)"
+
+    def rank(item):
+        n, (k, e) = item
+        mismatch = verbal is True and not is_verb_entry(e)  # a verb form: entries that read as verbs first
+        return (not entry_cites(e, pred), is_stub(e), not heads_form(e, form), mismatch,
+                e["headword"].endswith("-") and not (form or "").endswith("-"), n)
+    ranked = sorted(enumerate(entries), key=rank)
+    entries = [x for _, x in ranked]
+    demoted = {id(e) for (n, (k, e)) in ranked if rank((n, (k, e)))[2]}
+    if len(entries) > 1:
+        print("candidates, best first: " + ", ".join(
+            e["headword"] + (" (cites this passage)" if entry_cites(e, pred) else "") for _, e in entries))
+    shown, seen = 0, {id(e) for _, e in entries}
     for k, e in entries:
-        if k in extra_c:
-            print("(headword matching the surface form)" if bare(k) in surface_keys else "(an entry that names the surface form in its head)")
+        if k in why:
+            print(why[k])
         show_cunliffe(e, pred, short)
         shown += 1
+        if id(e) in demoted:
+            continue
+        for tk, t in see_target(e, cidx, by_bare):
+            if id(t) not in seen:
+                seen.add(id(t))
+                print(f"(followed from {e['headword']}: {e['definition'].strip()})")
+                show_cunliffe(t, pred, short)
     if not shown:
         print("Cunliffe: no entry for " + (", ".join(b2u(k) for k in c_keys) or "this word"))
     print("--- Autenrieth")
     keys = list(dict.fromkeys(k.rstrip("0123456789") for k in cands["cunliffe"] + cands["lemma"] + cands["lsj"]))
     want = [nm for k in keys for nm in (["=" + k] if "=" + k in aidx else [bare(k)])]
-    seen, shown = set(), 0
+    seen, found = set(), []
     for nm in want + sorted(surface_keys):
         for key, body in aidx.get(nm, []):
-            if key in seen:
-                continue
-            seen.add(key)
-            if nm not in want:
-                print("(headword matching the surface form)")
-            show_autenrieth(key, body, pred, short)
-            shown += 1
+            if key not in seen:
+                seen.add(key)
+                found.append((key, body, nm not in want))
+    # best first: the entry that cites this passage, then the form's own headword (ἀντίον), then the parse's order
+    found.sort(key=lambda x: (not aut_text(x[1], pred)[1], not (x[2] or _acute(b2u(x[0])) == _acute(form or ""))))
+    shown = 0
+    for key, body, surface in found:
+        if surface:
+            print("(headword matching the surface form)")
+        show_autenrieth(key, body, pred, short)
+        shown += 1
     if not shown:
         print("Autenrieth: no entry")
     print("--- LSJ")
     l_keys = list(dict.fromkeys(cands["lsj"])) or [k for k in dict.fromkeys(cands["lemma"]) if k in lidx]
-    restored = {v for v in surface_keys if v[:-1] in surface_keys and len(v) >= 5}  # elided forms, vowel put back
+    restored = {v for v in surface_keys if v[-1] in "aeoi" and v[:-1] in surface_keys and len(v) >= 5}  # elided forms, vowel put back
     extra_l = [k for k in lidx if k not in l_keys and bare(k) in restored] if restored else []
     shown = 0
     for k in l_keys + extra_l:
@@ -607,14 +749,16 @@ def main(a):
         by_bare = {}
         for k in cidx:
             by_bare.setdefault(bare(k), []).append(k)
-        cands = {"cunliffe": cunliffe_keys(an, cidx, by_bare), "lsj": [k for x in an for k in x["lsj"]],
+        lidx = lsj_index()
+        cands = {"cunliffe": cunliffe_keys(an, cidx, by_bare, lidx), "lsj": [k for x in an for k in x["lsj"]],
                  "lemma": [x["lemma"].lstrip("*") for x in an]}
         lemmas = {bare(k) for k in cands["cunliffe"] + cands["lemma"]}
         surf = {v for v in surface_variants(key) if v not in lemmas}
         if not an:
             cands = {"cunliffe": [], "lsj": [], "lemma": []}
         kinds = {bool(_VERB_PARSE.search(x["parse"])) for x in an}
-        lookup(cands, surf, (WORKS[work][1], book, line), short, verbal=kinds.pop() if len(kinds) == 1 else None)
+        lookup(cands, surf, (WORKS[work][1], book, line), short, verbal=kinds.pop() if len(kinds) == 1 else None,
+               form=surface, near=[bare(k) for k in cands["lemma"]])
         return
     word = x
     passage = None
@@ -623,7 +767,27 @@ def main(a):
         passage = (m.group(1) + ".", int(m.group(2)), int(m.group(3)))
     k = u2b(word) if not word.isascii() else word
     print(f"=== {b2u(k)}" + (f"  (passage {passage[0]} {passage[1]}.{passage[2]})" if passage else ""))
-    lookup({"cunliffe": [k], "lsj": [k, k + "1", k + "2"], "lemma": [k]}, set(), passage, short)
+    lookup({"cunliffe": [k], "lsj": [k, k + "1", k + "2"], "lemma": [k]}, set(), passage, short,
+           form=word, fallback=headword_fallback(k), near=[bare(k)])
+
+
+def headword_fallback(k):
+    """Cunliffe keys for a headword Cunliffe does not have as typed: the reader's parse table read with the
+    headword as a form (ἤ -> ἦ, ἠέ), the same spelling without accents, and the epic spelling LSJ names."""
+    cidx, lidx = cunliffe_index(), lsj_index()
+    if k in cidx:
+        return []
+    by_bare = {}
+    for c in cidx:
+        by_bare.setdefault(bare(c), []).append(c)
+    an = []
+    for work in WORKS:
+        f = REFS / f"reader/{WORKS[work][0]}-analyses.json"
+        if f.is_file():
+            an += analyses(work, k, b2u(k))
+    keys = cunliffe_keys(an, cidx, by_bare, lidx) + by_bare.get(bare(k), [])
+    keys += [c for b in lsj_epic(lidx, [x for x in (k, k + "1", k + "2") if x in lidx]) for c in by_bare.get(b, [])]
+    return list(dict.fromkeys(keys))
 
 
 if __name__ == "__main__":

@@ -30,3 +30,7 @@ parrish-ilr1*.json
 prompts*/ilr1*.txt
 out*-ilr1*.json
 scratch*-ilr1*/
+prompts83/
+scratch83-*/
+out83-od5*.json
+out83-ilq1*.json
