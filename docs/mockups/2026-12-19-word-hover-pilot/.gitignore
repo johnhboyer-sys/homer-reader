@@ -22,3 +22,11 @@ prompts/ilq1*.txt
 prompts8/ilq1*.txt
 out*-ilq1*.json
 scratch*-ilq1*/
+prompts82/
+scratch82-*/
+out82-od5*.json
+ilr1*.json
+parrish-ilr1*.json
+prompts*/ilr1*.txt
+out*-ilr1*.json
+scratch*-ilr1*/

@@ -120,6 +120,42 @@ Token numbering: `Token.tokenize` in `atlas/scaife_viewer/atlas/models.py`, [sca
 
 Homer. *The Odyssey*. Edited by A. T. Murray. Perseus Digital Library, `tlg0012.tlg002.perseus-grc2` ([PerseusDL/canonical-greekLit](https://github.com/PerseusDL/canonical-greekLit)), from Homer, *The Odyssey*, translated by A. T. Murray, Loeb Classical Library (London: William Heinemann; New York: G. P. Putnam's Sons, 1919).
 
+## Parrish Iliad 1.1–268 test
+
+This test scores an aligner against Amelia Parrish's word alignment of Iliad 1 for Beyond Translation, on the lines the `ilp1` cuts score against Ugarit. The `ilq1` cuts (Il. 1.269–611) use the same alignment; the two tests share their scripts. The cuts are `ilr1a` … `ilr1f`, on the same lines as `il1a` … `il1f`, so the passages can be compared across the three tests. The aligner gets Parrish's English and Perseus's `tlg0012.tlg001.perseus-grc2` Greek (Murray 1924), the text her alignment names. Token ids are `1.<line>.<k>`, as for Od. 5.
+
+None of the data files is committed (`.gitignore`): the repository states no licence.
+
+```
+python3 -I prep_parrish_ilq.py --cuts ilr1 <beyond-translation-site> ../../../sources/perseus/tlg0012.tlg001.perseus-grc2.xml [iliad book-01.json]
+python3 -I parrish_gold_ilq.py --cuts ilr1 <beyond-translation-site>/backend/data/annotations/text-alignments <beyond-translation-site>
+python3 -I score_parrish.py ilr1a <run.json> ...
+```
+
+Without `--cuts` the two scripts write the `ilq1` cuts, unchanged. `compare.py` lists the test as "Il. 1.1-268 Parrish raw" and "adjusted".
+
+| cut | lines | Greek tokens | Greek unlinked | English words | English unlinked | links |
+|---|---|---|---|---|---|---|
+| ilr1a | Il. 1.1–52 | 367 | 22 (6.0%) | 672 | 113 (16.8%) | 563 |
+| ilr1b | Il. 1.53–100 | 362 | 45 (12.4%) | 582 | 111 (19.1%) | 492 |
+| ilr1c | Il. 1.101–147 | 348 | 36 (10.3%) | 637 | 125 (19.6%) | 528 |
+| ilr1d | Il. 1.148–192 | 346 | 29 (8.4%) | 602 | 102 (16.9%) | 526 |
+| ilr1e | Il. 1.193–232 | 299 | 18 (6.0%) | 552 | 98 (17.8%) | 475 |
+| ilr1f | Il. 1.233–268 | 267 | 29 (10.9%) | 466 | 100 (21.5%) | 383 |
+| all | Il. 1.1–268 | 1989 | 179 (9.0%) | 3511 | 649 (18.5%) | 2967 |
+
+Things to know about the gold:
+
+- Parrish has no English for 1.90b–91 (οὐδʼ ἢν Ἀγαμέμνονα εἴπῃς, ὃς … εἶναι). Those 11 Greek tokens are unlinked.
+- She has no English line for 1.236. Its English sits on 234 and 235 ("will sprout", "For the bronze stripped it all around"). Her records never span two lines, so those words and all of 236's Greek are unlinked, and a correct link across the line break counts as wrong.
+- Her English carries three stage directions in parentheses. The two at 1.29 ("again, emphasizing with tone and body language the pronoun “I”" and "Agamemnon emphasizes the next two words as a taunt") are linked; the one at 1.136 (19 words, "Agamemnon uses non-verbal communication …") is not.
+- Seven English tokens hold no word (1.29, 43, 58, 93, 101, 136, 199) and get no word number. A spaced "--" counts as a word.
+- 27 Greek tokens sit in two records.
+
+Perseus's Greek and our live book file differ in reading at eight lines: τʼ ἄρ for the site's τάρ or ταρ (1.8, 65, 93, where Perseus has one token more), ὁ for ὃ (1.35), Κίλλαν for Κίλλάν (1.38), νηυσί for νηυσὶ (1.89) and τήνδε for τῆνδε (1.127, 134). The site brackets 1.29–31, 96, 110, 133, 139, 192 and 195–96; Perseus brackets none. The cuts keep Perseus's text.
+
+Checks, all passing: the cuts hold every Greek token of 1.1–268 once, in Perseus's order; their English, joined, is Parrish's English for 1.1–268; a planted output with one unit per Parrish record scores AER 0 on every cut, and one added wrong link raises it.
+
 ## Checks (`verify.py`)
 
 All pass: every Greek token of each cut appears once; the cuts' token ids and forms are the live book file's tokens in order; the parts' English, joined, is Murray's text with nothing lost or doubled; the gold covers 100% of each cut's Greek tokens and names only the cut's ids and word numbers; a planted perfect output (the sure links as units) scores AER 0 and one planted wrong link raises it; each prompt names every token id and word.

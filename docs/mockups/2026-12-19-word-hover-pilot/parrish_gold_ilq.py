@@ -1,15 +1,16 @@
 """Parrish's word alignment of Iliad 1 (Perseus, Beyond Translation), lines 1.269-611, mapped onto the
-ilq1 cuts (prep_parrish_ilq.py). parrish_gold.py does the same for Odyssey 5; this follows it.
+ilq1 cuts (prep_parrish_ilq.py), or with --cuts ilr1 lines 1.1-268 onto the ilr1 cuts. parrish_gold.py
+does the same for Odyssey 5; this follows it.
 
-    python3 -I parrish_gold_ilq.py <dir holding the alignment> <beyond-translation-site dir>
+    python3 -I parrish_gold_ilq.py [--cuts ilr1] <dir holding the alignment> <beyond-translation-site dir>
 
 The alignment is iliad-word-alignment-parrish-998078bc3bab42978b47fa8e8b852cae.json, in
 scaife-viewer/atlas-data-prep (test-data/annotations/text-alignments/) and, byte for byte the same, in
 beyond-translation-site (backend/data/annotations/text-alignments/). The first argument is the folder
 that holds it. The English text comes from beyond-translation-site.
 
-Writes parrish-ilq1a.json ... parrish-ilq1g.json in the format of parrish-od5a.json. Records wholly in
-1.1-268 are skipped (no record spans two lines). As in parrish_gold.py, a record links each English token
+Writes parrish-ilq1a.json ... parrish-ilq1g.json (or parrish-ilr1a.json ... parrish-ilr1f.json) in the
+format of parrish-od5a.json. Records outside the test's lines are skipped (no record spans two lines). As in parrish_gold.py, a record links each English token
 to each Greek token, S = P = all links, and the gold covers every Greek token and every English word of
 the cuts. The English tokens that hold no word (prep_parrish_ilq.py) have no word number: they are taken
 out of their records, and a record left with no English keeps no links. Records with no urns at all are
@@ -20,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from prep_parrish_ilq import PARTS, BOOK, FIRST, LAST, parrish_lines, word_tokens  # noqa: E402
+from prep_parrish_ilq import TESTS, BOOK, parrish_lines, word_tokens  # noqa: E402
 
 ALIGN = "iliad-word-alignment-parrish-998078bc3bab42978b47fa8e8b852cae.json"
 URN = re.compile(r"urn:cts:greekLit:tlg0012\.tlg001\.(parrish-eng1|perseus-grc2):(\d+)\.(\d+)\.t(\d+)")
@@ -32,14 +33,15 @@ def parse(u, version):
     return int(m.group(3)), int(m.group(4))
 
 
-def main(align_dir, site):
+def main(align_dir, site, test="ilq1"):
+    FIRST, LAST, PARTS = TESTS[test]
     cuts = {n: json.loads((HERE / f"{n}.json").read_text()) for n, *_ in PARTS}
     cut_of = {n: name for name, a, b in PARTS for n in range(a, b + 1)}
     E = parrish_lines(site)
     # English token (line, t) -> (cut, word index), or None for a token with no word
     eidx, at = {}, collections.Counter()
     for n in sorted(E):
-        if n < FIRST:
+        if not FIRST <= n <= LAST:
             continue
         c, wt = cut_of[n], set(word_tokens(E, n))
         for t in range(1, len(E[n]) + 1):
@@ -60,8 +62,8 @@ def main(align_dir, site):
             continue
         lines = {parse(u, "parrish-eng1")[0] for u in eng} | {parse(u, "perseus-grc2")[0] for u in grc}
         assert len(lines) == 1, ("a record spans lines", r["urn"])
-        if lines.pop() < FIRST:
-            why["in 1.1-268"] += 1
+        if not FIRST <= lines.pop() <= LAST:
+            why[f"outside 1.{FIRST}-{LAST}"] += 1
             continue
         etoks = [parse(u, "parrish-eng1") for u in eng]
         for x in etoks:
@@ -115,6 +117,10 @@ def main(align_dir, site):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    a = sys.argv[1:]
+    test = "ilq1"
+    if a[:1] == ["--cuts"] and len(a) > 1 and a[1] in TESTS:
+        test, a = a[1], a[2:]
+    if len(a) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(a[0], a[1], test)
