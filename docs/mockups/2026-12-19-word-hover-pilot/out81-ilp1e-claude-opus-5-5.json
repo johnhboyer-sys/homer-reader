@@ -1,0 +1,3978 @@
+{
+ "units": [
+  {
+   "g": [
+    "1.193.0"
+   ],
+   "lit": [
+    0
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.1"
+   ],
+   "lit": [
+    1
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ὅ 'he' is the article used as a pronoun (hom-art-pron), meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.2"
+   ],
+   "lit": [
+    3
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.3"
+   ],
+   "lit": [
+    2
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.4"
+   ],
+   "lit": [
+    4
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.5"
+   ],
+   "lit": [
+    5
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.6"
+   ],
+   "lit": [
+    6
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.7"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "The second κατά 'in' repeats the first; Murray gives \"in\" once, before \"mind\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.193.8"
+   ],
+   "lit": [
+    7
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.0"
+   ],
+   "lit": [
+    9,
+    10
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.1"
+   ],
+   "lit": [
+    8
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.2"
+   ],
+   "lit": [
+    11
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.3"
+   ],
+   "lit": [
+    13
+   ],
+   "loose": [],
+   "sup": [
+    12
+   ],
+   "why": "κολεοῖο 'sheath' has no possessive; Murray adds \"its\", the sword's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.4"
+   ],
+   "lit": [
+    15
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.5"
+   ],
+   "lit": [
+    16
+   ],
+   "loose": [],
+   "sup": [
+    14
+   ],
+   "why": "ξίφος 'sword' has no possessive; Murray adds \"his\", meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.6"
+   ],
+   "lit": [
+    18
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.7"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "This δ' opens the main clause after the ἧος clause (apodotic δέ); Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.194.8"
+   ],
+   "lit": [
+    17
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.0"
+   ],
+   "lit": [
+    19,
+    20
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The suffix -θεν 'from' gives \"from\"; οὐρανόθεν is 'from heaven'.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.1"
+   ],
+   "lit": [
+    28
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.2"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "γάρ 'for' explains why Athene came; Murray starts a new sentence there and drops it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.3"
+   ],
+   "lit": [
+    25,
+    26
+   ],
+   "loose": [],
+   "sup": [
+    27
+   ],
+   "why": "ἧκε 'sent' has no object in the Greek; Murray adds \"her\", meaning Athene.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.4"
+   ],
+   "lit": [
+    21,
+    23
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.5"
+   ],
+   "lit": [
+    22
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.195.6"
+   ],
+   "lit": [
+    24
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.0"
+   ],
+   "lit": [
+    38,
+    39
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ἄμφω 'both' stands as a noun; \"men\" is the noun English needs, meaning Achilles and Agamemnon.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.1"
+   ],
+   "lit": [
+    40
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.2"
+   ],
+   "lit": [
+    30,
+    32
+   ],
+   "loose": [],
+   "sup": [
+    31
+   ],
+   "why": "θυμῷ 'in heart' has no possessive; Murray adds \"her\", meaning Hera.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.3"
+   ],
+   "lit": [
+    29,
+    33,
+    34
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The participle φιλέουσα gives the reason; Murray makes it a clause, \"for she loved\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.4"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "This first τε of the pair has no English; the phrase note covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.5"
+   ],
+   "lit": [
+    36,
+    37
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.196.6"
+   ],
+   "lit": [
+    35
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.0"
+   ],
+   "lit": [
+    41,
+    42
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δ' 'and' joins this to what goes before; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.2"
+   ],
+   "lit": [
+    43
+   ],
+   "loose": [],
+   "sup": [
+    44
+   ],
+   "why": "ὄπιθεν 'behind' is an adverb with no object; Murray adds \"him\", meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.3"
+   ],
+   "lit": [
+    53
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.4"
+   ],
+   "lit": [
+    45
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.5"
+   ],
+   "lit": [
+    51,
+    54
+   ],
+   "loose": [],
+   "sup": [
+    52
+   ],
+   "why": "κόμης is a genitive of the part seized, given as \"by\"; \"his\" is Murray's addition.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.6"
+   ],
+   "lit": [
+    46
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.197.7"
+   ],
+   "lit": [
+    47,
+    48,
+    49,
+    50
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.0"
+   ],
+   "lit": [
+    56,
+    57,
+    58
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.1"
+   ],
+   "lit": [
+    55
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.2",
+    "1.198.4"
+   ],
+   "lit": [
+    61,
+    62,
+    63
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δ' 'and' links this clause to the last; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.5"
+   ],
+   "lit": [
+    59
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.6"
+   ],
+   "lit": [
+    60
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.198.7"
+   ],
+   "lit": [
+    64
+   ],
+   "loose": [],
+   "sup": [
+    65
+   ],
+   "why": "ὁρᾶτο 'saw' has no object in the Greek; Murray adds \"her\", meaning Athene.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.0"
+   ],
+   "lit": [
+    67,
+    68,
+    69,
+    70
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "θάμβησεν 'was struck with wonder' (Cunliffe); Murray gives \"was seized with wonder\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δ' 'and' marks the next step of the story; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.2"
+   ],
+   "lit": [
+    66
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.3"
+   ],
+   "lit": [
+    73
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.4"
+   ],
+   "lit": [
+    71
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.5"
+   ],
+   "lit": [
+    72
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.6"
+   ],
+   "lit": [
+    75
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.7"
+   ],
+   "lit": [
+    74
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.199.8"
+   ],
+   "lit": [
+    76
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.0"
+   ],
+   "lit": [
+    77
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.1"
+   ],
+   "lit": [
+    78
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.2"
+   ],
+   "lit": [
+    79
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "δεινώ 'terrible' agrees with the eyes; Murray gives the adjective as the adverb \"Terribly\" (Smyth 1043).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δέ 'and' links this to the recognition; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.4"
+   ],
+   "lit": [
+    80
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "οἱ 'to her' is a dative of the person beside her eyes; Murray gives it as \"her\". Some take it as 'to him'.",
+   "check": true
+  },
+  {
+   "g": [
+    "1.200.5"
+   ],
+   "lit": [
+    81
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.200.6"
+   ],
+   "lit": [
+    82
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.0"
+   ],
+   "lit": [
+    83
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "καί 'and then' (Cunliffe καί 2) gives Murray's \"Then\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.1"
+   ],
+   "lit": [
+    86
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.2"
+   ],
+   "lit": [
+    90,
+    91
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The participle φωνήσας 'speaking' is made a finite verb, \"and said\" (hom-speech-formula).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.3"
+   ],
+   "lit": [
+    89
+   ],
+   "loose": [
+    87
+   ],
+   "sup": [],
+   "why": "ἔπεα 'words' is an accusative object of προσηύδα; Murray turns it into \"with words\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.4"
+   ],
+   "lit": [
+    88
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.201.5"
+   ],
+   "lit": [
+    84,
+    85
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.0"
+   ],
+   "lit": [
+    92
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.1"
+   ],
+   "lit": [
+    93
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "αὖτε 'now, this time' in an impatient question (Cunliffe αὖτε 4).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.2"
+   ],
+   "lit": [
+    96
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.3"
+   ],
+   "lit": [
+    95,
+    97
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.4"
+   ],
+   "lit": [],
+   "loose": [
+    94
+   ],
+   "sup": [],
+   "why": "τέκος means 'child'; Murray writes \"daughter\", since Athene is meant.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.202.5"
+   ],
+   "lit": [
+    98,
+    99,
+    100
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.203.0"
+   ],
+   "lit": [
+    101,
+    102
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ἦ marks a question (Cunliffe ἦ 2); Murray frames it as \"Is it\".",
+   "check": true
+  },
+  {
+   "g": [
+    "1.203.1"
+   ],
+   "lit": [
+    103,
+    104
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.203.2"
+   ],
+   "lit": [
+    108,
+    109
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.203.3"
+   ],
+   "lit": [
+    105,
+    106,
+    107
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.203.4"
+   ],
+   "lit": [
+    110,
+    111
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.203.5"
+   ],
+   "lit": [
+    112,
+    113,
+    114
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.0"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ἀλλ' 'but' breaks off the question and turns to a warning; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ἔκ 'out' belongs with ἐρέω, making ἐξερέω 'speak out'; Murray's \"tell\" renders the verb.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.2"
+   ],
+   "lit": [
+    120
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.3"
+   ],
+   "lit": [
+    117,
+    118,
+    119
+   ],
+   "loose": [],
+   "sup": [
+    115,
+    116
+   ],
+   "why": "ἐρέω 'I will say' has no object; Murray adds \"One thing\", pointing to the warning that follows.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.4"
+   ],
+   "lit": [
+    124
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.5"
+   ],
+   "lit": [
+    121
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.6"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "καί 'indeed' stresses τελέεσθαι, the thing coming to pass; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.7"
+   ],
+   "lit": [
+    125,
+    126,
+    127,
+    128,
+    129
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.204.8"
+   ],
+   "lit": [
+    122,
+    123
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.0"
+   ],
+   "lit": [
+    131,
+    132
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.1"
+   ],
+   "lit": [
+    130,
+    133,
+    134
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The dative ὑπεροπλίῃσι 'through overweening acts' gives \"through\"; Murray has \"excessive pride\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.2"
+   ],
+   "lit": [
+    137
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.3"
+   ],
+   "lit": [
+    135
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.4"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ποτε 'some day' has no English; Murray's \"presently\" for τάχα covers the time.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.5"
+   ],
+   "lit": [
+    140
+   ],
+   "loose": [],
+   "sup": [
+    139
+   ],
+   "why": "θυμόν 'life' has no possessive in the Greek; Murray adds \"his\", meaning Agamemnon.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.205.6"
+   ],
+   "lit": [
+    136,
+    138
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.0"
+   ],
+   "lit": [
+    141
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.1"
+   ],
+   "lit": [
+    142
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.2"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "αὖτε 'in her turn' (Cunliffe αὖτε 5) has no English; Murray's \"answered\" carries it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.3"
+   ],
+   "lit": [],
+   "loose": [
+    147
+   ],
+   "sup": [],
+   "why": "προσέειπε means 'addressed'; with αὖτε 'in turn' Murray gives \"answered\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.4"
+   ],
+   "lit": [
+    143,
+    144
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.5"
+   ],
+   "lit": [
+    145
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.206.6"
+   ],
+   "lit": [
+    146
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.0"
+   ],
+   "lit": [
+    149,
+    150
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.1"
+   ],
+   "lit": [
+    148
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.2"
+   ],
+   "lit": [
+    153,
+    154
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "παύσουσα is a future participle of purpose, 'to stay'.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.3",
+    "1.207.5"
+   ],
+   "lit": [
+    156
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "μένος 'fury, rage' (Cunliffe μένος 3); the article is left out because \"your\" renders σόν.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.4"
+   ],
+   "lit": [
+    155
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.6"
+   ],
+   "lit": [
+    157
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.7"
+   ],
+   "lit": [
+    159
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "κε marks the condition as looked for; Murray gives it as \"will\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.207.8"
+   ],
+   "lit": [
+    158,
+    160
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.0"
+   ],
+   "lit": [
+    151,
+    152
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.1"
+   ],
+   "lit": [
+    167
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.2"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δέ 'and' links Hera's sending to Athene's coming; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.3"
+   ],
+   "lit": [
+    166
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.4"
+   ],
+   "lit": [
+    165
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.5"
+   ],
+   "lit": [
+    161,
+    162
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.6"
+   ],
+   "lit": [
+    163
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.208.7"
+   ],
+   "lit": [
+    164
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.0"
+   ],
+   "lit": [
+    177
+   ],
+   "loose": [],
+   "sup": [
+    178,
+    179
+   ],
+   "why": "ἄμφω 'both' names no one; Murray adds \"of you\", meaning Achilles and Agamemnon.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ὁμῶς 'alike' has no English here; Murray gave \"alike\" at 1.196 but drops it in the repeat.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.2"
+   ],
+   "lit": [
+    169,
+    171
+   ],
+   "loose": [],
+   "sup": [
+    170
+   ],
+   "why": "θυμῷ 'in heart' has no possessive; Murray adds \"her\", meaning Hera.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.3"
+   ],
+   "lit": [
+    168,
+    172,
+    173
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The participle φιλέουσα gives the reason; Murray makes it a clause, \"for she loves\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.4"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "This first τε of the pair has no English; the phrase note covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.5"
+   ],
+   "lit": [
+    175,
+    176
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.209.6"
+   ],
+   "lit": [
+    174
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.0"
+   ],
+   "lit": [
+    180
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.1"
+   ],
+   "lit": [
+    181
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.2"
+   ],
+   "lit": [
+    182
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.3"
+   ],
+   "lit": [
+    183,
+    184
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.4"
+   ],
+   "lit": [
+    185,
+    187
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.5"
+   ],
+   "lit": [
+    189,
+    190
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.6"
+   ],
+   "lit": [
+    186
+   ],
+   "loose": [
+    188
+   ],
+   "sup": [],
+   "why": "ἕλκεο means 'draw' (the sword from the sheath); Murray writes \"grasp\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.210.7"
+   ],
+   "lit": [
+    191,
+    193
+   ],
+   "loose": [],
+   "sup": [
+    192
+   ],
+   "why": "χειρί 'with hand' has no possessive; Murray adds \"your\", meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.0"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ἀλλ' 'but rather' sets words against the sword; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.1"
+   ],
+   "lit": [
+    196
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.2"
+   ],
+   "lit": [
+    194,
+    195
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "μέν 'indeed' stresses ἔπεσιν: words, not the sword; there is no answering δέ, and Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.4"
+   ],
+   "lit": [
+    197
+   ],
+   "loose": [],
+   "sup": [
+    198
+   ],
+   "why": "ὀνείδισον 'revile' has no object in the Greek; Murray adds \"him\", meaning Agamemnon.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.5"
+   ],
+   "lit": [
+    201
+   ],
+   "loose": [],
+   "sup": [
+    199,
+    200
+   ],
+   "why": "ὡς 'how' hangs on ὀνείδισον; Murray adds \"telling him\" to introduce it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.6"
+   ],
+   "lit": [
+    202,
+    203,
+    204
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.211.7"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "περ 'indeed, surely' stresses ἔσεται; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.0"
+   ],
+   "lit": [
+    206
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.1"
+   ],
+   "lit": [
+    205
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.2"
+   ],
+   "lit": [
+    207,
+    208,
+    209
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.3"
+   ],
+   "lit": [
+    211,
+    212
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "τό 'this' stands as a pronoun; \"thing\" is the noun English needs for it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.4"
+   ],
+   "lit": [
+    210
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.5"
+   ],
+   "lit": [
+    214
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "καί 'surely, even' (Cunliffe καί 4.a) gives \"truly\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.6"
+   ],
+   "lit": [
+    216,
+    217,
+    218
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.212.7"
+   ],
+   "lit": [
+    213,
+    215
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.0"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "καί 'and' joins the promise to what goes before; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.1"
+   ],
+   "lit": [
+    219
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ποτε 'at some time' points to the future; Murray gives \"Hereafter\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.2"
+   ],
+   "lit": [
+    228
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "τοι 'to you' is a dative of the possessor with παρέσσεται; Murray gives \"shall be yours\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.3"
+   ],
+   "lit": [
+    220,
+    221
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.4"
+   ],
+   "lit": [
+    222,
+    223
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.5"
+   ],
+   "lit": [
+    226,
+    227
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.6"
+   ],
+   "lit": [
+    224
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.213.7"
+   ],
+   "lit": [
+    225
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.0"
+   ],
+   "lit": [
+    231,
+    233
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.1"
+   ],
+   "lit": [
+    229,
+    230
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.2"
+   ],
+   "lit": [
+    232
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "σύ 'you' marks the turn to Achilles himself; Murray's imperative leaves the pronoun out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.4"
+   ],
+   "lit": [
+    234
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.5"
+   ],
+   "lit": [
+    235
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.6"
+   ],
+   "lit": [
+    237
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.7"
+   ],
+   "lit": [
+    236
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.214.8"
+   ],
+   "lit": [
+    238
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.0"
+   ],
+   "lit": [
+    241,
+    242
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δ' 'then' links the reply to Athene's speech; Murray leaves it out of the formula.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.2"
+   ],
+   "lit": [
+    239,
+    240
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.3"
+   ],
+   "lit": [
+    243
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.4",
+    "1.215.5"
+   ],
+   "lit": [
+    244
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "πόδας ὠκύς 'swift of foot' is given as one word, \"swift-footed\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.215.6"
+   ],
+   "lit": [
+    245
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.0"
+   ],
+   "lit": [
+    246,
+    247,
+    248
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "μέν 'surely' with no answering particle (hom-men-emphatic); Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.2"
+   ],
+   "lit": [
+    254,
+    255,
+    256
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "σφωΐτερον 'of you two' is the dual possessive, given as \"of you two\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "γε 'at least' stresses σφωΐτερον: the word of you two, if no other; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.4"
+   ],
+   "lit": [
+    249
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.5"
+   ],
+   "lit": [
+    252,
+    253
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.216.6"
+   ],
+   "lit": [
+    250,
+    251
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "εἰρύσσασθαι 'to observe, obey' (Cunliffe ἔρυμαι 9.d, citing this line).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.0"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "καί here begins καὶ … περ 'even though'; the phrase note covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "μάλα 'very much' has no English of its own; Murray's \"however\" covers the phrase.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.2"
+   ],
+   "lit": [
+    257
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "περ 'however much' (Cunliffe περ 2) gives \"however\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.3"
+   ],
+   "lit": [
+    262,
+    264
+   ],
+   "loose": [],
+   "sup": [
+    263
+   ],
+   "why": "θυμῷ 'in heart' has no possessive; Murray adds \"his\", of the angry man.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.4"
+   ],
+   "lit": [
+    258,
+    259,
+    260,
+    261
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "κεχολωμένον agrees with an understood subject; Murray gives it a subject, \"a man\", and a verb, \"be\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.5"
+   ],
+   "lit": [
+    269
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.6"
+   ],
+   "lit": [
+    265
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.217.7"
+   ],
+   "lit": [
+    266,
+    267,
+    268
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.0",
+    "1.218.1"
+   ],
+   "lit": [
+    270
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ὅς κε 'whoever' is one English word for the relative and κε (hom-ke).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.2"
+   ],
+   "lit": [
+    272,
+    273
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.3"
+   ],
+   "lit": [
+    271
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.4"
+   ],
+   "lit": [
+    278
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "μάλα 'heartily, with good will' (Cunliffe μάλα 2) gives \"gladly\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.5"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "τ' is epic τε of a general truth (hom-te-epic); Murray gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.6"
+   ],
+   "lit": [
+    276,
+    277,
+    279,
+    280
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ἔκλυον 'hear, hearken' is a gnomic aorist, given as \"do they give ear\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.218.7"
+   ],
+   "lit": [
+    274,
+    275
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.0"
+   ],
+   "lit": [
+    281,
+    282
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.1"
+   ],
+   "lit": [
+    283
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.2"
+   ],
+   "lit": [
+    288
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.3"
+   ],
+   "lit": [
+    290
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.4"
+   ],
+   "lit": [
+    289,
+    291
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.5"
+   ],
+   "lit": [
+    284
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.6"
+   ],
+   "lit": [
+    287
+   ],
+   "loose": [],
+   "sup": [
+    285
+   ],
+   "why": "χεῖρα 'hand' has no possessive; Murray adds \"his\", meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.219.7"
+   ],
+   "lit": [
+    286
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.0"
+   ],
+   "lit": [
+    293
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.1"
+   ],
+   "lit": [
+    292
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.2"
+   ],
+   "lit": [
+    294
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.3"
+   ],
+   "lit": [
+    296
+   ],
+   "loose": [],
+   "sup": [
+    295
+   ],
+   "why": "κουλεόν 'sheath' has no possessive; Murray adds \"its\", the sword's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.4"
+   ],
+   "lit": [
+    297
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.5"
+   ],
+   "lit": [
+    299
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.6"
+   ],
+   "lit": [
+    298,
+    300
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.7"
+   ],
+   "lit": [
+    301,
+    303
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.220.8"
+   ],
+   "lit": [
+    302,
+    304
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.221.0"
+   ],
+   "lit": [
+    305,
+    306
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.221.1"
+   ],
+   "lit": [
+    307,
+    308
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.221.2"
+   ],
+   "lit": [
+    309
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.221.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δ' 'and' marks the next step of the story; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.221.4",
+    "1.221.5"
+   ],
+   "lit": [
+    311,
+    312
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "Here δέ is the suffix -δε 'to' (Οὔλυμπόνδε, as Cunliffe cites it), not the particle.",
+   "check": true
+  },
+  {
+   "g": [
+    "1.221.6"
+   ],
+   "lit": [],
+   "loose": [
+    310
+   ],
+   "sup": [],
+   "why": "βεβήκει 'had gone, took her way' (Cunliffe βαίνω I.3.b); Murray writes \"returned\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.0"
+   ],
+   "lit": [
+    314,
+    315
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.1"
+   ],
+   "lit": [
+    313
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.2"
+   ],
+   "lit": [
+    317
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.3"
+   ],
+   "lit": [
+    316,
+    318
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.4"
+   ],
+   "lit": [
+    319,
+    320
+   ],
+   "loose": [
+    321,
+    322,
+    323
+   ],
+   "sup": [],
+   "why": "μετά 'to join' (Cunliffe μετά II.2.b); \"the company of\" is Murray's widening of it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.5"
+   ],
+   "lit": [
+    324,
+    326
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.222.6"
+   ],
+   "lit": [
+    325
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.223.0"
+   ],
+   "lit": [
+    328,
+    329,
+    330,
+    331
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.223.1"
+   ],
+   "lit": [
+    327
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.223.2"
+   ],
+   "lit": [
+    332
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.223.3"
+   ],
+   "lit": [
+    335
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.223.4"
+   ],
+   "lit": [
+    334,
+    336
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.0"
+   ],
+   "lit": [
+    337,
+    338,
+    339,
+    340
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.1"
+   ],
+   "lit": [
+    333
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.2"
+   ],
+   "lit": [
+    341
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.3"
+   ],
+   "lit": [
+    342,
+    343,
+    344
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.4"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "πω 'yet' has no English; Murray's \"in no way\" covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.5"
+   ],
+   "lit": [
+    345
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.224.6"
+   ],
+   "lit": [
+    346,
+    348
+   ],
+   "loose": [],
+   "sup": [
+    347
+   ],
+   "why": "χόλοιο 'from wrath' has no possessive; Murray adds \"his\", meaning Achilles.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.0"
+   ],
+   "lit": [
+    349,
+    350,
+    351
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.1"
+   ],
+   "lit": [
+    355,
+    356,
+    357
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.2"
+   ],
+   "lit": [
+    353
+   ],
+   "loose": [
+    354
+   ],
+   "sup": [],
+   "why": "ὄμματα means 'eyes' (Cunliffe); Murray writes \"face\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.3"
+   ],
+   "lit": [
+    352
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The participle ἔχων 'having' is given as \"with\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.4"
+   ],
+   "lit": [
+    359,
+    360
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.5"
+   ],
+   "lit": [
+    358
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.225.6"
+   ],
+   "lit": [
+    361,
+    362,
+    363
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.0"
+   ],
+   "lit": [
+    364
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ποτ' 'ever' has no English; Murray's \"never\" covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.2"
+   ],
+   "lit": [
+    371
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.3"
+   ],
+   "lit": [
+    372
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.4"
+   ],
+   "lit": [
+    373,
+    374
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.5"
+   ],
+   "lit": [
+    376
+   ],
+   "loose": [],
+   "sup": [
+    375
+   ],
+   "why": "λαῷ 'people' has no possessive; Murray adds \"your\", meaning Agamemnon's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.226.6"
+   ],
+   "lit": [
+    369,
+    370
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.227.0"
+   ],
+   "lit": [
+    377
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.227.1",
+    "1.227.2"
+   ],
+   "lit": [
+    380,
+    381,
+    382
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "Here δ' is the suffix -δε 'to' (λόχονδε 'to an ambush'), after the verb of motion ἰέναι.",
+   "check": true
+  },
+  {
+   "g": [
+    "1.227.3"
+   ],
+   "lit": [
+    378
+   ],
+   "loose": [
+    379
+   ],
+   "sup": [],
+   "why": "ἰέναι means 'to go'; \"forth\" is Murray's addition to the verb.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.227.4"
+   ],
+   "lit": [
+    383
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.227.5"
+   ],
+   "lit": [
+    384,
+    385
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.227.6"
+   ],
+   "lit": [
+    386,
+    387,
+    388
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.0"
+   ],
+   "lit": [
+    365,
+    366,
+    367,
+    368
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "τέτληκας 'have the courage to' (Cunliffe τλάω 7.a).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "θυμῷ 'in your heart' has no English; Murray leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.2"
+   ],
+   "lit": [
+    389
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.3"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δέ 'but' sets this against the brave deeds just named; Murray starts a new sentence and leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.4"
+   ],
+   "lit": [
+    391,
+    392
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.5"
+   ],
+   "lit": [
+    395
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.6"
+   ],
+   "lit": [
+    390
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.228.7"
+   ],
+   "lit": [],
+   "loose": [
+    393,
+    394
+   ],
+   "sup": [],
+   "why": "εἶναι 'to be' after εἴδεται; Murray gives \"even as\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.0"
+   ],
+   "lit": [
+    396
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.1"
+   ],
+   "lit": [
+    399
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.2"
+   ],
+   "lit": [
+    400
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.3"
+   ],
+   "lit": [
+    397,
+    398
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.4"
+   ],
+   "lit": [
+    401
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.5"
+   ],
+   "lit": [
+    402,
+    404
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.6"
+   ],
+   "lit": [
+    403
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.229.7"
+   ],
+   "lit": [
+    405,
+    406,
+    407
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.0"
+   ],
+   "lit": [],
+   "loose": [
+    412
+   ],
+   "sup": [
+    411
+   ],
+   "why": "δῶρα means 'gifts'; Murray writes \"prize\" and adds \"his\", of the man who speaks against him.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.1"
+   ],
+   "lit": [
+    408,
+    409,
+    410
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.2",
+    "1.230.3"
+   ],
+   "lit": [
+    413
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "ὅς τις is ὅστις 'whoever', written as two words (hom-hos-tis).",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.4"
+   ],
+   "lit": [
+    416,
+    417
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.5"
+   ],
+   "lit": [
+    415
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.230.6"
+   ],
+   "lit": [
+    414
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.231.0"
+   ],
+   "lit": [
+    418
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.231.1"
+   ],
+   "lit": [
+    419
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.231.2"
+   ],
+   "lit": [
+    420
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.231.3"
+   ],
+   "lit": [
+    423,
+    424
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "The dative with ἀνάσσω 'rule over' gives \"over\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.231.4"
+   ],
+   "lit": [
+    421,
+    422
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.0"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ἦ 'surely' has no English of its own; the phrase note covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.1"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "γάρ 'for' has no English of its own; the phrase note covers it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.2"
+   ],
+   "lit": [
+    430
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.3"
+   ],
+   "lit": [
+    426,
+    427,
+    428
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.4"
+   ],
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "νῦν 'now' has no English; Murray's recast sentence leaves it out.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.5"
+   ],
+   "lit": [
+    433
+   ],
+   "loose": [],
+   "sup": [],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.232.6"
+   ],
+   "lit": [],
+   "loose": [
+    429,
+    431,
+    432,
+    434,
+    435,
+    436
+   ],
+   "sup": [],
+   "why": "λωβήσαιο 'you would commit outrage'; Murray recasts it as \"this would be your last piece of insolence\".",
+   "check": false
+  }
+ ],
+ "phrases": [
+  {
+   "g": [
+    "1.193.4",
+    "1.193.5"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.193.7",
+    "1.193.8"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "κατὰ θυμόν 'in spirit'; the preposition repeats the first κατά and has no English."
+  },
+  {
+   "g": [
+    "1.194.2",
+    "1.194.3"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.195.1",
+    "1.195.3"
+   ],
+   "kind": "hom-tmesis",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "πρὸ … ἧκε is προΐημι 'send forth', with πρό standing apart from its verb."
+  },
+  {
+   "g": [
+    "1.196.3",
+    "1.196.4",
+    "1.196.5",
+    "1.196.6"
+   ],
+   "kind": "hom-te-chain",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "φιλέουσά τε κηδομένη τε 'both loving and caring for'; Murray has only \"and\"."
+  },
+  {
+   "g": [
+    "1.198.2",
+    "1.198.4",
+    "1.198.5",
+    "1.198.6"
+   ],
+   "kind": "case-gen-part",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "τῶν ἄλλων 'of the others' is a partitive genitive with οὔ τις 'no one'."
+  },
+  {
+   "g": [
+    "1.199.3",
+    "1.199.5"
+   ],
+   "kind": "hom-tmesis",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "μετὰ … ἐτράπετ' is μετατρέπομαι 'turn round', with μετά standing apart from its verb."
+  },
+  {
+   "g": [
+    "1.204.1",
+    "1.204.3"
+   ],
+   "kind": "hom-tmesis",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ἐκ … ἐρέω is ἐξερέω 'speak out', with ἐκ standing apart from its verb."
+  },
+  {
+   "g": [
+    "1.207.3",
+    "1.207.5",
+    "1.207.4"
+   ],
+   "kind": "pron-possessive",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "τὸ σὸν μένος 'your fury'; the article goes unrendered beside \"your\"."
+  },
+  {
+   "g": [
+    "1.208.1",
+    "1.208.4"
+   ],
+   "kind": "hom-tmesis",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "πρὸ … ἧκε is προΐημι 'send forth', with πρό standing apart from its verb."
+  },
+  {
+   "g": [
+    "1.209.3",
+    "1.209.4",
+    "1.209.5",
+    "1.209.6"
+   ],
+   "kind": "hom-te-chain",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "φιλέουσά τε κηδομένη τε 'both loving and caring for'; Murray has only \"and\"."
+  },
+  {
+   "g": [
+    "1.212.6",
+    "1.212.7"
+   ],
+   "kind": "verb-periphrastic",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "τετελεσμένον ἔσται 'will be accomplished', a future perfect made with εἰμί."
+  },
+  {
+   "g": [
+    "1.214.0",
+    "1.214.1",
+    "1.214.2"
+   ],
+   "kind": "hom-anastrophe",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "ὕβριος εἵνεκα τῆσδε 'on account of this insolence', with εἵνεκα after its noun."
+  },
+  {
+   "g": [
+    "1.216.2",
+    "1.216.5"
+   ],
+   "kind": "pron-possessive",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.217.0",
+    "1.217.1",
+    "1.217.2"
+   ],
+   "kind": "idiom-unit",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "καὶ μάλα περ 'even though very much'; \"however\" goes to περ."
+  },
+  {
+   "g": [
+    "1.219.2",
+    "1.219.3",
+    "1.219.4"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.220.2",
+    "1.220.3"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.222.0",
+    "1.222.1",
+    "1.222.2",
+    "1.222.3"
+   ],
+   "kind": "hom-anastrophe",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "δώματ' ἐς 'to the house', with ἐς after its noun."
+  },
+  {
+   "g": [
+    "1.222.4",
+    "1.222.5",
+    "1.222.6"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.224.3",
+    "1.224.4"
+   ],
+   "kind": "hom-neg-adverb",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "οὔ πω 'not yet'; Murray gives \"in no way\" on οὔ and leaves πω out."
+  },
+  {
+   "g": [
+    "1.226.0",
+    "1.226.1"
+   ],
+   "kind": "hom-neg-adverb",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "οὔτε ποτ' 'nor ever'; Murray's \"never\" on οὔτε covers ποτε."
+  },
+  {
+   "g": [
+    "1.226.0",
+    "1.227.0"
+   ],
+   "kind": "prt-correlative",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "οὔτε … οὔτε 'neither … nor'; Murray gives \"never … or\"."
+  },
+  {
+   "g": [
+    "1.226.2",
+    "1.226.3"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.226.4",
+    "1.226.5"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.227.4",
+    "1.227.5",
+    "1.227.6"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.229.4",
+    "1.229.5",
+    "1.229.6",
+    "1.229.7"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": ""
+  },
+  {
+   "g": [
+    "1.230.4",
+    "1.230.5"
+   ],
+   "kind": "prep-phrase",
+   "lit": [],
+   "loose": [],
+   "sup": [],
+   "why": "σέθεν ἀντίον 'against you', with the adverb ἀντίον after its genitive."
+  },
+  {
+   "g": [
+    "1.232.0",
+    "1.232.1"
+   ],
+   "kind": "prt-combination",
+   "lit": [],
+   "loose": [
+    425
+   ],
+   "sup": [],
+   "why": "ἦ γάρ 'for surely', with the condition left unsaid (if they were not nobodies); Murray gives \"else\"."
+  }
+ ],
+ "free": []
+}
