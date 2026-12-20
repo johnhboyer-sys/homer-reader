@@ -30,7 +30,8 @@ from table import index  # noqa: E402
 
 CUTS = ["il1a", "il1b", "il1c", "il1d", "il1e", "il1f", "od1a",
         "ilp1a", "ilp1b", "ilp1c", "ilp1d", "ilp1e", "ilp1f",
-        "od5a", "od5b", "od5c", "od5d", "od5e", "od5f", "od5g", "od5h", "od5i", "od5j"]
+        "od5a", "od5b", "od5c", "od5d", "od5e", "od5f", "od5g", "od5h", "od5i", "od5j",
+        "ilq1a", "ilq1b", "ilq1c", "ilq1d", "ilq1e", "ilq1f", "ilq1g"]
 
 PLATO_V7 = """You are aligning Plato's Greek with one English translation, for a bilingual reader, many of whom have no Greek. When a reader points at a Greek word, the page shows the English that renders it and the phrase it belongs to; when they point at an English word, the Greek behind it. The marks must not lead a reader without Greek to think a Greek word means more, or other, than it does.
 

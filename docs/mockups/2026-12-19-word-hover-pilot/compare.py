@@ -4,7 +4,9 @@
 
 Tests: Iliad = ilp1a-f against Ugarit's gold; Od. 1 = od1a against Ugarit's four annotators;
 Od. 5 = od5a-j against Parrish's gold, scored two ways (raw, and leaving out the English
-Parrish chose not to link). AER on Literal + Loose and on Literal alone; lower is better.
+Parrish chose not to link); Il. 1.269-611 = ilq1a-g against Parrish's Iliad 1 gold, the same two
+ways. Versions 7, 8 and 81 (out7-, out8-, out81-<cut>-claude-<model>-5-5.json); a version and model
+missing any cut's run is skipped. AER on Literal + Loose and on Literal alone; lower is better.
 Pooling sums links over the cuts, so long cuts weigh more.
 """
 import json, sys
@@ -20,6 +22,8 @@ TESTS = {
     "Od. 1.1-50": (["od1a"], s.load_gold, False),
     "Od. 5 raw": ([f"od5{c}" for c in "abcdefghij"], p.load_gold, False),
     "Od. 5 adjusted": ([f"od5{c}" for c in "abcdefghij"], p.load_gold, True),
+    "Il. 1.269-611 raw": ([f"ilq1{c}" for c in "abcdefg"], p.load_gold, False),
+    "Il. 1.269-611 adjusted": ([f"ilq1{c}" for c in "abcdefg"], p.load_gold, True),
 }
 
 
@@ -39,12 +43,12 @@ def pooled(version, model, cuts, load, adjust, keys):
 
 
 if __name__ == "__main__":
-    print(f"{'test':16} {'run':12} {'L+Lo':>6} {'L':>6}")
+    print(f"{'test':22} {'run':12} {'L+Lo':>6} {'L':>6}")
     for test, (cuts, load, adjust) in TESTS.items():
-        for v in ("7", "8"):
+        for v in ("7", "8", "81"):
             for m in ("opus", "sonnet"):
                 a = pooled(v, m, cuts, load, adjust, s.LISTS["L+Lo"])
                 if a is None:
                     continue
                 l = pooled(v, m, cuts, load, adjust, s.LISTS["L"])
-                print(f"{test:16} v{v} {m:9} {a:6.3f} {l:6.3f}")
+                print(f"{test:22} v{v:2} {m:8} {a:6.3f} {l:6.3f}")

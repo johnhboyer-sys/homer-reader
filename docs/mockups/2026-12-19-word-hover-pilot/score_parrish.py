@@ -1,7 +1,9 @@
-"""score_links.py against Parrish's gold (parrish-<cut>.json) instead of Ugarit's, for the od5 cuts.
+"""score_links.py against Parrish's gold (parrish-<cut>.json) instead of Ugarit's, for the od5 cuts
+(parrish_gold.py) and the ilq1 cuts, Il. 1.269-611 (parrish_gold_ilq.py).
 score_links.py's own pairs() and score() do the work; only the gold file differs.
 
     python3 -I score_parrish.py od5a out7-od5a-claude-opus-5-5.json ...
+    python3 -I score_parrish.py ilq1a out7-ilq1a-claude-opus-5-5.json ...
 
 Rows marked * leave out the run's links to English words Parrish left unlinked.
 """

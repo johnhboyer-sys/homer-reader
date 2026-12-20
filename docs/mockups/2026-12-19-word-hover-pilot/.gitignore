@@ -1,5 +1,6 @@
 prompts/
 prompts8/
+prompts81/
 scratch-*/
 # Ugarit manual-alignments states no licence; local only until John rules
 ugarit-od1a.json
@@ -12,3 +13,12 @@ prompts8/od5*.txt
 out7-od5*.json
 scratch8-*/
 out8-od5*.json
+scratch81-*/
+out81-od5*.json
+# Parrish's Iliad 1 alignment, 1.269-611 (atlas-data-prep / beyond-translation-site) states no licence; local only
+ilq1*.json
+parrish-ilq1*.json
+prompts/ilq1*.txt
+prompts8/ilq1*.txt
+out*-ilq1*.json
+scratch*-ilq1*/
