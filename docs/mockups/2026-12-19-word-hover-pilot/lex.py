@@ -111,7 +111,7 @@ def bare(key):
 
 # ---------- the token ----------
 def token(cut, tid):
-    m = re.match(r"(il|od)p?\d", cut)
+    m = re.match(r"(il|od)[pq]?\d", cut)
     if not m:
         sys.exit(f"lex.py: cut '{cut}' is not il…/od…")
     work = m.group(1)
@@ -454,7 +454,7 @@ def main(a):
     if not a:
         sys.exit(__doc__)
     need(*CUNLIFFE, AUT, LSJ)
-    if re.match(r"(il|od)p?\d", a[0]) and len(a) == 2 and re.match(r"\d+\.\d+\.\d+$", a[1]):
+    if re.match(r"(il|od)[pq]?\d", a[0]) and len(a) == 2 and re.match(r"\d+\.\d+\.\d+$", a[1]):
         work, book, line, surface, key = token(*a)
         an = analyses(work, key, surface)
         print(f"=== {a[0]} {a[1]} {surface}  ({WORKS[work][1]} {book}.{line})  key {key}")
