@@ -81,6 +81,16 @@ for form in ("ᾧ", "ὤ", "ὢ", "Ὤ"):
 for form in ("ὦ", "Ὦ"):
     cut_o = {"greek": [["1a1.0", form]] + CUT["greek"][1:], "words": CUT["words"]}
     assert "o-english" in codes(broken(cases["o-english"]), cut_o), f"{form} alone with English must be flagged"
+# v8.4: "O" or "oh" on ὦ is Literal and allowed; other English on ὦ, or "O" called Loose, is still flagged
+CUT_OH = {"greek": [["1a1.0", "ὦ"], ["1a1.1", "ἄνδρες"]], "words": ["O", "men"]}
+AL_OH = {"units": [{"g": ["1a1.0"], "lit": [0], "loose": [], "sup": [], "why": ""},
+                   {"g": ["1a1.1"], "lit": [1], "loose": [], "sup": [], "why": ""}], "free": []}
+assert "o-english" not in codes(AL_OH, CUT_OH), "\"O\" on ὦ, Literal, must not be flagged"
+assert "o-english" not in codes(AL_OH, dict(CUT_OH, words=["oh", "men"])), "\"oh\" on ὦ, Literal, must not be flagged"
+al_oh_loose = copy.deepcopy(AL_OH); al_oh_loose["units"][0].update(lit=[], loose=[0])
+assert "o-english" in codes(al_oh_loose, CUT_OH), "\"O\" on ὦ called Loose must be flagged"
+al_oh_more = copy.deepcopy(AL_OH); al_oh_more["units"][0]["lit"] = [0, 1]; al_oh_more["units"][1]["lit"] = []
+assert "o-english" in codes(al_oh_more, CUT_OH), "\"O men\" on ὦ must be flagged"
 CUT_POPOI = {"greek": [["1a1.0", "ὦ"], ["1a1.1", "πόποι"]] + CUT["greek"][2:], "words": CUT["words"]}
 assert "o-english" not in codes(broken(cases["o-english"]), CUT_POPOI), "ὦ in ὦ πόποι is a cry and may have English"
 assert raises({"units": [], "free": []}), "empty alignment must stop"

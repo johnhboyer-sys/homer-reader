@@ -2,7 +2,7 @@
 Copied from the Plato pilot (plato-reader docs/mockups/2026-12-12-word-hover-pilot/), changed only
 in these usage lines and in the ὦ test (2026-12-19, for Homer): o-english now looks at accents and
 breathings, so ᾧ 'to whom' and the cry ὤ, ὢ are no longer taken for the vocative ὦ, and ὦ in
-ὦ πόποι (a cry, not an address) may have English. The ἆρα and ὦ checks are Plato's rulings; see README.md.
+ὦ πόποι (a cry, not an address) may have English. Since v8.4 (2026-12-21) ὦ may have "O" or "oh", Literal. The ἆρα and ὦ checks are Plato's rulings; see README.md.
 
     python3 -I check_align.py il1a out7-il1a-claude-opus-5-5.json
     python3 -I check_align.py od1a out7-od1a-claude-opus-5-5.json --quiet      # counts only
@@ -21,8 +21,9 @@ No model cost. Each flag is (code, where, message). Codes:
   phrase-split    a phrase takes part of a unit (it must group whole units)
   phrase-small    a phrase of one unit with no English of its own (it groups nothing)
   ara-english     ἆρα with English of its own (John 2026-12-15: a note, no English)
-  o-english       ὦ with English of its own (it goes with its vocative; Fowler has no "O").
-                  Only ὦ itself: smooth breathing and circumflex, no iota subscript; not ὦ before πόποι
+  o-english       ὦ with English of its own other than a Literal "O" or "oh" (v8.4: Parrish links "oh" to ὦ;
+                  the rest of the address goes with its vocative). Only ὦ itself: smooth breathing and
+                  circumflex, no iota subscript; not ὦ before πόποι
   note-greek-quoted   Greek inside quotes in a note (house style: Greek bare)
   note-smyth      a Smyth citation not written (Smyth N)
   note-tag        a note of three words or fewer (a bare tag, not a sentence)
@@ -104,7 +105,9 @@ def check(cut, al):
             flags.append(("ara-english", where, "ἆρα has English"))
         own = u.get("lit", []) + u.get("loose", [])
         if own and u["g"] and all(is_o(toks.get(t, "")) for t in u["g"]) and not any(after.get(t) == "ποποι" for t in u["g"]):
-            flags.append(("o-english", where, "ὦ alone has English"))
+            # v8.4: "O" or "oh" on ὦ is Literal (Parrish links "oh" to ὦ); any other English, or a Loose call, is flagged
+            if u.get("loose") or any(cut["words"][i].strip(".,;:!?\"'“”‘’()").lower() not in ("o", "oh") for i in u.get("lit", []) if 0 <= i < nwords):
+                flags.append(("o-english", where, "ὦ has English other than a Literal \"O\" or \"oh\""))
         flags += note_flags(where, why)
     unit_of = {t: n for n, u in enumerate(units) for t in u["g"]}
     for ph in phrases:

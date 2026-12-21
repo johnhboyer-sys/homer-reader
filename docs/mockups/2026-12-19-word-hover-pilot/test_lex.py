@@ -1,5 +1,5 @@
-"""The lex.py fixes of v8.2 and v8.3, each shown on the case that found it (TEST-v81.md, "Tool faults";
-TEST-v82.md, "lex.py").
+"""The lex.py fixes of v8.2, v8.3 and v8.4, each shown on the case that found it (TEST-v81.md, "Tool faults";
+TEST-v82.md, "lex.py"; TEST-v83.md, "Other faults found").
 Needs the sources README.md names ("Reference tools"). Cases on cuts that are not on this machine
 (the od5 and ilr1 cuts are kept out of git) are skipped, and the skip is printed.
 
@@ -135,6 +135,29 @@ rc, out, _ = lex("ἀπεῖπον", "--short")
 check(rc == 0 and "ἀποεῖπον" in heads(out), f"ἀπεῖπον (headword): Cunliffe ἀποεῖπον (got {heads(out)})")
 rc, out, _ = lex("ἤ", "--short")
 check(rc == 0 and heads(out) != [] and "no entry" not in cunliffe(out), f"ἤ (headword): a Cunliffe entry by the parse table (got {heads(out)})")
+
+# ---------- v8.4 fixes (TEST-v83.md, "Other faults found"; V84-CHANGES.md, items 11-13) ----------
+# Item 11: τοὶ before γάρ offers τοιγάρ, first (Cunliffe cites Il. 1.76 under τοιγάρ).
+rc, out, _ = lex("il1b", "1.76.0", "--short")
+h = heads(out)
+check(rc == 0 and h[:1] == ["τοιγάρ"] and "τοι2" in h, f"il1b 1.76.0 τοὶ (γάρ follows): τοιγάρ first, τοι still shown (got {h})")
+rc, out, _ = lex("il1a", "1.28.2", "--short")
+check(rc == 0 and "τοιγάρ" not in heads(out), f"il1a 1.28.2 τοι (no γάρ after it): no τοιγάρ (got {heads(out)})")
+# Item 12: a token with no Cunliffe entry by the parse falls back to its form and lemmas as headwords.
+rc, out, _ = lex("il1a", "1.36.3", "--short")  # ἠΰκομος: the parse gives εὔκομος
+check(rc == 0 and heads(out)[:1] == ["ἠΰκομος"], f"il1a 1.36.3 ἠΰκομος: Cunliffe ἠΰκομος (got {heads(out)})")
+rc, out, _ = lex("il1c", "1.140.4", "--short")  # μεταφρασόμεσθα: the parse gives μεταφράζω
+check(rc == 0 and heads(out)[:1] == ["μεταφράζομαι"] and "<-- cites this passage" in cunliffe(out),
+      f"il1c 1.140.4 μεταφρασόμεσθα: Cunliffe μεταφράζομαι, citing the line (got {heads(out)})")
+# Item 13: ἀχνύμενος -> ἄχνυμαι first; ἑσπόμεθʼ -> ἕπομαι (Cunliffe ἕπω2, mid.); ἐΐκτην follows ἔοικα to εἴκω1.
+rc, out, _ = lex("il1c", "1.103.0", "--short")
+h = heads(out)
+check(rc == 0 and h[:1] == ["ἄχνυμαι"] and "ἀχεύω" in h, f"il1c 1.103.0 ἀχνύμενος: ἄχνυμαι first, ἀχεύω after (got {h})")
+rc, out, _ = lex("il1d", "1.158.6", "--short")
+h = heads(out)
+check(rc == 0 and h[:1] == ["ἕπω2"] and "ἕζομαι" not in h, f"il1d 1.158.6 ἑσπόμεθʼ: ἕπω2 (ἕπομαι) first, no ἕζομαι (got {h})")
+rc, out, _ = lex("il1c", "1.104.6", "--short")
+check(rc == 0 and "εἴκω1" in heads(out) and "followed from ἔοικα" in out, f"il1c 1.104.6 ἐΐκτην: ἔοικα followed to εἴκω1 (got {heads(out)})")
 
 print(f"\n{len(fails)} failed, {len(skips)} skipped")
 sys.exit(1 if fails else 0)

@@ -33,7 +33,14 @@ Every Cunliffe candidate is printed; none is left out as "spelt alike". A "candi
 lists them in this order: the entry that cites this passage; then a full entry before a "See X" stub;
 the form's own entry (its headword or second headword, or "ἀντίον as adv." inside ἀντίος); for a verb
 form, an entry that reads as a verb; a prefix entry (εὐ-) last; else the parse's order. A "See X" stub
-is followed one level (ἤτοι -> ἦ2). In --short, an entry with no numbered senses keeps its gloss.
+is followed one level (ἤτοι -> ἦ2); when the parse finds only stubs, they are followed even when they are not
+the form's own, a form stub that names its headword included ("ἔοικα pf. εἴκω1.").
+In --short, an entry with no numbered senses keeps its gloss.
+
+Since v8.4: a lemma Cunliffe lacks is tried in the other voice (μεταφράζω -> μεταφράζομαι, ἕπομαι -> ἕπω);
+a middle participle puts the -μαι headword first (ἀχνύμενος -> ἄχνυμαι before ἀχεύω); τοι or τοὶ before γάρ
+puts τοιγάρ first; and a token with no Cunliffe entry falls back to its form and lemmas read as headwords
+(ἠΰκομος).
 """
 import html, json, os, re, sys, unicodedata
 from pathlib import Path
@@ -167,6 +174,14 @@ def token(cut, tid):
     if key is None:
         key = u2b(greek[tid])
     return work, book, line, greek[tid], key
+
+
+def next_token(cut, tid):
+    """The form of the token after tid in the cut, or ""."""
+    order = json.loads((HERE / f"{cut}.json").read_text())["greek"]
+    ids = [t for t, _ in order]
+    i = ids.index(tid)
+    return order[i + 1][1] if i + 1 < len(order) else ""
 
 
 def analyses(work, key, surface):
@@ -340,6 +355,8 @@ def near_keys(word, by_bare):
 
 
 _SEE = re.compile(r"\bSee\s+([\u0370-\u03ff\u1f00-\u1fff]+)(\d?)")
+# a form stub: "ἔοικα pf. εἴκω1.", "ἄγαγον aor. ἄγω." (the headword after the last grammatical abbreviation)
+_FORMREF = re.compile(r"\b(?:pf|plupf|aor|fut|impf|pres|pple|infin|subj|opt|imp|mid|pass)\.\s+([\u0370-\u03ff\u1f00-\u1fff]+)(\d?)\.?$")
 
 
 def is_stub(e):
@@ -348,9 +365,10 @@ def is_stub(e):
 
 
 def see_target(e, cidx, by_bare):
-    """The entries a cross-reference stub points to ("ἤτοι See ἦ2." -> ἦ2; "ἠΰς See ἐΰς."). One level only."""
+    """The entries a cross-reference stub points to ("ἤτοι See ἦ2." -> ἦ2; "ἠΰς See ἐΰς."; "ἔοικα pf. εἴκω1." -> εἴκω1).
+    One level only."""
     d = e["definition"].strip()
-    m = _SEE.search(d) if is_stub(e) else None
+    m = _SEE.search(d) if is_stub(e) else (_FORMREF.search(d) if len(d) <= 80 else None)
     if not m:
         return []
     word, num = _acute(m.group(1)), m.group(2)
@@ -574,10 +592,31 @@ def cunliffe_keys(an, cidx, by_bare, lidx=None):
             continue
         lem = x["lemma"].lstrip("*")
         found = [k for b in {bare(lem)} | ionic(lem) for k in by_bare.get(b, [])]
+        if not found:  # the other voice: μεταφράζω -> μεταφράζομαι, ἕπομαι -> ἕπω ("Only in mid.")
+            found = [k for b in other_voice(bare(lem)) for k in by_bare.get(b, [])]
         if not found and lidx is not None:
             found = [k for b in lsj_epic(lidx, x["lsj"] or [lem]) for k in by_bare.get(b, [])]
         keys += found
     return list(dict.fromkeys(keys))
+
+
+def other_voice(b):
+    """A bare verb key in the other voice: -ω <-> -ομαι, -άω <-> -άομαι and the like."""
+    if b.endswith("omai"):
+        return {b[:-4] + "w"}
+    if b.endswith("w"):
+        return {b[:-1] + "omai"}
+    return set()
+
+
+_PPLE_MID = re.compile(r"men(?:os|ou|w\||on|oi|wn|ois|oisi|ous|e|w|h|hs|h\||hn|ai|aw?n|as|a)$")
+
+
+def middle_pple_keys(key, by_bare):
+    """For a middle or passive participle, the Cunliffe keys of its -μαι headword (ἀχνύμενος -> ἄχνυμαι)."""
+    b = bare(key).rstrip("'")
+    m = _PPLE_MID.search(b)
+    return list(by_bare.get(b[: m.start()] + "mai", [])) if m else []
 
 
 def is_verb_entry(e):
@@ -588,7 +627,7 @@ def is_verb_entry(e):
 def lookup(cands, surface_keys, passage, short, verbal=None, form=None, fallback=(), near=()):
     """cands: Cunliffe/LSJ/Autenrieth keys from the parse; surface_keys: keys of the form itself.
     verbal: True when every analysis is a verb form, False when none is; form: the surface form (Unicode).
-    These rank the Cunliffe entries, best first; no entry is left out. fallback: Cunliffe keys to try when nothing else is found; near: bare keys whose
+    These rank the Cunliffe entries, best first; no entry is left out. fallback: Cunliffe keys (or a function giving them) to try when nothing else is found; near: bare keys whose
     one-letter neighbours are tried after that."""
     pred = cites_here(*passage) if passage else None
     cidx, aidx, lidx = cunliffe_index(), autenrieth_index(), lsj_index()
@@ -596,6 +635,7 @@ def lookup(cands, surface_keys, passage, short, verbal=None, form=None, fallback
     for k in cidx:
         by_bare.setdefault(bare(k), []).append(k)
     c_keys = list(dict.fromkeys(cands["cunliffe"]))
+    parse_keys = set(c_keys)
     aliases = cunliffe_aliases(cidx)
     c_keys += [k for c in list(c_keys) for k in sorted(aliases.get(bare(c), ())) if k not in c_keys]
     c_keys = list(dict.fromkeys(c_keys))
@@ -612,7 +652,7 @@ def lookup(cands, surface_keys, passage, short, verbal=None, form=None, fallback
                     entries.append((k, e))
                     why[k] = "(an entry that names the surface form in its head)"
     if not entries:  # the headword route: the parse table's keys for a headword, or LSJ's epic spelling
-        for k in dict.fromkeys(fallback):
+        for k in dict.fromkeys(fallback() if callable(fallback) else fallback):
             for e in cidx.get(k, []):
                 entries.append((k, e))
                 why[k] = "(found from the headword: the reader's parse table or LSJ's epic spelling)"
@@ -633,14 +673,15 @@ def lookup(cands, surface_keys, passage, short, verbal=None, form=None, fallback
     if len(entries) > 1:
         print("candidates, best first: " + ", ".join(
             e["headword"] + (" (cites this passage)" if entry_cites(e, pred) else "") for _, e in entries))
+    only_stubs = all(is_stub(e) or (len(e["definition"].strip()) <= 80 and _FORMREF.search(e["definition"].strip())) for _, e in entries)
     shown, seen = 0, {id(e) for _, e in entries}
     for k, e in entries:
         if k in why:
             print(why[k])
         show_cunliffe(e, pred, short)
         shown += 1
-        if id(e) in demoted:
-            continue
+        if id(e) in demoted and not (k in parse_keys and only_stubs):
+            continue  # but when the parse finds only stubs, they are followed (ἐΐκτην: "ἔοικα pf. εἴκω1.")
         for tk, t in see_target(e, cidx, by_bare):
             if id(t) not in seen:
                 seen.add(id(t))
@@ -752,13 +793,21 @@ def main(a):
         lidx = lsj_index()
         cands = {"cunliffe": cunliffe_keys(an, cidx, by_bare, lidx), "lsj": [k for x in an for k in x["lsj"]],
                  "lemma": [x["lemma"].lstrip("*") for x in an]}
+        first = []
+        if any("part" in x["parse"] for x in an):  # a middle participle: its -μαι headword first (ἀχνύμενος -> ἄχνυμαι)
+            first += middle_pple_keys(key, by_bare)
+        if ungreek(surface) == "τοι" and ungreek(next_token(a[0], a[1])) == "γαρ":  # τοὶ γάρ may be τοιγάρ (Il. 1.76)
+            first += by_bare.get("toigar", [])
+        cands["cunliffe"] = list(dict.fromkeys(first + cands["cunliffe"]))
         lemmas = {bare(k) for k in cands["cunliffe"] + cands["lemma"]}
         surf = {v for v in surface_variants(key) if v not in lemmas}
         if not an:
             cands = {"cunliffe": [], "lsj": [], "lemma": []}
         kinds = {bool(_VERB_PARSE.search(x["parse"])) for x in an}
+        def fallback():  # nothing by the parse: the form and the lemmas read as headwords (ἠΰκομος); only built when needed
+            return [c for k in [key] + cands["lemma"] for c in headword_fallback(k)]
         lookup(cands, surf, (WORKS[work][1], book, line), short, verbal=kinds.pop() if len(kinds) == 1 else None,
-               form=surface, near=[bare(k) for k in cands["lemma"]])
+               form=surface, fallback=fallback, near=[bare(k) for k in cands["lemma"]])
         return
     word = x
     passage = None
@@ -785,7 +834,7 @@ def headword_fallback(k):
         f = REFS / f"reader/{WORKS[work][0]}-analyses.json"
         if f.is_file():
             an += analyses(work, k, b2u(k))
-    keys = cunliffe_keys(an, cidx, by_bare, lidx) + by_bare.get(bare(k), [])
+    keys = cunliffe_keys(an, cidx, by_bare, lidx) + by_bare.get(bare(k), []) + by_bare.get(bare(k).replace("+", ""), [])
     keys += [c for b in lsj_epic(lidx, [x for x in (k, k + "1", k + "2") if x in lidx]) for c in by_bare.get(b, [])]
     return list(dict.fromkeys(keys))
 
