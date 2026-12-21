@@ -38,3 +38,5 @@ prompts84/
 scratch84-*/
 out84-od5*.json
 out84-ilq1*.json
+# lex.py lookup cache (built from the dictionaries; rebuilt when they change)
+.lexcache/
