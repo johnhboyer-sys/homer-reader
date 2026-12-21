@@ -1,0 +1,4095 @@
+{
+ "units": [
+  {
+   "g": [
+    "1.1.0"
+   ],
+   "lit": [
+    0,
+    1,
+    10
+   ],
+   "sup": [
+    8
+   ],
+   "why": "Μῆνιν 'wrath' is given again as \"that destructive wrath\" in line 2; the translator repeats the noun, and \"that\" points back to it, with no Greek behind it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.1.1"
+   ],
+   "lit": [
+    2
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.1.2"
+   ],
+   "lit": [
+    3
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.1.3"
+   ],
+   "lit": [
+    4,
+    5,
+    6
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.1.4"
+   ],
+   "lit": [
+    7
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.0"
+   ],
+   "lit": [
+    9
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.1"
+   ],
+   "lit": [
+    11
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.2"
+   ],
+   "lit": [
+    13
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.3"
+   ],
+   "lit": [
+    15,
+    16,
+    17
+   ],
+   "why": "Ἀχαιοῖς 'to the Achaeans'; \"upon\" belongs to the English \"brought woes upon\", so it goes to the Greek object.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.4"
+   ],
+   "lit": [
+    14
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.2.5"
+   ],
+   "lit": [
+    12
+   ],
+   "why": "ἔθηκε 'put, inflicted'; Cunliffe τίθημι 6.a gives 'bring evil upon a person', which is \"brought\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.0"
+   ],
+   "lit": [
+    23
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.1"
+   ],
+   "lit": [
+    18
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.2"
+   ],
+   "lit": [
+    24
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.3"
+   ],
+   "lit": [
+    25
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.4"
+   ],
+   "lit": [
+    21,
+    22
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.3.5"
+   ],
+   "lit": [
+    19,
+    20
+   ],
+   "why": "προΐαψεν 'sent, dispatched' (Cunliffe); \"forth\" renders the prefix προ-.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.0"
+   ],
+   "lit": [
+    26,
+    27
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.1"
+   ],
+   "lit": [
+    30,
+    31
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.2"
+   ],
+   "lit": [
+    28
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.3"
+   ],
+   "lit": [
+    32
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.4"
+   ],
+   "lit": [
+    29
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.4.5"
+   ],
+   "lit": [
+    33,
+    34
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.0"
+   ],
+   "lit": [
+    37
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.1"
+   ],
+   "lit": [
+    35
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.2"
+   ],
+   "lit": [
+    36
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.3"
+   ],
+   "lit": [
+    41,
+    42
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.4"
+   ],
+   "loose": [
+    38
+   ],
+   "why": "δ' 'and' joins the clause to the last; the translator writes \"thus\", a recasting of the connective.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.5"
+   ],
+   "loose": [
+    43,
+    44,
+    45
+   ],
+   "why": "ἐτελείετο 'was being fulfilled'; the translator makes the passive active, \"came to fulfillment\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.5.6"
+   ],
+   "lit": [
+    39,
+    40
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.6.0",
+    "1.6.1"
+   ],
+   "lit": [
+    46,
+    47,
+    48,
+    49
+   ],
+   "why": "ἐξ οὗ 'from which (time)' is a conjunction, 'since'; the translator's \"from the time when\" renders the two words together.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.6.2"
+   ],
+   "why": "δή 'indeed, just' marks the very start of the quarrel; the translator gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.6.3",
+    "1.6.4"
+   ],
+   "lit": [
+    50
+   ],
+   "why": "τὰ πρῶτα 'first' is an adverb; the article belongs to it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.6.5"
+   ],
+   "lit": [
+    51,
+    52
+   ],
+   "why": "διαστήτην 'they stood apart' (Cunliffe 1.c 'come into variance'); the dual ending gives \"they\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.6.6"
+   ],
+   "loose": [
+    53,
+    54
+   ],
+   "why": "ἐρίσαντε 'having quarrelled'; the translator turns the participle into the noun phrase \"in strife\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.0"
+   ],
+   "lit": [
+    55,
+    56
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.2"
+   ],
+   "lit": [
+    57
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.3"
+   ],
+   "lit": [
+    58,
+    59
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.4"
+   ],
+   "lit": [
+    60
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.5"
+   ],
+   "lit": [
+    61
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.7.6"
+   ],
+   "lit": [
+    62
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.0"
+   ],
+   "lit": [
+    63
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.1"
+   ],
+   "lit": [
+    64
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.2"
+   ],
+   "lit": [
+    72,
+    73
+   ],
+   "why": "σφωε 'the two of them' is a dual pronoun; \"these two\" spells out the dual.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.3"
+   ],
+   "lit": [
+    65,
+    66,
+    67
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.4"
+   ],
+   "why": "ἔριδι 'in strife' has no English; the translator's \"to contend\" renders μάχεσθαι alone.",
+   "check": true
+  },
+  {
+   "g": [
+    "1.8.5"
+   ],
+   "lit": [
+    71,
+    74
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.8.6"
+   ],
+   "lit": [
+    75,
+    76
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.0"
+   ],
+   "lit": [
+    79,
+    80
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.1"
+   ],
+   "lit": [
+    81
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.2"
+   ],
+   "lit": [
+    82
+   ],
+   "why": "Διὸς 'of Zeus' is a second genitive; the English gives \"of\" once, to Λητοῦς.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.3"
+   ],
+   "lit": [
+    77,
+    78
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.4"
+   ],
+   "lit": [
+    84
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.5"
+   ],
+   "lit": [
+    83
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.6"
+   ],
+   "lit": [
+    87,
+    88,
+    89
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.9.7"
+   ],
+   "loose": [
+    85,
+    86
+   ],
+   "why": "χολωθεὶς 'angered'; the translator turns the participle into the noun phrase \"in anger\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.0"
+   ],
+   "lit": [
+    94,
+    96
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.1"
+   ],
+   "lit": [
+    91
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.2"
+   ],
+   "lit": [
+    92,
+    93
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.3"
+   ],
+   "lit": [
+    90
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.4"
+   ],
+   "lit": [
+    95
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.5"
+   ],
+   "lit": [
+    100,
+    101,
+    102
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.6"
+   ],
+   "lit": [
+    97
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.10.7"
+   ],
+   "lit": [
+    98,
+    99
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.11.0"
+   ],
+   "lit": [
+    103
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.11.1"
+   ],
+   "lit": [
+    104,
+    105
+   ],
+   "why": "τὸν 'the' stands with Χρύσην and the apposed ἀρητῆρα; \"upon\" belongs to the English \"wrought dishonour upon\", so it goes to the object.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.11.2"
+   ],
+   "lit": [
+    107
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.11.3"
+   ],
+   "lit": [
+    112
+   ],
+   "loose": [
+    113,
+    114
+   ],
+   "why": "ἠτίμασεν 'dishonoured' (Cunliffe ἀτιμάζω); the translator recasts the verb as \"wrought dishonour\", and \"had\" spells out the past.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.11.4"
+   ],
+   "lit": [
+    106
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.0"
+   ],
+   "lit": [
+    108,
+    109,
+    110,
+    111
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.1"
+   ],
+   "lit": [
+    116
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.2"
+   ],
+   "lit": [
+    115
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.3"
+   ],
+   "lit": [
+    117,
+    118
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.4"
+   ],
+   "lit": [
+    121
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.5"
+   ],
+   "lit": [
+    119
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.6"
+   ],
+   "lit": [
+    120,
+    122
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.12.7"
+   ],
+   "lit": [
+    123,
+    124,
+    125
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.0"
+   ],
+   "lit": [
+    126,
+    127
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.2"
+   ],
+   "lit": [
+    129
+   ],
+   "sup": [
+    128
+   ],
+   "why": "θύγατρα 'daughter' has no possessive in the Greek; the translator adds \"his\", the priest's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.3"
+   ],
+   "lit": [
+    130
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.4"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.5"
+   ],
+   "lit": [
+    132,
+    133
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.13.6"
+   ],
+   "lit": [
+    131
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.0"
+   ],
+   "lit": [
+    140,
+    141
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.1"
+   ],
+   "lit": [
+    134,
+    138,
+    139
+   ],
+   "why": "ἔχων 'holding'; the translator makes the participle a finite verb, \"and … he held\", so \"and\" and \"he\" go to it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.2"
+   ],
+   "lit": [
+    135
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.3"
+   ],
+   "lit": [
+    137
+   ],
+   "sup": [
+    136
+   ],
+   "why": "χερσίν 'hands' has no possessive in the Greek; the translator adds \"his\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.4"
+   ],
+   "lit": [
+    144,
+    145,
+    146,
+    147
+   ],
+   "why": "ἑκηβόλου 'far-shooting'; the translator gives the epithet as a relative clause, within Cunliffe's 'that strikes from afar'.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.14.5"
+   ],
+   "lit": [
+    142,
+    143
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.0"
+   ],
+   "lit": [
+    151,
+    152
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.1"
+   ],
+   "lit": [
+    148
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.2"
+   ],
+   "lit": [
+    149,
+    150
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.3"
+   ],
+   "lit": [
+    153
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.4"
+   ],
+   "lit": [
+    154,
+    155
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.5"
+   ],
+   "lit": [
+    156
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.15.6"
+   ],
+   "lit": [
+    157,
+    158
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.0"
+   ],
+   "lit": [
+    163,
+    165,
+    166,
+    167
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.1"
+   ],
+   "lit": [
+    159
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.2"
+   ],
+   "lit": [
+    160,
+    161,
+    162
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.3"
+   ],
+   "lit": [
+    164
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.4"
+   ],
+   "lit": [
+    168,
+    169
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.16.5"
+   ],
+   "lit": [
+    170,
+    171,
+    172
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.0"
+   ],
+   "lit": [
+    173,
+    174,
+    175
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.2"
+   ],
+   "lit": [
+    176
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.3"
+   ],
+   "lit": [
+    177
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.4"
+   ],
+   "lit": [
+    178
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.17.5"
+   ],
+   "lit": [
+    179
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.0"
+   ],
+   "lit": [
+    180,
+    181
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.2"
+   ],
+   "lit": [
+    183,
+    184
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.3"
+   ],
+   "lit": [
+    182,
+    190
+   ],
+   "why": "δοῖεν 'may they give' is an optative of wish; \"may\" and \"grant\" render it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.4"
+   ],
+   "lit": [
+    189
+   ],
+   "loose": [
+    188
+   ],
+   "why": "Ὀλύμπια 'Olympian'; the translator recasts the adjective as \"upon Olympus\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.5"
+   ],
+   "lit": [
+    187
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.18.6"
+   ],
+   "lit": [
+    185,
+    186
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.0"
+   ],
+   "lit": [
+    191,
+    192,
+    193
+   ],
+   "why": "ἐκπέρσαι 'to sack'; \"that you\" spell out the infinitive after \"grant\", and are given once for both infinitives.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.1"
+   ],
+   "lit": [
+    196,
+    197
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.2"
+   ],
+   "lit": [
+    194,
+    195
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.3"
+   ],
+   "lit": [
+    200
+   ],
+   "why": "εὖ 'well'; Cunliffe 4.a and Autenrieth give 'safely' for εὖ οἴκαδ' ἱκέσθαι, this line.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.4"
+   ],
+   "lit": [
+    198
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.5"
+   ],
+   "lit": [
+    201,
+    203
+   ],
+   "sup": [
+    202
+   ],
+   "why": "οἴκαδ' is 'home' with the suffix -δε 'to'; the translator adds \"your\", with no Greek behind it, and makes \"homes\" plural.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.19.6"
+   ],
+   "lit": [
+    199
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.0"
+   ],
+   "lit": [
+    207
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.1"
+   ],
+   "lit": [
+    204
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.2"
+   ],
+   "lit": [
+    209,
+    210
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.3"
+   ],
+   "lit": [
+    208
+   ],
+   "why": "λύσαιτε 'may you release' is an optative used as a gentle request; the translator gives the imperative \"release\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.4"
+   ],
+   "lit": [
+    205,
+    206
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.5",
+    "1.20.7"
+   ],
+   "lit": [
+    213,
+    214
+   ],
+   "why": "τὰ ἄποινα 'the ransom'; δ' stands between the article and its noun.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.6"
+   ],
+   "lit": [
+    211
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.20.8"
+   ],
+   "lit": [
+    212
+   ],
+   "why": "δέχεσθαι is an infinitive used as an imperative; the translator gives \"accept\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.21.0"
+   ],
+   "loose": [
+    215,
+    216,
+    217
+   ],
+   "why": "ἁζόμενοι 'revering' (Cunliffe 'to reverence'); the translator turns the participle into the noun phrase \"out of reverence\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.21.1"
+   ],
+   "lit": [
+    221,
+    222
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.21.2"
+   ],
+   "lit": [
+    218,
+    219,
+    220
+   ],
+   "why": "υἱὸν 'son'; \"for\" belongs to the English \"reverence for\", so it goes to the Greek object.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.21.3"
+   ],
+   "lit": [
+    224,
+    225,
+    226,
+    227
+   ],
+   "why": "ἑκηβόλον 'far-shooting'; the translator gives the epithet as a relative clause, within Cunliffe's 'that strikes from afar'.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.21.4"
+   ],
+   "lit": [
+    223
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.0"
+   ],
+   "lit": [
+    228
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.1"
+   ],
+   "lit": [
+    230,
+    231
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.2"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.3"
+   ],
+   "lit": [
+    229
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.4"
+   ],
+   "lit": [
+    235,
+    236
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.22.5"
+   ],
+   "lit": [
+    233,
+    234
+   ],
+   "loose": [
+    232
+   ],
+   "why": "Ἀχαιοὶ stands in apposition to ἄλλοι; the translator's \"of\" makes it partitive, a recasting.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.0"
+   ],
+   "lit": [
+    237,
+    238
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.2"
+   ],
+   "lit": [
+    239,
+    240
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.3"
+   ],
+   "lit": [
+    241
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.4"
+   ],
+   "lit": [
+    244
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.5"
+   ],
+   "lit": [
+    242
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.23.6"
+   ],
+   "lit": [
+    243,
+    245
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.0"
+   ],
+   "lit": [
+    246
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.1"
+   ],
+   "lit": [
+    250
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.2"
+   ],
+   "lit": [
+    256,
+    257,
+    258
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.3"
+   ],
+   "lit": [
+    254,
+    255
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.4"
+   ],
+   "lit": [
+    249,
+    251
+   ],
+   "sup": [
+    247,
+    248
+   ],
+   "why": "ἥνδανε 'pleased' has no stated subject; the translator supplies \"the thing\", meaning the proposal.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.24.5"
+   ],
+   "lit": [
+    252,
+    253
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.0"
+   ],
+   "lit": [
+    259
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.1"
+   ],
+   "lit": [
+    264
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.2"
+   ],
+   "lit": [
+    260,
+    261,
+    263
+   ],
+   "sup": [
+    262
+   ],
+   "why": "ἀφίει 'dismissed' has no object written; the translator supplies \"him\", the priest.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.3"
+   ],
+   "lit": [
+    270
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.4"
+   ],
+   "lit": [
+    265
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.5"
+   ],
+   "lit": [
+    267
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.6"
+   ],
+   "lit": [
+    269,
+    271
+   ],
+   "why": "μῦθον 'command' (Cunliffe μῦθος), so \"a … command\" is within its sense.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.25.7"
+   ],
+   "lit": [
+    266
+   ],
+   "sup": [
+    268
+   ],
+   "why": "ἔτελλε 'laid (a charge)'; the translator supplies \"him\", the priest, as the one commanded.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.0"
+   ],
+   "lit": [
+    274
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.1"
+   ],
+   "lit": [
+    276
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.2"
+   ],
+   "lit": [
+    277,
+    278
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.3"
+   ],
+   "lit": [
+    281
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.4"
+   ],
+   "lit": [
+    273
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.5"
+   ],
+   "lit": [
+    279
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.6"
+   ],
+   "lit": [
+    280,
+    282
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.26.7"
+   ],
+   "lit": [
+    272,
+    275
+   ],
+   "why": "κιχείω 'may I find' is a subjunctive in a prohibition; the translator's \"let … find\" renders it, with \"me\" on ἐγώ.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.0"
+   ],
+   "lit": [
+    283
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.1"
+   ],
+   "lit": [
+    285
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.2"
+   ],
+   "lit": [
+    284
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.3"
+   ],
+   "lit": [
+    286
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.4"
+   ],
+   "lit": [
+    289
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.5"
+   ],
+   "lit": [
+    288
+   ],
+   "why": "αὖτις 'again, back'; the translator's \"back\" goes with ἰόντα.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.27.6"
+   ],
+   "lit": [
+    287
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.0"
+   ],
+   "lit": [
+    290
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.1"
+   ],
+   "why": "νύ 'now, then' is a light particle with no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.2"
+   ],
+   "lit": [
+    291,
+    301
+   ],
+   "why": "τοι 'to you'; the translator gives it twice, \"your staff\" and \"protect you\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.3"
+   ],
+   "lit": [
+    299
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.4"
+   ],
+   "lit": [
+    300
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.5"
+   ],
+   "lit": [
+    292
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.6"
+   ],
+   "lit": [
+    293
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.7"
+   ],
+   "lit": [
+    294,
+    295
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.28.8"
+   ],
+   "lit": [
+    296,
+    297,
+    298
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.0"
+   ],
+   "lit": [
+    302
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.1"
+   ],
+   "why": "δ' 'but' opens the reply; the translator leaves it out and starts a new sentence.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.2"
+   ],
+   "lit": [
+    303
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.3"
+   ],
+   "lit": [
+    305
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.4"
+   ],
+   "lit": [
+    304,
+    306,
+    307
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.5"
+   ],
+   "loose": [
+    308
+   ],
+   "why": "πρίν 'before'; the translator recasts the clause \"before old age comes upon her\" as \"Sooner shall old age come\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.6"
+   ],
+   "lit": [
+    314
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.7"
+   ],
+   "why": "καί 'even' stresses γῆρας; the translator gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.8"
+   ],
+   "lit": [
+    310,
+    311
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.29.9"
+   ],
+   "lit": [
+    309,
+    312,
+    313
+   ],
+   "why": "ἔπεισιν 'will come upon'; \"shall\" spells out the future and \"upon\" renders the prefix ἐπι-.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.0"
+   ],
+   "lit": [
+    316
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.1"
+   ],
+   "lit": [
+    315
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.2"
+   ],
+   "lit": [
+    317
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.3"
+   ],
+   "lit": [
+    318
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.4"
+   ],
+   "lit": [
+    319
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.5"
+   ],
+   "lit": [
+    320
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.30.6"
+   ],
+   "lit": [
+    321,
+    323,
+    324
+   ],
+   "sup": [
+    322
+   ],
+   "why": "πάτρης 'of the fatherland' has no possessive in the Greek; the translator adds \"her\", meaning Chryseis.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.0"
+   ],
+   "lit": [
+    331,
+    332,
+    333
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.1"
+   ],
+   "lit": [
+    325,
+    326,
+    327,
+    328,
+    329,
+    330
+   ],
+   "why": "ἐποιχομένην 'going to and fro at'; \"as she\" spells out the participle, and \"before\" belongs to the English verb, so it goes to ἱστόν.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.2"
+   ],
+   "lit": [
+    334
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.3"
+   ],
+   "lit": [
+    336
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.4"
+   ],
+   "lit": [
+    337
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.31.5"
+   ],
+   "loose": [
+    335
+   ],
+   "why": "ἀντιόωσαν 'sharing in, meeting'; the translator's \"serves\" recasts it, and the \"she\" is given once, with the first participle.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.0"
+   ],
+   "lit": [
+    338
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.1"
+   ],
+   "lit": [
+    339
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.2"
+   ],
+   "lit": [
+    341
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.3"
+   ],
+   "lit": [
+    343
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.4"
+   ],
+   "lit": [
+    340,
+    342
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.5"
+   ],
+   "lit": [
+    349
+   ],
+   "sup": [
+    348
+   ],
+   "why": "σαώτερος 'safer'; the translator adds \"the\", with no Greek behind it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.6"
+   ],
+   "lit": [
+    344
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.32.7",
+    "1.32.8"
+   ],
+   "lit": [
+    345,
+    346,
+    347
+   ],
+   "why": "κε νέηαι 'you may return'; κε goes with the verb, which takes \"may\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.0"
+   ],
+   "lit": [
+    350
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.1"
+   ],
+   "lit": [
+    351,
+    352
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.2"
+   ],
+   "loose": [
+    357,
+    358,
+    359,
+    360
+   ],
+   "why": "ἔδεισεν 'feared'; the translator recasts it as the passive \"was seized with fear\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.3"
+   ],
+   "lit": [
+    353
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.4",
+    "1.33.5"
+   ],
+   "lit": [
+    354,
+    355,
+    356
+   ],
+   "why": "ὃ γέρων 'the old man' is one unit, a pronoun with a noun in apposition.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.6"
+   ],
+   "lit": [
+    361
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.7"
+   ],
+   "lit": [
+    362
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.33.8"
+   ],
+   "lit": [
+    364
+   ],
+   "sup": [
+    363
+   ],
+   "why": "μύθῳ 'word'; the translator adds \"his\", meaning Agamemnon's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.0"
+   ],
+   "lit": [
+    365,
+    366,
+    367
+   ],
+   "why": "βῆ 'went'; \"he\" comes from the ending.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.1"
+   ],
+   "why": "δ' 'and' is left out; the translator starts a new sentence.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.2"
+   ],
+   "lit": [
+    368,
+    369
+   ],
+   "why": "ἀκέων 'silent'; \"in silence\" is within Cunliffe's sense.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.3"
+   ],
+   "lit": [
+    370
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.4"
+   ],
+   "lit": [
+    371,
+    372
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.5"
+   ],
+   "lit": [
+    375
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.34.6"
+   ],
+   "lit": [
+    373,
+    374,
+    376
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.0"
+   ],
+   "loose": [
+    378
+   ],
+   "why": "πολλά 'much'; the translator gives the manner word \"earnestly\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.1"
+   ],
+   "lit": [
+    377
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.2"
+   ],
+   "lit": [
+    379
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.3"
+   ],
+   "lit": [
+    384
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.4"
+   ],
+   "lit": [
+    380,
+    382,
+    383
+   ],
+   "why": "κιών 'having gone'; \"when\" and \"had\" spell out the aorist participle.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.5"
+   ],
+   "lit": [
+    388
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.35.6",
+    "1.35.7"
+   ],
+   "lit": [
+    381,
+    385,
+    386,
+    387
+   ],
+   "why": "ὃ γεραιός 'the old man'; the translator's \"he\" before \"when he had gone\" belongs to the same noun.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.0"
+   ],
+   "lit": [
+    389,
+    392
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.1"
+   ],
+   "lit": [
+    390,
+    391
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.2"
+   ],
+   "lit": [
+    393
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.3"
+   ],
+   "lit": [
+    394
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.4"
+   ],
+   "lit": [
+    396
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.36.5"
+   ],
+   "lit": [
+    395
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.0"
+   ],
+   "lit": [
+    397
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.1"
+   ],
+   "lit": [
+    398
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.2"
+   ],
+   "lit": [
+    400,
+    401,
+    402,
+    403
+   ],
+   "sup": [
+    399
+   ],
+   "why": "ἀργυρότοξε 'with the silver bow' stands alone; the translator adds \"god\", meaning Apollo.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.3"
+   ],
+   "lit": [
+    404
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.4"
+   ],
+   "lit": [
+    407
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.37.5"
+   ],
+   "lit": [
+    405,
+    406
+   ],
+   "why": "ἀμφιβέβηκας 'you bestride, protect' (Cunliffe ἀμφιβαίνω 4); \"stand over\" keeps the figure, with \"over\" for the prefix ἀμφι-.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.0"
+   ],
+   "lit": [
+    410
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.1"
+   ],
+   "lit": [
+    408
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.2"
+   ],
+   "lit": [
+    409
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.3"
+   ],
+   "lit": [
+    414,
+    415
+   ],
+   "why": "Τενέδοιο 'of Tenedos'; \"over\" belongs to the English \"rule over\", so it goes to the Greek object.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.4"
+   ],
+   "lit": [
+    411
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.5"
+   ],
+   "lit": [
+    413
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.38.6"
+   ],
+   "lit": [
+    412
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.0"
+   ],
+   "lit": [
+    416
+   ],
+   "sup": [
+    417
+   ],
+   "why": "Σμινθεῦ 'Sminthian' stands alone as a title; the translator adds \"god\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.1"
+   ],
+   "lit": [
+    418
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.2"
+   ],
+   "lit": [
+    419
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.3"
+   ],
+   "lit": [
+    425,
+    426
+   ],
+   "why": "τοι 'to you'; \"your\" is the possessive that goes with a dative of the person.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.4"
+   ],
+   "loose": [
+    427
+   ],
+   "why": "χαρίεντ' 'pleasing' qualifies νηόν; the translator recasts it as the phrase \"to your pleasing\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.5"
+   ],
+   "lit": [
+    422
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.6"
+   ],
+   "lit": [
+    423,
+    424
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.39.7"
+   ],
+   "lit": [
+    420,
+    421
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.0"
+   ],
+   "lit": [
+    428
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.1"
+   ],
+   "lit": [
+    429
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.2"
+   ],
+   "why": "δή 'now, indeed' adds stress; the translator gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.3"
+   ],
+   "lit": [
+    430
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.4"
+   ],
+   "lit": [
+    433,
+    434
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.5"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.6"
+   ],
+   "lit": [
+    435
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.7"
+   ],
+   "lit": [
+    436
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.40.8"
+   ],
+   "lit": [
+    431,
+    432
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.0"
+   ],
+   "lit": [
+    437,
+    438
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.1"
+   ],
+   "lit": [
+    439
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.2"
+   ],
+   "lit": [
+    440
+   ],
+   "why": "αἰγῶν 'of goats'; the English gives \"of\" once, to ταύρων.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.3",
+    "1.41.7"
+   ],
+   "lit": [
+    442
+   ],
+   "loose": [
+    443
+   ],
+   "why": "τὸ ἐέλδωρ 'this wish'; the translator gives \"prayer\", a noun for the thing wished.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.4"
+   ],
+   "why": "δέ 'then' opens the main clause after the conditions (apodotic); the translator gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.5"
+   ],
+   "lit": [
+    444,
+    445
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.41.6"
+   ],
+   "lit": [
+    441
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.0"
+   ],
+   "lit": [
+    446,
+    449
+   ],
+   "why": "τίσειαν 'may they pay' is an optative of wish; the translator's \"let … pay\" renders it as a request.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.1"
+   ],
+   "lit": [
+    447,
+    448
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.2"
+   ],
+   "lit": [
+    451
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.3"
+   ],
+   "lit": [
+    450,
+    452
+   ],
+   "why": "δάκρυα 'tears'; \"for\" belongs to the English \"pay for\", so it goes to the Greek object.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.4"
+   ],
+   "lit": [
+    454
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.42.5"
+   ],
+   "lit": [
+    453,
+    455
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.0"
+   ],
+   "lit": [
+    456
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.1"
+   ],
+   "lit": [
+    457,
+    458
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.2"
+   ],
+   "loose": [
+    459,
+    460
+   ],
+   "why": "εὐχόμενος 'praying'; the translator turns the participle into the noun phrase \"in prayer\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.3"
+   ],
+   "lit": [
+    465
+   ],
+   "why": "τοῦ 'him' is a genitive after a verb of hearing.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.4"
+   ],
+   "lit": [
+    461
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.5"
+   ],
+   "lit": [
+    464
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.6"
+   ],
+   "lit": [
+    462
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.43.7"
+   ],
+   "lit": [
+    463
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.0"
+   ],
+   "lit": [
+    472,
+    473
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.1"
+   ],
+   "why": "δέ 'and' is left out; the translator moves \"Down from the peaks\" first and starts a new sentence.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.2"
+   ],
+   "lit": [
+    466,
+    467
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.3"
+   ],
+   "lit": [
+    470,
+    471
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.4"
+   ],
+   "lit": [
+    468,
+    469
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.5"
+   ],
+   "lit": [
+    474
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.44.6"
+   ],
+   "lit": [
+    475,
+    476
+   ],
+   "why": "κῆρ 'heart' is an accusative of respect, so \"at heart\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.0"
+   ],
+   "lit": [
+    482
+   ],
+   "sup": [
+    481
+   ],
+   "why": "τόξα 'bow' has no possessive in the Greek; the translator adds \"his\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.1"
+   ],
+   "lit": [
+    478,
+    480
+   ],
+   "sup": [
+    479
+   ],
+   "why": "ὤμοισιν 'shoulders' has no possessive in the Greek; the translator adds \"his\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.2"
+   ],
+   "lit": [
+    477
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.3"
+   ],
+   "lit": [
+    484
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.4"
+   ],
+   "lit": [
+    483
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.45.5"
+   ],
+   "lit": [
+    485
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.0"
+   ],
+   "lit": [
+    488
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.1"
+   ],
+   "why": "δ' 'and' is left out; the translator gives no connective here.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.2"
+   ],
+   "why": "ἄρ' 'so, then' marks the natural result; the translator gives it no English.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.3"
+   ],
+   "lit": [
+    486,
+    487
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.4"
+   ],
+   "lit": [
+    489
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.5"
+   ],
+   "lit": [
+    490,
+    491
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.46.6"
+   ],
+   "lit": [
+    492,
+    493,
+    494
+   ],
+   "sup": [
+    495
+   ],
+   "why": "χωομένοιο 'of the angry one'; the translator adds \"god\", meaning Apollo.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.0"
+   ],
+   "lit": [
+    497
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.1"
+   ],
+   "lit": [
+    496,
+    498
+   ],
+   "why": "κινηθέντος 'having been moved'; \"as\" spells out the genitive absolute.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.2"
+   ],
+   "loose": [
+    500
+   ],
+   "why": "ὃ 'he'; the translator recasts \"he went\" as \"his coming\", so \"his\" renders ὃ.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.3"
+   ],
+   "lit": [
+    499
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.4"
+   ],
+   "loose": [
+    501,
+    502
+   ],
+   "why": "ἤϊε 'he went'; the translator recasts it as \"coming was\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.5"
+   ],
+   "lit": [
+    504,
+    505
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.47.6"
+   ],
+   "lit": [
+    503
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.0"
+   ],
+   "lit": [
+    507,
+    508,
+    509
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.1"
+   ],
+   "lit": [
+    506
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.2"
+   ],
+   "lit": [
+    510
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.3"
+   ],
+   "lit": [
+    511,
+    512,
+    513
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.4"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.5"
+   ],
+   "lit": [
+    514
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.6"
+   ],
+   "lit": [
+    517,
+    518
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.48.7"
+   ],
+   "lit": [
+    515,
+    516
+   ],
+   "why": "ἕηκε 'let go, discharged'; \"let fly\" is within it.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.0"
+   ],
+   "lit": [
+    519
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.1"
+   ],
+   "why": "δὲ 'and' is left out; the translator gives no connective here.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.2"
+   ],
+   "lit": [
+    521,
+    522
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.3"
+   ],
+   "lit": [
+    520
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.4"
+   ],
+   "lit": [
+    525
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.49.5"
+   ],
+   "lit": [
+    523,
+    524,
+    526
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.0"
+   ],
+   "lit": [
+    527,
+    528
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.1"
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.2"
+   ],
+   "lit": [
+    531
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.3"
+   ],
+   "lit": [
+    529,
+    530
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.4"
+   ],
+   "lit": [
+    532
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.5"
+   ],
+   "lit": [
+    533,
+    535
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.50.6"
+   ],
+   "lit": [
+    534
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.0"
+   ],
+   "lit": [
+    536
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.1"
+   ],
+   "lit": [
+    537
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.2"
+   ],
+   "lit": [
+    541
+   ],
+   "loose": [
+    539,
+    540
+   ],
+   "why": "αὐτοῖσι 'them'; the translator gives the noun \"men\" for the pronoun.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.3"
+   ],
+   "lit": [
+    547
+   ],
+   "sup": [
+    545
+   ],
+   "why": "βέλος 'missile'; the translator adds \"his\", meaning Apollo's.",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.4"
+   ],
+   "lit": [
+    546
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.51.5"
+   ],
+   "lit": [
+    538,
+    542,
+    543,
+    544
+   ],
+   "why": "ἐφιεὶς 'letting fly at'; \"on\" renders the prefix ἐφ-, and the translator makes the participle a finite verb with the subject \"he\".",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.0"
+   ],
+   "lit": [
+    549
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.1"
+   ],
+   "lit": [
+    551
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.2"
+   ],
+   "lit": [
+    550
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.3"
+   ],
+   "lit": [
+    552,
+    553
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.4"
+   ],
+   "lit": [
+    554,
+    555,
+    556
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.5"
+   ],
+   "lit": [
+    557
+   ],
+   "why": "",
+   "check": false
+  },
+  {
+   "g": [
+    "1.52.6"
+   ],
+   "lit": [
+    558
+   ],
+   "why": "",
+   "check": false
+  }
+ ],
+ "phrases": [
+  {
+   "g": [
+    "1.4.5",
+    "1.5.0",
+    "1.5.1",
+    "1.5.2"
+   ],
+   "kind": "hom-te-chain",
+   "why": "τε after οἰωνοῖσί joins the birds to the dogs, and \"and\" goes to it; \"for\" is given once, to κύνεσσιν, and serves both."
+  },
+  {
+   "g": [
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.7.3",
+    "1.7.4",
+    "1.7.5",
+    "1.7.6"
+   ],
+   "kind": "hom-te-chain",
+   "why": "τε … καί 'both … and' joins Atreus' son and Achilles; the translator gives only \"and\", on καί, and τε has no English."
+  },
+  {
+   "g": [
+    "1.8.0",
+    "1.8.3"
+   ],
+   "kind": "case-gen-part",
+   "why": "Τίς θεῶν 'who of the gods' is a partitive genitive; \"of\" goes to θεῶν."
+  },
+  {
+   "g": [
+    "1.10.1",
+    "1.10.2"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.12.5",
+    "1.12.4",
+    "1.12.6"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.13.0",
+    "1.13.1",
+    "1.13.2",
+    "1.13.3",
+    "1.13.4",
+    "1.13.5",
+    "1.13.6"
+   ],
+   "kind": "hom-te-chain",
+   "why": "τε … τε joins \"to free his daughter\" and \"bearing ransom\"; the translator leaves both τε without English and gives only a semicolon."
+  },
+  {
+   "g": [
+    "1.14.2",
+    "1.14.3"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.15.1",
+    "1.15.0",
+    "1.15.2"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.17.0",
+    "1.17.1",
+    "1.17.2",
+    "1.17.3",
+    "1.17.4",
+    "1.17.5"
+   ],
+   "kind": "hom-te-chain",
+   "why": "τε … καί 'both … and' joins the Atreidae and the other Achaeans; the translator gives only \"and\", on καί."
+  },
+  {
+   "g": [
+    "1.18.1",
+    "1.20.1"
+   ],
+   "kind": "prt-men-de",
+   "why": "μέν … δ' sets the gods' gift to the Achaeans against the request for the daughter; the translator gives only \"but\", on δ'."
+  },
+  {
+   "g": [
+    "1.22.2",
+    "1.24.0"
+   ],
+   "kind": "hom-men-pairs",
+   "why": "μέν … ἀλλ' sets the Achaeans' assent against Agamemnon's refusal; \"yet\" goes to ἀλλ', and μέν has no English."
+  },
+  {
+   "g": [
+    "1.23.0",
+    "1.23.1",
+    "1.23.2",
+    "1.23.3",
+    "1.23.4",
+    "1.23.5",
+    "1.23.6"
+   ],
+   "kind": "hom-te-chain",
+   "why": "θ' after αἰδεῖσθαι links \"to reverence the priest\" with \"accept the ransom\", and \"and\" goes to καί; θ' has no English."
+  },
+  {
+   "g": [
+    "1.24.2",
+    "1.24.3",
+    "1.24.5"
+   ],
+   "kind": "hom-whole-part",
+   "why": "Ἀτρεΐδῃ Ἀγαμέμνονι … θυμῷ 'to Agamemnon in his heart'; the translator writes \"the heart of Agamemnon\", with \"of\" on the whole."
+  },
+  {
+   "g": [
+    "1.25.5",
+    "1.25.7"
+   ],
+   "kind": "hom-tmesis",
+   "why": "ἐπὶ … ἔτελλε is ἐπιτέλλω 'lay an order upon'; Cunliffe takes ἐπί as an adverb here, and \"laid … upon\" renders the pair."
+  },
+  {
+   "g": [
+    "1.26.5",
+    "1.26.3",
+    "1.26.6"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.27.0",
+    "1.27.1",
+    "1.27.2",
+    "1.27.3",
+    "1.27.4",
+    "1.27.5",
+    "1.27.6"
+   ],
+   "kind": "prt-correlative",
+   "why": "ἢ … ἢ 'either … or' joins \"tarrying now\" and \"coming back later\"."
+  },
+  {
+   "g": [
+    "1.28.0",
+    "1.28.3"
+   ],
+   "kind": "hom-neg-adverb",
+   "why": "μή … οὐ 'lest … not'; \"lest\" goes to μή and \"not\" to οὐ."
+  },
+  {
+   "g": [
+    "1.30.1",
+    "1.30.0",
+    "1.30.2"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.30.3",
+    "1.30.4"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.30.5",
+    "1.30.6"
+   ],
+   "kind": "adverb-genitive",
+   "why": "τηλόθι πάτρης 'far from the fatherland'; the adverb \"far\" takes the genitive, whose \"from\" goes to πάτρης."
+  },
+  {
+   "g": [
+    "1.34.3",
+    "1.34.4",
+    "1.34.5",
+    "1.34.6"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.37.4",
+    "1.38.0",
+    "1.38.1",
+    "1.38.2",
+    "1.38.3",
+    "1.38.4",
+    "1.38.5",
+    "1.38.6"
+   ],
+   "kind": "hom-te-chain",
+   "why": "\"and\" goes to each τε, the member it introduces: the first joins Cilla to Chryse, the second adds the verb \"rule\" with Tenedos."
+  },
+  {
+   "g": [
+    "1.39.5",
+    "1.39.7"
+   ],
+   "kind": "hom-tmesis",
+   "why": "ἐπὶ … ἔρεψα 'I roofed over' (ἐπερέφω); Cunliffe reads ἐπί as an adverb here, and \"over\" is its adverb sense."
+  },
+  {
+   "g": [
+    "1.40.5",
+    "1.40.8"
+   ],
+   "kind": "hom-tmesis",
+   "why": "κατὰ … ἔκηα 'I burned down'; \"burned\" covers the whole compound, so κατά has no English."
+  },
+  {
+   "g": [
+    "1.44.2",
+    "1.44.4",
+    "1.44.3"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.45.0",
+    "1.45.3",
+    "1.45.4",
+    "1.45.5"
+   ],
+   "kind": "hom-te-chain",
+   "why": "τε after ἀμφηρεφέα joins the quiver to the bow, and \"and\" goes to it."
+  },
+  {
+   "g": [
+    "1.46.4",
+    "1.46.5"
+   ],
+   "kind": "prep-phrase",
+   "why": ""
+  },
+  {
+   "g": [
+    "1.47.0",
+    "1.47.1"
+   ],
+   "kind": "ptc-gen-abs",
+   "why": "αὐτοῦ κινηθέντος is a genitive absolute, \"as he moved\"."
+  },
+  {
+   "g": [
+    "1.48.4",
+    "1.48.7"
+   ],
+   "kind": "hom-tmesis",
+   "why": "μετὰ … ἕηκε is μεθίημι 'let go'; Cunliffe reads μετά as an adverb 'towards', and the translator gives it no English."
+  },
+  {
+   "g": [
+    "1.50.1",
+    "1.51.0"
+   ],
+   "kind": "hom-men-pairs",
+   "why": "μέν … αὐτάρ sets the mules and dogs against the men; \"first\" is on πρῶτον and \"but\" on αὐτάρ, so μέν has no English."
+  }
+ ],
+ "free": [
+  {
+   "e": [
+    68,
+    69,
+    70
+   ],
+   "why": "\"was it that\" is an English cleft stressing \"Who\"; the Greek has no words for it."
+  },
+  {
+   "e": [
+    548
+   ],
+   "why": "\"and\" joins \"let fly\" and \"struck\", with no Greek connective behind it."
+  }
+ ]
+}
