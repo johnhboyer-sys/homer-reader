@@ -114,3 +114,21 @@ lex.py faults:
 2. Rerun Sonnet v8.4 on the three Parrish keys in small batches.
 3. Write rules for gaps 1-5, and settle the split choices.
 4. A held-out human key is needed: none of the five is fresh now.
+
+## Sonnet rerun with the fixed lex.py (v8.4b)
+
+After the lex.py fixes (one call ~26 MB, 0.1 s), Sonnet v8.4 was rerun on
+the three Parrish keys, 8 at a time. 23 runs; no lookup failed; all 0
+flags. Adjusted, L+Lo / L:
+
+| Key | v8.2 | v8.4 | v8.4b |
+|---|---|---|---|
+| Parrish Od. 5 | .068/.112 | .072/.115 | .072/.111 |
+| Parrish Il. 1.269-611 | .079/.139 | .084/.147 | .082/.139 |
+| Parrish Il. 1.1-268 | .082/.161 | .081/.150 | .080/.147 |
+
+The fixed lex.py brings Sonnet's L score back to v8.2's, or better. On L+Lo
+Sonnet v8.4b is .002-.004 worse than v8.2 on two keys and .002 better on the
+third (the one v8.4 was tuned on). These gaps are small; no run-to-run
+spread has been measured, so they may be noise. For Sonnet, v8.4 and v8.2
+are about even; v8.4 can be the single base for both models.

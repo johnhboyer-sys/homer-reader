@@ -40,3 +40,7 @@ out84-od5*.json
 out84-ilq1*.json
 # lex.py lookup cache (built from the dictionaries; rebuilt when they change)
 .lexcache/
+scratch84b-*/
+out84b-od5*.json
+out84b-ilq1*.json
+out84b-ilr1*.json
