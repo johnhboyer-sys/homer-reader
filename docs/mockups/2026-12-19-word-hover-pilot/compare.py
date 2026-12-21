@@ -48,7 +48,7 @@ def pooled(version, model, cuts, load, adjust, keys):
 if __name__ == "__main__":
     print(f"{'test':28} {'run':12} {'L+Lo':>6} {'L':>6}")
     for test, (cuts, load, adjust) in TESTS.items():
-        for v in ("7", "8", "81", "82", "83", "84", "84b"):
+        for v in ("7", "8", "81", "82", "83", "84", "84b", "84r1", "84r2", "84r3"):
             for m in ("opus", "sonnet"):
                 a = pooled(v, m, cuts, load, adjust, s.LISTS["L+Lo"])
                 if a is None:

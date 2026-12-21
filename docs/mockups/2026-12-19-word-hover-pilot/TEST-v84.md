@@ -132,3 +132,32 @@ Sonnet v8.4b is .002-.004 worse than v8.2 on two keys and .002 better on the
 third (the one v8.4 was tuned on). These gaps are small; no run-to-run
 spread has been measured, so they may be noise. For Sonnet, v8.4 and v8.2
 are about even; v8.4 can be the single base for both models.
+
+## Run-to-run spread (v8.4, Ugarit keys)
+
+Three more runs of v8.4 per model on the seven Ugarit cuts (42 runs, tags
+84r1-84r3), all with the fixed lex.py; all 0 flags. With the first v8.4
+run, that is four runs per model and key. L+Lo / L:
+
+| Model, key | Range L+Lo | Range L | Mean |
+|---|---|---|---|
+| Opus, Il. 1.1-268 | .056-.059 | .064-.069 | .058/.066 |
+| Sonnet, Il. 1.1-268 | .059-.063 | .073-.079 | .061/.075 |
+| Opus, Od. 1.1-50 | .036-.040 | .042-.055 | .038/.047 |
+| Sonnet, Od. 1.1-50 | .035-.050 | .073-.090 | .042/.077 |
+
+(Sonnet's first v8.4 run used the old lex.py; the three repeats used the
+fixed one.)
+
+What this means:
+
+- On the Iliad key, the same prompt moves by about .003 on L+Lo and .005
+  on L. Gaps between versions smaller than that are noise. v8.2 and v8.4
+  cannot be told apart for either model.
+- Real gaps: Opus beats Sonnet on L in every run (no overlap). v8.4 beats
+  v7 on L for Opus (.079, outside v8.4's range); v7 beats v8.4 on L+Lo
+  (.051, also outside), though v7 had one run.
+- The Odyssey key is 50 lines; one run can move L by .013 (Opus) or .017
+  (Sonnet). Use it only as a check, not to choose between versions.
+- To tell versions apart from here on, run each at least three times and
+  compare means and ranges.
