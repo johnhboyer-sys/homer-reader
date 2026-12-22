@@ -13,8 +13,10 @@ not building.
 
 - [x] **1. Cross-epic phrase filter** — shipped 2026-07-28, PR #14.
 - [x] **2. The dual as a first-class query** — shipped 2026-07-28, PR #14.
-- [ ] **3. Enjambment index** — medium. Data ships today; needs a page.
-- [ ] **4. Metrical position** — large. The headline. Inputs all exist.
+- [x] **3. Enjambment index** — built 2026-12-22 at `/enjambment/`; not yet reviewed
+      or deployed. See the note under section 3.
+- [ ] **4. Metrical position** — large. The headline. Spec written 2026-12-22:
+      `docs/metrical-position-spec.md`. Not every input exists; see it.
 - [ ] **5. Certainty-aware grammar filters** — medium. Philologically the most serious.
 - [ ] *(deferred, bigger than it looks)* Dialect as a searchable facet.
 
@@ -171,6 +173,22 @@ ratio, not by count.
 construction and is a philological claim, not a search result. Say plainly on the
 page how the two differ, as `/phrases` does.
 
+**Built 2026-12-22.** What the measuring showed, and what was chosen:
+
+- τε καί still holds: 526, 511 and 15. The index has grown to 68,616 phrases as
+  written (Greek forms), 159,145 lemma and 119,125 English.
+- Of the 68,616, 54,753 never cross a verse end, 13,551 always do and 312 do
+  both. Most of the "always" group occurs only two or three times.
+- Sorted by share alone, the top is phrases with a sentence end in the middle,
+  such as Ὀδυσσεύς· / ὦ. So the page counts a crossing only where no full stop,
+  raised dot or question mark is printed at the verse end, and offers every
+  verse end as a second choice. The punctuation is the printed editions'.
+- The lowest count starts at 5 and applies within the chosen poem.
+- Phrases that cross at exactly the same places are one row, the longest.
+- Greek forms only. Lemma and English are left out.
+- The list is made when the site is built (`shared/lib/enjambment-build.ts`,
+  `app/src/pages/data/enjambment*.json.ts`). The pipeline did not change.
+
 ---
 
 ## 4. Metrical position — the headline
@@ -191,6 +209,8 @@ packed column against a signature dictionary — copy that design).
   2,656 Odyssey lines are ambiguous, plus 859 unresolved — that is 21% of the
   corpus. A metrical filter that silently treats ambiguous lines as certain is
   exactly the overstatement the scansion module was written to avoid.
+  (Checked 2026-12-22: the two figures already include the unresolved lines, and
+  the feet strings do not say where each word falls. See the spec.)
 - **The caesura is a derived judgement and is not in the data.** Ship verse
   position first (initial, medial, final); treat caesura-relative queries as a
   later question.

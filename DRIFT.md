@@ -1350,3 +1350,6 @@ ring, empty inside the wall and with no ground under it.
 - `app/src/components/ReaderShell.astro` — the book-head plate is wrapped in that link (2026-12-11).
 - `app/src/components/SiteFooter.astro` — footer link to `/art/` (2026-12-11).
 - `shared/lib/palette.ts` — `SITE_PAGES` lists the art page (`/art/`, "Flaxman’s plates"), which the header does not link (2026-12-11). Homer-only.
+- `shared/lib/data.ts` — `fetchEnjambment` and `fetchEnjambmentVerses`, for the enjambment page (2026-12-22). Homer-only.
+- `shared/lib/palette.ts` — `SITE_PAGES` lists the enjambment page (2026-12-22). Homer-only.
+- `shared/lib/enjambment.ts`, `shared/lib/enjambment-build.ts` — new: the list of repeated phrases that cross a verse end (2026-12-22). Homer-only.

@@ -551,3 +551,11 @@ The phrase index also deliberately keeps phrases that straddle a verse
 end, because the within-one-verse filter is a query-time toggle, not a
 build-time cut; Homeric formula is mostly a within-line phenomenon, which
 is the reason that toggle exists at all.
+
+The enjambment page (`/enjambment/`, 2026-12-22) is a view of the Greek-form
+part of this index: the phrases that cross a verse end, counted from the places
+it lists. It is made when the site is built, not by the pipeline
+(`shared/lib/enjambment-build.ts` → `data/enjambment.json`,
+`data/enjambment-verses.json`). Repetitions are matched within one line, so they
+never record a crossing. The page does not claim that a listed phrase is a
+formula.
