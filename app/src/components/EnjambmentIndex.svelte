@@ -134,7 +134,7 @@
   {/if}
   <p class="enj-note" aria-live="polite">
     {#if ready}
-      {number.format(count)} {count === 1 ? 'phrase crosses' : 'phrases cross'} a verse end, of those found {number.format(minimum)} or more times in {where}.{#if ends === 'runs'} A crossing where the sentence ends is counted only under In all.{/if}
+      {number.format(count)} {count === 1 ? 'phrase crosses' : 'phrases cross'} a verse end, of those found {number.format(minimum)} or more times in {where}.{ends === 'runs' ? ' A crossing where the sentence ends is counted only under In all.' : ''}
     {:else if !failed}
       Loading the full list…
     {/if}

@@ -40,7 +40,8 @@ describe('EnjambmentIndex', () => {
 
   it('puts the highest share first and leaves rare phrases out until the count is lowered', async () => {
     show();
-    await screen.findByText(/^2 phrases cross/);
+    const note = await screen.findByText(/^2 phrases cross/);
+    expect(note.textContent!.trim()).toBe('2 phrases cross a verse end, of those found 5 or more times in the two poems. A crossing where the sentence ends is counted only under In all.');
     expect(rowNames()).toEqual(['Ἠώς / καὶ', 'τε / καὶ']);
     await fireEvent.change(screen.getByLabelText('Lowest count'), { target: { value: '2' } });
     expect(rowNames()).toEqual(['Ἠώς / καὶ', 'μὲν / οὖν', 'τε / καὶ']);
