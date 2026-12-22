@@ -140,6 +140,7 @@ export const SITE_PAGES: SiteEntry[] = [
   { kind: 'Page', label: 'Formulas', path: '/formulas/', also: ['epithets'] },
   { kind: 'Page', label: 'Repetitions', path: '/repetitions/', also: ['repeated lines'] },
   { kind: 'Page', label: 'Phrases', path: '/phrases/' },
+  { kind: 'Page', label: 'Enjambment', path: '/enjambment/', also: ['run-on lines', 'verse end'] },
   { kind: 'Page', label: 'Lexicon', path: '/lemma/', also: ['dictionary', 'greek words'] },
   { kind: 'Page', label: 'Search', path: '/search' },
   { kind: 'Page', label: 'Advanced search', path: '/advanced' },

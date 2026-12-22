@@ -302,6 +302,19 @@ export function fetchRepetitions(): Promise<Repetition[]> {
   return p;
 }
 
+// The enjambment index and the verses its rows open to (/enjambment/), both
+// made at site build (app/src/pages/data/enjambment*.json.ts). Two files: the
+// list needs every row, and only an opened row needs verses.
+const _enjambment = memoAsyncBy<string, unknown>(file =>
+  fetch(`${ROOT()}/${file}`).then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status} for ${file}`);
+    return r.json();
+  }));
+export const fetchEnjambment = () =>
+  _enjambment('enjambment.json') as Promise<import('./enjambment').EnjambmentData>;
+export const fetchEnjambmentVerses = () =>
+  _enjambment('enjambment-verses.json') as Promise<import('./enjambment').EnjambmentVerses>;
+
 const _speechesCache = new Map<string, Promise<Speech[]>>();
 
 // A work's whole speech-span list (both epics run ~700 rows), fetched once

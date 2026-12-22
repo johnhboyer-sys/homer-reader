@@ -7,6 +7,7 @@ const pages = [
   'pages/404.astro',
   'pages/advanced.astro',
   'pages/phrases.astro',
+  'pages/enjambment/index.astro',
   'pages/search.astro',
   'pages/attribution.astro',
   'pages/maps/index.astro',

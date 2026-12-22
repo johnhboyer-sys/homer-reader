@@ -19,6 +19,7 @@ export const GROUPS: NavGroup[] = [
       item('Formulas', '/formulas/'),
       item('Repetitions', '/repetitions/'),
       item('Phrases', '/phrases/'),
+      item('Enjambment', '/enjambment/'),
       item('Lexicon', '/lemma/'),
       item('Advanced search', '/advanced'),
     ],
