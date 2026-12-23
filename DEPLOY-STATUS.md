@@ -4,6 +4,19 @@ Ledger for John. Since 2026-11-19 the site runs on Cloudflare: the Worker
 `homer-reader` and the R2 bucket `homer-reader-data` (`docs/cloudflare.md`).
 Before that, GitHub Pages. Every deploy is John-gated. Newest first.
 
+## Deploy — 2026-12-23: search titles and the author record, PR #122
+
+Worker `homer-reader` version `ecae694d` (source: main `43e679539`, tag `deploy/2026-12-23`). John: "Do it all", then "Great" to putting it on all the sites.
+App-only build over a copy of live's data (all 5,372 keys, each MD5 checked against live's ETag), with
+`PUBLIC_EDITIONS=1`. Rehearsal and deploy: 4735 pages against 4735 live, 0 broken links, preflight and lexicon gates ok,
+0 data files to upload.
+
+**What shipped.** Reading-page titles open with "Homer", work pages end in "(Free)", and the home page's record names
+John H. Boyer as the author.
+
+**Checked live.** Seven pages byte-identical to the build; a missing page answers 404; a word click on
+`/iliad/book/1/` opens its entry; the service worker activates in Chrome with no console errors.
+
 ## Deploy — 2026-12-12: Flaxman plates on the OG cards, PR #120
 
 Worker `homer-reader` version `950c490e` (source: main `68134ab4a`, tag `deploy/2026-12-12`). John:
