@@ -22,7 +22,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // Home-page SEO + social card (absolute URLs need Astro.site, set in config).
 const homeDescription =
-  'Read Homer’s Iliad and Odyssey with the original Greek and a facing' +
+  'Read Homer’s Iliad and Odyssey free online, with the original Greek and a facing' +
   ' English translation, side by side — with click-to-parse morphology,' +
   ' dictionary lookup, vulgate line citation, and full-text search across the corpus.';
 const canonical = Astro.site ? new URL(`${base}/`, Astro.site).href : undefined;
@@ -41,6 +41,19 @@ const structuredData = Astro.site
         alternateName: 'Homer in Greek & English',
         url: new URL(`${base}/`, Astro.site).href,
         description: homeDescription,
+        isAccessibleForFree: true,
+        author: {
+          '@type': 'Person',
+          name: 'John H. Boyer',
+          url: 'https://johnhboyer.com/',
+          affiliation: { '@type': 'CollegeOrUniversity', name: 'Loyola University New Orleans' },
+          sameAs: [
+            'https://github.com/johnhboyer-sys',
+            'https://loyno.academia.edu/JohnHBoyer',
+            'https://lyceum.institute/about/faculty/john-boyer/',
+            'https://x.com/johnhboyer',
+          ],
+        },
       },
       {
         '@context': 'https://schema.org',
