@@ -36,6 +36,7 @@ from .parse_filter import (
 )
 from .refs import column_key, line_runs
 from .stage6_search import emit_translation_indexes
+from .word_card import dress
 
 
 def _load(rel: str):
@@ -706,7 +707,7 @@ def emit_analyses(out_dir: Path) -> dict:
             }
             for g in analyses[stored_key]
         ]
-        kept = resolve_parses(parses, short_defs, token_key)
+        kept = dress(token_key, resolve_parses(parses, short_defs, token_key))
         dropped += len(parses) - len(kept)
         merged[token_key] = kept
     (out_dir / "analyses.json").write_text(

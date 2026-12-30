@@ -1350,3 +1350,9 @@ ring, empty inside the wall and with no ground under it.
 - `app/src/components/ReaderShell.astro` — the book-head plate is wrapped in that link (2026-12-11).
 - `app/src/components/SiteFooter.astro` — footer link to `/art/` (2026-12-11).
 - `shared/lib/palette.ts` — `SITE_PAGES` lists the art page (`/art/`, "Flaxman’s plates"), which the header does not link (2026-12-11). Homer-only.
+
+### Word card definitions and reading order (2026-12-30): aristotle-reader `claude/word-card-refine`
+
+- `pipeline/homer_pipeline/word_card.py`, `word_definitions.json`, `reading_order.json`, `pipeline/tests/test_word_card.py` — new: a definition per lemma and the
+  reading to put first per form, applied last in stage 7. The code is aristotle-reader's; the two tables are this reader's own.
+- `pipeline/homer_pipeline/stage7_emit.py` — `emit_analyses` passes the kept readings through `dress`.
